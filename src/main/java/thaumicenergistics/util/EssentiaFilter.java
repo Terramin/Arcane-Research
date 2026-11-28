@@ -47,6 +47,7 @@ public final class EssentiaFilter {
     }
 
     public void fromNBT(CompoundTag tag) {
+        aspects.aspects.clear();
         aspects.readFromNBT(tag, "Filter");
         blacklist = tag.getBoolean("Blacklist");
     }

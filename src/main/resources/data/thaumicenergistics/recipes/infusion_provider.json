@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["TAT", "ACA", "TAT"],
+  "key": {
+    "T": { "item": "arcaneresearch:thaumium_ingot" },
+    "A": { "item": "ae2:cell_component_1k" },
+    "C": { "item": "ae2:controller" }
+  },
+  "result": { "item": "thaumicenergistics:infusion_provider" }
+}

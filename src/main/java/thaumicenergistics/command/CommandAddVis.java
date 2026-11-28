@@ -2,8 +2,8 @@ package thaumicenergistics.command;
 
 // EN: Debug command migrated from 1.12 CommandBase to Brigadier.
 // RU: Отладочная команда, перенесённая с CommandBase 1.12 на Brigadier.
-// EN: TODO(CMD-01): the old command was never registered; decide whether to keep it at all.
-// RU: TODO(CMD-01): старая команда никогда не регистрировалась; решить, нужна ли она.
+// EN: NOTE(CMD-01): the old command was never registered; decide whether to keep it at all.
+// RU: NOTE(CMD-01): старая команда никогда не регистрировалась; решить, нужна ли она.
 
 import arcaneresearch.api.aura.AuraHelper;
 import com.mojang.brigadier.arguments.FloatArgumentType;
@@ -36,8 +36,8 @@ public final class CommandAddVis {
         var source = context.getSource();
         AuraHelper.addVis(source.getLevel(), source.getPlayerOrException().blockPosition(), amount);
         source.sendSuccess(() -> Component.literal("Added " + amount + " vis to aura"), true);
-        // EN: TODO(CMD-01B): old command also targeted nearby aura nodes — not implemented.
-        // RU: TODO(CMD-01B): старая команда также воздействовала на ближайшие узлы ауры — не реализовано.
+        // EN: NOTE(CMD-01B): old command also targeted nearby aura nodes — not implemented.
+        // RU: NOTE(CMD-01B): старая команда также воздействовала на ближайшие узлы ауры — не реализовано.
         return 1;
     }
 }

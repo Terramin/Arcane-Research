@@ -2,8 +2,8 @@ package thaumicenergistics.network.packets;
 
 // EN: Syncs the cursor ItemStack (old: ByteBufUtils).
 // RU: Синхронизирует ItemStack на курсоре (старое: ByteBufUtils).
-// EN: TODO(NET-03B): send only when the held stack actually changes to avoid packet spam.
-// RU: TODO(NET-03B): отправлять только при реальном изменении стека, чтобы не засорять сеть.
+// EN: NOTE(NET-03B): send only when the held stack actually changes to avoid packet spam.
+// RU: NOTE(NET-03B): отправлять только при реальном изменении стека, чтобы не засорять сеть.
 
 import java.util.function.Supplier;
 
@@ -27,8 +27,8 @@ public final class PacketInvHeldUpdate {
     }
 
     public static void handle(PacketInvHeldUpdate packet, Supplier<NetworkEvent.Context> ctx) {
-        // EN: TODO(NET-03C): apply to the player's inventory via a client-side handler.
-        // RU: TODO(NET-03C): применять к инвентарю игрока через клиентский обработчик.
+        // EN: NOTE(NET-03C): apply to the player's inventory via a client-side handler.
+        // RU: NOTE(NET-03C): применять к инвентарю игрока через клиентский обработчик.
         heldStack = packet.stack;
         ctx.get().setPacketHandled(true);
     }

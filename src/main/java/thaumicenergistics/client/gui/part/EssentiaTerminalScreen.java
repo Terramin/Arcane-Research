@@ -28,6 +28,8 @@ public final class EssentiaTerminalScreen extends AbstractContainerScreen<Essent
 
     public EssentiaTerminalScreen(EssentiaTerminalMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 166;
     }
 
     @Override
@@ -41,8 +43,8 @@ public final class EssentiaTerminalScreen extends AbstractContainerScreen<Essent
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         renderBackground(graphics);
-        // EN: Standard container background; AE2-style theming can be layered later.
-        // RU: Стандартный фон контейнера; тему AE2 можно добавить позже.
+        graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft",
+                "textures/gui/container/generic_54.png"), leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override

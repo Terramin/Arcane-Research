@@ -81,7 +81,7 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
         IAspectContainer container = getConnectedContainer();
         lastContainer = container;
         if (container != null) {
-            storageMounts.mount(new EssentiaContainerAdapter(container));
+            storageMounts.mount(new EssentiaContainerAdapter(container, getFilter()));
         }
     }
 
@@ -162,8 +162,6 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
     public TickRateModulation tickingRequest(IGridNode node, int ticksSinceLastCall) {
         IAspectContainer current = getConnectedContainer();
         if (current != lastContainer) {
-            // EN: TODO(AE2-33): refresh the grid's storage cache when the neighbour changes.
-            // RU: TODO(AE2-33): обновлять кэш хранилища сетки при смене соседнего контейнера.
             IStorageProvider.requestUpdate(getMainNode());
         }
         return TickRateModulation.SAME;

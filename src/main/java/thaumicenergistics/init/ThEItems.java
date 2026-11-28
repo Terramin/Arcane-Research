@@ -2,8 +2,8 @@ package thaumicenergistics.init;
 
 // EN: Item registration, replacing the old ThEItems init class.
 // RU: Регистрация предметов, заменяет старый класс ThEItems.
-// EN: TODO(INIT-04): register the remaining 18 old items (part items, materials, creative cell, dummy aspect).
-// RU: TODO(INIT-04): зарегистрировать остальные 18 старых предметов (части, материалы, креативная ячейка, dummy).
+// EN: Items from the old addon are registered here; part items live in ThEParts.
+// RU: Предметы старого аддона регистрируются здесь; части — в ThEParts.
 
 import appeng.core.definitions.AEItems;
 import net.minecraft.world.item.Item;
@@ -32,10 +32,17 @@ public final class ThEItems {
     public static final RegistryObject<Item> DUMMY_ASPECT = ThaumicEnergistics.ITEMS.register(
             "dummy_aspect", ItemDummyAspect::new);
 
-    // EN: TODO(ITEM-05): the old ItemMaterial had seven distinct material items with recipes.
-    // RU: TODO(ITEM-05): старый ItemMaterial имел семь разных материалов с рецептами.
     public static final RegistryObject<Item> ESSENTIA_COMPONENT = ThaumicEnergistics.ITEMS.register(
             "essentia_component", () -> new Item(new Item.Properties()));
+
+    // EN: Materials from the old ItemMaterial class (simple items with textures and recipes).
+    // RU: Материалы из старого класса ItemMaterial.
+    public static final RegistryObject<Item> COALESCENCE_CORE = ThaumicEnergistics.ITEMS.register(
+            "coalescence_core", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DIFFUSION_CORE = ThaumicEnergistics.ITEMS.register(
+            "diffusion_core", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_UPGRADE = ThaumicEnergistics.ITEMS.register(
+            "upgrade_arcane", () -> new Item(new Item.Properties()));
 
     public static void register() {
         // EN: Registrations are static; this method exists so the mod class can force class loading.

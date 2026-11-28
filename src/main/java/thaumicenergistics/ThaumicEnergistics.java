@@ -51,6 +51,7 @@ public class ThaumicEnergistics {
 
         // EN: Force class loading so the static RegistryObjects are attached to the registers.
         // RU: Принудительная загрузка классов, чтобы статические RegistryObjects попали в регистры.
+        thaumicenergistics.init.ThEBlocks.register();
         thaumicenergistics.init.ThEItems.register();
         thaumicenergistics.init.ThEParts.register();
         thaumicenergistics.init.ThEMenus.register();

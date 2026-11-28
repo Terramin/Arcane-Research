@@ -32,6 +32,10 @@ public final class ModCreativeTabs {
                         output.accept(ThEParts.ESSENTIA_EXPORT_BUS.get());
                         output.accept(ThEParts.ESSENTIA_TERMINAL.get());
                         output.accept(ThEParts.ARCANE_TERMINAL.get());
+                        output.accept(ThEBlocks.INFUSION_PROVIDER_ITEM.get());
+                        output.accept(ThEItems.COALESCENCE_CORE.get());
+                        output.accept(ThEItems.DIFFUSION_CORE.get());
+                        output.accept(ThEItems.ARCANE_UPGRADE.get());
                     })
                     .build());
 }

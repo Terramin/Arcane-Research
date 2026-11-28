@@ -2,8 +2,8 @@ package thaumicenergistics.init;
 
 // EN: Registration of AE2 part items. In 1.20.1 a part is simply an Item implementing IPartItem.
 // RU: Регистрация предметов-частей AE2. В 1.20.1 часть — это просто Item, реализующий IPartItem.
-// EN: TODO(ITEM-06/07/08/09/10): register the remaining 5 old part items (terminals, arcane terminal).
-// RU: TODO(ITEM-06/07/08/09/10): зарегистрировать остальные 5 старых предметов-частей (терминалы).
+// EN: All five original part items are registered here (three buses + two terminals).
+// RU: Все пять предметов-частей зарегистрированы здесь (три шины и два терминала).
 
 import appeng.items.parts.PartItem;
 import net.minecraft.world.item.Item;

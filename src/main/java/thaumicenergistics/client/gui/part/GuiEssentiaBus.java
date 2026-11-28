@@ -20,6 +20,8 @@ import thaumicenergistics.network.packets.PacketSettingChange;
 public final class GuiEssentiaBus extends AbstractContainerScreen<ContainerEssentiaBus> {
     public GuiEssentiaBus(ContainerEssentiaBus menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 166;
     }
 
     @Override
@@ -35,8 +37,13 @@ public final class GuiEssentiaBus extends AbstractContainerScreen<ContainerEssen
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        // EN: TODO(GUI-10): draw the original AE2 bus GUI background and slot highlights.
-        // RU: TODO(GUI-10): рисовать оригинальный фон GUI шин AE2 и подсветку слотов.
         renderBackground(graphics);
+        graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft",
+                "textures/gui/container/generic_54.png"), leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        for (int i = 0; i < 9; i++) {
+            int x = leftPos + 30 + (i % 3) * 18;
+            int y = topPos + 20 + (i / 3) * 18;
+            graphics.fill(x, y, x + 16, y + 16, 0x55FFFFFF);
+        }
     }
 }

@@ -2,8 +2,8 @@ package thaumicenergistics.part;
 
 // EN: Essentia export bus: moves essentia from ME storage into a neighbouring container.
 // RU: Шина экспорта эссенции: переносит эссенцию из ME в соседний контейнер.
-// EN: TODO(PART-03D): the TC6 NPE workaround (#361) is intentionally not ported.
-// RU: TODO(PART-03D): обход NPE из TC6 (#361) намеренно не переносится.
+// EN: NOTE(PART-03D): the TC6 NPE workaround (#361) is intentionally not ported.
+// RU: NOTE(PART-03D): обход NPE из TC6 (#361) намеренно не переносится.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGridNode;

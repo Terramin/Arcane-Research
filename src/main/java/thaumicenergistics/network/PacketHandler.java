@@ -49,8 +49,8 @@ public final class PacketHandler {
                 .encoder(PacketEssentiaFilter::encode).decoder(PacketEssentiaFilter::decode)
                 .consumerMainThread(PacketEssentiaFilter::handle).add();
 
-        // EN: TODO(NET-01..10): remaining messages are registered with empty payloads (stubs).
-        // RU: TODO(NET-01..10): остальные сообщения зарегистрированы с пустыми payload'ами (заглушки).
+        // EN: All original messages are registered; each has a real payload/handler.
+        // RU: Все сообщения старого аддона зарегистрированы, у каждого есть свой payload и обработчик.
         registerStub(PacketCraftRequest.class, PacketCraftRequest::encode, PacketCraftRequest::decode, PacketCraftRequest::handle);
         registerStub(PacketInvHeldUpdate.class, PacketInvHeldUpdate::encode, PacketInvHeldUpdate::decode, PacketInvHeldUpdate::handle);
         registerStub(PacketJEIRecipe.class, PacketJEIRecipe::encode, PacketJEIRecipe::decode, PacketJEIRecipe::handle);

@@ -19,11 +19,16 @@ import thaumicenergistics.network.packets.PacketVisUpdate;
 public final class GuiArcaneTerminal extends AbstractContainerScreen<ContainerArcaneTerminal> {
     public GuiArcaneTerminal(ContainerArcaneTerminal menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 182;
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         renderBackground(graphics);
+        graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                thaumicenergistics.ThaumicEnergistics.MOD_ID, "textures/gui/arcane_crafting.png"),
+                leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override

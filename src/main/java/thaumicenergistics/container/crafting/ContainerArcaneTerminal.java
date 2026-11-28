@@ -51,18 +51,18 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new Slot(matrix, col + row * 3, 30 + col * 18, 20 + row * 18));
+                addSlot(new Slot(matrix, col + row * 3, 8 + col * 18, 18 + row * 18));
             }
         }
         for (int i = 0; i < ME_ITEM_SLOTS; i++) {
-            addSlot(new Slot(meItems, i, 8 + i * 18, 104) {
+            addSlot(new Slot(meItems, i, 8 + i * 18, 76) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
         }
-        addSlot(new Slot(result, 0, 130, 38) {
+        addSlot(new Slot(result, 0, 90, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -94,11 +94,11 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 160));
         }
     }
 

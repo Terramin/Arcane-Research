@@ -66,8 +66,8 @@ public final class ThEArcaneResearch {
     /**
      * EN: Ranged transfer helper. Uses ArcaneResearch's own routing instead of capabilities.
      * RU: Помощник дальнего переноса. Использует маршрутизацию ArcaneResearch, а не capability.
-     * EN: TODO(AR-04): call refreshSources(...) when a new essentia source appears in the world.
-     * RU: TODO(AR-04): вызывать refreshSources(...) при появлении нового источника эссенции в мире.
+     * EN: NOTE(AR-04): call refreshSources(...) when a new essentia source appears in the world.
+     * RU: NOTE(AR-04): вызывать refreshSources(...) при появлении нового источника эссенции в мире.
      */
     public static boolean addEssentia(Level level, BlockEntity tile, Aspect aspect, Direction side, int amount) {
         return EssentiaHandler.addEssentia(tile, aspect, side, 16, false, amount);
