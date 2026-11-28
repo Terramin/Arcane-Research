@@ -1,5 +1,6 @@
 {
-    "parent": "appliedenergistics2:part/display_off",
+    "_TODO": "TODO(ASSET-11): EN: AE2 1.20.1 uses namespace ae2, path part/ and forge_data lighting. RU: AE2 1.20.1 использует namespace ae2, путь part/ и освещение forge_data.",
+    "parent": "ae2:part/display_off",
     "textures": {
         "lightsBright": "thaumicenergistics:part/essentia_terminal/bright",
         "lightsMedium": "thaumicenergistics:part/essentia_terminal/medium",

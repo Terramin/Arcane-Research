@@ -1,19 +1,36 @@
 package thaumicenergistics.client.gui.part;
 
-import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.lib.AspectRenderer;
-import arcaneresearch.common.items.resources.ItemCrystalEssence;
+// EN: Essentia terminal screen with sort/direction/style buttons, scrolling ME grid and aspect tooltips.
+// RU: Экран терминала эссенции с кнопками сортировки/направления/стиля, прокручиваемой сеткой ME и подсказками аспектов.
+// EN: The old GUI used AE2 GuiImgButton widgets; here we use 1.20.1 SettingToggleButton from the same API.
+// RU: Старый GUI использовал GuiImgButton из AE2; здесь используется SettingToggleButton из того же API для 1.20.1.
+// TODO(GUI-13D): right-click cycling of setting buttons is limited to AEBaseScreen in AE2, so left-click only here.
+// TODO(GUI-13D): циклический перебор ПКМ в AE2 доступен только из AEBaseScreen, поэтому здесь работает только ЛКМ.
+
+import java.util.ArrayList;
+import java.util.List;
+
+import appeng.api.config.Settings;
+import appeng.api.config.SortOrder;
+import appeng.api.config.TerminalStyle;
+import appeng.api.stacks.AEKey;
+import appeng.api.stacks.GenericStack;
+import appeng.client.gui.widgets.SettingToggleButton;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.PacketDistributor;
 
-import appeng.api.stacks.GenericStack;
+import thaumicenergistics.client.gui.GuiBase;
+import thaumicenergistics.client.gui.helpers.GuiScrollBar;
+import thaumicenergistics.client.gui.helpers.GuiSettings;
+import thaumicenergistics.client.gui.helpers.MERepo;
 import thaumicenergistics.container.ActionType;
 import thaumicenergistics.container.part.EssentiaTerminalMenu;
 import thaumicenergistics.integration.appeng.AEEssentiaKey;
@@ -21,76 +38,173 @@ import thaumicenergistics.network.PacketHandler;
 import thaumicenergistics.network.packets.PacketMEEssentiaUpdate;
 import thaumicenergistics.network.packets.PacketUIAction;
 
-/** EN: Essentia terminal screen with aspect grid and local search. RU: Экран терминала эссенции с сеткой аспектов и поиском. */
 @OnlyIn(Dist.CLIENT)
-public final class EssentiaTerminalScreen extends AbstractContainerScreen<EssentiaTerminalMenu> {
+public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> {
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(
+            "ae2", "textures/guis/terminal.png");
+
+    private final MERepo repo = new MERepo();
+    private final List<SettingToggleButton<?>> settingButtons = new ArrayList<>();
+    private final GenericStack[] viewStacks = new GenericStack[EssentiaTerminalMenu.ME_SLOTS];
     private EditBox searchBox;
+    private GuiScrollBar scrollBar;
+    private int rows = 3;
 
     public EssentiaTerminalScreen(EssentiaTerminalMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        this.imageWidth = 197;
     }
 
     @Override
     protected void init() {
         super.init();
-        searchBox = new EditBox(minecraft.font, leftPos + 8, topPos + 6, 150, 12, Component.literal("Search"));
-        searchBox.setHint(Component.literal("Search aspects..."));
+        rows = GuiSettings.rowsFor(GuiSettings.get().getTerminalStyle(), height);
+        imageHeight = 114 + 18 * rows;
+        menu.layoutGrid(rows);
+        scrollBar = new GuiScrollBar(175, 18, 18 * rows - 2);
+        repo.setScrollBar(scrollBar);
+
+        searchBox = new EditBox(minecraft.font, leftPos + 98, topPos + 6, 86, 12,
+                Component.translatable("gui.thaumicenergistics.search"));
+        searchBox.setHint(Component.translatable("gui.thaumicenergistics.search_hint"));
+        searchBox.setMaxLength(32);
         addRenderableWidget(searchBox);
+
+        settingButtons.clear();
+        settingButtons.add(settingButton(Settings.SORT_BY));
+        settingButtons.add(settingButton(Settings.SORT_DIRECTION));
+        settingButtons.add(settingButton(Settings.TERMINAL_STYLE));
+        for (SettingToggleButton<?> button : settingButtons) {
+            addRenderableWidget(button);
+        }
+        repositionSettingsButtons();
+        repo.setSearchString(searchBox.getValue());
+        repo.updateScroll(rows);
+    }
+
+    private <T extends Enum<T>> SettingToggleButton<T> settingButton(appeng.api.config.Setting<T> setting) {
+        return new SettingToggleButton<>(setting, GuiSettings.get().getSetting(setting),
+                (button, backwards) -> onSettingChanged(button, setting, backwards));
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends Enum<T>> void onSettingChanged(SettingToggleButton<?> button,
+            appeng.api.config.Setting<T> setting, boolean backwards) {
+        T next = GuiSettings.get().cycle(setting, backwards,
+                value -> !(setting == Settings.SORT_BY && value == SortOrder.MOD));
+        ((SettingToggleButton<T>) button).set(next);
+        applySettings();
+        if (setting == Settings.TERMINAL_STYLE) {
+            clearWidgets();
+            init(minecraft, width, height);
+        }
+    }
+
+    private void repositionSettingsButtons() {
+        int index = 0;
+        for (SettingToggleButton<?> button : settingButtons) {
+            button.setPosition(leftPos - 18, topPos + 8 + index * 20);
+            index++;
+        }
+    }
+
+    private void applySettings() {
+        repo.setSortOrder(GuiSettings.get().getSetting(Settings.SORT_BY));
+        repo.setSortDir(GuiSettings.get().getSetting(Settings.SORT_DIRECTION));
+        repo.setViewMode(GuiSettings.get().getSetting(Settings.VIEW_MODE));
+        repo.updateScroll(rows);
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         renderBackground(graphics);
-        graphics.blit(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft",
-                "textures/gui/container/generic_54.png"), leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        drawTerminalBackground(graphics, BACKGROUND, rows, 70, 176);
+        scrollBar.draw(graphics, leftPos, topPos);
+        drawTitle(graphics, Component.translatable("gui.thaumicenergistics.essentia_terminal"), leftPos + 8, topPos + 6);
+        drawTitle(graphics, Component.translatable("container.inventory"), leftPos + 8,
+                topPos + 18 + rows * 18 + 10);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        menu.updateView(PacketMEEssentiaUpdate.getLastReceived(), searchBox.getValue());
+        repo.setSearchString(searchBox.getValue());
+        repo.setStacks(toGenericList(PacketMEEssentiaUpdate.getLastReceived()));
+        applySettings();
+        for (int i = 0; i < rows * 9; i++) {
+            viewStacks[i] = repo.getReferenceStack(i);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
-        drawAspectIcons(graphics);
-        renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    private void drawAspectIcons(GuiGraphics graphics) {
-        for (int i = 0; i < 18; i++) {
-            ItemStack stack = menu.getSlot(i).getItem();
-            Aspect aspect = ItemCrystalEssence.getAspect(stack);
-            if (aspect != null) {
-                AspectRenderer.drawAspectSmall(graphics, leftPos + 8 + (i % 9) * 18, topPos + 18 + (i / 9) * 18, aspect);
+        // EN: Aspect icons are drawn after slots so they are never hidden by slot backgrounds.
+        // RU: Иконки аспектов рисуются после слотов, чтобы их не перекрывал фон слотов.
+        for (int i = 0; i < rows * 9; i++) {
+            GenericStack stack = viewStacks[i];
+            if (stack != null && stack.what() instanceof AEEssentiaKey key) {
+                Slot slot = menu.getSlot(i);
+                drawAspect(graphics, leftPos + slot.x, topPos + slot.y, key.getAspect(),
+                        (int) Math.min(Integer.MAX_VALUE, stack.amount()), mouseX, mouseY);
             }
         }
+        renderAspectTooltip(graphics, mouseX, mouseY);
+    }
+
+    private static List<GenericStack> toGenericList(appeng.api.stacks.KeyCounter counter) {
+        List<GenericStack> stacks = new ArrayList<>();
+        for (Object2LongMap.Entry<AEKey> entry : counter) {
+            if (entry.getKey() instanceof AEEssentiaKey) {
+                stacks.add(new GenericStack(entry.getKey(), entry.getLongValue()));
+            }
+        }
+        return stacks;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (searchBox.mouseClicked(mouseX, mouseY, button)) {
+        if (scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
+            scrollBar.click((int) mouseY - topPos);
             return true;
         }
-        if (button == 0) {
-            net.minecraft.world.inventory.Slot hovered = getSlotUnderMouse();
-            if (hovered != null && hovered.index < 18) {
-                Aspect aspect = ItemCrystalEssence.getAspect(hovered.getItem());
-                if (aspect != null) {
-                    PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
-                            new PacketUIAction(ActionType.FILL_ESSENTIA_ITEM,
-                                    new GenericStack(AEEssentiaKey.of(aspect), 1), 1));
-                }
-            }
+        Slot hovered = getSlotUnderMouse();
+        if (hovered != null && hovered.getSlotIndex() < rows * 9 && viewStacks[hovered.getSlotIndex()] != null) {
+            GenericStack stack = viewStacks[hovered.getSlotIndex()];
+            ActionType action = button == 0 ? ActionType.FILL_ESSENTIA_ITEM : ActionType.EMPTY_ESSENTIA_ITEM;
+            long amount = button == 0 && hasShiftDown() ? 64 : 1;
+            PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
+                    new PacketUIAction(action, stack, amount));
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return searchBox.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (button == 0 && scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
+            scrollBar.click((int) mouseY - topPos);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        return searchBox.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (scrollBar.wheelDelta(delta)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void resize(net.minecraft.client.Minecraft minecraft, int width, int height) {
+        super.resize(minecraft, width, height);
+        repositionSettingsButtons();
+    }
+
+    /** EN: Keeps terminal style in sync when the window is resized. RU: Поддерживает стиль терминала при изменении размера окна. */
+    private void refreshStyle() {
+        TerminalStyle style = GuiSettings.get().getTerminalStyle();
+        int newRows = GuiSettings.rowsFor(style, height);
+        if (newRows != rows) {
+            clearWidgets();
+            init(minecraft, width, height);
+        }
     }
 }

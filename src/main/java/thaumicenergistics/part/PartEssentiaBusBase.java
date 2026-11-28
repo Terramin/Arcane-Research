@@ -12,10 +12,10 @@ import appeng.api.parts.IPartCollisionHelper;
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.IPartModel;
 import appeng.api.storage.IStorageMounts;
+
 import appeng.api.storage.IStorageProvider;
 import appeng.api.storage.MEStorage;
 import appeng.core.definitions.AEItems;
-import appeng.parts.PartModel;
 import appeng.parts.automation.UpgradeablePart;
 import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
@@ -23,7 +23,6 @@ import arcaneresearch.api.aspects.IAspectContainer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
@@ -52,7 +51,10 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
 
     @Override
     public void getBoxes(IPartCollisionHelper bch) {
-        bch.addBox(2, 2, 2, 14, 14, 14);
+        // EN: RV6 PartBase default boxes (also used by the export bus, which had no override).
+        // RU: Боксы по умолчанию из RV6 PartBase (они же использовались шиной экспорта без переопределения).
+        bch.addBox(4, 4, 12, 12, 12, 14);
+        bch.addBox(6, 6, 11, 10, 10, 12);
     }
 
     protected String getModelPath() {
@@ -61,8 +63,9 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
 
     @Override
     public IPartModel getStaticModels() {
-        return new PartModel(ResourceLocation.fromNamespaceAndPath(
-                thaumicenergistics.ThaumicEnergistics.MOD_ID, getModelPath()));
+        // EN: TODO(PART-VIS-04): the powered/channel state comes from AEBasePart flags, not a per-part network poll.
+        // RU: TODO(PART-VIS-04): состояние питания/канала берётся из флагов AEBasePart, а не из опроса сети частью.
+        return ThEPartModels.select(ThEPartModels.bus(getModelPath()), isPowered(), isActive());
     }
 
     protected IAspectContainer getConnectedContainer() {

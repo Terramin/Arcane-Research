@@ -1,7 +1,11 @@
 package thaumicenergistics.container.part;
 
-// EN: Server-side menu for the essentia terminal, with a virtual ME list.
-// RU: Серверное меню терминала эссенции с виртуальным списком ME.
+// EN: Server-side menu for the essentia terminal with a virtual 6-row ME grid (54 slots).
+// RU: Серверное меню терминала эссенции с виртуальной сеткой ME на 6 строк (54 слота).
+// EN: Slot coordinates are final in 1.20.1, so the screen rebuilds the slot list when the terminal style changes.
+// RU: Координаты слотов final в 1.20.1, поэтому экран пересоздаёт список слотов при смене стиля терминала.
+// TODO(CONT-10E): shift-click inside the player inventory still uses vanilla behaviour only.
+// TODO(CONT-10E): shift-клик в инвентаре игрока пока работает только по ванильной логике.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.GridHelper;
@@ -34,13 +38,14 @@ import thaumicenergistics.network.PacketHandler;
 import thaumicenergistics.network.packets.PacketMEEssentiaUpdate;
 
 public final class EssentiaTerminalMenu extends AbstractContainerMenu {
-    private static final int ME_SLOTS = 18;
+    public static final int ME_SLOTS = 54;
 
     private final BlockPos pos;
     private final Direction side;
     private final Level level;
     private final Player player;
     private final SimpleContainer meSlots = new SimpleContainer(ME_SLOTS);
+    private final Inventory playerInventory;
     private int ticks;
 
     public EssentiaTerminalMenu(MenuType<?> type, int id, Inventory playerInventory, BlockPos pos, Direction side) {
@@ -49,22 +54,34 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         this.side = side;
         this.level = playerInventory.player.level();
         this.player = playerInventory.player;
+        this.playerInventory = playerInventory;
+        layoutGrid(3);
+    }
 
+    /** EN: Recreates ME and player slots with positions for the selected row count. RU: Пересоздаёт слоты ME и игрока с координатами под выбранное число строк. */
+    public void layoutGrid(int rows) {
+        int visibleRows = Math.max(1, Math.min(6, rows));
+        slots.clear();
+        getItems().clear();
         for (int i = 0; i < ME_SLOTS; i++) {
-            addSlot(new Slot(meSlots, i, 8 + (i % 9) * 18, 18 + (i / 9) * 18) {
+            int x = i < visibleRows * 9 ? 8 + (i % 9) * 18 : -1000;
+            int y = i < visibleRows * 9 ? 18 + (i / 9) * 18 : -1000;
+            addSlot(new Slot(meSlots, i, x, y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
         }
+        int inventoryTop = 18 + visibleRows * 18 + 8;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 58 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        8 + col * 18, inventoryTop + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 116));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, inventoryTop + 54));
         }
     }
 
@@ -104,10 +121,10 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         return node.getGrid().getStorageService().getInventory();
     }
 
-    public void updateView(KeyCounter counter, String search) {
-        for (int i = 0; i < ME_SLOTS; i++) {
-            meSlots.setItem(i, ItemStack.EMPTY);
-        }
+    /** EN: Builds crystal stacks for a filtered/sorted client view. RU: Собирает кристаллы для отфильтрованного клиентского списка. */
+    public static ItemStack[] buildView(KeyCounter counter, String search) {
+        ItemStack[] result = new ItemStack[ME_SLOTS];
+        java.util.Arrays.fill(result, ItemStack.EMPTY);
         String query = search == null ? "" : search.toLowerCase();
         int i = 0;
         for (Object2LongMap.Entry<AEKey> entry : counter) {
@@ -121,8 +138,9 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
             }
             ItemStack stack = ArcaneresearchApiHelper.makeCrystal(aspect);
             stack.setCount((int) Math.max(1, Math.min(64, entry.getLongValue())));
-            meSlots.setItem(i++, stack);
+            result[i++] = stack;
         }
+        return result;
     }
 
     /** EN: Fills or empties an essentia container held by the player. RU: Заполняет/опустошает контейнер эссенции в руке. */
@@ -158,10 +176,6 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         }
         containerItem.setAspects(held, aspects);
         broadcastChanges();
-    }
-
-    public void updateView(KeyCounter counter) {
-        updateView(counter, "");
     }
 
     public BlockPos getPos() {

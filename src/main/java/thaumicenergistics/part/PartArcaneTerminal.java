@@ -2,12 +2,11 @@ package thaumicenergistics.part;
 
 // EN: Arcane crafting terminal part: opens the matrix menu.
 // RU: Часть арканого терминала крафта: открывает меню матрицы.
+// EN: TODO(PART-VIS-03): screen overlay is the static RV6 texture set; no dynamic aspect rendering on the part.
+// RU: TODO(PART-VIS-03): оверлей экрана — статический набор текстур RV6; динамического аспекта на части нет.
 
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.IPartModel;
-import appeng.parts.PartModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -28,9 +27,10 @@ public final class PartArcaneTerminal extends PartBase {
     }
 
     @Override
-    public IPartModel getStaticModels() {
-        return new PartModel(ResourceLocation.fromNamespaceAndPath(
-                thaumicenergistics.ThaumicEnergistics.MOD_ID, "part/arcane_terminal/base"));
+    protected String getModelPrefix() {
+        // EN: Arcane terminal uses its own base/on/off JSONs plus the shared AE2 status overlay.
+        // RU: Арканый терминал использует свои JSON base/on/off и общий индикатор AE2.
+        return "part/arcane_terminal";
     }
 
     @Override

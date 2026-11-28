@@ -1,7 +1,7 @@
 {
-    "ae2_uvl_marker": true,
+    "_TODO": "TODO(ASSET-11): EN: AE2 1.20.1 uses namespace ae2, path part/ and forge_data lighting. RU: AE2 1.20.1 использует namespace ae2, путь part/ и освещение forge_data.",
     "textures": {
-        "indicator": "appliedenergistics2:parts/monitor_sides_status_has_channel"
+        "indicator": "ae2:part/monitor_sides_status_has_channel"
     },
     "elements": [
         {
@@ -19,34 +19,22 @@
                 "down": {
                     "texture": "#indicator",
                     "tintindex": 1,
-                    "uvlightmap": {
-                        "sky": 0.007,
-                        "block": 0.007
-                    }
+                    "forge_data": { "block_light": 15, "sky_light": 15 }
                 },
                 "up": {
                     "texture": "#indicator",
                     "tintindex": 1,
-                    "uvlightmap": {
-                        "sky": 0.007,
-                        "block": 0.007
-                    }
+                    "forge_data": { "block_light": 15, "sky_light": 15 }
                 },
                 "east": {
                     "texture": "#indicator",
                     "tintindex": 1,
-                    "uvlightmap": {
-                        "sky": 0.007,
-                        "block": 0.007
-                    }
+                    "forge_data": { "block_light": 15, "sky_light": 15 }
                 },
                 "west": {
                     "texture": "#indicator",
                     "tintindex": 1,
-                    "uvlightmap": {
-                        "sky": 0.007,
-                        "block": 0.007
-                    }
+                    "forge_data": { "block_light": 15, "sky_light": 15 }
                 }
             }
         }

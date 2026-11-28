@@ -2,10 +2,13 @@ package thaumicenergistics.part;
 
 // EN: Essentia import bus: moves essentia from a neighbouring container into ME storage.
 // RU: Шина импорта эссенции: переносит эссенцию из соседнего контейнера в хранилище ME.
+// EN: TODO(PART-BOX-01): collision boxes ported 1:1 from RV6 PartEssentiaImportBus.
+// RU: TODO(PART-BOX-01): боксы коллизии перенесены 1:1 из RV6 PartEssentiaImportBus.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.ticking.TickRateModulation;
+import appeng.api.parts.IPartCollisionHelper;
 import appeng.api.parts.IPartItem;
 import appeng.api.storage.MEStorage;
 import arcaneresearch.api.aspects.Aspect;
@@ -17,6 +20,13 @@ import thaumicenergistics.integration.appeng.AEEssentiaKey;
 public final class PartEssentiaImportBus extends PartEssentiaBusBase {
     public PartEssentiaImportBus(IPartItem<?> partItem) {
         super(partItem);
+    }
+
+    @Override
+    public void getBoxes(IPartCollisionHelper box) {
+        box.addBox(6, 6, 11, 10, 10, 13);
+        box.addBox(5, 5, 13, 11, 11, 14);
+        box.addBox(4, 4, 14, 12, 12, 16);
     }
 
     @Override

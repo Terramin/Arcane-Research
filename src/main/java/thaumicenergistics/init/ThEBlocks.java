@@ -11,7 +11,10 @@ import net.minecraftforge.registries.RegistryObject;
 import thaumicenergistics.ThaumicEnergistics;
 import thaumicenergistics.tile.TileInfusionProvider;
 
-/** EN: Block and block-entity registration. RU: Регистрация блоков и block entity. */
+// EN: Block and block-entity registration (RV6 had only the infusion provider as a real block).
+// RU: Регистрация блоков и block entity (в RV6 реальным блоком был только провайдер инфузии).
+// EN: TODO(BLK-03): BlockNetwork/TileNetwork are abstract bases; no extra network block is registered.
+// RU: TODO(BLK-03): BlockNetwork/TileNetwork — абстрактные базы; дополнительный сетевой блок не регистрируется.
 public final class ThEBlocks {
     private ThEBlocks() {
     }

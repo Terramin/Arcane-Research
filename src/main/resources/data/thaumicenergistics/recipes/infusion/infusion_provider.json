@@ -1,0 +1,18 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "THE_BASEENERGISTICS",
+  "instability": 2,
+  "aspects": {
+    "machina": 25,
+    "praecantatio": 25,
+    "permutatio": 20
+  },
+  "input": { "item": "ae2:interface" },
+  "ingredients": [
+    { "item": "thaumicenergistics:coalescence_core" },
+    { "item": "arcaneresearch:salis_mundus" },
+    { "item": "thaumicenergistics:coalescence_core" },
+    { "item": "arcaneresearch:salis_mundus" }
+  ],
+  "result": { "item": "thaumicenergistics:infusion_provider" }
+}

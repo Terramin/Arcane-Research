@@ -1,0 +1,10 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "THE_ESSENTIATERMINAL",
+  "vis": 25,
+  "ingredients": [
+    { "item": "ae2:advanced_card" },
+    { "item": "arcaneresearch:arcane_workbench_charger" }
+  ],
+  "result": { "item": "thaumicenergistics:upgrade_arcane" }
+}

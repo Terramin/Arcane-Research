@@ -1,10 +1,11 @@
 {
+    "_TODO": "TODO(ASSET-11): EN: AE2 1.20.1 uses namespace ae2, path part/ and forge_data lighting. RU: AE2 1.20.1 использует namespace ae2, путь part/ и освещение forge_data.",
     "textures": {
-        "sides": "appliedenergistics2:parts/monitor_sides",
-        "sidesStatus": "appliedenergistics2:parts/monitor_sides_status",
-        "back": "appliedenergistics2:parts/monitor_back",
-        "front": "appliedenergistics2:parts/monitor_front",
-        "particle": "appliedenergistics2:parts/monitor_back"
+        "sides": "ae2:part/monitor_sides",
+        "sidesStatus": "ae2:part/monitor_sides_status",
+        "back": "ae2:part/monitor_back",
+        "front": "ae2:part/monitor_front",
+        "particle": "ae2:part/monitor_back"
     },
     "elements": [
         {
