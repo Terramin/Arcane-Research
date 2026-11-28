@@ -15,6 +15,7 @@
   "item.thaumicenergistics.arcane_terminal": "Arcane Terminal",
   "container.thaumicenergistics.arcane_terminal": "Arcane Terminal",
   "container.thaumicenergistics.essentia_bus": "Essentia Bus",
+  "jei.thaumicenergistics.essentia_cell": "Essentia Cell Assembly",
   "research.thaumicenergistics.card.tinker_ae": "AE Tinkering",
   "research.thaumicenergistics.card.tinker_ae.text": "Gain ARTIFICE theory from studying AE2 components.",
   "gui.thaumicenergistics.blacklist": "Blacklist",

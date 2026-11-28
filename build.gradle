@@ -40,7 +40,7 @@ minecraft {
             //args "-mixin.config=${mod_id}.mixins.json"
 
             // EN: TODO(BUILD-16): remap third-party mixin refmaps (AE2/Curios target SRG names in dev).
-            // RU: TODO(BUILD-16): ремапить refmap'ы сторонних модов (AE2/Curios в dev-среде целятся в SRG-имена).
+            // RU: TODO(BUILD-16): СЂРµРјР°РїРёС‚СЊ refmap'С‹ СЃС‚РѕСЂРѕРЅРЅРёС… РјРѕРґРѕРІ (AE2/Curios РІ dev-СЃСЂРµРґРµ С†РµР»СЏС‚СЃСЏ РІ SRG-РёРјРµРЅР°).
             systemProperty 'mixin.env.remapRefMap', 'true'
             def srgFiles = fileTree(new File(gradle.gradleUserHomeDir,
                     'caches/minecraftforge/forgegradle/slime-launcher/cache/net/minecraftforge/forge/1.20.1-47.4.29/mappings/srgs'))
@@ -93,18 +93,21 @@ dependencies {
     implementation renamer.dependency('appeng:appliedenergistics2-forge:15.4.12')
 
     // EN: TODO(BUILD-13): guideme is mandatory for AE2; rename the production jar to official mappings for dev runs.
-    // RU: TODO(BUILD-13): guideme обязателен для AE2; production-jar ремапим в official-имена для dev-запуска.
+    // RU: TODO(BUILD-13): guideme РѕР±СЏР·Р°С‚РµР»РµРЅ РґР»СЏ AE2; production-jar СЂРµРјР°РїРёРј РІ official-РёРјРµРЅР° РґР»СЏ dev-Р·Р°РїСѓСЃРєР°.
     runtimeOnly renamer.dependency('org.appliedenergistics:guideme:20.1.7')
 
-    // EN: TODO(BUILD-02C): ArcaneResearch is NOT downloadable as a Maven artifact — use the local checkout in ./code.
-    // RU: TODO(BUILD-02C): ArcaneResearch недоступен как maven-артефакт — используем локальный checkout в ./code.
+    // EN: TODO(BUILD-02C): ArcaneResearch is NOT downloadable as a Maven artifact вЂ” use the local checkout in ./code.
+    // RU: TODO(BUILD-02C): ArcaneResearch РЅРµРґРѕСЃС‚СѓРїРµРЅ РєР°Рє maven-Р°СЂС‚РµС„Р°РєС‚ вЂ” РёСЃРїРѕР»СЊР·СѓРµРј Р»РѕРєР°Р»СЊРЅС‹Р№ checkout РІ ./code.
     compileOnly files('code/build/classes/java/main', 'code/build/resources/main')
     // TODO(BUILD-02D): alternatively: compileOnly files('code/build/libs/arcaneresearch-6.2.0.jar')
 
     // EN: TODO(BUILD-02E): JEI integration is a stub in phase 7; API is compile-only.
-    // RU: TODO(BUILD-02E): интеграция JEI — заглушка в фазе 7; API только для компиляции.
-    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-forge-api:15.74.0.229')
-    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-common-api:15.74.0.229')
+    // RU: TODO(BUILD-02E): РёРЅС‚РµРіСЂР°С†РёСЏ JEI вЂ” Р·Р°РіР»СѓС€РєР° РІ С„Р°Р·Рµ 7; API С‚РѕР»СЊРєРѕ РґР»СЏ РєРѕРјРїРёР»СЏС†РёРё.
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-forge-api:15.20.0.129')
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-common-api:15.20.0.129')
+    // EN: TODO(BUILD-19): JEI runtime in dev; renamed jar is copied by setup-run.ps1.
+    // RU: TODO(BUILD-19): JEI РІ dev; РїРµСЂРµРёРјРµРЅРѕРІР°РЅРЅС‹Р№ jar РєРѕРїРёСЂСѓРµС‚СЃСЏ setup-run.ps1.
+    runtimeOnly renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 

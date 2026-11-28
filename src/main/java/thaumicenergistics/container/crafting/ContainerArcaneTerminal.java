@@ -181,4 +181,8 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
     public BlockPos getPos() {
         return pos;
     }
+
+    public Direction getSide() {
+        return side;
+    }
 }
