@@ -4,8 +4,6 @@ Ported version for Minecraft 1.20.1 Forge
 
 
 
-> ## Port is \\\\\\\~99% complete
-
 > The textures were created by Ufoss_xxs. Thanks to him for the help.(The author distributes the textures under a free license, subject to attribution.)
 
 ## Branches
