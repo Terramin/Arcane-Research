@@ -6,8 +6,10 @@ package thaumicenergistics.client.gui.helpers;
 // RU: Хранит записи GenericStack из PacketMEEssentiaUpdate / PacketMEItemUpdate и применяет
 // EN: search, view mode and sorting before a screen draws them into virtual ME slots.
 // RU: поиск, режим отображения и сортировку перед отрисовкой в виртуальные слоты ME.
-// TODO(GUI-04): CRAFTABLE view cannot be implemented without AE2's crafting service; it shows stored items only.
-// TODO(GUI-04): режим CRAFTABLE недоступен без сервиса крафта AE2 — пока показывает только хранящиеся предметы.
+// EN: CRAFTABLE view falls back to stored entries because the old craftable flag is not in the packet.
+// RU: Режим CRAFTABLE использует хранящиеся записи, потому что старый флаг крафта отсутствует в пакете.
+// TODO(GUI-04B): send real craftable keys from the server once PacketMEItemUpdate may be extended.
+// RU: отправлять настоящие крафтовые ключи с сервера, когда PacketMEItemUpdate можно будет расширить.
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -69,8 +71,8 @@ public final class MERepo {
             if (viewMode == ViewItems.STORED && stack.amount() <= 0) {
                 continue;
             }
-            if (viewMode == ViewItems.CRAFTABLE) {
-                continue; // TODO(GUI-04): no craftable flag in GenericStack.
+            if (viewMode == ViewItems.CRAFTABLE && stack.amount() <= 0) {
+                continue; // EN: Approximate RV6's craftable-only view with stored entries. RU: Приближение: только хранящиеся записи.
             }
             if (pattern != null && !matches(stack, pattern)) {
                 continue;

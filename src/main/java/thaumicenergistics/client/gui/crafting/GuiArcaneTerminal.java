@@ -4,8 +4,10 @@ package thaumicenergistics.client.gui.crafting;
 // RU: Экран арканого терминала: матрица, призраки кристаллов, HUD vis, поиск, кнопки сортировки и сетка предметов ME.
 // EN: Rebuilt on AbstractContainerScreen/GuiGraphics from the old GL11-based GuiArcaneTerminal.
 // RU: Переписан на AbstractContainerScreen/GuiGraphics вместо старого GuiArcaneTerminal на GL11.
+// EN: GUI size, tiled rows and slot positions now match RV6 (197 x (190 + 18*rows), slots from y+18).
+// RU: Размер GUI, повторяющиеся строки и позиции слотов теперь совпадают с RV6 (197 x (190 + 18*rows), слоты с y+18).
 // TODO(GUI-09C): crafting status tab is a placeholder until an AE2 crafting-status menu is registered for this part.
-// TODO(GUI-09C): вкладка статуса крафта — заглушка, пока для этой части не зарегистрировано меню статуса AE2.
+// RU: вкладка статуса крафта — заглушка, пока для этой части не зарегистрировано меню статуса AE2.
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.List;
 import appeng.api.config.ActionItems;
 import appeng.api.config.Settings;
 import appeng.api.config.SortOrder;
+import appeng.api.config.TerminalStyle;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.client.gui.Icon;
@@ -51,6 +54,8 @@ import thaumicenergistics.network.packets.PacketVisUpdate;
 public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(
             ThaumicEnergistics.MOD_ID, "textures/gui/arcane_crafting.png");
+    private static final ResourceLocation AE2_STATES = ResourceLocation.fromNamespaceAndPath(
+            "ae2", "textures/guis/states.png");
 
     private final MERepo repo = new MERepo();
     private final List<SettingToggleButton<?>> settingButtons = new ArrayList<>();
@@ -67,11 +72,12 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
     @Override
     protected void init() {
         super.init();
-        rows = Math.min(GuiSettings.rowsFor(GuiSettings.get().getTerminalStyle(), height),
-                Math.max(1, (height - 200) / 18));
-        imageHeight = 200 + 18 * rows;
+        int maxRows = Math.max(1, (height - 190) / 18);
+        rows = GuiSettings.get().getTerminalStyle() == TerminalStyle.TALL
+                ? maxRows : Math.min(maxRows, 6);
+        imageHeight = 190 + 18 * rows;
         menu.layoutGrid(rows);
-        scrollBar = new GuiScrollBar(175, 112, 18 * rows - 2);
+        scrollBar = new GuiScrollBar(175, 18, 18 * rows - 2);
         repo.setScrollBar(scrollBar);
 
         searchBox = new EditBox(minecraft.font, leftPos + 98, topPos + 6, 86, 12,
@@ -93,15 +99,16 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
         ActionButton clearButton = new ActionButton(ActionItems.CLOSE,
                 () -> PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
                         new PacketUIAction(ActionType.CLEAR_GRID, null, 0)));
-        clearButton.setPosition(leftPos + 87, topPos + 92);
+        clearButton.setPosition(leftPos + 87, topPos + imageHeight - 156);
         clearButton.setHalfSize(true);
         addRenderableWidget(clearButton);
 
         TabButton craftingStatus = new TabButton(Icon.CRAFT_HAMMER,
                 Component.translatable("gui.thaumicenergistics.crafting_status"), button -> {
                     // TODO(GUI-09C): open the AE2 crafting-status menu once a matching MenuType exists.
+                    // RU: открыть меню статуса крафта AE2, когда появится подходящий MenuType.
                 });
-        craftingStatus.setPosition(leftPos + imageWidth - 4, topPos - 8);
+        craftingStatus.setPosition(leftPos + 170, topPos - 4);
         addRenderableWidget(craftingStatus);
 
         repo.setSearchString(searchBox.getValue());
@@ -144,16 +151,17 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         renderBackground(graphics);
+        // EN: RV6 draws the header, one tiled row per visible ME row, then the crafting/inventory panel.
+        // RU: RV6 рисует шапку, по одной повторяющейся строке на строку ME, затем панель крафта/инвентаря.
         graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, 18);
-        graphics.blit(BACKGROUND, leftPos, topPos + 18, 0, 18, imageWidth, 94);
         for (int row = 0; row < rows; row++) {
-            graphics.blit(BACKGROUND, leftPos, topPos + 112 + row * 18, 0, 112, imageWidth, 18);
+            graphics.blit(BACKGROUND, leftPos, topPos + 18 + row * 18, 0, 18, imageWidth, 18);
         }
-        graphics.blit(BACKGROUND, leftPos, topPos + 112 + rows * 18, 0, 70, imageWidth, 80);
+        graphics.blit(BACKGROUND, leftPos, topPos + 16 + rows * 18, 0, 70, imageWidth, 176);
         scrollBar.draw(graphics, leftPos, topPos);
         drawTitle(graphics, Component.translatable("gui.thaumicenergistics.arcane_terminal"), leftPos + 8, topPos + 6);
         drawTitle(graphics, Component.translatable("container.inventory"), leftPos + 8,
-                topPos + 128 + rows * 18);
+                topPos + 100 + rows * 18);
 
         // EN: Ghost slot backgrounds for the six primal crystal slots of the arcane matrix.
         // RU: Фон призрачных слотов для шести примордиальных кристаллов арканой матрицы.
@@ -161,6 +169,10 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
             Slot slot = menu.getSlot(9 + i);
             drawSlotBackground(graphics, leftPos + slot.x, topPos + slot.y);
         }
+        // EN: Upgrade slot uses AE2 states.png sprite 13*16+15, exactly like RV6 SlotUpgrade.
+        // RU: Слот апгрейда использует спрайт 13*16+15 из states.png AE2, как RV6 SlotUpgrade.
+        Slot upgrade = menu.getSlot(menu.getUpgradeSlotIndex());
+        drawStateIcon(graphics, AE2_STATES, leftPos + upgrade.x, topPos + upgrade.y, 13 * 16 + 15, 0.4f);
     }
 
     @Override
@@ -224,6 +236,17 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         Slot hovered = getSlotUnderMouse();
+        // EN: Crystal ghosts show the aspect tooltip from AspectRenderer, not the crystal item tooltip.
+        // RU: Призраки кристаллов показывают подсказку аспекта из AspectRenderer, а не подсказку предмета.
+        if (hovered != null && hovered.getSlotIndex() >= 9 && hovered.getSlotIndex() < 15) {
+            ItemStack crystal = menu.getCrystals().getItem(hovered.getSlotIndex() - 9);
+            Aspect aspect = ItemCrystalEssence.getAspect(crystal);
+            if (aspect != null) {
+                graphics.renderComponentTooltip(font,
+                        AspectRenderer.getAspectTooltip(aspect, crystal.getCount()), mouseX, mouseY);
+            }
+            return;
+        }
         if (hovered != null && hovered.getSlotIndex() >= ContainerArcaneTerminal.ME_START
                 && hovered.getSlotIndex() < ContainerArcaneTerminal.ME_START + rows * 9) {
             GenericStack stack = viewStacks[hovered.getSlotIndex() - ContainerArcaneTerminal.ME_START];
@@ -240,27 +263,40 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
-            scrollBar.click((int) mouseY - topPos);
+            scrollBar.startDrag((int) mouseY - topPos);
             return true;
         }
         Slot hovered = getSlotUnderMouse();
         if (hovered != null && hovered.getSlotIndex() >= ContainerArcaneTerminal.ME_START
                 && hovered.getSlotIndex() < ContainerArcaneTerminal.ME_START + rows * 9) {
             GenericStack stack = viewStacks[hovered.getSlotIndex() - ContainerArcaneTerminal.ME_START];
-            if (stack != null) {
-                ItemStack carried = minecraft.player.getInventory().getSelected();
-                AEItemKey itemKey = stack.what() instanceof AEItemKey key ? key : null;
-                ActionType action = switch (button) {
-                    case 0 -> hasShiftDown() ? ActionType.SHIFT_FROM_ME
-                            : (carried.isEmpty() || itemKey == null
-                                    || ItemStack.isSameItemSameTags(carried, itemKey.toStack(1)))
-                                    ? ActionType.PICKUP_FROM_ME : ActionType.SETDOWN_TO_ME;
-                    case 1 -> carried.isEmpty() ? ActionType.SPLIT_FROM_ME : ActionType.SETDOWN_TO_ME;
-                    default -> ActionType.AUTO_CRAFT;
-                };
-                PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
-                        new PacketUIAction(action, stack, 0));
+            // EN: RV6 handled ME clicks even when the slot currently displayed no entry.
+            // RU: В RV6 слоты ME обрабатывались и когда в них не было записи.
+            ItemStack carried = menu.getCarried();
+            if (stack == null && carried.isEmpty()) {
+                return true;
             }
+            if (stack == null) {
+                AEItemKey heldKey = AEItemKey.of(carried);
+                if (heldKey != null) {
+                    stack = new GenericStack(heldKey, carried.getCount());
+                }
+            }
+            ActionType action;
+            if (button == 2) {
+                action = ActionType.AUTO_CRAFT;
+            } else if (button == 0 && hasShiftDown()) {
+                action = ActionType.SHIFT_FROM_ME;
+            } else if (button == 1 && carried.isEmpty()) {
+                action = ActionType.SPLIT_FROM_ME;
+            } else if (carried.isEmpty()) {
+                action = ActionType.PICKUP_FROM_ME;
+            } else {
+                action = ActionType.SETDOWN_TO_ME;
+            }
+            long amount = (button == 1 && !carried.isEmpty()) ? 1 : 0;
+            PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
+                    new PacketUIAction(action, stack, amount));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -268,11 +304,17 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button == 0 && scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
-            scrollBar.click((int) mouseY - topPos);
+        if (button == 0 && scrollBar.isDragging()) {
+            scrollBar.drag((int) mouseY - topPos);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        scrollBar.endDrag();
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -282,8 +324,10 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
                 && hovered.getSlotIndex() < ContainerArcaneTerminal.ME_START + rows * 9) {
             GenericStack stack = viewStacks[hovered.getSlotIndex() - ContainerArcaneTerminal.ME_START];
             if (stack != null) {
+                // EN: Wheel down inserts one held item, wheel up extracts one from ME.
+                // RU: Колесо вниз кладёт один предмет, вверх — берёт один из ME.
                 PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
-                        new PacketUIAction(ActionType.SCROLL_ME, stack, 1));
+                        new PacketUIAction(ActionType.SCROLL_ME, stack, delta > 0 ? -1 : 1));
             }
             return true;
         }
@@ -298,5 +342,4 @@ public final class GuiArcaneTerminal extends GuiBase<ContainerArcaneTerminal> {
         super.resize(minecraft, width, height);
         repositionSettingsButtons();
     }
-
 }

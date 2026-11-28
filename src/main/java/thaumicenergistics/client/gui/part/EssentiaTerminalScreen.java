@@ -4,8 +4,10 @@ package thaumicenergistics.client.gui.part;
 // RU: Экран терминала эссенции с кнопками сортировки/направления/стиля, прокручиваемой сеткой ME и подсказками аспектов.
 // EN: The old GUI used AE2 GuiImgButton widgets; here we use 1.20.1 SettingToggleButton from the same API.
 // RU: Старый GUI использовал GuiImgButton из AE2; здесь используется SettingToggleButton из того же API для 1.20.1.
+// EN: RV6 click behaviour: any click on a populated ME slot fills a container; an empty slot empties it.
+// RU: Поведение RV6: любой клик по заполненному слоту ME наполняет контейнер, пустой слот — опустошает.
 // TODO(GUI-13D): right-click cycling of setting buttons is limited to AEBaseScreen in AE2, so left-click only here.
-// TODO(GUI-13D): циклический перебор ПКМ в AE2 доступен только из AEBaseScreen, поэтому здесь работает только ЛКМ.
+// RU: циклический перебор ПКМ в AE2 доступен только из AEBaseScreen, поэтому здесь работает только ЛКМ.
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +20,6 @@ import appeng.api.stacks.GenericStack;
 import appeng.client.gui.widgets.SettingToggleButton;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,7 +47,6 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
     private final MERepo repo = new MERepo();
     private final List<SettingToggleButton<?>> settingButtons = new ArrayList<>();
     private final GenericStack[] viewStacks = new GenericStack[EssentiaTerminalMenu.ME_SLOTS];
-    private EditBox searchBox;
     private GuiScrollBar scrollBar;
     private int rows = 3;
 
@@ -64,12 +64,6 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
         scrollBar = new GuiScrollBar(175, 18, 18 * rows - 2);
         repo.setScrollBar(scrollBar);
 
-        searchBox = new EditBox(minecraft.font, leftPos + 98, topPos + 6, 86, 12,
-                Component.translatable("gui.thaumicenergistics.search"));
-        searchBox.setHint(Component.translatable("gui.thaumicenergistics.search_hint"));
-        searchBox.setMaxLength(32);
-        addRenderableWidget(searchBox);
-
         settingButtons.clear();
         settingButtons.add(settingButton(Settings.SORT_BY));
         settingButtons.add(settingButton(Settings.SORT_DIRECTION));
@@ -78,7 +72,7 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
             addRenderableWidget(button);
         }
         repositionSettingsButtons();
-        repo.setSearchString(searchBox.getValue());
+        repo.setSearchString("");
         repo.updateScroll(rows);
     }
 
@@ -127,7 +121,8 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        repo.setSearchString(searchBox.getValue());
+        refreshStyle();
+        repo.setSearchString("");
         repo.setStacks(toGenericList(PacketMEEssentiaUpdate.getLastReceived()));
         applySettings();
         for (int i = 0; i < rows * 9; i++) {
@@ -160,16 +155,17 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
-            scrollBar.click((int) mouseY - topPos);
+            scrollBar.startDrag((int) mouseY - topPos);
             return true;
         }
         Slot hovered = getSlotUnderMouse();
-        if (hovered != null && hovered.getSlotIndex() < rows * 9 && viewStacks[hovered.getSlotIndex()] != null) {
+        if (hovered != null && hovered.getSlotIndex() >= 0 && hovered.getSlotIndex() < rows * 9) {
             GenericStack stack = viewStacks[hovered.getSlotIndex()];
-            ActionType action = button == 0 ? ActionType.FILL_ESSENTIA_ITEM : ActionType.EMPTY_ESSENTIA_ITEM;
-            long amount = button == 0 && hasShiftDown() ? 64 : 1;
+            // EN: Populated slot fills the held container; an empty slot empties it, regardless of button.
+            // RU: Заполненный слот наполняет контейнер в руке, пустой — опустошает, независимо от кнопки.
+            ActionType action = stack != null ? ActionType.FILL_ESSENTIA_ITEM : ActionType.EMPTY_ESSENTIA_ITEM;
             PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
-                    new PacketUIAction(action, stack, amount));
+                    new PacketUIAction(action, stack, 0));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -177,11 +173,17 @@ public final class EssentiaTerminalScreen extends GuiBase<EssentiaTerminalMenu> 
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button == 0 && scrollBar.isMouseOver((int) mouseX, (int) mouseY, leftPos, topPos)) {
-            scrollBar.click((int) mouseY - topPos);
+        if (button == 0 && scrollBar.isDragging()) {
+            scrollBar.drag((int) mouseY - topPos);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        scrollBar.endDrag();
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

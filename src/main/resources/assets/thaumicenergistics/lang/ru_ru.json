@@ -32,6 +32,7 @@
   "gui.thaumicenergistics.essentia_terminal": "Терминал эссенции",
   "gui.thaumicenergistics.arcane_terminal": "Арканый терминал",
   "gui.thaumicenergistics.crafting_status": "Статус крафта",
+  "gui.thaumicenergistics.slot_capacity_locked": "Слот заблокирован — установите карту ёмкости",
   "gui.thaumicenergistics.vis_available": "Доступно: %s",
   "gui.thaumicenergistics.vis_required": "Vis: %s",
   "gui.thaumicenergistics.vis_discount": "Скидка %s%%",

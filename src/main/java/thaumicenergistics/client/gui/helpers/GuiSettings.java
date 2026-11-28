@@ -1,15 +1,21 @@
 package thaumicenergistics.client.gui.helpers;
 
-// EN: Client-side terminal settings backed by AE2's ConfigManager (SORT_BY / SORT_DIRECTION / VIEW_MODE / TERMINAL_STYLE).
-// RU: Клиентские настройки терминала через ConfigManager AE2 (SORT_BY / SORT_DIRECTION / VIEW_MODE / TERMINAL_STYLE).
-// EN: The old addon stored part of these server-side and terminal style in ThEConfig; here all view settings are local.
-// RU: В старом аддоне часть настроек была серверной, а стиль терминала хранился в ThEConfig; здесь они локальные.
-// TODO(GUI-15): terminal style is only kept in memory; persisting it needs a client config outside this GUI scope.
-// TODO(GUI-15): стиль терминала живёт только в памяти; сохранение требует клиентского конфига вне этого GUI.
+// EN: Client-side terminal settings backed by AE2's ConfigManager and persisted to a small JSON file.
+// RU: Клиентские настройки терминала через ConfigManager AE2, сохраняются в небольшой JSON-файл.
+// EN: The old addon kept terminal style in ThEConfig; this is the 1.20.1 equivalent.
+// RU: В старом аддоне стиль терминала хранился в ThEConfig; это аналог для 1.20.1.
+// TODO(GUI-15B): search prefixes and per-side settings from the old client config are still not exposed.
+// RU: префиксы поиска и настройки по сторонам из старого клиентского конфига пока не доступны.
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import appeng.api.config.Setting;
 import appeng.api.config.Settings;
@@ -18,9 +24,12 @@ import appeng.api.config.SortOrder;
 import appeng.api.config.TerminalStyle;
 import appeng.api.config.ViewItems;
 import appeng.util.ConfigManager;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class GuiSettings {
     private static final GuiSettings INSTANCE = new GuiSettings();
+    private static final Gson GSON = new Gson();
+    private static final Path FILE = FMLPaths.CONFIGDIR.get().resolve("thaumicenergistics-client.json");
 
     private final ConfigManager config = new ConfigManager(() -> {
         // EN: Each screen re-applies settings when it renders; no extra listener is needed.
@@ -32,6 +41,7 @@ public final class GuiSettings {
         config.registerSetting(Settings.SORT_DIRECTION, SortDir.ASCENDING);
         config.registerSetting(Settings.VIEW_MODE, ViewItems.ALL);
         config.registerSetting(Settings.TERMINAL_STYLE, TerminalStyle.SMALL);
+        load();
     }
 
     public static GuiSettings get() {
@@ -67,11 +77,54 @@ public final class GuiSettings {
         }
         T next = values.get(index);
         config.putSetting(setting, next);
+        save();
         return next;
     }
 
     public <T extends Enum<T>> T cycle(Setting<T> setting, boolean backwards) {
         return cycle(setting, backwards, value -> true);
+    }
+
+    private void load() {
+        try {
+            if (!Files.exists(FILE)) {
+                return;
+            }
+            JsonObject root = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
+            readEnum(root, "sortBy", Settings.SORT_BY);
+            readEnum(root, "sortDirection", Settings.SORT_DIRECTION);
+            readEnum(root, "viewMode", Settings.VIEW_MODE);
+            readEnum(root, "terminalStyle", Settings.TERMINAL_STYLE);
+        } catch (Exception ignored) {
+            // EN: A missing or malformed file simply means defaults are used.
+            // RU: Отсутствующий или повреждённый файл означает использование значений по умолчанию.
+        }
+    }
+
+    private <T extends Enum<T>> void readEnum(JsonObject root, String key, Setting<T> setting) {
+        if (root.has(key)) {
+            String name = root.get(key).getAsString();
+            for (T value : setting.getValues()) {
+                if (value.name().equals(name)) {
+                    config.putSetting(setting, value);
+                    return;
+                }
+            }
+        }
+    }
+
+    private void save() {
+        try {
+            JsonObject root = new JsonObject();
+            root.addProperty("sortBy", getSetting(Settings.SORT_BY).name());
+            root.addProperty("sortDirection", getSetting(Settings.SORT_DIRECTION).name());
+            root.addProperty("viewMode", getSetting(Settings.VIEW_MODE).name());
+            root.addProperty("terminalStyle", getSetting(Settings.TERMINAL_STYLE).name());
+            Files.writeString(FILE, GSON.toJson(root));
+        } catch (Exception ignored) {
+            // EN: Persistence is best-effort; the in-memory values still work.
+            // RU: Сохранение выполняется по возможности; значения в памяти продолжают работать.
+        }
     }
 
     /** EN: Number of ME rows for the selected terminal style, capped by the available screen space. RU: Число строк ME для выбранного стиля с ограничением по высоте экрана. */

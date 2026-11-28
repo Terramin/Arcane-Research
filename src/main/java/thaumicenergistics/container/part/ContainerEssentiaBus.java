@@ -1,19 +1,21 @@
 package thaumicenergistics.container.part;
 
-// EN: Bus configurator with the old 63-aspect filter grid (9 columns, scrolled in pages of 3 rows),
-// RU: Меню настройки шины с фильтром на 63 аспекта (9 колонок, прокрутка по 3 строки),
-// EN: four upgrade slots and the whitelist/blacklist state.
-// RU: четырьмя слотами апгрейдов и состоянием белого/чёрного списка.
-// EN: Slot coordinates are final in 1.20.1, so scrolling rebuilds the slot list instead of moving slots.
-// RU: Координаты слотов final в 1.20.1, поэтому прокрутка пересоздаёт список слотов.
-// TODO(CONT-07D): capacity upgrades no longer gate individual filter rows; all 63 slots are always reachable.
-// TODO(CONT-07D): апгрейды ёмкости больше не ограничивают строки фильтра — все 63 слота доступны всегда.
-// TODO(CONT-07E): upgrades are written with setItemDirect, bypassing AE2's card validation.
-// TODO(CONT-07E): апгрейды пишутся через setItemDirect в обход проверки карт AE2.
+// EN: Bus configurator with the old RV6 filter grid: 9 ghost slots for import/export buses,
+// RU: Меню настройки шины с фильтром из RV6: 9 призрачных слотов для шин импорта/экспорта,
+// EN: and 63 ghost slots for the storage bus, plus AE2 upgrade slots and whitelist/blacklist state.
+// RU: и 63 призрачных слота для шины хранения, плюс слоты апгрейдов AE2 и режим белого/чёрного списка.
+// EN: Ghost slots never consume the held stack: a click only writes the aspect into the part filter.
+// RU: Призрачные слоты не расходуют предмет в руке: клик лишь записывает аспект в фильтр части.
+// EN: Upgrade slots write through AE2's IUpgradeInventory, so card validation is preserved.
+// RU: Слоты апгрейдов пишут через IUpgradeInventory AE2, поэтому проверка карт сохраняется.
+// TODO(CONT-07F): capacity-gated ghost slots need a dedicated sync packet for immediate client feedback.
+// RU: призрачные слоты с лимитом ёмкости требуют отдельного пакета для мгновенной синхронизации клиенту.
 
 import appeng.api.parts.IPart;
 import appeng.api.parts.IPartHost;
 import appeng.api.upgrades.IUpgradeInventory;
+import appeng.api.upgrades.Upgrades;
+import appeng.core.definitions.AEItems;
 import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
@@ -33,13 +35,22 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import thaumicenergistics.item.ItemDummyAspect;
 import thaumicenergistics.part.PartEssentiaBusBase;
+import thaumicenergistics.part.PartEssentiaStorageBus;
 
 public final class ContainerEssentiaBus extends AbstractContainerMenu {
-    public static final int FILTER_SLOTS = 63;
-    public static final int VISIBLE_ROWS = 3;
+    public static final int STORAGE_FILTER_SLOTS = 63;
+    public static final int BUS_FILTER_SLOTS = 9;
 
-    private final SimpleContainer filters = new SimpleContainer(FILTER_SLOTS);
-    private final SimpleContainer upgrades = new SimpleContainer(4);
+    private final boolean storageBus;
+    private final int filterCount;
+    private final int filterColumns = 9;
+    private final int filterRows;
+    private final int filterX;
+    private final int filterY;
+    private final int playerY;
+    private final int upgradeCount;
+    private final SimpleContainer filters;
+    private final Container upgradeContainer;
     private final PartEssentiaBusBase part;
     private final Player player;
     private final Inventory playerInventory;
@@ -50,32 +61,112 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
         this.part = part;
         this.player = playerInventory.player;
         this.playerInventory = playerInventory;
+        this.storageBus = part instanceof PartEssentiaStorageBus;
+        this.filterCount = storageBus ? STORAGE_FILTER_SLOTS : BUS_FILTER_SLOTS;
+        this.filterRows = storageBus ? 7 : 3;
+        this.filterX = storageBus ? 8 : 62;
+        this.filterY = storageBus ? 29 : 22;
+        this.playerY = storageBus ? 167 : 100;
+        this.upgradeCount = storageBus ? 5 : 4;
+        this.filters = new SimpleContainer(filterCount);
+        this.upgradeContainer = part == null ? new SimpleContainer(upgradeCount)
+                : part.getUpgrades().toContainer();
         layoutFilterGrid(0);
         loadFromPart();
-        loadUpgrades();
     }
 
-    /** EN: Recreates the slots so only three filter rows are visible at a time. RU: Пересоздаёт слоты так, чтобы одновременно были видны три строки фильтра. */
+    /** EN: Rebuilds the filter slots; RV6 showed all rows at once (no scrolling). RU: Пересоздаёт слоты фильтра; в RV6 все строки были видны одновременно (без прокрутки). */
     public void layoutFilterGrid(int offsetRows) {
-        int offset = Math.max(0, Math.min(offsetRows, FILTER_SLOTS / 9 - VISIBLE_ROWS));
         slots.clear();
         getItems().clear();
-        for (int i = 0; i < FILTER_SLOTS; i++) {
-            int row = i / 9 - offset;
-            int x = row >= 0 && row < VISIBLE_ROWS ? 8 + (i % 9) * 18 : -1000;
-            int y = row >= 0 && row < VISIBLE_ROWS ? 22 + row * 18 : -1000;
-            addSlot(new Slot(filters, i, x, y));
+        for (int i = 0; i < filterCount; i++) {
+            int x = filterX + (i % filterColumns) * 18;
+            int y = filterY + (i / filterColumns) * 18;
+            addSlot(new AspectGhostSlot(i, calculateSlotGroup(i), x, y));
         }
-        for (int i = 0; i < 4; i++) {
-            addSlot(new Slot(upgrades, i, 187, 8 + i * 18));
+        for (int i = 0; i < upgradeCount; i++) {
+            final int index = i;
+            addSlot(new Slot(upgradeContainer, i, 187, 8 + 18 * i) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return Upgrades.isUpgradeCardItem(stack) && super.mayPlace(stack);
+                }
+
+                @Override
+                public int getMaxStackSize() {
+                    return 1;
+                }
+
+                @Override
+                public void set(ItemStack stack) {
+                    super.set(stack);
+                    if (part != null) {
+                        part.getUpgrades().sendChangeNotification(index);
+                        if (part.getHost() != null) {
+                            part.getHost().markForSave();
+                        }
+                        recalculateSlots();
+                    }
+                }
+            });
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 100 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, playerY + 2 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 158));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, playerY + 60));
+        }
+        recalculateSlots();
+    }
+
+    /** EN: RV6 ghost slot with optional/group state used by capacity upgrades. RU: Призрачный слот RV6 с состоянием optional/group, управляемым апгрейдами ёмкости. */
+    private final class AspectGhostSlot extends Slot {
+        private final int group;
+        private boolean enabled = true;
+
+        AspectGhostSlot(int index, int group, int x, int y) {
+            super(filters, index, x, y);
+            this.group = group;
+        }
+
+        boolean isSlotEnabled() {
+            return enabled;
+        }
+
+        int getSlotGroup() {
+            return group;
+        }
+
+        void setSlotEnabled(boolean value) {
+            enabled = value;
+        }
+
+        @Override
+        public boolean isActive() {
+            return enabled;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player p) {
+            return false;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            // EN: The filter is written by clicked() only; vanilla item transfer is disabled.
+            // RU: Фильтр записывается только в clicked(); ванильная передача предметов отключена.
         }
     }
 
@@ -85,31 +176,49 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
         }
         int index = 0;
         for (Aspect aspect : part.getFilter().getAspects().getAspects()) {
-            if (index >= FILTER_SLOTS) {
+            if (index >= filterCount) {
                 break;
             }
             filters.setItem(index++, ArcaneresearchApiHelper.makeCrystal(aspect));
         }
     }
 
-    private void loadUpgrades() {
-        if (part == null) {
-            return;
+    private int calculateSlotGroup(int index) {
+        if (!storageBus) {
+            // EN: RV6 import/export: center = 0, edges = 1, corners = 2.
+            // RU: RV6 импорт/экспорт: центр = 0, стороны = 1, углы = 2.
+            return switch (index) {
+                case 1, 3, 5, 7 -> 1;
+                case 0, 2, 6, 8 -> 2;
+                default -> 0;
+            };
         }
-        IUpgradeInventory inventory = part.getUpgrades();
-        for (int i = 0; i < upgrades.getContainerSize(); i++) {
-            upgrades.setItem(i, i < inventory.size() ? inventory.getStackInSlot(i).copy() : ItemStack.EMPTY);
+        // EN: RV6 storage bus: first two rows always on, every further row needs one capacity card.
+        // RU: RV6 шина хранения: первые две строки всегда активны, каждая следующая требует одну карту ёмкости.
+        if (index < 18) {
+            return 0;
         }
+        if (index < 27) {
+            return 1;
+        }
+        if (index < 36) {
+            return 2;
+        }
+        if (index < 45) {
+            return 3;
+        }
+        if (index < 54) {
+            return 4;
+        }
+        return 5;
     }
 
-    private void storeUpgrades() {
-        if (part == null || player.level().isClientSide) {
-            return;
-        }
-        IUpgradeInventory inventory = part.getUpgrades();
-        for (int i = 0; i < upgrades.getContainerSize(); i++) {
-            if (i < inventory.size()) {
-                inventory.setItemDirect(i, upgrades.getItem(i).copy());
+    /** EN: Enables ghost slot groups up to the number of installed capacity cards. RU: Включает группы призрачных слотов по числу установленных карт ёмкости. */
+    public void recalculateSlots() {
+        int capacity = part == null ? 0 : part.getUpgrades().getInstalledUpgrades(AEItems.CAPACITY_CARD);
+        for (Slot slot : slots) {
+            if (slot instanceof AspectGhostSlot ghost) {
+                ghost.setSlotEnabled(ghost.getSlotGroup() <= capacity);
             }
         }
     }
@@ -124,14 +233,18 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotIndex, int button, ClickType clickType, Player player) {
-        // EN: Filter slots are ghosts: placing a crystal configures the aspect without consuming the held stack.
-        // RU: Слоты фильтра — призраки: кристалл задаёт аспект, но не расходует предмет в руке.
-        if (slotIndex >= 0 && slotIndex < FILTER_SLOTS) {
+        // EN: RV6 ghost slots copy one item from the cursor into the filter without consuming it.
+        // RU: Призрачные слоты RV6 копируют один предмет с курсора в фильтр, не расходуя его.
+        if (slotIndex >= 0 && slotIndex < filterCount) {
+            Slot slot = getSlot(slotIndex);
+            if (!(slot instanceof AspectGhostSlot ghost) || !ghost.isSlotEnabled()) {
+                return;
+            }
             if (!player.level().isClientSide) {
-                ItemStack held = player.getInventory().getSelected();
+                ItemStack held = getCarried();
                 Aspect aspect = held.isEmpty() ? null : aspectOf(held);
-                ItemStack ghost = aspect == null ? ItemStack.EMPTY : ArcaneresearchApiHelper.makeCrystal(aspect);
-                filters.setItem(slotIndex, ghost);
+                ItemStack shown = aspect == null ? ItemStack.EMPTY : ArcaneresearchApiHelper.makeCrystal(aspect);
+                filters.setItem(slotIndex, shown);
                 updateFilterFromSlots();
             }
             return;
@@ -142,10 +255,10 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container inventory) {
         super.slotsChanged(inventory);
-        if (inventory == upgrades) {
-            storeUpgrades();
-        } else if (inventory == filters && !player.level().isClientSide) {
+        if (inventory == filters && !player.level().isClientSide) {
             updateFilterFromSlots();
+        } else if (inventory == upgradeContainer) {
+            recalculateSlots();
         }
     }
 
@@ -155,7 +268,7 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
         }
         var filter = part.getFilter();
         filter.clear();
-        for (int i = 0; i < FILTER_SLOTS; i++) {
+        for (int i = 0; i < filterCount; i++) {
             Aspect aspect = aspectOf(filters.getItem(i));
             if (aspect != null) {
                 filter.getAspects().add(aspect, 1);
@@ -168,30 +281,24 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        ItemStack stack = ItemStack.EMPTY;
-        Slot slot = getSlot(index);
-        if (slot == null || !slot.hasItem()) return stack;
-        ItemStack held = slot.getItem();
-        stack = held.copy();
-        int playerStart = FILTER_SLOTS + 4;
-        if (index < playerStart) {
-            if (!moveItemStackTo(held, playerStart, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(held, 0, playerStart, false)) {
-            return ItemStack.EMPTY;
-        }
-        slot.onTake(player, held);
-        return stack;
+        // EN: RV6 ContainerBase never transferred shift-clicked stacks.
+        // RU: В RV6 ContainerBase не переносил предметы по shift-клику.
+        return ItemStack.EMPTY;
     }
 
     /** EN: Applies a filter received from PacketEssentiaFilter (kept for compatibility with the old packet). RU: Применяет фильтр из PacketEssentiaFilter (для совместимости со старым пакетом). */
     public void setFilter(AspectList aspects) {
-        if (part == null) return;
-        for (int i = 0; i < FILTER_SLOTS; i++) {
+        if (part == null) {
+            return;
+        }
+        for (int i = 0; i < filterCount; i++) {
             filters.setItem(i, ItemStack.EMPTY);
         }
         int i = 0;
         for (Aspect aspect : aspects.getAspects()) {
-            if (i >= FILTER_SLOTS) break;
+            if (i >= filterCount) {
+                break;
+            }
             filters.setItem(i++, ArcaneresearchApiHelper.makeCrystal(aspect));
         }
         part.getFilter().clear();
@@ -212,6 +319,23 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
 
     public boolean isBlacklist() {
         return part != null && part.getFilter().isBlacklist();
+    }
+
+    public boolean isStorageBus() {
+        return storageBus;
+    }
+
+    public int getFilterCount() {
+        return filterCount;
+    }
+
+    /** EN: Ghost slot visibility state used by the screen to dim disabled rows. RU: Состояние призрачного слота, используемое экраном для затемнения отключённых строк. */
+    public boolean isFilterSlotEnabled(int index) {
+        if (index < 0 || index >= filterCount) {
+            return false;
+        }
+        Slot slot = getSlot(index);
+        return slot instanceof AspectGhostSlot ghost && ghost.isSlotEnabled();
     }
 
     @Override

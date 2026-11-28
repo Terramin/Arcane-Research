@@ -4,8 +4,10 @@ package thaumicenergistics.client.gui.helpers;
 // RU: Порт старого GuiScrollBar на 1.20.1: лёгкий ползунок, привязанный к координатам GUI и GuiGraphics.
 // EN: Keeps the old click()/wheel() semantics (position measured in rows, not pixels).
 // RU: Сохраняет старую семантику click()/wheel() (позиция измеряется в строках, а не в пикселях).
-// TODO(GUI-03): dragging is treated as repeated clicks; AE2's composite Scrollbar has smoother drag handling.
-// TODO(GUI-03): перетаскивание обрабатывается как повторяющиеся клики; у AE2 есть более плавный композитный Scrollbar.
+// EN: Dragging keeps updating while the cursor leaves the track, like the RV6 scrollbar.
+// RU: Перетаскивание продолжается и когда курсор уходит с дорожки, как в старом scrollbar из RV6.
+// TODO(GUI-03): the handle uses vanilla tab sprites instead of the old AE2 scrollbar texture.
+// RU: ползунок использует спрайты ванильных вкладок, а не старую текстуру scrollbar из AE2.
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +23,7 @@ public final class GuiScrollBar {
     private int minScroll = 0;
     private int maxScroll = 0;
     private int currentPosition = 0;
+    private boolean dragging;
 
     public GuiScrollBar(int x, int y, int height) {
         this.x = x;
@@ -109,5 +112,29 @@ public final class GuiScrollBar {
         int localX = mouseX - guiLeft;
         int localY = mouseY - guiTop;
         return localX >= x && localX <= x + 15 && localY >= y && localY <= y + height;
+    }
+
+    /** EN: Starts a drag; the screen must forward mouseDragged/mouseReleased until it ends. RU: Начинает перетаскивание; экран должен передавать mouseDragged/mouseReleased до окончания. */
+    public void startDrag(int mouseY) {
+        dragging = getRange() > 0;
+        if (dragging) {
+            click(mouseY);
+        }
+    }
+
+    /** EN: Continues an active drag even outside the track. RU: Продолжает активное перетаскивание даже вне дорожки. */
+    public void drag(int mouseY) {
+        if (dragging) {
+            click(mouseY);
+        }
+    }
+
+    /** EN: Ends the drag. RU: Завершает перетаскивание. */
+    public void endDrag() {
+        dragging = false;
+    }
+
+    public boolean isDragging() {
+        return dragging;
     }
 }

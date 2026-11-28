@@ -32,6 +32,7 @@
   "gui.thaumicenergistics.essentia_terminal": "Essentia Terminal",
   "gui.thaumicenergistics.arcane_terminal": "Arcane Terminal",
   "gui.thaumicenergistics.crafting_status": "Crafting Status",
+  "gui.thaumicenergistics.slot_capacity_locked": "Slot locked - install a Capacity Card",
   "gui.thaumicenergistics.vis_available": "%s Available",
   "gui.thaumicenergistics.vis_required": "Vis: %s",
   "gui.thaumicenergistics.vis_discount": "%s%% Discount",

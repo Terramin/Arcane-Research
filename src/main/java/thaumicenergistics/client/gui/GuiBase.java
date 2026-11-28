@@ -4,8 +4,10 @@ package thaumicenergistics.client.gui;
 // RU: Общие помощники контейнерных экранов 1.20.1 вместо старого GuiBase на GL11.
 // EN: Centralises aspect drawing/tooltips and slot backgrounds used by terminals and bus configurators.
 // RU: Содержит общую отрисовку аспектов, подсказки и фон слотов для терминалов и шин.
-// TODO(GUI-01): opaque slot backgrounds use flat fills instead of the old AE2 states.png sprite sheet.
-// TODO(GUI-01): непрозрачные фоны слотов — плоские заливки вместо старого спрайтлиста states.png из AE2.
+// EN: Sprite-based slot backgrounds mirror the old AE2 bus.png / states.png coordinates.
+// RU: Спрайтовые фоны слотов повторяют старые координаты bus.png / states.png из AE2.
+// TODO(GUI-01B): upgrade icon tinting uses a flat alpha overlay instead of the old per-state sprites.
+// RU: тонировка иконки апгрейда использует плоский альфа-слой вместо отдельных спрайтов состояний.
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,9 +44,33 @@ public abstract class GuiBase<T extends AbstractContainerMenu> extends AbstractC
         }
     }
 
-    /** EN: Slot background box, equivalent to the old drawSlotBackground(). RU: Рамка слота, аналог старого drawSlotBackground(). */
+    /** EN: Flat fallback slot background box. RU: Рамка слота плоской заливкой (резервный вариант). */
     protected void drawSlotBackground(GuiGraphics graphics, int x, int y) {
         graphics.fill(x - 1, y - 1, x + 17, y + 17, 0x55FFFFFF);
+    }
+
+    /**
+     * EN: Draws the old AE2 slot border sprite; disabled ghost slots are drawn at 40% alpha like RV6.
+     * RU: Рисует старый спрайт рамки слота AE2; отключённые призрачные слоты рисуются с альфой 40%, как в RV6.
+     */
+    protected void drawSlotBackground(GuiGraphics graphics, ResourceLocation texture, int x, int y,
+            int srcX, int srcY, boolean enabled) {
+        graphics.setColor(1f, 1f, 1f, enabled ? 1f : 0.4f);
+        graphics.blit(texture, x - 1, y - 1, srcX, srcY, 18, 18);
+        graphics.setColor(1f, 1f, 1f, 1f);
+    }
+
+    /**
+     * EN: Draws an AE2 states.png icon by its old linear index (index / 16 = sprite row).
+     * RU: Рисует иконку из states.png AE2 по старому линейному индексу (индекс / 16 = строка спрайта).
+     */
+    protected void drawStateIcon(GuiGraphics graphics, ResourceLocation texture, int x, int y,
+            int index, float alpha) {
+        int row = index / 16;
+        int column = index - row * 16;
+        graphics.setColor(1f, 1f, 1f, alpha);
+        graphics.blit(texture, x, y, column * 16, row * 16, 16, 16);
+        graphics.setColor(1f, 1f, 1f, 1f);
     }
 
     /** EN: Draws the tiled AE2-style terminal background: header, repeatable rows and bottom panel. RU: Рисует фон терминала в стиле AE2: шапка, повторяющиеся строки и нижняя панель. */

@@ -4,8 +4,10 @@ package thaumicenergistics.container.part;
 // RU: Серверное меню терминала эссенции с виртуальной сеткой ME на 6 строк (54 слота).
 // EN: Slot coordinates are final in 1.20.1, so the screen rebuilds the slot list when the terminal style changes.
 // RU: Координаты слотов final в 1.20.1, поэтому экран пересоздаёт список слотов при смене стиля терминала.
+// EN: Virtual ME and player slot positions match RV6: grid (9,18), player base y=30.
+// RU: Виртуальные слоты ME и позиции инвентаря совпадают с RV6: сетка (9,18), база игрока y=30.
 // TODO(CONT-10E): shift-click inside the player inventory still uses vanilla behaviour only.
-// TODO(CONT-10E): shift-клик в инвентаре игрока пока работает только по ванильной логике.
+// RU: shift-клик в инвентаре игрока пока работает только по ванильной логике.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.GridHelper;
@@ -18,6 +20,7 @@ import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
+import arcaneresearch.common.items.ItemEssentiaContainer;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,6 +42,7 @@ import thaumicenergistics.network.packets.PacketMEEssentiaUpdate;
 
 public final class EssentiaTerminalMenu extends AbstractContainerMenu {
     public static final int ME_SLOTS = 54;
+    public static final int ME_X = 9, ME_Y = 18, PLAYER_Y = 30;
 
     private final BlockPos pos;
     private final Direction side;
@@ -61,19 +65,29 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
     /** EN: Recreates ME and player slots with positions for the selected row count. RU: Пересоздаёт слоты ME и игрока с координатами под выбранное число строк. */
     public void layoutGrid(int rows) {
         int visibleRows = Math.max(1, Math.min(6, rows));
+        int rowOffset = visibleRows * 18; // EN: RV6 recalculateY offset. RU: смещение recalculateY из RV6.
         slots.clear();
         getItems().clear();
-        for (int i = 0; i < ME_SLOTS; i++) {
-            int x = i < visibleRows * 9 ? 8 + (i % 9) * 18 : -1000;
-            int y = i < visibleRows * 9 ? 18 + (i / 9) * 18 : -1000;
-            addSlot(new Slot(meSlots, i, x, y) {
+        for (int i = 0; i < visibleRows * 9; i++) {
+            addSlot(new Slot(meSlots, i, ME_X + (i % 9) * 18, ME_Y + (i / 9) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
+
+                @Override
+                public boolean mayPickup(Player p) {
+                    return false;
+                }
+
+                @Override
+                public void set(ItemStack stack) {
+                    // EN: Virtual slot: all interactions are handled by PacketUIAction.
+                    // RU: Виртуальный слот: все взаимодействия идут через PacketUIAction.
+                }
             });
         }
-        int inventoryTop = 18 + visibleRows * 18 + 8;
+        int inventoryTop = PLAYER_Y + 2 + rowOffset;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9,
@@ -81,12 +95,14 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, inventoryTop + 54));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, PLAYER_Y + 60 + rowOffset));
         }
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
+        // EN: RV6 ContainerBase returned EMPTY for shift-clicks; only explicit UI actions move essentia.
+        // RU: В RV6 ContainerBase возвращал EMPTY при shift-клике; эссенция перемещается только через UI-действия.
         return ItemStack.EMPTY;
     }
 
@@ -143,9 +159,12 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         return result;
     }
 
-    /** EN: Fills or empties an essentia container held by the player. RU: Заполняет/опустошает контейнер эссенции в руке. */
+    /** EN: Fills or empties the essentia container on the cursor (RV6 uses inventory.getItemStack()). RU: Заполняет/опустошает контейнер эссенции на курсоре (в RV6 — inventory.getItemStack()). */
     public void onAction(ActionType action, GenericStack generic, long amount) {
-        ItemStack held = player.getMainHandItem();
+        if (player.level().isClientSide) {
+            return;
+        }
+        ItemStack held = getCarried();
         if (!(held.getItem() instanceof IEssentiaContainerItem containerItem)) {
             return;
         }
@@ -157,24 +176,65 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         if (aspects == null) {
             aspects = new AspectList();
         }
+
         if (action == ActionType.FILL_ESSENTIA_ITEM && generic != null
                 && generic.what() instanceof AEEssentiaKey key) {
-            long taken = storage.extract(key, Math.max(1, amount), Actionable.MODULATE,
-                    IActionSource.ofPlayer(player));
-            if (taken > 0) {
-                aspects.add(key.getAspect(), (int) taken);
+            // EN: RV6 fills only empty containers and only up to their configured capacity.
+            // RU: В RV6 контейнер наполняется только если пуст, и только до настроенной ёмкости.
+            int capacity = held.getItem() instanceof ItemEssentiaContainer container
+                    ? container.getCapacity() : 0;
+            if (capacity < 1 || aspects.size() > 0) {
+                return;
             }
+            long available = storage.extract(key, capacity, Actionable.SIMULATE, IActionSource.ofPlayer(player));
+            if (available < capacity) {
+                return;
+            }
+            ItemStack filled = held.getItem() instanceof ItemEssentiaContainer container
+                    ? container.createFilled(key.getAspect(), capacity) : held.copy();
+            if (filled.isEmpty() || !(filled.getItem() instanceof IEssentiaContainerItem filledItem)) {
+                return;
+            }
+            filled.setCount(1);
+            filledItem.setAspects(filled, new AspectList().add(key.getAspect(), capacity));
+            if (held.getCount() > 1) {
+                ItemStack single = filled.copy();
+                if (!player.getInventory().add(single)) {
+                    return;
+                }
+                ItemStack remainder = held.copy();
+                remainder.shrink(1);
+                setCarried(remainder);
+            } else {
+                setCarried(filled);
+            }
+            storage.extract(key, capacity, Actionable.MODULATE, IActionSource.ofPlayer(player));
         } else if (action == ActionType.EMPTY_ESSENTIA_ITEM) {
+            if (aspects.size() < 1) {
+                return;
+            }
             for (Aspect aspect : aspects.getAspects()) {
                 int count = aspects.getAmount(aspect);
                 long remainder = storage.insert(AEEssentiaKey.of(aspect), count, Actionable.MODULATE,
                         IActionSource.ofPlayer(player));
-                if (remainder < count) {
+                if (remainder > 0) {
                     aspects.remove(aspect, (int) (count - remainder));
                 }
             }
+            ItemStack emptied = held.copy();
+            emptied.setCount(1);
+            emptied.setTag(null);
+            if (held.getCount() > 1) {
+                if (!player.getInventory().add(emptied)) {
+                    return;
+                }
+                ItemStack remainder = held.copy();
+                remainder.shrink(1);
+                setCarried(remainder);
+            } else {
+                setCarried(emptied);
+            }
         }
-        containerItem.setAspects(held, aspects);
         broadcastChanges();
     }
 
