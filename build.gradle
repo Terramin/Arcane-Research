@@ -38,6 +38,19 @@ minecraft {
             //systemProperty 'forge.logging.markers', 'REGISTRIES'
 
             //args "-mixin.config=${mod_id}.mixins.json"
+
+            // EN: TODO(BUILD-16): remap third-party mixin refmaps (AE2/Curios target SRG names in dev).
+            // RU: TODO(BUILD-16): ремапить refmap'ы сторонних модов (AE2/Curios в dev-среде целятся в SRG-имена).
+            systemProperty 'mixin.env.remapRefMap', 'true'
+            def srgFiles = fileTree(new File(gradle.gradleUserHomeDir,
+                    'caches/minecraftforge/forgegradle/slime-launcher/cache/net/minecraftforge/forge/1.20.1-47.4.29/mappings/srgs'))
+                    .matching { include '**/srg-mcp.srg' }.files
+            if (!srgFiles.isEmpty()) {
+                systemProperty 'mixin.env.refMapRemappingFile', srgFiles.first().absolutePath
+            } else {
+                // TODO(BUILD-16B): fallback for older FG versions that generate createSrgToMcp.
+                systemProperty 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
+            }
         }
 
         register('client') {
@@ -65,15 +78,33 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    // Needed for JEI
-    // maven { url = 'https://maven.blamejared.com/' }
+    // TODO(BUILD-02): choose the final repositories for AE2 + ArcaneResearch artifacts.
+    maven { url = 'https://modmaven.dev/' }
+    maven { url = 'https://www.cursemaven.com' }
+    maven { url = 'https://maven.blamejared.com' }
 }
 
 dependencies {
     // Minecraft/Forge itself
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
-    // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
-    // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
+
+    // TODO(BUILD-02): AE2 1.20.1, latest 15.4.x line. Renamer deobfuscates SRG -> official mappings.
+    // TODO(BUILD-02B): consider compileOnly + runtimeOnly split so the addon jar stays thin.
+    implementation renamer.dependency('appeng:appliedenergistics2-forge:15.4.12')
+
+    // EN: TODO(BUILD-13): guideme is mandatory for AE2; rename the production jar to official mappings for dev runs.
+    // RU: TODO(BUILD-13): guideme обязателен для AE2; production-jar ремапим в official-имена для dev-запуска.
+    runtimeOnly renamer.dependency('org.appliedenergistics:guideme:20.1.7')
+
+    // EN: TODO(BUILD-02C): ArcaneResearch is NOT downloadable as a Maven artifact — use the local checkout in ./code.
+    // RU: TODO(BUILD-02C): ArcaneResearch недоступен как maven-артефакт — используем локальный checkout в ./code.
+    compileOnly files('code/build/classes/java/main', 'code/build/resources/main')
+    // TODO(BUILD-02D): alternatively: compileOnly files('code/build/libs/arcaneresearch-6.2.0.jar')
+
+    // EN: TODO(BUILD-02E): JEI integration is a stub in phase 7; API is compile-only.
+    // RU: TODO(BUILD-02E): интеграция JEI — заглушка в фазе 7; API только для компиляции.
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-forge-api:15.74.0.229')
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-common-api:15.74.0.229')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 

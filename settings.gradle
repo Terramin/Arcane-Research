@@ -2,4 +2,5 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-rootProject.name = 'examplemod'
+// TODO(BUILD-03): имя проекта совпадает с mod_id из gradle.properties.
+rootProject.name = 'thaumicenergistics'

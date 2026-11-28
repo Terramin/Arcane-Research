@@ -1,0 +1,19 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "THE_ESSENTIATERMINAL",
+  "instability": 3,
+  "aspects": {
+    "machina": 32,
+    "cognitio": 25,
+    "auram": 25,
+    "potentia": 25
+  },
+  "input": { "item": "ae2:crafting_terminal" },
+  "ingredients": [
+    { "item": "arcaneresearch:thaumonomicon" },
+    { "item": "arcaneresearch:thaumium_ingot" },
+    { "item": "arcaneresearch:crystal_essence" },
+    { "item": "minecraft:quartz" }
+  ],
+  "result": { "item": "thaumicenergistics:arcane_terminal" }
+}

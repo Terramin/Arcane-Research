@@ -1,0 +1,72 @@
+{
+  "entries": [
+    {
+      "key": "THE_BASEENERGISTICS",
+      "name": "research.THE_BASEENERGISTICS.title",
+      "icons": [ "thaumicenergistics:essentia_component" ],
+      "category": "ARTIFICE",
+      "location": [ 12, 6 ],
+      "meta": [ "ROUND" ],
+      "parents": [ "UNLOCKARTIFICE" ],
+      "stages": [
+        {
+          "text": "research.THE_BASEENERGISTICS.stage.1",
+          "recipes": [ "thaumicenergistics:essentia_cell_1k" ]
+        }
+      ]
+    },
+    {
+      "key": "THE_ESSENTIASTORAGE",
+      "name": "research.THE_ESSENTIASTORAGE.title",
+      "icons": [ "thaumicenergistics:essentia_cell_1k" ],
+      "category": "ARTIFICE",
+      "location": [ 14, 6 ],
+      "parents": [ "THE_BASEENERGISTICS" ],
+      "meta": [ "ROUND" ],
+      "stages": [
+        {
+          "text": "research.THE_ESSENTIASTORAGE.stage.1",
+          "recipes": [
+            "thaumicenergistics:essentia_cell_4k",
+            "thaumicenergistics:essentia_cell_16k",
+            "thaumicenergistics:essentia_cell_64k"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "THE_ESSENTIABUSES",
+      "name": "research.THE_ESSENTIABUSES.title",
+      "icons": [ "thaumicenergistics:essentia_import_bus" ],
+      "category": "ARTIFICE",
+      "location": [ 12, 8 ],
+      "parents": [ "THE_BASEENERGISTICS" ],
+      "meta": [ "ROUND" ],
+      "stages": [
+        {
+          "text": "research.THE_ESSENTIABUSES.stage.1",
+          "recipes": [
+            "thaumicenergistics:essentia_import_bus",
+            "thaumicenergistics:essentia_export_bus",
+            "thaumicenergistics:essentia_storage_bus"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "THE_ESSENTIATERMINAL",
+      "name": "research.THE_ESSENTIATERMINAL.title",
+      "icons": [ "thaumicenergistics:essentia_terminal" ],
+      "category": "ARTIFICE",
+      "location": [ 14, 8 ],
+      "parents": [ "THE_ESSENTIASTORAGE" ],
+      "meta": [ "ROUND" ],
+      "stages": [
+        {
+          "text": "research.THE_ESSENTIATERMINAL.stage.1",
+          "recipes": [ "thaumicenergistics:essentia_terminal", "thaumicenergistics:arcane_terminal" ]
+        }
+      ]
+    }
+  ]
+}

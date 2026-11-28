@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ae2:item_cell_housing" },
+    { "item": "ae2:cell_component_64k" },
+    { "item": "arcaneresearch:crystal_essence" }
+  ],
+  "result": {
+    "item": "thaumicenergistics:essentia_cell_64k"
+  }
+}
