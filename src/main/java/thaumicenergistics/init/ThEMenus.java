@@ -2,10 +2,6 @@ package thaumicenergistics.init;
 
 // EN: Menu type registration. We use plain Forge menus instead of AE2's internal MenuTypeBuilder.
 // RU: Регистрация типов меню. Используем обычные Forge-меню вместо внутреннего MenuTypeBuilder из AE2.
-// EN: TODO(INIT-02): add the arcane terminal and bus configurator menus in phase 5.
-// RU: TODO(INIT-02): добавить меню арканого терминала и конфигуратора шин в фазе 5.
-// EN: TODO(GUI-02): the old GuiHandler/IGuiHandler is gone — menu opening uses NetworkHooks.openScreen.
-// RU: TODO(GUI-02): старый GuiHandler/IGuiHandler убран — открытие меню через NetworkHooks.openScreen.
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,8 +27,6 @@ public final class ThEMenus {
             ThaumicEnergistics.MENUS.register("arcane_terminal", ThEMenus::createArcaneTerminalType);
 
     private static MenuType<ContainerArcaneTerminal> createArcaneTerminalType() {
-        // EN: TODO(CONT-06F): pass the host BlockEntity via MenuLocator instead of reading pos from buf only.
-        // RU: TODO(CONT-06F): передавать BlockEntity через MenuLocator, а не только pos из буфера.
         return IForgeMenuType.create((id, inventory, buf) -> {
             BlockPos pos = buf.readBlockPos();
             Direction side = buf.readEnum(Direction.class);
@@ -56,8 +50,6 @@ public final class ThEMenus {
     }
 
     private static MenuType<EssentiaTerminalMenu> createEssentiaTerminalType() {
-        // EN: TODO(INIT-02B): pass the menu type via a holder instead of reading the RegistryObject here.
-        // RU: TODO(INIT-02B): передавать тип меню через holder, а не читать RegistryObject здесь.
         return IForgeMenuType.create((id, inventory, buf) ->
                 new EssentiaTerminalMenu(ESSENTIA_TERMINAL.get(), id, inventory,
                         buf.readBlockPos(), buf.readEnum(Direction.class)));

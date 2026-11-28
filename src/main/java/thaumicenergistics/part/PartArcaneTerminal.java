@@ -2,8 +2,6 @@ package thaumicenergistics.part;
 
 // EN: Arcane crafting terminal part: opens the matrix menu.
 // RU: Часть арканого терминала крафта: открывает меню матрицы.
-// EN: TODO(PART-02): wire the ME item grid, vis drain and crystal handling in the container.
-// RU: TODO(PART-02): подключить ME-сетку предметов, списание vis и кристаллов в контейнере.
 
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.IPartModel;

@@ -2,16 +2,13 @@ package thaumicenergistics.client;
 
 // EN: Client-only setup: bind menu types to screens and register render handlers.
 // RU: Клиентская инициализация: привязать типы меню к экранам и зарегистрировать рендеры.
-// EN: TODO(MAIN-08): register ItemColor handlers and AEKeyRendering for EssentiaKeyType here.
-// RU: TODO(MAIN-08): зарегистрировать ItemColor и AEKeyRendering для EssentiaKeyType здесь.
-// EN: TODO(ASSET-10): replace temporary AE2 item textures with the addon's own textures.
-// RU: TODO(ASSET-10): заменить временные текстуры предметов AE2 на текстуры аддона.
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.client.gui.screens.MenuScreens;
+import appeng.api.client.AEKeyRendering;
 
 import thaumicenergistics.ThaumicEnergistics;
 import thaumicenergistics.client.gui.crafting.GuiArcaneTerminal;
@@ -27,6 +24,9 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            AEKeyRendering.register(thaumicenergistics.integration.appeng.EssentiaKeyType.INSTANCE,
+                    thaumicenergistics.integration.appeng.AEEssentiaKey.class,
+                    EssentiaKeyRenderHandler.INSTANCE);
             MenuScreens.register(ThEMenus.ESSENTIA_TERMINAL.get(), EssentiaTerminalScreen::new);
             MenuScreens.register(ThEMenus.ARCANE_TERMINAL.get(), GuiArcaneTerminal::new);
             MenuScreens.register(ThEMenus.ESSENTIA_BUS.get(), GuiEssentiaBus::new);

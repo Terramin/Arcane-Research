@@ -1,10 +1,5 @@
 package thaumicenergistics.integration.jei;
 
-// EN: TODO(JEI-02): STUB. Old handler serialized JEI ingredients into NBT and sent PacketJEIRecipe.
-// RU: TODO(JEI-02): ЗАГЛУШКА. Старый обработчик сериализовал ингредиенты в NBT и слал PacketJEIRecipe.
-// EN: TODO(JEI-02B): depends on TCCraftingManager (arcane workbench recipes) which is not ported yet.
-// RU: TODO(JEI-02B): зависит от TCCraftingManager (рецепты арканого верстака), который ещё не перенесён.
-
 import java.util.Optional;
 
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -12,24 +7,32 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 
-import thaumicenergistics.container.part.EssentiaTerminalMenu;
+import thaumicenergistics.container.crafting.ContainerArcaneTerminal;
 
-public final class ACTRecipeTransferHandler implements IRecipeTransferHandler<EssentiaTerminalMenu, CraftingRecipe> {
+/** EN: Transfers a JEI crafting recipe into the arcane terminal's matrix. RU: Переносит рецепт JEI в матрицу терминала. */
+public final class ACTRecipeTransferHandler
+        implements IRecipeTransferHandler<ContainerArcaneTerminal, CraftingRecipe> {
     private static final RecipeType<CraftingRecipe> TYPE = new RecipeType<>(
             ResourceLocation.fromNamespaceAndPath("minecraft", "crafting"), CraftingRecipe.class);
 
-    @Override
-    public Class<? extends EssentiaTerminalMenu> getContainerClass() {
-        return EssentiaTerminalMenu.class;
+    public static RecipeType<CraftingRecipe> recipeType() {
+        return TYPE;
     }
 
     @Override
-    public Optional<MenuType<EssentiaTerminalMenu>> getMenuType() {
+    public Class<? extends ContainerArcaneTerminal> getContainerClass() {
+        return ContainerArcaneTerminal.class;
+    }
+
+    @Override
+    public Optional<MenuType<ContainerArcaneTerminal>> getMenuType() {
         return Optional.empty();
     }
 
@@ -39,10 +42,34 @@ public final class ACTRecipeTransferHandler implements IRecipeTransferHandler<Es
     }
 
     @Override
-    public IRecipeTransferError transferRecipe(EssentiaTerminalMenu container, CraftingRecipe recipe,
+    public IRecipeTransferError transferRecipe(ContainerArcaneTerminal container, CraftingRecipe recipe,
             IRecipeSlotsView recipeSlots, Player player, boolean maxTransfer, boolean doTransfer) {
-        // EN: TODO(JEI-02C): send PacketJEIRecipe with the ingredient matrix.
-        // RU: TODO(JEI-02C): отправлять PacketJEIRecipe с матрицей ингредиентов.
+        if (!doTransfer) {
+            return null;
+        }
+        Inventory inventory = player.getInventory();
+        java.util.List<Ingredient> ingredients = recipe.getIngredients();
+        for (int slot = 0; slot < 9 && slot < ingredients.size(); slot++) {
+            Ingredient ingredient = ingredients.get(slot);
+            ItemStack match = findMatch(ingredient, inventory);
+            if (match != null) {
+                ItemStack taken = match.copy();
+                taken.setCount(1);
+                match.shrink(1);
+                container.getMatrix().setItem(slot, taken);
+            }
+        }
+        container.slotsChanged(container.getMatrix());
+        return null;
+    }
+
+    private static ItemStack findMatch(Ingredient ingredient, Inventory inventory) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && ingredient.test(stack)) {
+                return stack;
+            }
+        }
         return null;
     }
 }

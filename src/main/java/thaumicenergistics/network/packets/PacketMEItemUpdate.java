@@ -2,8 +2,6 @@ package thaumicenergistics.network.packets;
 
 // EN: Server -> client ME item list (old: IItemStorageChannel.readFromPacket).
 // RU: Список предметов ME от сервера клиенту (старое: IItemStorageChannel.readFromPacket).
-// EN: TODO(NET-06B): feed this into the arcane terminal's item grid.
-// RU: TODO(NET-06B): передавать это в сетку предметов арканого терминала.
 
 import java.util.ArrayList;
 import java.util.List;

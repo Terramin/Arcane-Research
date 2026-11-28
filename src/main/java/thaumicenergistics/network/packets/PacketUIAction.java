@@ -2,16 +2,16 @@ package thaumicenergistics.network.packets;
 
 // EN: Client -> server UI action (old PacketUIAction encoded the storage channel class name as a string).
 // RU: Действие UI от клиента серверу (старый PacketUIAction кодировал имя класса канала строкой).
-// EN: TODO(NET-09): use the explicit EssentiaKeyType id instead of fragile class-name lookup.
-// RU: TODO(NET-09): использовать явный id EssentiaKeyType вместо хрупкого поиска по имени класса.
 
 import java.util.function.Supplier;
 
 import appeng.api.stacks.GenericStack;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
 import thaumicenergistics.container.ActionType;
+import thaumicenergistics.container.part.EssentiaTerminalMenu;
 
 public final class PacketUIAction {
     private final ActionType action;
@@ -38,9 +38,14 @@ public final class PacketUIAction {
     }
 
     public static void handle(PacketUIAction packet, Supplier<NetworkEvent.Context> ctx) {
-        // EN: TODO(NET-09B): dispatch to the open container's onAction method.
-        // RU: TODO(NET-09B): направлять действие в onAction открытого контейнера.
-        ctx.get().setPacketHandled(true);
+        NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player != null && player.containerMenu instanceof EssentiaTerminalMenu menu) {
+                menu.onAction(packet.action, packet.stack, packet.amount);
+            }
+        });
+        context.setPacketHandled(true);
     }
 
     public ActionType getAction() {

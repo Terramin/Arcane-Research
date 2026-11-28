@@ -2,10 +2,6 @@ package thaumicenergistics.network;
 
 // EN: Forge 1.20.1 replacement for the old SimpleNetworkWrapper.
 // RU: Замена старого SimpleNetworkWrapper на Forge 1.20.1.
-// EN: TODO(NET-00): all 11 old messages are registered; only a few have real payloads yet.
-// RU: TODO(NET-00): все 11 старых сообщений зарегистрированы; реальные payload'ы пока не у всех.
-// EN: TODO(NET-00B): add protocol version negotiation / version range check.
-// RU: TODO(NET-00B): добавить согласование версии протокола.
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;

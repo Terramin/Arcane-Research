@@ -2,15 +2,16 @@ package thaumicenergistics.network.packets;
 
 // EN: Sends an essentia filter (AspectList NBT) to the server (old: ByteBufUtils).
 // RU: Отправляет фильтр эссенции (NBT AspectList) серверу (старое: ByteBufUtils).
-// EN: TODO(NET-02): apply the filter to the open bus container on the server.
-// RU: TODO(NET-02): применять фильтр к открытому контейнеру шины на сервере.
 
 import java.util.function.Supplier;
 
 import arcaneresearch.api.aspects.AspectList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
+
+import thaumicenergistics.container.part.ContainerEssentiaBus;
 
 public final class PacketEssentiaFilter {
     private final AspectList filter;
@@ -32,9 +33,14 @@ public final class PacketEssentiaFilter {
     }
 
     public static void handle(PacketEssentiaFilter packet, Supplier<NetworkEvent.Context> ctx) {
-        // EN: TODO(NET-02B): persist the filter in the part NBT and refresh the grid storage.
-        // RU: TODO(NET-02B): сохранить фильтр в NBT части и обновить хранилище сетки.
-        ctx.get().setPacketHandled(true);
+        NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player != null && player.containerMenu instanceof ContainerEssentiaBus bus) {
+                bus.setFilter(packet.filter);
+            }
+        });
+        context.setPacketHandled(true);
     }
 
     public AspectList getFilter() {

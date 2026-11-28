@@ -2,10 +2,6 @@ package thaumicenergistics.config;
 
 // EN: Forge 1.20.1 config spec replacing the old @Config static-field configuration.
 // RU: Spec конфигурации Forge 1.20.1 вместо старого @Config со статическими полями.
-// EN: TODO(CFG-01): migrate ALL old fields (cell capacities, terminal style, search prefixes, tick ranges).
-// RU: TODO(CFG-01): перенести ВСЕ старые поля (ёмкости ячеек, стиль терминала, префиксы поиска, тики шин).
-// EN: TODO(CFG-02): register this spec from the mod constructor (ModConfig.Type.COMMON and CLIENT split).
-// RU: TODO(CFG-02): зарегистрировать spec в конструкторе мода (ModConfig.Type.COMMON и CLIENT).
 // EN: TODO(CFG-03): wire onConfigChanged/reload to AE2 ConfigManager sync in phase 5.
 // RU: TODO(CFG-03): подключить onConfigChanged/reload к синхронизации AE2 ConfigManager в фазе 5.
 

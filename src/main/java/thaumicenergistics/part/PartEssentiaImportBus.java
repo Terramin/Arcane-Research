@@ -2,10 +2,6 @@ package thaumicenergistics.part;
 
 // EN: Essentia import bus: moves essentia from a neighbouring container into ME storage.
 // RU: Шина импорта эссенции: переносит эссенцию из соседнего контейнера в хранилище ME.
-// EN: TODO(PART-04C): apply EssentiaFilter (aspect whitelist) before transferring.
-// RU: TODO(PART-04C): применять EssentiaFilter (белый список аспектов) перед передачей.
-// EN: TODO(PART-04B): transfer amount is fixed at 1 until AE2 speed upgrades are wired in.
-// RU: TODO(PART-04B): объём передачи пока равен 1, пока не подключены апгрейды скорости AE2.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGridNode;

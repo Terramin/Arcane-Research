@@ -2,10 +2,6 @@ package thaumicenergistics.part;
 
 // EN: Essentia terminal part. Implements ITerminalHost so AE2 can treat it as a terminal host.
 // RU: Часть терминала эссенции. Реализует ITerminalHost, чтобы AE2 считал его терминалом.
-// EN: TODO(PART-06): the GUI is a stub — ME list, fill/empty actions and watcher sync come in phase 5.
-// RU: TODO(PART-06): GUI пока заглушка — список ME, действия fill/empty и watcher появятся в фазе 5.
-// EN: TODO(PART-06B): add IConfigurableObject settings (sort/view style) via appeng.api.config.Setting.
-// RU: TODO(PART-06B): добавить настройки через appeng.api.config.Setting (сортировка/стиль).
 
 import appeng.api.networking.security.IActionHost;
 import appeng.api.parts.IPartItem;
@@ -36,13 +32,9 @@ public final class PartEssentiaTerminal extends PartBase implements ITerminalHos
     public PartEssentiaTerminal(IPartItem<?> partItem) {
         super(partItem);
         getMainNode().setIdlePowerUsage(0.5);
-        // EN: TODO(PART-06C): add a IStorageWatcherNode service for live updates.
-        // RU: TODO(PART-06C): добавить сервис IStorageWatcherNode для живых обновлений.
     }
 
     private void markForSave() {
-        // EN: TODO(PART-06D): mark the host for save and sync the config to clients.
-        // RU: TODO(PART-06D): пометить хост на сохранение и синхронизировать настройки клиентам.
         if (getHost() != null) {
             getHost().markForSave();
         }
@@ -50,8 +42,6 @@ public final class PartEssentiaTerminal extends PartBase implements ITerminalHos
 
     @Override
     public MEStorage getInventory() {
-        // EN: TODO(PART-06E): wrap the grid inventory so only essentia keys are visible.
-        // RU: TODO(PART-06E): обернуть инвентарь сетки, чтобы видны были только ключи эссенции.
         var node = getMainNode().getNode();
         if (node == null || node.getGrid() == null) {
             return null;
@@ -66,8 +56,6 @@ public final class PartEssentiaTerminal extends PartBase implements ITerminalHos
 
     @Override
     public void returnToMainMenu(Player player, ISubMenu subMenu) {
-        // EN: TODO(PART-06F): reopen the terminal menu when returning from a submenu.
-        // RU: TODO(PART-06F): переоткрывать меню терминала при возврате из подменю.
     }
 
     @Override

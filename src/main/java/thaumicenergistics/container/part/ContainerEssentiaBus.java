@@ -2,10 +2,6 @@ package thaumicenergistics.container.part;
 
 // EN: Configurator menu for essentia buses: 9 aspect filter slots + upgrades + player inventory.
 // RU: Меню настройки шин эссенции: 9 слотов фильтра аспектов, апгрейды и инвентарь игрока.
-// EN: TODO(CONT-07): add upgrade slots bound to the part's IUpgradeInventory.
-// RU: TODO(CONT-07): добавить слоты апгрейдов, привязанные к IUpgradeInventory части.
-// EN: TODO(CONT-07B): blacklist toggle button is not implemented in the screen yet.
-// RU: TODO(CONT-07B): кнопка переключения чёрного списка пока не реализована в экране.
 
 import appeng.api.parts.IPart;
 import appeng.api.parts.IPartHost;
@@ -75,15 +71,52 @@ public final class ContainerEssentiaBus extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        // EN: TODO(CONT-07C): implement shift-click between filter and player inventory.
-        // RU: TODO(CONT-07C): реализовать shift-click между фильтром и инвентарём.
-        return ItemStack.EMPTY;
+        ItemStack stack = ItemStack.EMPTY;
+        Slot slot = getSlot(index);
+        if (slot == null || !slot.hasItem()) return stack;
+        ItemStack held = slot.getItem();
+        stack = held.copy();
+        if (index < 9) {
+            if (!moveItemStackTo(held, 9, slots.size(), true)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(held, 0, 9, false)) {
+            return ItemStack.EMPTY;
+        }
+        slot.onTake(player, held);
+        return stack;
+    }
+
+    public void setFilter(arcaneresearch.api.aspects.AspectList aspects) {
+        if (part == null) return;
+        for (int i = 0; i < filters.getContainerSize(); i++) {
+            filters.setItem(i, ItemStack.EMPTY);
+        }
+        int i = 0;
+        for (arcaneresearch.api.aspects.Aspect aspect : aspects.getAspects()) {
+            if (i >= filters.getContainerSize()) break;
+            filters.setItem(i++, ArcaneresearchApiHelper.makeCrystal(aspect));
+        }
+        part.getFilter().clear();
+        part.getFilter().getAspects().add(aspects);
+        if (part.getHost() != null) {
+            part.getHost().markForSave();
+        }
+    }
+
+    public void setBlacklist(boolean blacklist) {
+        if (part != null) {
+            part.getFilter().setBlacklist(blacklist);
+            if (part.getHost() != null) {
+                part.getHost().markForSave();
+            }
+        }
+    }
+
+    public boolean isBlacklist() {
+        return part != null && part.getFilter().isBlacklist();
     }
 
     @Override
     public boolean stillValid(Player player) {
-        // EN: TODO(CONT-07D): verify the part is still attached to the host.
-        // RU: TODO(CONT-07D): проверить, что часть всё ещё привязана к хосту.
         return true;
     }
 

@@ -1,43 +1,94 @@
 package thaumicenergistics.client.gui.part;
 
-// EN: Client screen for the essentia terminal (stub layout).
-// RU: Клиентский экран терминала эссенции (заглушка интерфейса).
-// EN: TODO(GUI-13): rebuild the RV6 terminal GUI on GuiGraphics: ME grid, aspect icons via AspectRenderer, scrollbar.
-// RU: TODO(GUI-13): пересобрать GUI терминала RV6 на GuiGraphics: сетка ME, иконки аспектов, скроллбар.
-// EN: TODO(GUI-13B): use AE2's ScreenStyle assets instead of hardcoded vanilla container background.
-// RU: TODO(GUI-13B): использовать ScreenStyle из AE2 вместо жёстко заданного ванильного фона.
-
+import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.client.lib.AspectRenderer;
+import arcaneresearch.common.items.resources.ItemCrystalEssence;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.network.PacketDistributor;
 
+import appeng.api.stacks.GenericStack;
+import thaumicenergistics.container.ActionType;
 import thaumicenergistics.container.part.EssentiaTerminalMenu;
+import thaumicenergistics.integration.appeng.AEEssentiaKey;
+import thaumicenergistics.network.PacketHandler;
 import thaumicenergistics.network.packets.PacketMEEssentiaUpdate;
+import thaumicenergistics.network.packets.PacketUIAction;
 
+/** EN: Essentia terminal screen with aspect grid and local search. RU: Экран терминала эссенции с сеткой аспектов и поиском. */
 @OnlyIn(Dist.CLIENT)
 public final class EssentiaTerminalScreen extends AbstractContainerScreen<EssentiaTerminalMenu> {
+    private EditBox searchBox;
+
     public EssentiaTerminalScreen(EssentiaTerminalMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
     }
 
     @Override
+    protected void init() {
+        super.init();
+        searchBox = new EditBox(minecraft.font, leftPos + 8, topPos + 6, 150, 12, Component.literal("Search"));
+        searchBox.setHint(Component.literal("Search aspects..."));
+        addRenderableWidget(searchBox);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        // EN: TODO(GUI-13C): draw AE2-like terminal background and aspect grid here.
-        // RU: TODO(GUI-13C): рисовать фон терминала в стиле AE2 и сетку аспектов.
         renderBackground(graphics);
+        // EN: Standard container background; AE2-style theming can be layered later.
+        // RU: Стандартный фон контейнера; тему AE2 можно добавить позже.
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // EN: Refresh the virtual ME slots from the last server update.
-        // RU: Обновить виртуальные слоты ME из последнего обновления сервера.
-        menu.updateView(PacketMEEssentiaUpdate.getLastReceived());
+        menu.updateView(PacketMEEssentiaUpdate.getLastReceived(), searchBox.getValue());
         super.render(graphics, mouseX, mouseY, partialTick);
-        // EN: TODO(GUI-13D): render aspect tooltips via arcaneresearch.client.lib.AspectRenderer.
-        // RU: TODO(GUI-13D): рисовать тултипы аспектов через AspectRenderer из ArcaneResearch.
+        drawAspectIcons(graphics);
         renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    private void drawAspectIcons(GuiGraphics graphics) {
+        for (int i = 0; i < 18; i++) {
+            ItemStack stack = menu.getSlot(i).getItem();
+            Aspect aspect = ItemCrystalEssence.getAspect(stack);
+            if (aspect != null) {
+                AspectRenderer.drawAspectSmall(graphics, leftPos + 8 + (i % 9) * 18, topPos + 18 + (i / 9) * 18, aspect);
+            }
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (searchBox.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        if (button == 0) {
+            net.minecraft.world.inventory.Slot hovered = getSlotUnderMouse();
+            if (hovered != null && hovered.index < 18) {
+                Aspect aspect = ItemCrystalEssence.getAspect(hovered.getItem());
+                if (aspect != null) {
+                    PacketHandler.CHANNEL.send(PacketDistributor.SERVER.noArg(),
+                            new PacketUIAction(ActionType.FILL_ESSENTIA_ITEM,
+                                    new GenericStack(AEEssentiaKey.of(aspect), 1), 1));
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return searchBox.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return searchBox.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
     }
 }

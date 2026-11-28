@@ -2,8 +2,6 @@ package thaumicenergistics.network.packets;
 
 // EN: Vis HUD update (old TC6 player vis stat → ArcaneResearch AuraHelper.getVis).
 // RU: Обновление HUD vis (старый стат TC6 → AuraHelper.getVis из ArcaneResearch).
-// EN: TODO(NET-10B): display these numbers in the arcane terminal screen.
-// RU: TODO(NET-10B): показывать эти числа на экране арканого терминала.
 
 import java.util.function.Supplier;
 

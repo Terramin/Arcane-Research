@@ -4,8 +4,6 @@ package thaumicenergistics.init;
 // RU: Регистрация предметов-частей AE2. В 1.20.1 часть — это просто Item, реализующий IPartItem.
 // EN: TODO(ITEM-06/07/08/09/10): register the remaining 5 old part items (terminals, arcane terminal).
 // RU: TODO(ITEM-06/07/08/09/10): зарегистрировать остальные 5 старых предметов-частей (терминалы).
-// EN: TODO(INIT-05): call appeng.api.parts.PartModels.registerModels(...) before AE2's pre-init freeze.
-// RU: TODO(INIT-05): вызвать appeng.api.parts.PartModels.registerModels(...) до заморозки pre-init в AE2.
 
 import appeng.items.parts.PartItem;
 import net.minecraft.world.item.Item;
@@ -50,7 +48,5 @@ public final class ThEParts {
     public static void register() {
         // EN: Forces static field initialization (DeferredRegister wiring).
         // RU: Принудительная инициализация статических полей (привязка к DeferredRegister).
-        // EN: TODO(INIT-05B): remove this helper once part registration is centralised.
-        // RU: TODO(INIT-05B): убрать хелпер после централизации регистрации частей.
     }
 }

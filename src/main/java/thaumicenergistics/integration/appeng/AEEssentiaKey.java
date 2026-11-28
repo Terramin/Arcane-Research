@@ -2,13 +2,12 @@ package thaumicenergistics.integration.appeng;
 
 // EN: AE2 storage key for a single Arcane Research aspect (replaces the old AEEssentiaStack).
 // RU: Ключ хранилища AE2 для одного аспекта Arcane Research (заменяет старый AEEssentiaStack).
-// EN: TODO(AE2-02): implement AEKeyRendering on the client or AE2 terminals will throw for this key type.
-// RU: TODO(AE2-02): реализовать AEKeyRendering на клиенте, иначе терминалы AE2 будут падать для этого типа ключа.
-// EN: TODO(AE2-20): the old bug where fromNBT dropped requestable/craftable must not reappear here.
-// RU: TODO(AE2-20): не допустить повторения старого бага, когда fromNBT терял requestable/craftable.
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
+import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
@@ -23,6 +22,8 @@ import net.minecraft.world.level.Level;
 import thaumicenergistics.ThaumicEnergistics;
 
 public final class AEEssentiaKey extends AEKey {
+    private static final Map<Aspect, AEEssentiaKey> CACHE = new IdentityHashMap<>();
+
     private final Aspect aspect;
 
     private AEEssentiaKey(Aspect aspect) {
@@ -30,9 +31,12 @@ public final class AEEssentiaKey extends AEKey {
     }
 
     public static AEEssentiaKey of(Aspect aspect) {
-        // EN: TODO(AE2-21): cache keys per aspect (AEItemKey uses a cache) to keep KeyCounter hashing cheap.
-        // RU: TODO(AE2-21): кэшировать ключи по аспекту (как AEItemKey), чтобы хэширование KeyCounter было дешёвым.
-        return new AEEssentiaKey(aspect);
+        if (aspect == null) {
+            return null;
+        }
+        synchronized (CACHE) {
+            return CACHE.computeIfAbsent(aspect, AEEssentiaKey::new);
+        }
     }
 
     public static AEEssentiaKey fromTag(CompoundTag tag) {
@@ -81,15 +85,17 @@ public final class AEEssentiaKey extends AEKey {
 
     @Override
     protected Component computeDisplayName() {
-        // EN: TODO(AE2-22): use ArcaneResearch's translation key "tc.aspect.<tag>" once en_us.json is ported.
-        // RU: TODO(AE2-22): использовать ключ ArcaneResearch "tc.aspect.<tag>" после переноса en_us.json.
-        return Component.literal(aspect.getName());
+        return Component.translatable("tc.aspect." + aspect.getTag());
     }
 
     @Override
     public void addDrops(long amount, List<ItemStack> drops, Level level, BlockPos pos) {
-        // EN: TODO(AE2-23): essentia has no item form by default; add crystal drops if the old behaviour is wanted.
-        // RU: TODO(AE2-23): у эссенции нет предметной формы; добавить дропажи кристаллов, если нужно старое поведение.
+        // EN: Essentia is represented by essence crystals when a storage cell is broken.
+        // RU: Эссенция представляется кристаллами при разрушении ячейки.
+        int crystals = (int) Math.min(64, Math.max(0, amount));
+        for (int i = 0; i < crystals; i++) {
+            drops.add(ArcaneresearchApiHelper.makeCrystal(aspect));
+        }
     }
 
     @Override

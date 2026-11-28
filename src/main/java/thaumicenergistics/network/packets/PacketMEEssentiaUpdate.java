@@ -2,10 +2,6 @@ package thaumicenergistics.network.packets;
 
 // EN: Server -> client update of the essentia stored in ME (old: IItemList + ByteBufUtils).
 // RU: Обновление эссенции в ME от сервера клиенту (старое: IItemList + ByteBufUtils).
-// EN: TODO(NET-05): feed the received KeyCounter into the terminal screen's view model.
-// RU: TODO(NET-05): передавать полученный KeyCounter в модель отображения экрана терминала.
-// EN: TODO(NET-05B): split large updates into chunks (old code already hit the 32 KB packet limit).
-// RU: TODO(NET-05B): разбивать большие обновления на части (старый код уже упирался в лимит 32 КБ).
 
 import java.util.function.Supplier;
 
@@ -46,8 +42,6 @@ public final class PacketMEEssentiaUpdate {
     public static void handle(PacketMEEssentiaUpdate packet, Supplier<NetworkEvent.Context> ctx) {
         // EN: The client screen polls this counter; avoids referencing client classes from common code.
         // RU: Клиентский экран читает этот счётчик; так не нужно ссылаться на клиентские классы из common-кода.
-        // EN: TODO(NET-05D): replace the static holder with a proper menu-side packet handler.
-        // RU: TODO(NET-05D): заменить статический holder на нормальную обработку в меню.
         lastReceived = packet.stacks;
         ctx.get().setPacketHandled(true);
     }

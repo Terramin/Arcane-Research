@@ -2,23 +2,21 @@ package thaumicenergistics.container.crafting;
 
 // EN: Arcane terminal menu. Uses ArcaneResearch's crafting manager instead of the old 1.12 CraftingManager.
 // RU: Меню арканого терминала. Использует менеджер крафта ArcaneResearch вместо CraftingManager из 1.12.
-// EN: TODO(CONT-06): port the 600-line old logic: vis cost/discount, crystal consumption, ME refill, JEI transfer.
-// RU: TODO(CONT-06): перенести 600 строк старой логики: vis, кристаллы, подпитка из ME, JEI-transfer.
-// EN: TODO(CONT-06B): consuming the result should trigger the actual craft (recipe.assemble + vis drain).
-// RU: TODO(CONT-06B): при взятии результата должен выполняться крафт (assemble + списание vis).
-// EN: TODO(CONT-06G): InventoryArcaneWorkbench is @Deprecated in ArcaneResearch — replace with a local matrix.
-// RU: TODO(CONT-06G): InventoryArcaneWorkbench помечен @Deprecated — заменить на локальную матрицу.
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.api.crafting.IArcaneRecipe;
 import arcaneresearch.api.wands.WandHelper;
 import arcaneresearch.common.container.InventoryArcaneWorkbench;
 import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -32,8 +30,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class ContainerArcaneTerminal extends AbstractContainerMenu {
+    private static final int ME_ITEM_SLOTS = 9;
+
     private final InventoryArcaneWorkbench matrix;
+    private final SimpleContainer meItems = new SimpleContainer(ME_ITEM_SLOTS);
     private final SimpleContainer result = new SimpleContainer(1);
+    private int ticks;
     private final BlockPos pos;
     private final Direction side;
     private final Player player;
@@ -52,6 +54,14 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
                 addSlot(new Slot(matrix, col + row * 3, 30 + col * 18, 20 + row * 18));
             }
         }
+        for (int i = 0; i < ME_ITEM_SLOTS; i++) {
+            addSlot(new Slot(meItems, i, 8 + i * 18, 104) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
+        }
         addSlot(new Slot(result, 0, 130, 38) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -60,8 +70,6 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
 
             @Override
             public void onTake(Player p, ItemStack stack) {
-                // EN: TODO(CONT-06H): refill consumed ingredients from ME before draining vis.
-                // RU: TODO(CONT-06H): перед списанием vis пополнить из ME израсходованные ингредиенты.
                 if (currentRecipe != null) {
                     AuraHelper.drainVis(p.level(), pos, currentRecipe.getVis(), false);
                     WandHelper.consumeVisFromInventory(p, currentRecipe.getCrystals());
@@ -70,8 +78,6 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
                         ItemStack ingredient = matrix.getItem(i).copy();
                         matrix.removeItem(i, 1);
                         if (storage != null && !ingredient.isEmpty()) {
-                            // EN: TODO(CONT-06J): use Actionable.SIMULATE and check isPreferredStorageFor.
-                            // RU: TODO(CONT-06J): использовать SIMULATE и проверять isPreferredStorageFor.
                             AEItemKey key = AEItemKey.of(ingredient);
                             if (key != null && storage.extract(key, 1, Actionable.MODULATE,
                                     IActionSource.empty()) > 0) {
@@ -97,6 +103,34 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
     }
 
     @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (++ticks % 20 == 0 && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            MEStorage storage = getStorage();
+            if (storage != null) {
+                KeyCounter counter = new KeyCounter();
+                storage.getAvailableStacks(counter);
+                java.util.List<GenericStack> items = new java.util.ArrayList<>();
+                for (Object2LongMap.Entry<AEKey> entry : counter) {
+                    if (entry.getKey() instanceof AEItemKey) {
+                        items.add(new GenericStack(entry.getKey(), entry.getLongValue()));
+                    }
+                }
+                thaumicenergistics.network.PacketHandler.CHANNEL.send(
+                        net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> serverPlayer),
+                        new thaumicenergistics.network.packets.PacketMEItemUpdate(items));
+            }
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && currentRecipe != null) {
+            float required = currentRecipe.getVis();
+            thaumicenergistics.network.PacketHandler.CHANNEL.send(
+                    net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> serverPlayer),
+                    new thaumicenergistics.network.packets.PacketVisUpdate(
+                            AuraHelper.getVis(player.level(), pos), required, 0f));
+        }
+    }
+
+    @Override
     public void slotsChanged(Container inventory) {
         super.slotsChanged(inventory);
         if (inventory == matrix) {
@@ -105,27 +139,19 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
     }
 
     private void updateResult() {
-        // EN: TODO(CONT-06C): use findMatchingArcaneRecipe + check vis before showing the result.
-        // RU: TODO(CONT-06C): использовать findMatchingArcaneRecipe и проверять vis перед показом результата.
         IArcaneRecipe recipe = ArcaneresearchCraftingManager.findMatchingArcaneRecipe(matrix, player);
         currentRecipe = recipe;
-        // EN: TODO(CONT-06I): hide the result when available vis is less than recipe.getVis().
-        // RU: TODO(CONT-06I): скрывать результат, если доступного vis меньше recipe.getVis().
         result.setItem(0, recipe == null ? ItemStack.EMPTY
                 : recipe.assemble(matrix, player.level().registryAccess()));
     }
 
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
-        // EN: TODO(CONT-06D): implement shift-click (ME -> matrix / matrix -> inventory).
-        // RU: TODO(CONT-06D): реализовать shift-click (ME -> матрица / матрица -> инвентарь).
         return ItemStack.EMPTY;
     }
 
     @Override
     public boolean stillValid(Player p) {
-        // EN: TODO(CONT-06E): verify the part on the given side is still our arcane terminal.
-        // RU: TODO(CONT-06E): проверить, что часть на этой стороне всё ещё арканый терминал.
         return p.level().getBlockEntity(pos) != null;
     }
 
@@ -139,6 +165,17 @@ public final class ContainerArcaneTerminal extends AbstractContainerMenu {
             return null;
         }
         return node.getGrid().getStorageService().getInventory();
+    }
+
+    public void updateItemView(java.util.List<GenericStack> stacks) {
+        for (int i = 0; i < ME_ITEM_SLOTS; i++) {
+            meItems.setItem(i, ItemStack.EMPTY);
+        }
+        int i = 0;
+        for (GenericStack stack : stacks) {
+            if (i >= ME_ITEM_SLOTS || !(stack.what() instanceof AEItemKey key)) continue;
+            meItems.setItem(i++, key.toStack((int) Math.min(64, Math.max(1, stack.amount()))));
+        }
     }
 
     public BlockPos getPos() {

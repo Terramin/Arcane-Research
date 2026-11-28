@@ -2,11 +2,10 @@ package thaumicenergistics.integration.arcaneresearch.research;
 
 // EN: Scan trigger that unlocks ThaumicEnergistics research when an AE2 item is scanned.
 // RU: Скан-триггер, открывающий исследования ThaumicEnergistics при сканировании предмета AE2.
-// EN: TODO(TC-05): key now points at our ArcaneResearch entry; verify scan unlock works in-game.
-// RU: TODO(TC-05): ключ теперь указывает на нашу запись ArcaneResearch; проверить разблокировку в игре.
 
 import arcaneresearch.api.research.IScanThing;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
@@ -26,9 +25,17 @@ public final class ScanMod implements IScanThing {
             return false;
         }
         ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
-        // EN: TODO(TC-05B): also accept AE2 blocks (controller, drive) that are not items with the "ae2" modid.
-        // RU: TODO(TC-05B): принимать также блоки AE2 (контроллер, привод), у которых modid не "ae2".
-        return id != null && id.getNamespace().equals("ae2");
+        if (id != null && id.getNamespace().equals("ae2")) {
+            return true;
+        }
+        // EN: Scanning a placed block yields its BlockState as obj.
+        // RU: При сканировании блока объектом является его BlockState.
+        if (obj instanceof net.minecraft.world.level.block.state.BlockState state) {
+            Block block = state.getBlock();
+            ResourceLocation blockId = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
+            return blockId != null && blockId.getNamespace().equals("ae2");
+        }
+        return false;
     }
 
     @Override

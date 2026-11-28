@@ -2,10 +2,6 @@ package thaumicenergistics.part;
 
 // EN: Common logic for essentia buses: expose a neighbouring IAspectContainer to AE2 and support upgrades.
 // RU: Общая логика шин эссенции: открывать соседний IAspectContainer для AE2 и поддерживать апгрейды.
-// EN: TODO(PART-07): terminal-like parts still use PartBase; only buses are upgradeable here.
-// RU: TODO(PART-07): терминалы по-прежнему используют PartBase; здесь апгрейды только у шин.
-// EN: TODO(PART-05B): filter GUI (ghost slots) is not ported — filter persists in NBT only.
-// RU: TODO(PART-05B): GUI фильтра (ghost-слоты) не портирован — фильтр сохраняется только в NBT.
 
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionSource;
@@ -56,8 +52,6 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
 
     @Override
     public void getBoxes(IPartCollisionHelper bch) {
-        // EN: TODO(PART-02): tune collision boxes per bus type.
-        // RU: TODO(PART-02): подстроить боксы коллизии под каждый тип шины.
         bch.addBox(2, 2, 2, 14, 14, 14);
     }
 
@@ -67,8 +61,6 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
 
     @Override
     public IPartModel getStaticModels() {
-        // EN: TODO(PART-09): add on/off/has_channel visual states from the original part models.
-        // RU: TODO(PART-09): добавить состояния on/off/has_channel из оригинальных моделей.
         return new PartModel(ResourceLocation.fromNamespaceAndPath(
                 thaumicenergistics.ThaumicEnergistics.MOD_ID, getModelPath()));
     }
@@ -81,8 +73,6 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
                 getLevel(),
                 getBlockEntity().getBlockPos().relative(getSide()),
                 getSide().getOpposite());
-        // EN: TODO(AR-08): verify Direction convention of ArcaneresearchApiHelper.getConnectableTile.
-        // RU: TODO(AR-08): проверить соглашение по Direction в ArcaneresearchApiHelper.getConnectableTile.
         return neighbour instanceof IAspectContainer container ? container : null;
     }
 
@@ -104,8 +94,6 @@ public abstract class PartEssentiaBusBase extends UpgradeablePart implements ISt
     }
 
     protected IActionSource getActionSource() {
-        // EN: TODO(PART-10): use IActionSource.ofPlayer when a player configured the bus.
-        // RU: TODO(PART-10): использовать IActionSource.ofPlayer, когда шину настраивал игрок.
         return IActionSource.ofMachine(this);
     }
 

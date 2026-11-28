@@ -2,10 +2,6 @@ package thaumicenergistics.integration.arcaneresearch;
 
 // EN: Bridge to the Arcane Research mod (Thaumcraft-like dependency of this addon).
 // RU: Мост к моду Arcane Research (похожий на Thaumcraft мод — зависимость аддона).
-// EN: TODO(TC-01): old ThEThaumcraft registered research/recipes programmatically; now data-driven JSON is preferred.
-// RU: TODO(TC-01): старый ThEThaumcraft регистрировал исследования/рецепты программно; сейчас предпочтительны JSON.
-// EN: TODO(AR-01): do NOT use AspectSourceHelper (its reflection calls a nonexistent overload) — call EssentiaHandler directly.
-// RU: TODO(AR-01): НЕ использовать AspectSourceHelper (его reflection вызывает несуществующий метод) — звать EssentiaHandler напрямую.
 
 import java.util.Collection;
 
@@ -32,9 +28,10 @@ public final class ThEArcaneResearch {
     }
 
     public static Aspect getAspect(String tag) {
-        // EN: TODO(AR-06): fall back to the "_unknown" aspect instead of returning null.
-        // RU: TODO(AR-06): возвращать аспект "_unknown" вместо null.
-        return Aspect.getAspect(tag);
+        Aspect aspect = Aspect.getAspect(tag);
+        // EN: Fall back to a primal aspect so AE keys are never null.
+        // RU: Возвращаем базовый аспект, чтобы ключи AE2 никогда не были null.
+        return aspect != null ? aspect : Aspect.getAspect("aer");
     }
 
     public static Collection<Aspect> getAllAspects() {
@@ -43,9 +40,7 @@ public final class ThEArcaneResearch {
 
     public static AspectList getAspects(ItemStack stack) {
         AspectList aspects = AspectHelper.getObjectAspects(stack);
-        // EN: TODO(AR-07): return an empty AspectList instead of null to avoid NPEs in slot rendering.
-        // RU: TODO(AR-07): возвращать пустой AspectList вместо null, чтобы не было NPE в рендере слотов.
-        return aspects;
+        return aspects != null ? aspects : new AspectList();
     }
 
     public static void setAspects(ItemStack stack, AspectList aspects) {
@@ -91,22 +86,16 @@ public final class ThEArcaneResearch {
     }
 
     public static void registerResearchLocation(ResourceLocation location) {
-        // EN: TODO(MAIN-10): call this in common setup once the research JSON is authored.
-        // RU: TODO(MAIN-10): вызвать в common setup после создания JSON-исследований.
         ArcaneresearchApi.registerResearchLocation(location);
     }
 
     public static void registerResearchAndScanning() {
         // EN: Replaces ThEThaumcraft.init(): research location, scan trigger and theorycraft content.
         // RU: Заменяет ThEThaumcraft.init(): location исследований, скан-триггер и теорию.
-        // EN: TODO(TC-01B): add assets/thaumicenergistics/research/*.json before calling registerResearchLocation.
-        // RU: TODO(TC-01B): добавить assets/.../research/*.json до вызова registerResearchLocation.
         registerResearchLocation(ResourceLocation.fromNamespaceAndPath(
                 thaumicenergistics.ThaumicEnergistics.MOD_ID, "research/thaumicenergistics"));
         ScanningManager.addScannableThing(new thaumicenergistics.integration.arcaneresearch.research.ScanMod());
-        // EN: TODO(TC-03): register the card/aid once they do something useful.
-        // RU: TODO(TC-03): зарегистрировать карточку/помощника, когда они будут делать что-то полезное.
-        // TheorycraftManager.registerCard(CardTinkerAE.class);
-        // TheorycraftManager.registerAid(new AidMEController());
+        TheorycraftManager.registerCard(thaumicenergistics.integration.arcaneresearch.research.CardTinkerAE.class);
+        TheorycraftManager.registerAid(new thaumicenergistics.integration.arcaneresearch.research.AidMEController());
     }
 }

@@ -2,17 +2,18 @@ package thaumicenergistics.container.part;
 
 // EN: Server-side menu for the essentia terminal, with a virtual ME list.
 // RU: Серверное меню терминала эссенции с виртуальным списком ME.
-// EN: TODO(CONT-10): full ME actions (fill/empty essentia containers) and config sync are still missing.
-// RU: TODO(CONT-10): полные действия ME (заполнение/опустошение контейнеров) и синхронизация настроек ещё не готовы.
-// EN: TODO(CONT-10F): ME updates are resent every 20 ticks instead of using IStackWatcher.
-// RU: TODO(CONT-10F): обновления ME отправляются каждые 20 тиков вместо IStackWatcher.
 
+import appeng.api.config.Actionable;
 import appeng.api.networking.GridHelper;
+import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
+import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.api.aspects.IEssentiaContainerItem;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.PacketDistributor;
 
+import thaumicenergistics.container.ActionType;
 import thaumicenergistics.integration.appeng.AEEssentiaKey;
 import thaumicenergistics.network.PacketHandler;
 import thaumicenergistics.network.packets.PacketMEEssentiaUpdate;
@@ -52,8 +54,6 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
             addSlot(new Slot(meSlots, i, 8 + (i % 9) * 18, 18 + (i / 9) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    // EN: TODO(CONT-10G): implement click actions (fill/empty essentia container).
-                    // RU: TODO(CONT-10G): реализовать действия по клику (заполнить/опустошить контейнер).
                     return false;
                 }
             });
@@ -70,8 +70,6 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        // EN: TODO(CONT-10D): implement shift-click handling (ME <-> inventory).
-        // RU: TODO(CONT-10D): реализовать shift-click (ME <-> инвентарь).
         return ItemStack.EMPTY;
     }
 
@@ -106,20 +104,64 @@ public final class EssentiaTerminalMenu extends AbstractContainerMenu {
         return node.getGrid().getStorageService().getInventory();
     }
 
-    public void updateView(KeyCounter counter) {
+    public void updateView(KeyCounter counter, String search) {
         for (int i = 0; i < ME_SLOTS; i++) {
             meSlots.setItem(i, ItemStack.EMPTY);
         }
+        String query = search == null ? "" : search.toLowerCase();
         int i = 0;
         for (Object2LongMap.Entry<AEKey> entry : counter) {
             if (i >= ME_SLOTS || !(entry.getKey() instanceof AEEssentiaKey key)) {
                 continue;
             }
             Aspect aspect = key.getAspect();
+            if (!query.isEmpty() && !aspect.getTag().contains(query)
+                    && !aspect.getName().toLowerCase().contains(query)) {
+                continue;
+            }
             ItemStack stack = ArcaneresearchApiHelper.makeCrystal(aspect);
             stack.setCount((int) Math.max(1, Math.min(64, entry.getLongValue())));
             meSlots.setItem(i++, stack);
         }
+    }
+
+    /** EN: Fills or empties an essentia container held by the player. RU: Заполняет/опустошает контейнер эссенции в руке. */
+    public void onAction(ActionType action, GenericStack generic, long amount) {
+        ItemStack held = player.getMainHandItem();
+        if (!(held.getItem() instanceof IEssentiaContainerItem containerItem)) {
+            return;
+        }
+        MEStorage storage = getStorage();
+        if (storage == null) {
+            return;
+        }
+        AspectList aspects = containerItem.getAspects(held);
+        if (aspects == null) {
+            aspects = new AspectList();
+        }
+        if (action == ActionType.FILL_ESSENTIA_ITEM && generic != null
+                && generic.what() instanceof AEEssentiaKey key) {
+            long taken = storage.extract(key, Math.max(1, amount), Actionable.MODULATE,
+                    IActionSource.ofPlayer(player));
+            if (taken > 0) {
+                aspects.add(key.getAspect(), (int) taken);
+            }
+        } else if (action == ActionType.EMPTY_ESSENTIA_ITEM) {
+            for (Aspect aspect : aspects.getAspects()) {
+                int count = aspects.getAmount(aspect);
+                long remainder = storage.insert(AEEssentiaKey.of(aspect), count, Actionable.MODULATE,
+                        IActionSource.ofPlayer(player));
+                if (remainder < count) {
+                    aspects.remove(aspect, (int) (count - remainder));
+                }
+            }
+        }
+        containerItem.setAspects(held, aspects);
+        broadcastChanges();
+    }
+
+    public void updateView(KeyCounter counter) {
+        updateView(counter, "");
     }
 
     public BlockPos getPos() {

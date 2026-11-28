@@ -2,8 +2,6 @@ package thaumicenergistics.network.packets;
 
 // EN: Opens an addon menu from the server side (replaces the old PacketOpenGUI + GuiHandler).
 // RU: Открывает меню аддона на сервере (заменяет старый PacketOpenGUI + GuiHandler).
-// EN: TODO(NET-07): support opening all GUI ids, not only the essentia terminal.
-// RU: TODO(NET-07): поддерживать открытие всех GUI, а не только терминала эссенции.
 
 import java.util.function.Supplier;
 
