@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "Q",
+    "Q"
+  ],
+  "key": {
+    "Q": {
+      "item": "arcaneresearch:dark_quartz_block"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:dark_quartz_pillar",
+    "count": 2
+  }
+}

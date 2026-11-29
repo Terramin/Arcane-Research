@@ -538,4 +538,13 @@ public class ModBlocks {
     private static <T extends Block> void registerBlockItem(String name, RegistryObject<T> block) {
         BLOCK_ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
+
+    static {
+        arcaneresearch.common.blocks.misc.DarkQuartz.registerBlocks(BLOCKS);
+        arcaneresearch.common.blocks.misc.DarkQuartz.registerBlockItems(BLOCK_ITEMS);
+        arcaneresearch.common.blocks.misc.Funnel.registerBlock(BLOCKS);
+        arcaneresearch.common.blocks.misc.Funnel.registerBlockItem(BLOCK_ITEMS);
+        arcaneresearch.common.necromancy.Souls.registerBlock(BLOCKS);
+        arcaneresearch.common.necromancy.Souls.registerBlockItem(BLOCK_ITEMS);
+    }
 }

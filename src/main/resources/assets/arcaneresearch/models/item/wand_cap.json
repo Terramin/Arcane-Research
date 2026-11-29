@@ -27,6 +27,10 @@
         {
             "predicate": { "arcaneresearch:cap": 6 },
             "model": "arcaneresearch:item/wand/cap/cap_void"
+        },
+        {
+            "predicate": { "arcaneresearch:cap": 7 },
+            "model": "arcaneresearch:item/wand/cap/cap_ichor"
         }
     ]
 }

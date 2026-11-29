@@ -371,4 +371,8 @@ public class ModEntities {
                             .fireImmune()
                             .sized(2.4f, 4.2f)
                             .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "portal").toString()));
+
+    static {
+        arcaneresearch.common.items.wands.foci.Shadowbeam.registerEntity(ENTITY_TYPES);
+    }
 }

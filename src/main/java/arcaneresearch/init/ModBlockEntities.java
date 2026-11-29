@@ -304,4 +304,9 @@ public class ModBlockEntities {
                             ModBlocks.BANNER_BLACK.get(),
                             ModBlocks.BANNER_CRIMSON_CULT.get()
                     ).build(null));
+
+    static {
+        arcaneresearch.common.blocks.misc.Funnel.registerBlockEntity(BLOCK_ENTITIES);
+        arcaneresearch.common.necromancy.Souls.registerBlockEntity(BLOCK_ENTITIES);
+    }
 }

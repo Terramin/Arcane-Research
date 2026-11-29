@@ -1,0 +1,56 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ICHOR_SHOVEL_GEM",
+  "instability": 15,
+  "aspects": {
+    "terra": 82,
+    "instrumentum": 96,
+    "herba": 32,
+    "vinculum": 16,
+    "sensus": 16
+  },
+  "input": {
+    "item": "arcaneresearch:ichorium_shovel"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:ichorium_ingot"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:elemental_shovel"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "item": "arcaneresearch:cluster_cinnabar"
+    },
+    {
+      "item": "arcaneresearch:cluster_iron"
+    },
+    {
+      "item": "arcaneresearch:cluster_gold"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "arcaneresearch:elemental_shovel"
+    },
+    {
+      "item": "arcaneresearch:ichor_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:awakened_ichorium_shovel"
+  }
+}

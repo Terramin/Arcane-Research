@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "arcaneresearch:block/dark_quartz_pillar"
+    },
+    "axis=z": {
+      "model": "arcaneresearch:block/dark_quartz_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "arcaneresearch:block/dark_quartz_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

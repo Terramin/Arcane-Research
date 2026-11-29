@@ -19,7 +19,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYTHAUMATURGE.stage.1"
+                    "text": "research.LEGACYTHAUMATURGE.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -403,7 +404,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYELDRITCHEYE.stage.1"
+                    "text": "research.LEGACYELDRITCHEYE.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.LEGACYELDRITCHEYE.stage.2",
@@ -435,7 +437,8 @@
                     ]
                 },
                 {
-                    "text": "research.LEGACYOCULUS.stage.2"
+                    "text": "research.LEGACYOCULUS.stage.2",
+                    "recipes": []
                 }
             ]
         },
@@ -455,7 +458,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.ENTEROUTER.stage.1"
+                    "text": "research.ENTEROUTER.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -478,7 +482,8 @@
                     "text": "research.LEGACYAURANODES.stage.1",
                     "required_research": [
                         "!arcaneresearch:aura_node;arcaneresearch:aura_node"
-                    ]
+                    ],
+                    "recipes": []
                 }
             ]
         },
@@ -498,7 +503,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODENORMAL.stage.1"
+                    "text": "research.LEGACYNODENORMAL.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -518,7 +524,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODEUNSTABLE.stage.1"
+                    "text": "research.LEGACYNODEUNSTABLE.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -538,7 +545,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODEDARK.stage.1"
+                    "text": "research.LEGACYNODEDARK.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -558,7 +566,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODETAINTED.stage.1"
+                    "text": "research.LEGACYNODETAINTED.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -578,7 +587,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODEHUNGRY.stage.1"
+                    "text": "research.LEGACYNODEHUNGRY.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -598,7 +608,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.LEGACYNODEPURE.stage.1"
+                    "text": "research.LEGACYNODEPURE.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -747,7 +758,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.RUNICARMOR.stage.1"
+                    "text": "research.RUNICARMOR.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICARMOR.stage.2",
@@ -778,7 +790,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.RUNICCHARGED.stage.1"
+                    "text": "research.RUNICCHARGED.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICCHARGED.stage.2",
@@ -807,7 +820,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.RUNICHEALING.stage.1"
+                    "text": "research.RUNICHEALING.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICHEALING.stage.2",
@@ -836,7 +850,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.RUNICKINETIC.stage.1"
+                    "text": "research.RUNICKINETIC.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICKINETIC.stage.2",
@@ -865,7 +880,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.RUNICEMERGENCY.stage.1"
+                    "text": "research.RUNICEMERGENCY.stage.1",
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICEMERGENCY.stage.2",
@@ -898,7 +914,8 @@
                     "required_item": [
                         "arcaneresearch:enchanted_placeholder;1;{StoredEnchantments:[{id:'minecraft:protection',lvl:1s}]}",
                         "arcaneresearch:amber"
-                    ]
+                    ],
+                    "recipes": []
                 },
                 {
                     "text": "research.RUNICSHIELDING.stage.2",
@@ -1462,7 +1479,8 @@
             ],
             "stages": [
                 {
-                    "text": "research.SCEPTRE.stage.1"
+                    "text": "research.SCEPTRE.stage.1",
+                    "recipes": []
                 }
             ]
         },
@@ -1518,6 +1536,892 @@
                     "required_craft": [
                         "arcaneresearch:wand_focus_warding"
                     ]
+                }
+            ]
+        },
+        {
+            "key": "ICHORCLOTH_HELM_GEM",
+            "name": "research.ICHORCLOTH_HELM_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:cowl_of_the_abyssal_depths"
+            ],
+            "location": [
+                25,
+                4
+            ],
+            "parents": [
+                "ICHORCLOTH_ARMOR"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORCLOTH_HELM_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichorcloth_helm_gem"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHORCLOTH_CHEST_GEM",
+            "name": "research.ICHORCLOTH_CHEST_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:robes_of_the_stratosphere"
+            ],
+            "location": [
+                22,
+                4
+            ],
+            "parents": [
+                "ICHORCLOTH_ARMOR"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORCLOTH_CHEST_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichorcloth_chest_gem"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHORCLOTH_LEGS_GEM",
+            "name": "research.ICHORCLOTH_LEGS_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:leggings_of_the_burning_mantle"
+            ],
+            "location": [
+                28,
+                5
+            ],
+            "parents": [
+                "ICHORCLOTH_ARMOR"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORCLOTH_LEGS_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichorcloth_legs_gem"
+                    ]
+                },
+                {
+                    "text": "research.ICHORCLOTH_LEGS_GEM.stage.2",
+                    "recipes": []
+                }
+            ]
+        },
+        {
+            "key": "ICHORCLOTH_BOOTS_GEM",
+            "name": "research.ICHORCLOTH_BOOTS_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:boots_of_the_horizontal_shield"
+            ],
+            "location": [
+                29,
+                9
+            ],
+            "parents": [
+                "ICHORCLOTH_ARMOR"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORCLOTH_BOOTS_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichorcloth_boots_gem"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "DARK_QUARTZ",
+            "name": "research.DARK_QUARTZ.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:dark_quartz"
+            ],
+            "location": [ -7,9 ],
+            "meta": [
+                "ROUND",
+                "AUTOUNLOCK"
+            ],
+            "stages": [
+                {
+                    "text": "research.DARK_QUARTZ.stage.1",
+                    "recipes": [
+                        "arcaneresearch:dark_quartz_from_charcoal",
+                        "arcaneresearch:dark_quartz_from_coal",
+                        "arcaneresearch:dark_quartz_block",
+                        "arcaneresearch:dark_quartz_slab",
+                        "arcaneresearch:dark_quartz_pillar",
+                        "arcaneresearch:chiseled_dark_quartz_block",
+                        "arcaneresearch:dark_quartz_stairs"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_SMELT",
+            "name": "research.FOCUS_SMELT.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_smelt"
+            ],
+            "location": [
+                -28,
+                -5
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_SMELT.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/focus_smelt"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_FLIGHT",
+            "name": "research.FOCUS_FLIGHT.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_flight"
+            ],
+            "location": [
+                -30,
+                -7
+            ],
+            "parents": [
+                "FOCUS_SMELT",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_FLIGHT.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_flight"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_DISLOCATION",
+            "name": "research.FOCUS_DISLOCATION.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_dislocation"
+            ],
+            "location": [
+                -32,
+                -10
+            ],
+            "parents": [
+                "FOCUS_FLIGHT",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_DISLOCATION.stage.1",
+                    "recipes": []
+                },
+                {
+                    "text": "research.FOCUS_DISLOCATION.stage.2",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_dislocation"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_TELEKINESIS",
+            "name": "research.FOCUS_TELEKINESIS.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_telekinesis"
+            ],
+            "location": [
+                -29,
+                -9
+            ],
+            "parents": [
+                "FOCUS_FLIGHT",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_TELEKINESIS.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_telekinesis"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_DEFLECT",
+            "name": "research.FOCUS_DEFLECT.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_deflect"
+            ],
+            "location": [
+                -31,
+                -3
+            ],
+            "parents": [
+                "FOCUS_SMELT",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_DEFLECT.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_deflect"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_HEAL",
+            "name": "research.FOCUS_HEAL.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_heal"
+            ],
+            "location": [
+                -33,
+                -1
+            ],
+            "parents": [
+                "FOCUS_DEFLECT",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_HEAL.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_heal"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_ENDER_CHEST",
+            "name": "research.FOCUS_ENDER_CHEST.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_ender_chest"
+            ],
+            "location": [
+                -34,
+                -5
+            ],
+            "parents": [
+                "FOCUS_DEFLECT"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_ENDER_CHEST.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/focus_ender_chest"
+                    ],
+                    "warp": 1
+                }
+            ]
+        },
+        {
+            "key": "FUNNEL",
+            "name": "research.FUNNEL.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:essentia_funnel"
+            ],
+            "location": [ -5,-3 ],
+            "parents": [
+                "~ESSENTIASMELTER"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FUNNEL.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/funnel"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "CLEANSING_TALISMAN",
+            "name": "research.CLEANSING_TALISMAN.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:cleansing_talisman"
+            ],
+            "location": [ -5,10 ],
+            "parents": [
+                "DARK_QUARTZ",
+                "~INFUSION"
+            ],
+            "stages": [
+                {
+                    "text": "research.CLEANSING_TALISMAN.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/cleansing_talisman"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "XP_TALISMAN",
+            "name": "research.XP_TALISMAN.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:xp_talisman"
+            ],
+            "location": [ -9,-3 ],
+            "parents": [
+                "JARBRAIN",
+                "~INFUSION"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.XP_TALISMAN.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/xp_talisman"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "BLOOD_SWORD",
+            "name": "research.BLOOD_SWORD.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:blood_sword"
+            ],
+            "location": [ -3,11 ],
+            "parents": [
+                "CLEANSING_TALISMAN",
+                "~INFUSION"
+            ],
+            "stages": [
+                {
+                    "text": "research.BLOOD_SWORD.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/blood_sword"
+                    ]
+                },
+                {
+                    "text": "research.BLOOD_SWORD.stage.2",
+                    "warp": 1,
+                    "recipes": []
+                }
+            ]
+        },
+        {
+            "key": "DIMENSION_SHARDS",
+            "name": "research.DIMENSION_SHARDS.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ender_shard"
+            ],
+            "location": [
+                2,
+                1
+            ],
+            "meta": [
+                "ROUND",
+                "AUTOUNLOCK",
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.DIMENSION_SHARDS.stage.1",
+                    "recipes": []
+                }
+            ]
+        },
+        {
+            "key": "ICHOR",
+            "name": "research.ICHOR.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ichor"
+            ],
+            "location": [
+                12,
+                9
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichor"
+                    ],
+                    "warp": 5
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_CLOTH",
+            "name": "research.ICHOR_CLOTH.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ichor_cloth"
+            ],
+            "location": [
+                15,
+                7
+            ],
+            "parents": [
+                "ICHOR"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_CLOTH.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/ichor_cloth"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHORIUM",
+            "name": "research.ICHORIUM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ichorium_ingot"
+            ],
+            "location": [
+                15,
+                9
+            ],
+            "parents": [
+                "ICHOR",
+                "~ICHOR_CLOTH"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORIUM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/ichorium"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "CAP_ichor",
+            "name": "research.CAP_ichor.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_cap;1;{cap:\"ichor\"}"
+            ],
+            "location": [
+                17,
+                11
+            ],
+            "parents": [
+                "ICHORIUM"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.CAP_ichor.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/cap_ichor"
+                    ],
+                    "warp": 2
+                }
+            ]
+        },
+        {
+            "key": "ROD_ichorcloth",
+            "name": "research.ROD_ichorcloth.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_rod;1;{rod:\"ichorcloth\"}"
+            ],
+            "location": [
+                20,
+                2
+            ],
+            "parents": [
+                "ICHOR_CLOTH",
+                "~CAP_ichor"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ROD_ichorcloth.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/rod_ichorcloth"
+                    ],
+                    "warp": 1
+                }
+            ]
+        },
+        {
+            "key": "ICHORCLOTH_ARMOR",
+            "name": "research.ICHORCLOTH_ARMOR.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ichorcloth_cowl"
+            ],
+            "location": [
+                22,
+                7
+            ],
+            "parents": [
+                "ICHOR_CLOTH"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHORCLOTH_ARMOR.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/ichorcloth_helm",
+                        "arcaneresearch:arcane_workbench/ichorcloth_chest",
+                        "arcaneresearch:arcane_workbench/ichorcloth_legs",
+                        "arcaneresearch:arcane_workbench/ichorcloth_boots"
+                    ],
+                    "warp": 4
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_TOOLS",
+            "name": "research.ICHOR_TOOLS.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:ichorium_pickaxe"
+            ],
+            "location": [
+                21,
+                11
+            ],
+            "parents": [
+                "ICHORIUM",
+                "~ROD_ichorcloth"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_TOOLS.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/ichor_pick",
+                        "arcaneresearch:arcane_workbench/ichor_shovel",
+                        "arcaneresearch:arcane_workbench/ichor_axe",
+                        "arcaneresearch:arcane_workbench/ichor_sword"
+                    ],
+                    "warp": 2
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_SHADOWBEAM",
+            "name": "research.FOCUS_SHADOWBEAM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_shadowbeam"
+            ],
+            "location": [
+                22,
+                0
+            ],
+            "parents": [
+                "ROD_ichorcloth"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_SHADOWBEAM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_shadowbeam"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "FOCUS_XP_DRAIN",
+            "name": "research.FOCUS_XP_DRAIN.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:wand_focus_xp_drain"
+            ],
+            "location": [
+                18,
+                3
+            ],
+            "parents": [
+                "ROD_ichorcloth"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.FOCUS_XP_DRAIN.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/focus_xp_drain"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_PICK_GEM",
+            "name": "research.ICHOR_PICK_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:awakened_ichorium_pickaxe"
+            ],
+            "location": [
+                19,
+                14
+            ],
+            "parents": [
+                "ICHOR_TOOLS"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_PICK_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichor_pick_gem"
+                    ]
+                },
+                {
+                    "text": "research.ICHOR_PICK_GEM.stage.2",
+                    "recipes": []
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_SHOVEL_GEM",
+            "name": "research.ICHOR_SHOVEL_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:awakened_ichorium_shovel"
+            ],
+            "location": [
+                23,
+                14
+            ],
+            "parents": [
+                "ICHOR_TOOLS"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_SHOVEL_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichor_shovel_gem"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_AXE_GEM",
+            "name": "research.ICHOR_AXE_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:awakened_ichorium_axe"
+            ],
+            "location": [
+                26,
+                13
+            ],
+            "parents": [
+                "ICHOR_TOOLS"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_AXE_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichor_axe_gem"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "ICHOR_SWORD_GEM",
+            "name": "research.ICHOR_SWORD_GEM.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:awakened_ichorium_sword"
+            ],
+            "location": [
+                25,
+                9
+            ],
+            "parents": [
+                "ICHOR_TOOLS"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.ICHOR_SWORD_GEM.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/ichor_sword_gem"
+                    ]
+                },
+                {
+                    "text": "research.ICHOR_SWORD_GEM.stage.2",
+                    "recipes": []
+                }
+            ]
+        },
+        {
+            "key": "BLOCK_TALISMAN",
+            "name": "research.BLOCK_TALISMAN.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:block_talisman"
+            ],
+            "location": [
+                21,
+                16
+            ],
+            "parents": [
+                "ICHOR_PICK_GEM",
+                "ICHOR_SHOVEL_GEM"
+            ],
+            "meta": [
+                "HIDDEN"
+            ],
+            "stages": [
+                {
+                    "text": "research.BLOCK_TALISMAN.stage.1",
+                    "recipes": [
+                        "arcaneresearch:infusion/block_talisman"
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "SUMMON",
+            "name": "research.SUMMON.title",
+            "category": "LEGACY",
+            "icons": [
+                "arcaneresearch:necromancy_tablet"
+            ],
+            "location": [ -6,13 ],
+            "parents": [
+                "BLOOD_SWORD",
+                "~INFUSION"
+            ],
+            "stages": [
+                {
+                    "text": "research.SUMMON.stage.1",
+                    "recipes": [
+                        "arcaneresearch:arcane_workbench/summon0",
+                        "arcaneresearch:condensed_aqua_soul_aspect",
+                        "arcaneresearch:condensed_humanus_soul_aspect",
+                        "arcaneresearch:condensed_aer_soul_aspect",
+                        "arcaneresearch:condensed_volatus_soul_aspect",
+                        "arcaneresearch:condensed_ignis_soul_aspect",
+                        "arcaneresearch:condensed_praecantatio_soul_aspect",
+                        "arcaneresearch:condensed_exanimis_soul_aspect",
+                        "arcaneresearch:condensed_victus_soul_aspect",
+                        "arcaneresearch:condensed_bestia_soul_aspect",
+                        "arcaneresearch:condensed_vitium_soul_aspect",
+                        "arcaneresearch:condensed_terra_soul_aspect",
+                        "arcaneresearch:condensed_alienis_soul_aspect",
+                        "arcaneresearch:condensed_motus_soul_aspect",
+                        "arcaneresearch:condensed_metallum_soul_aspect",
+                        "arcaneresearch:condensed_gelum_soul_aspect",
+                        "arcaneresearch:condensed_tenebrae_soul_aspect",
+                        "arcaneresearch:condensed_herba_soul_aspect"
+                    ]
+                },
+                {
+                    "text": "research.SUMMON.stage.2",
+                    "recipes": [
+                        "arcaneresearch:infusion/summon_infused_aqua",
+                        "arcaneresearch:infusion/summon_infused_humanus",
+                        "arcaneresearch:infusion/summon_infused_aer",
+                        "arcaneresearch:infusion/summon_infused_volatus",
+                        "arcaneresearch:infusion/summon_infused_ignis",
+                        "arcaneresearch:infusion/summon_infused_praecantatio",
+                        "arcaneresearch:infusion/summon_infused_exanimis",
+                        "arcaneresearch:infusion/summon_infused_corpus",
+                        "arcaneresearch:infusion/summon_infused_bestia",
+                        "arcaneresearch:infusion/summon_infused_venenum",
+                        "arcaneresearch:infusion/summon_infused_terra",
+                        "arcaneresearch:infusion/summon_infused_alienis",
+                        "arcaneresearch:infusion/summon_infused_iter",
+                        "arcaneresearch:infusion/summon_infused_metallum",
+                        "arcaneresearch:infusion/summon_infused_limus",
+                        "arcaneresearch:infusion/summon_infused_pannus",
+                        "arcaneresearch:infusion/summon_infused_messis"
+                    ],
+                    "warp": 3
                 }
             ]
         }

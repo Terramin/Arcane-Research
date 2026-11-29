@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "arcaneresearch:block/pillardarkquartz1",
+    "side": "arcaneresearch:block/pillardarkquartz0"
+  }
+}

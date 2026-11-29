@@ -2,12 +2,14 @@ package arcaneresearch.init;
 import arcaneresearch.api.wands.IFocusHostWand;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
@@ -41,6 +43,13 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.CRYSTAL_ORDER.get());
                         acceptBlock(output, ModBlocks.CRYSTAL_ENTROPY.get());
                         acceptBlock(output, ModBlocks.CRYSTAL_FLUX.get());
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_BLOCK);
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.CHISELED_DARK_QUARTZ_BLOCK);
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_PILLAR);
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_SLAB);
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_STAIRS);
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.Funnel.FUNNEL);
+                        acceptBlockId(output, arcaneresearch.common.necromancy.Souls.TABLET);
                         acceptBlock(output, ModBlocks.ARCANE_STONE.get());
                         acceptBlock(output, ModBlocks.ARCANE_STONE_BRICK.get());
                         acceptBlock(output, ModBlocks.ANCIENT_STONE.get());
@@ -308,6 +317,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CELESTIAL_NOTES_MOON_7.get());
                         output.accept(ModItems.CELESTIAL_NOTES_MOON_8.get());
                         output.accept(ModItems.AMBER.get());
+                        acceptId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ);
+                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.NETHER_SHARD);
+                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.ENDER_SHARD);
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR);
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR_CLOTH);
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_INGOT);
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_NUGGET);
                         output.accept(ModItems.QUICKSILVER.get());
                         output.accept(ModItems.THAUMIUM_INGOT.get());
                         output.accept(ModItems.VOID_METAL_INGOT.get());
@@ -378,6 +394,15 @@ public class ModCreativeTabs {
                             output.accept(arcaneresearch.common.items.resources.ItemCrystalEssence.createStack(
                                     ModItems.CRYSTAL_ESSENCE.get(), aspect, 1));
                         }
+                        for (Item item : arcaneresearch.common.necromancy.Souls.BASE) {
+                            if (item != null) output.accept(new ItemStack(item));
+                        }
+                        for (Item item : arcaneresearch.common.necromancy.Souls.CONDENSED) {
+                            if (item != null) output.accept(new ItemStack(item));
+                        }
+                        for (Item item : arcaneresearch.common.necromancy.Souls.INFUSED) {
+                            if (item != null) output.accept(new ItemStack(item));
+                        }
                         output.accept(ModItems.ALUMENTUM.get());
                         output.accept(ModItems.JAR_BRACE.get());
                         output.accept(ModItems.BOTTLE_TAINT.get());
@@ -416,6 +441,15 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ELDRITCH_WARDEN_SPAWN_EGG.get());
                         output.accept(ModItems.THAUMIUM_AXE.get());
                         output.accept(ModItems.THAUMIUM_SWORD.get());
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SWORD);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SHOVEL);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_PICKAXE);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_AXE);
+                        acceptId(output, arcaneresearch.common.items.tools.GearExtras.BLOOD_SWORD);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SWORD);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SHOVEL);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.PICKAXE);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.AXE);
                         output.accept(ModItems.THAUMIUM_SHOVEL.get());
                         output.accept(ModItems.THAUMIUM_PICK.get());
                         output.accept(ModItems.THAUMIUM_HOE.get());
@@ -465,6 +499,15 @@ public class ModCreativeTabs {
                         output.accept(ModItems.VOID_HELM.get());
                         output.accept(ModItems.VOID_CHEST.get());
                         output.accept(ModItems.VOID_LEGS.get());
+                        // Ichorcloth armor, then its awakened version.
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_COWL);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_ROBE);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_LEGGINGS);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_BOOTS);
+                        acceptId(output, arcaneresearch.common.items.armor.AwakenedArmor.COWL);
+                        acceptId(output, arcaneresearch.common.items.armor.AwakenedArmor.ROBES);
+                        acceptId(output, arcaneresearch.common.items.armor.AwakenedArmor.LEGGINGS);
+                        acceptId(output, arcaneresearch.common.items.armor.AwakenedArmor.BOOTS);
                         output.accept(ModItems.VOID_BOOTS.get());
                         output.accept(ModItems.VOID_ROBE_HELM.get());
                         output.accept(ModItems.VOID_ROBE_CHEST.get());
@@ -521,6 +564,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.RUNIC_RING.get());
                         output.accept(ModItems.RUNIC_RING_CHARGED.get());
                         output.accept(ModItems.RUNIC_RING_REGEN.get());
+                        acceptId(output, arcaneresearch.common.items.curios.IchorTrinkets.BLOCK_TALISMAN);
+                        acceptId(output, arcaneresearch.common.items.curios.IchorTrinkets.CLEANSING_TALISMAN);
+                        acceptId(output, arcaneresearch.common.items.curios.IchorTrinkets.XP_TALISMAN);
                         output.accept(ModItems.RUNIC_GIRDLE.get());
                         output.accept(ModItems.RUNIC_GIRDLE_KINETIC.get());
                         output.accept(ModItems.AMULET_VIS_FOUND.get());
@@ -585,6 +631,15 @@ public class ModCreativeTabs {
                         output.accept(arcaneresearch.common.items.wands.WandItems.WAND_FOCUS_HELLBAT.get());
                         output.accept(arcaneresearch.common.items.wands.WandItems.WAND_FOCUS_PECH.get());
                         output.accept(arcaneresearch.common.items.wands.WandItems.WAND_FOCUS_WARDING.get());
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_FLIGHT);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_DISLOCATION);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_TELEKINESIS);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_SMELT);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_HEAL);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_ENDER_CHEST);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_DEFLECT);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_XP_DRAIN);
+                        acceptId(output, arcaneresearch.common.items.wands.foci.Shadowbeam.SHADOWBEAM);
                         output.accept(ModItems.GOLEM_BELL.get());
                         output.accept(ModItems.GOLEM_PLACER.get());
                         output.accept(createGolemStackById(0, 0, 0, 0, 0));
@@ -610,6 +665,20 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SEAL_GUARD_ADVANCED.get());
                     })
                     .build());
+    private static void acceptId(CreativeModeTab.Output output, ResourceLocation id) {
+        Item item = ForgeRegistries.ITEMS.getValue(id);
+        if (item != null) {
+            output.accept(new ItemStack(item));
+        }
+    }
+
+    private static void acceptBlockId(CreativeModeTab.Output output, ResourceLocation id) {
+        Block block = ForgeRegistries.BLOCKS.getValue(id);
+        if (block != null && block.asItem() != net.minecraft.world.item.Items.AIR) {
+            output.accept(block);
+        }
+    }
+
     private static void acceptBlock(CreativeModeTab.Output output, Block block) {
         if (block.asItem() != Items.AIR) {
             output.accept(block);

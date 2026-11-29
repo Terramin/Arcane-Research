@@ -539,4 +539,18 @@ public class ModItems {
     public static final RegistryObject<Item> VISNERITEINGOT = ITEMS.register("visnerite_ingot", () -> new ItemVisneriteIngot());
     public static final RegistryObject<Item> VISNERITESCRAP = ITEMS.register("visnerite_scrap", () -> new ItemVisneriteScrap());
     public static final RegistryObject<Item> PORTAL_SCROLL = ITEMS.register("portal_scroll", ItemPortalScroll::new);
+
+    static {
+        arcaneresearch.common.items.armor.AwakenedArmor.register(ITEMS);
+        arcaneresearch.common.items.tools.AwakenedTools.register(ITEMS);
+        arcaneresearch.common.items.resources.DimensionShards.register(ITEMS);
+        arcaneresearch.common.items.tools.GearExtras.register(ITEMS);
+        arcaneresearch.common.items.tools.IchorGear.register(ITEMS);
+        arcaneresearch.common.items.resources.IchorMaterials.register(ITEMS);
+        arcaneresearch.common.items.curios.IchorTrinkets.register(ITEMS);
+        arcaneresearch.common.items.wands.foci.Foci.register(ITEMS);
+        arcaneresearch.common.items.wands.foci.Shadowbeam.registerItem(ITEMS);
+        arcaneresearch.common.necromancy.Souls.registerItems(ITEMS);
+        arcaneresearch.common.blocks.misc.DarkQuartz.registerItems(ITEMS);
+    }
 }

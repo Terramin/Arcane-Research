@@ -18,7 +18,8 @@
     { "predicate": { "arcaneresearch:rod": 14 }, "model": "arcaneresearch:item/wand_rod/reed_staff" },
     { "predicate": { "arcaneresearch:rod": 15 }, "model": "arcaneresearch:item/wand_rod/blaze_staff" },
     { "predicate": { "arcaneresearch:rod": 16 }, "model": "arcaneresearch:item/wand_rod/bone_staff" },
-    { "predicate": { "arcaneresearch:rod": 17 }, "model": "arcaneresearch:item/wand_rod/primal_staff" }
+    { "predicate": { "arcaneresearch:rod": 17 }, "model": "arcaneresearch:item/wand_rod/primal_staff" },
+    { "predicate": { "arcaneresearch:rod": 18 }, "model": "arcaneresearch:item/wand_rod/ichorcloth" }
   ]
 }
 

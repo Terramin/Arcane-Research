@@ -1,0 +1,58 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ICHOR_PICK_GEM",
+  "instability": 15,
+  "aspects": {
+    "ignis": 50,
+    "instrumentum": 64,
+    "metallum": 32,
+    "terra": 32,
+    "herba": 32,
+    "permutatio": 16,
+    "sensus": 16
+  },
+  "input": {
+    "item": "arcaneresearch:ichorium_pickaxe"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:ichorium_ingot"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:elemental_pick"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "item": "arcaneresearch:cluster_cinnabar"
+    },
+    {
+      "item": "arcaneresearch:cluster_iron"
+    },
+    {
+      "item": "arcaneresearch:cluster_gold"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "arcaneresearch:elemental_pick"
+    },
+    {
+      "item": "arcaneresearch:ichor_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:awakened_ichorium_pickaxe"
+  }
+}

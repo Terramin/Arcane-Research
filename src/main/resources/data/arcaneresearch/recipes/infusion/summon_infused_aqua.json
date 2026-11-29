@@ -1,0 +1,40 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "SUMMON",
+  "instability": 4,
+  "aspects": {
+    "aqua": 10
+  },
+  "input": {
+    "item": "arcaneresearch:condensed_aqua_soul_aspect"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    },
+    {
+      "item": "arcaneresearch:condensed_aqua_soul_aspect"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:infused_aqua_soul_aspect"
+  }
+}

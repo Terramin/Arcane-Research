@@ -1,0 +1,37 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ROD_ichorcloth",
+  "instability": 9,
+  "aspects": {
+    "praecantatio": 100,
+    "lux": 32,
+    "instrumentum": 32
+  },
+  "input": {
+    "item": "arcaneresearch:silverwood_log"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:ichor_cloth"
+    },
+    {
+      "item": "arcaneresearch:salis_mundus"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "arcaneresearch:salis_mundus"
+    },
+    {
+      "item": "arcaneresearch:ichor_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_rod",
+    "nbt": "{rod:\"ichorcloth\"}"
+  }
+}

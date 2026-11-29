@@ -1,0 +1,55 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ICHOR_AXE_GEM",
+  "instability": 15,
+  "aspects": {
+    "aqua": 50,
+    "instrumentum": 96,
+    "herba": 80,
+    "sensus": 16
+  },
+  "input": {
+    "item": "arcaneresearch:ichorium_axe"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:ichorium_ingot"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:elemental_axe"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "minecraft:tnt"
+    },
+    {
+      "item": "arcaneresearch:cluster_cinnabar"
+    },
+    {
+      "item": "arcaneresearch:cluster_iron"
+    },
+    {
+      "item": "arcaneresearch:cluster_gold"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_excavation"
+    },
+    {
+      "item": "arcaneresearch:elemental_axe"
+    },
+    {
+      "item": "arcaneresearch:ichor_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:awakened_ichorium_axe"
+  }
+}

@@ -1,4 +1,4 @@
-﻿{
+{
   "item.arcaneresearch.thaumonomicon.normal": "사우모노미콘",
   "item.arcaneresearch.thaumonomicon.cheat": "사우모노미콘(크리에이티브)",
   "item.arcaneresearch.thaumonomicon_creative": "크리에이티브 사우모노미콘",
@@ -1480,7 +1480,7 @@
   "fluid_type.arcaneresearch.purifying_fluid": "Purifying Fluid",
   "fluid_type.arcaneresearch.liquid_death": "Liquid Death",
   "golem.prop.silk": "Use Silk Touch",
-  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.\u003cBR\u003eGolems will take longer to break block if Silk Touch is used.",
+  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.<BR>Golems will take longer to break block if Silk Touch is used.",
   "block.arcaneresearch.arcane_stone": "Arcane Stone",
   "block.arcaneresearch.arcane_stone_brick": "Arcane Stone Brick",
   "block.arcaneresearch.ancient_stone": "Ancient Stone",
@@ -1644,5 +1644,6 @@
   "item.arcaneresearch.celestial_notes_moon_5": "천체 관측기록",
   "item.arcaneresearch.celestial_notes_moon_6": "천체 관측기록",
   "item.arcaneresearch.celestial_notes_moon_7": "천체 관측기록",
-  "item.arcaneresearch.celestial_notes_moon_8": "천체 관측기록"
+  "item.arcaneresearch.celestial_notes_moon_8": "천체 관측기록",
+  "item.Focus.cost2": "Vis per tick"
 }

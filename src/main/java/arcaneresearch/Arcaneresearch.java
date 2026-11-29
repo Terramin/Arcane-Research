@@ -143,12 +143,15 @@ public class Arcaneresearch {
             FocusInit.registerFoci();
             LOGGER.info("Registered {} focus elements", FocusInit.getAllFocusKeys().length);
             arcaneresearch.common.items.wands.WandItems.initWands();
+            arcaneresearch.common.items.wands.IchorWand.init();
             arcaneresearch.common.lib.aura.ScanNode.register();
             GolemProperties.registerDefaultParts();
             LOGGER.info("Registered golem parts");
             SealHandler.registerDefaultSeals();
             ConfigResearch.init();
             ConfigAspects.init();
+            arcaneresearch.common.lib.events.DimensionShardAspects.registerAspects();
+            arcaneresearch.common.necromancy.Souls.registerAspects();
             arcaneresearch.common.config.ModConfig.modCompatibility();
             arcaneresearch.common.config.ConfigEntities.initPechTrades();
             arcaneresearch.common.config.ConfigBlocks.initMisc();
@@ -326,6 +329,10 @@ public class Arcaneresearch {
                                 return 0.0F;
                             });
                 }
+                arcaneresearch.common.items.wands.foci.Foci.XpDrainFocus.useClientTicks(() -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    return mc.player != null ? mc.player.tickCount : 0;
+                });
                 ItemProperties.register(ModBlocks.MIRROR_ESSENTIA.get().asItem(),
                         ResourceLocation.fromNamespaceAndPath(MODID, "linked"),
                         (stack, level, entity, seed) ->
@@ -359,7 +366,10 @@ public class Arcaneresearch {
                         arcaneresearch.common.items.wands.WandItems.WAND_ROD.get(),
                         ResourceLocation.fromNamespaceAndPath(MODID, "rod"),
                         (stack, level, entity, seed) ->
-                                arcaneresearch.common.items.wands.ItemWandRod.getRodIndex(stack));
+                                arcaneresearch.common.items.wands.IchorWand.ROD_TAG.equals(
+                                        arcaneresearch.common.items.wands.ItemWandRod.getRodTag(stack))
+                                        ? 18.0F
+                                        : arcaneresearch.common.items.wands.ItemWandRod.getRodIndex(stack));
                 // 30 frames cut from the original 16x480 charm.png, 10 fps.
                 ItemProperties.register(
                         ModItems.PRIMAL_CHARM.get(),
@@ -1102,6 +1112,23 @@ public class Arcaneresearch {
                 ModBlocks.JAR_NORMAL.get().asItem(),
                 ModBlocks.JAR_VOID.get().asItem()
             );
+            {
+                int count = arcaneresearch.common.necromancy.Souls.ASPECTS.size();
+                net.minecraft.world.item.Item[] soulItems = new net.minecraft.world.item.Item[count * 3];
+                int index = 0;
+                for (int i = 0; i < count; i++) {
+                    soulItems[index++] = arcaneresearch.common.necromancy.Souls.BASE[i];
+                    soulItems[index++] = arcaneresearch.common.necromancy.Souls.CONDENSED[i];
+                    soulItems[index++] = arcaneresearch.common.necromancy.Souls.INFUSED[i];
+                }
+                event.register((stack, tintIndex) -> {
+                    if (tintIndex == 0
+                            && stack.getItem() instanceof arcaneresearch.common.necromancy.Souls.SoulAspectItem item) {
+                        return item.getAspect().getColor();
+                    }
+                    return -1;
+                }, soulItems);
+            }
             LOGGER.info("Registered Arcaneresearch item color handlers");
             event.register(
                 (stack, tintIndex) -> TintHelper.crystalEssenceAspect(stack),

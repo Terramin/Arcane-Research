@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "arcaneresearch:block/dark_quartz_slab"
+    },
+    "type=top": {
+      "model": "arcaneresearch:block/dark_quartz_slab_top"
+    },
+    "type=double": {
+      "model": "arcaneresearch:block/dark_quartz_block"
+    }
+  }
+}

@@ -1479,7 +1479,7 @@
   "fluid_type.arcaneresearch.liquid_death": "Liquid Death",
   "golem.prop.silk": "Use Silk Touch",
   "research.ARCANEPATTERNCRAFTER.stage.1": "Certain objects are very simple to craft - simply place the same type of item in a pattern and you get what you want. For example combining 2 wood planks to make a stick, or a single ingot making 9 nuggets. This process is so simple that I am sure there is a way to automate it. I have some theories I need to try.",
-  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.\u003cBR\u003eGolems will take longer to break block if Silk Touch is used.",
+  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.<BR>Golems will take longer to break block if Silk Touch is used.",
   "research.SEALSTOCK.title": "Control Seal: Stock",
   "block.arcaneresearch.arcane_stone": "Arcane Stone",
   "block.arcaneresearch.arcane_stone_brick": "Arcane Stone Brick",
@@ -1644,5 +1644,6 @@
   "item.arcaneresearch.celestial_notes_moon_5": "天文筆記",
   "item.arcaneresearch.celestial_notes_moon_6": "天文筆記",
   "item.arcaneresearch.celestial_notes_moon_7": "天文筆記",
-  "item.arcaneresearch.celestial_notes_moon_8": "天文筆記"
+  "item.arcaneresearch.celestial_notes_moon_8": "天文筆記",
+  "item.Focus.cost2": "Vis per tick"
 }

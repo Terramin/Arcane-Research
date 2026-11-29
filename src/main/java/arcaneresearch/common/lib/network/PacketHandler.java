@@ -28,6 +28,15 @@ public class PacketHandler {
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals
     );
+    public static final SimpleChannel ARMOR_TOGGLE = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "armor_toggle"),
+            () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+    public static final SimpleChannel SOUL_HEARTS = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "soulhearts"),
+            () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+    public static final SimpleChannel SHADOWBEAM = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shadowbeam"),
+            () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
     private static int nextId() {
@@ -303,6 +312,43 @@ public class PacketHandler {
                 .encoder(arcaneresearch.common.lib.network.fx.PacketFXWardSparkle::encode)
                 .decoder(arcaneresearch.common.lib.network.fx.PacketFXWardSparkle::decode)
                 .consumerMainThread(arcaneresearch.common.lib.network.fx.PacketFXWardSparkle::handle)
+                .add();
+        ARMOR_TOGGLE.messageBuilder(arcaneresearch.common.items.armor.ArmorToggle.TogglePacket.class,
+                        0, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((packet, buf) -> {
+                })
+                .decoder(buf -> new arcaneresearch.common.items.armor.ArmorToggle.TogglePacket())
+                .consumerMainThread((packet, supplier) -> {
+                    ServerPlayer player = supplier.get().getSender();
+                    if (player != null) {
+                        arcaneresearch.common.lib.events.AwakenedArmorEvents.setEnabled(player,
+                                !arcaneresearch.common.lib.events.AwakenedArmorEvents.isEnabled(player));
+                    }
+                    supplier.get().setPacketHandled(true);
+                })
+                .add();
+        SOUL_HEARTS.messageBuilder(arcaneresearch.common.items.armor.SoulHearts.HeartsPayload.class,
+                        0, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((payload, buf) -> buf.writeVarInt(payload.hearts()))
+                .decoder(buf -> new arcaneresearch.common.items.armor.SoulHearts.HeartsPayload(buf.readVarInt()))
+                .consumerMainThread((payload, supplier) -> {
+                    arcaneresearch.common.items.armor.SoulHearts.handleHeartsPayload(payload);
+                    supplier.get().setPacketHandled(true);
+                })
+                .add();
+        SHADOWBEAM.messageBuilder(arcaneresearch.common.items.wands.foci.Shadowbeam.BeamPayload.class,
+                        0, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(arcaneresearch.common.items.wands.foci.Shadowbeam.BeamPayload::encode)
+                .decoder(arcaneresearch.common.items.wands.foci.Shadowbeam.BeamPayload::decode)
+                .consumerMainThread((payload, supplier) -> {
+                    arcaneresearch.client.fx.FXDispatcher fx = arcaneresearch.client.fx.FXDispatcher.INSTANCE;
+                    int step = Math.max(1, payload.path.size() / 64);
+                    for (int i = 0; i < payload.path.size(); i += step) {
+                        net.minecraft.world.phys.Vec3 point = payload.path.get(i);
+                        fx.spark(point.x, point.y, point.z, 2.0F, 0.15F, 0.02F, 0.25F, 0.8F);
+                    }
+                    supplier.get().setPacketHandled(true);
+                })
                 .add();
         Arcaneresearch.LOGGER.info("Arcaneresearch network packets registered");
     }

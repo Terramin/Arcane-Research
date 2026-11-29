@@ -1,4 +1,4 @@
-﻿{
+{
   "item.arcaneresearch.thaumonomicon.normal": "ソーモノミコン",
   "item.arcaneresearch.thaumonomicon.cheat": "ソーモノミコン(チートシート)",
   "item.arcaneresearch.thaumonomicon_creative": "ソーモノミコン(クリエイティブ)",
@@ -1472,7 +1472,7 @@
   "focus.projectile.seeking.friendly": "Seek friendly",
   "focus.projectile.seeking.hostile": "Seek hostile",
   "golem.prop.silk": "Use Silk Touch",
-  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.\u003cBR\u003eGolems will take longer to break block if Silk Touch is used.",
+  "research.SEALBREAK.stage.ADV": "I can now craft an advanced version of the seal that will allow you to filter more items at once and allow the golem to break blocks as if they are using Silk Touch.<BR>Golems will take longer to break block if Silk Touch is used.",
   "block.arcaneresearch.arcane_stone": "Arcane Stone",
   "block.arcaneresearch.arcane_stone_brick": "Arcane Stone Brick",
   "block.arcaneresearch.ancient_stone": "Ancient Stone",
@@ -1639,5 +1639,6 @@
   "item.arcaneresearch.celestial_notes_moon_5": "天体の記録",
   "item.arcaneresearch.celestial_notes_moon_6": "天体の記録",
   "item.arcaneresearch.celestial_notes_moon_7": "天体の記録",
-  "item.arcaneresearch.celestial_notes_moon_8": "天体の記録"
+  "item.arcaneresearch.celestial_notes_moon_8": "天体の記録",
+  "item.Focus.cost2": "Vis per tick"
 }

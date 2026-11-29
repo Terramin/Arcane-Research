@@ -1,0 +1,526 @@
+package arcaneresearch.common.items.curios;
+
+import arcaneresearch.Arcaneresearch;
+import arcaneresearch.init.ModEffects;
+import arcaneresearch.init.ModSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.registries.ForgeRegistries;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Ported from TrinketsFeature / gear talismans (excluding placement mirror). */
+public final class IchorTrinkets {
+    public static final ResourceLocation BLOCK_TALISMAN = id("block_talisman");
+    public static final ResourceLocation CLEANSING_TALISMAN = id("cleansing_talisman");
+    public static final ResourceLocation XP_TALISMAN = id("xp_talisman");
+
+    private static final ResourceLocation MAIN_TAB =
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "arcaneresearch_tab");
+
+    private IchorTrinkets() {
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, path);
+    }
+
+    public static void register(net.minecraftforge.registries.DeferredRegister<Item> items) {
+        items.register(BLOCK_TALISMAN.getPath(), () -> new BlockTalisman(
+                new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        items.register(CLEANSING_TALISMAN.getPath(), () -> new CleansingTalisman(
+                new Item.Properties().stacksTo(1).durability(CleansingTalisman.USES).rarity(Rarity.UNCOMMON)));
+        items.register(XP_TALISMAN.getPath(), () -> new XpTalisman(
+                new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    }
+
+    public static final class BlockTalisman extends Item implements ICurioItem {
+        private static final String BLOCK_TAG = "TalismanBlock";
+        private static final String COUNT_TAG = "TalismanCount";
+        private static final String ACTIVE_TAG = "RingActive";
+
+        public BlockTalisman(Properties properties) {
+            super(properties);
+        }
+
+        public static Item stored(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            if (tag == null || !tag.contains(BLOCK_TAG, Tag.TAG_STRING)) {
+                return Items.AIR;
+            }
+            ResourceLocation id = ResourceLocation.tryParse(tag.getString(BLOCK_TAG));
+            if (id == null) {
+                return Items.AIR;
+            }
+            Item item = ForgeRegistries.ITEMS.getValue(id);
+            return item == null ? Items.AIR : item;
+        }
+
+        public static int count(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            return tag != null && tag.contains(COUNT_TAG, Tag.TAG_INT)
+                    ? Math.max(0, tag.getInt(COUNT_TAG)) : 0;
+        }
+
+        private static void setCount(ItemStack stack, int count) {
+            CompoundTag tag = stack.getOrCreateTag();
+            if (count <= 0) {
+                tag.remove(COUNT_TAG);
+            } else {
+                tag.putInt(COUNT_TAG, count);
+            }
+        }
+
+        private static int remove(ItemStack stack, int count) {
+            int current = count(stack);
+            int taken = Math.min(current, Math.max(0, count));
+            setCount(stack, current - taken);
+            return taken;
+        }
+
+        private static int add(ItemStack stack, int count) {
+            int current = count(stack);
+            int added = Math.min(Integer.MAX_VALUE - current, Math.max(0, count));
+            setCount(stack, current + added);
+            return added;
+        }
+
+        public static boolean isActive(ItemStack stack) {
+            return stack.hasTag() && stack.getTag().getBoolean(ACTIVE_TAG);
+        }
+
+        private static void setActive(ItemStack stack, boolean active) {
+            if (active) {
+                stack.getOrCreateTag().putBoolean(ACTIVE_TAG, true);
+            } else if (stack.hasTag()) {
+                stack.getTag().remove(ACTIVE_TAG);
+            }
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stored(stack) != Items.AIR && player.isShiftKeyDown()) {
+                if (!level.isClientSide) {
+                    setActive(stack, !isActive(stack));
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.3F, 0.1F);
+                }
+                return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+            }
+            return InteractionResultHolder.pass(stack);
+        }
+
+        @Override
+        public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+            Player player = context.getPlayer();
+            if (player == null) {
+                return InteractionResult.PASS;
+            }
+            Level level = context.getLevel();
+            if (level.isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+            BlockPos pos = context.getClickedPos();
+            Item item = stored(stack);
+            if (item == Items.AIR || count(stack) == 0) {
+                Item blockItem = level.getBlockState(pos).getBlock().asItem();
+                if (blockItem == Items.AIR) {
+                    return InteractionResult.PASS;
+                }
+                stack.getOrCreateTag().putString(BLOCK_TAG,
+                        BuiltInRegistries.ITEM.getKey(blockItem).toString());
+                setCount(stack, 0);
+                return InteractionResult.SUCCESS;
+            }
+            if (level.getBlockEntity(pos) instanceof Container container) {
+                return insert(stack, item, container, context.getClickedFace())
+                        ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            }
+            ItemStack single = new ItemStack(item);
+            UseOnContext placement = new UseOnContext(level, player, context.getHand(), single,
+                    new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
+                            pos, context.isInside()));
+            if (single.useOn(placement).consumesAction()) {
+                remove(stack, 1);
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        }
+
+        private static boolean canPlace(Container container, int slot, ItemStack candidate, Direction face) {
+            return container.canPlaceItem(slot, candidate)
+                    && (!(container instanceof WorldlyContainer worldly)
+                    || worldly.canPlaceItemThroughFace(slot, candidate, face));
+        }
+
+        private static boolean insert(ItemStack ring, Item storedItem, Container container, Direction face) {
+            int[] slots;
+            if (container instanceof WorldlyContainer worldly) {
+                slots = worldly.getSlotsForFace(face);
+            } else {
+                slots = new int[container.getContainerSize()];
+                for (int i = 0; i < slots.length; i++) {
+                    slots[i] = i;
+                }
+            }
+            boolean changed = false;
+            for (int slot : slots) {
+                int available = count(ring);
+                if (available <= 0) {
+                    break;
+                }
+                ItemStack inSlot = container.getItem(slot);
+                if (inSlot.isEmpty()) {
+                    int limit = Math.min(storedItem.getMaxStackSize(), container.getMaxStackSize());
+                    int move = Math.min(limit, available);
+                    if (move > 0) {
+                        ItemStack placed = new ItemStack(storedItem, move);
+                        if (canPlace(container, slot, placed, face)) {
+                            remove(ring, move);
+                            container.setItem(slot, placed);
+                            container.setChanged();
+                            changed = true;
+                        }
+                    }
+                } else if (inSlot.getItem() == storedItem) {
+                    int limit = Math.min(inSlot.getMaxStackSize(), container.getMaxStackSize());
+                    int move = Math.min(limit - inSlot.getCount(), available);
+                    if (move > 0 && canPlace(container, slot, inSlot, face)) {
+                        inSlot.grow(remove(ring, move));
+                        container.setChanged();
+                        changed = true;
+                    }
+                }
+            }
+            return changed;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                    TooltipFlag flag) {
+            super.appendHoverText(stack, level, tooltip, flag);
+            Item item = stored(stack);
+            if (item != Items.AIR) {
+                tooltip.add(new ItemStack(item).getHoverName().copy()
+                        .append(" (x" + count(stack) + ")"));
+            }
+            tooltip.add(Component.translatable(isActive(stack)
+                    ? "arcaneresearch.misc.active" : "arcaneresearch.misc.inactive"));
+        }
+
+        @Override
+        public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+            return slotContext.identifier().equals("ring");
+        }
+
+        @Override
+        public void curioTick(SlotContext slotContext, ItemStack stack) {
+            LivingEntity wearer = slotContext.entity();
+            if (!(wearer instanceof ServerPlayer player) || !isActive(stack)) {
+                return;
+            }
+            Item item = stored(stack);
+            if (item != Items.AIR) {
+                absorb(stack, item, player);
+            }
+        }
+
+        public static void absorb(ItemStack ring, Item item, ServerPlayer player) {
+            Inventory inventory = player.getInventory();
+            int size = Math.min(36, inventory.getContainerSize());
+            int highest = -1;
+            boolean hasFreeSlot = false;
+            int[] counts = new int[size];
+            for (int slot = 0; slot < size; slot++) {
+                ItemStack inSlot = inventory.getItem(slot);
+                if (inSlot.isEmpty()) {
+                    hasFreeSlot = true;
+                    continue;
+                }
+                if (inSlot.getItem() == item) {
+                    counts[slot] = inSlot.getCount();
+                    if (highest == -1) {
+                        highest = slot;
+                    } else if (counts[slot] > counts[highest] && highest > 8) {
+                        highest = slot;
+                    }
+                }
+            }
+            if (highest == -1) {
+                ItemStack carried = player.containerMenu.getCarried();
+                if (hasFreeSlot && (carried.isEmpty() || carried.getItem() != item)) {
+                    int amount = remove(ring, item.getMaxStackSize());
+                    if (amount > 0) {
+                        ItemStack given = new ItemStack(item, amount);
+                        inventory.add(given);
+                        if (!given.isEmpty()) {
+                            add(ring, given.getCount());
+                        }
+                    }
+                }
+                return;
+            }
+            for (int slot = 0; slot < size; slot++) {
+                int amount = counts[slot];
+                if (slot == highest || amount == 0) {
+                    continue;
+                }
+                if ((long) count(ring) + amount <= Integer.MAX_VALUE) {
+                    add(ring, amount);
+                    inventory.setItem(slot, ItemStack.EMPTY);
+                }
+            }
+            ItemStack inHighest = inventory.getItem(highest);
+            int missing = inHighest.getMaxStackSize() - inHighest.getCount();
+            if (missing > 0) {
+                inHighest.grow(remove(ring, missing));
+            }
+        }
+    }
+
+    public static final class CleansingTalisman extends Item implements ICurioItem {
+        public static final int USES = 100;
+        private static final int DEFAULT_DAMAGE = 1;
+        private static final int WARP_DAMAGE = 10;
+        private static final String ACTIVE_TAG = "arcaneresearch:active";
+
+        public CleansingTalisman(Properties properties) {
+            super(properties);
+        }
+
+        public static boolean isEnabled(ItemStack stack) {
+            return stack.hasTag() && stack.getTag().getBoolean(ACTIVE_TAG);
+        }
+
+        private static void flipEnabled(ItemStack stack) {
+            if (isEnabled(stack)) {
+                if (stack.hasTag()) {
+                    stack.getTag().remove(ACTIVE_TAG);
+                }
+            } else {
+                stack.getOrCreateTag().putBoolean(ACTIVE_TAG, true);
+            }
+        }
+
+        private static boolean isWarpEffect(MobEffectInstance effect) {
+            return effect.getEffect() == ModEffects.BLURRED_VISION.get()
+                    || effect.getEffect() == ModEffects.DEATH_GAZE.get()
+                    || effect.getEffect() == ModEffects.INFECTIOUS_VIS_EXHAUST.get()
+                    || effect.getEffect() == ModEffects.SUN_SCORNED.get()
+                    || effect.getEffect() == ModEffects.UNNATURAL_HUNGER.get();
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!player.isShiftKeyDown()) {
+                return InteractionResultHolder.pass(stack);
+            }
+            if (!level.isClientSide) {
+                flipEnabled(stack);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.3F, 0.1F);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                    TooltipFlag flag) {
+            super.appendHoverText(stack, level, tooltip, flag);
+            tooltip.add(Component.translatable(isEnabled(stack)
+                    ? "arcaneresearch.misc.active" : "arcaneresearch.misc.inactive"));
+        }
+
+        @Override
+        public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+            return slotContext.identifier().equals("necklace");
+        }
+
+        @Override
+        public void curioTick(SlotContext slotContext, ItemStack stack) {
+            LivingEntity entity = slotContext.entity();
+            if (entity.level() instanceof ServerLevel level && entity instanceof Player
+                    && isEnabled(stack) && entity.tickCount % 20 == 0) {
+                cleanse(level, stack, entity);
+            }
+        }
+
+        private static boolean cleanse(ServerLevel level, ItemStack stack, LivingEntity wearer) {
+            boolean removed = false;
+            int damage = DEFAULT_DAMAGE;
+            if (wearer.isOnFire()) {
+                wearer.extinguishFire();
+                removed = true;
+            } else {
+                for (MobEffectInstance effect : new ArrayList<>(wearer.getActiveEffects())) {
+                    if (effect.getEffect().getCategory() != MobEffectCategory.HARMFUL) {
+                        continue;
+                    }
+                    MobEffect id = effect.getEffect();
+                    wearer.removeEffect(id);
+                    removed = true;
+                    if (isWarpEffect(effect)) {
+                        damage = WARP_DAMAGE;
+                    }
+                    break;
+                }
+            }
+            if (removed) {
+                stack.hurtAndBreak(damage, wearer, broken -> {
+                });
+                level.playSound(null, wearer.getX(), wearer.getY(), wearer.getZ(),
+                        ModSounds.WAND.get(), SoundSource.PLAYERS, 0.3F, 0.1F);
+            }
+            return removed;
+        }
+    }
+
+    public static final class XpTalisman extends Item implements ICurioItem {
+        public static final int MAX_XP = 1500;
+        public static final int BOTTLE_COST = 10;
+        private static final String XP_TAG = "arcaneresearch:xp";
+        private static final String ACTIVE_TAG = "arcaneresearch:active";
+
+        public XpTalisman(Properties properties) {
+            super(properties);
+        }
+
+        public static int xp(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            return tag != null && tag.contains(XP_TAG, Tag.TAG_INT) ? tag.getInt(XP_TAG) : 0;
+        }
+
+        public static boolean absorbing(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            return tag != null && tag.getBoolean(ACTIVE_TAG);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (player.isShiftKeyDown()) {
+                if (xp(stack) >= MAX_XP) {
+                    return InteractionResultHolder.pass(stack);
+                }
+                if (level.isClientSide) {
+                    return InteractionResultHolder.success(stack);
+                }
+                CompoundTag tag = stack.getOrCreateTag();
+                tag.putBoolean(ACTIVE_TAG, !absorbing(stack));
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.3F, 0.1F);
+                return InteractionResultHolder.success(stack);
+            }
+            if (xp(stack) < BOTTLE_COST || level.isClientSide) {
+                return InteractionResultHolder.pass(stack);
+            }
+            Inventory inventory = player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack candidate = inventory.getItem(slot);
+                if (!candidate.is(Items.GLASS_BOTTLE)) {
+                    continue;
+                }
+                candidate.shrink(1);
+                ItemStack bottle = new ItemStack(Items.EXPERIENCE_BOTTLE);
+                if (!inventory.add(bottle) && !bottle.isEmpty()) {
+                    player.spawnAtLocation(bottle);
+                }
+                stack.getOrCreateTag().putInt(XP_TAG, xp(stack) - BOTTLE_COST);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
+                        0.1F, 0.1F + level.getRandom().nextFloat() / 2.0F);
+                return InteractionResultHolder.success(stack);
+            }
+            return InteractionResultHolder.pass(stack);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                    TooltipFlag flag) {
+            super.appendHoverText(stack, level, tooltip, flag);
+            tooltip.add(Component.literal("XP: " + xp(stack)));
+            if (xp(stack) >= MAX_XP) {
+                tooltip.add(Component.translatable("arcaneresearch.misc.full"));
+            } else {
+                tooltip.add(Component.translatable(absorbing(stack)
+                        ? "arcaneresearch.misc.absorbing" : "arcaneresearch.misc.notAbsorbing"));
+            }
+        }
+
+        @Override
+        public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+            return slotContext.identifier().equals("necklace");
+        }
+
+        @Override
+        public void curioTick(SlotContext slotContext, ItemStack stack) {
+            LivingEntity entity = slotContext.entity();
+            if (!(entity.level() instanceof ServerLevel level) || !absorbing(stack)
+                    || entity.tickCount % 5 != 0) {
+                return;
+            }
+            int current = xp(stack);
+            int remaining = MAX_XP - current;
+            if (remaining <= 0) {
+                stack.getOrCreateTag().putBoolean(ACTIVE_TAG, false);
+                return;
+            }
+            int added = 0;
+            AABB box = new AABB(entity.getX() - 3, entity.getY() - 3, entity.getZ() - 3,
+                    entity.getX() + 3, entity.getY() + 3, entity.getZ() + 3);
+            for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box)) {
+                if (orb.isRemoved()) {
+                    continue;
+                }
+                int value = orb.getValue();
+                if (added + value <= remaining) {
+                    added += value;
+                    remaining -= value;
+                    orb.discard();
+                    level.playSound(null, orb.getX(), orb.getY(), orb.getZ(),
+                            ModSounds.ZAP.get(), SoundSource.PLAYERS, value / 10.0F, 1.0F);
+                    if (remaining <= 0) {
+                        break;
+                    }
+                }
+            }
+            stack.getOrCreateTag().putInt(XP_TAG, Math.min(MAX_XP, current + added));
+        }
+    }
+}

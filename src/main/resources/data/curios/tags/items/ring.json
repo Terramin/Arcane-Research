@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "arcaneresearch:block_talisman",
     "arcaneresearch:bauble_ring_mundane",
     "arcaneresearch:bauble_ring_apprentice",
     "arcaneresearch:bauble_ring_fancy",

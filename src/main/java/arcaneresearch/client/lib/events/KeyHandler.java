@@ -26,6 +26,7 @@ public class KeyHandler {
     public static KeyMapping keyF;
     public static KeyMapping keyG;
     public static KeyMapping keyRemoveFocus;
+    public static KeyMapping keyToggleArmor;
     public static boolean radialActive = false;
     public static boolean radialLock = false;
     public static long lastPressF = 0L;
@@ -53,6 +54,12 @@ public class KeyHandler {
                 GLFW.GLFW_KEY_V,
                 KEY_CATEGORY
         );
+        keyToggleArmor = new KeyMapping(
+                "key.arcaneresearch.toggle_armor",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_U,
+                KEY_CATEGORY
+        );
     }
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         if (keyF == null || keyG == null) {
@@ -61,6 +68,7 @@ public class KeyHandler {
         event.register(keyF);
         event.register(keyG);
         event.register(keyRemoveFocus);
+        event.register(keyToggleArmor);
         Arcaneresearch.LOGGER.info("Registered Arcaneresearch key mappings");
     }
     @OnlyIn(Dist.CLIENT)
