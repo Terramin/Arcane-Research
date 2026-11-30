@@ -3,12 +3,12 @@
   "research": "CAP_ichor",
   "vis": 600,
   "crystals": {
-    "ignis": 100,
-    "terra": 100,
-    "aqua": 100,
-    "aer": 100,
-    "ordo": 100,
-    "perditio": 100
+    "ignis": 64,
+    "terra": 64,
+    "aqua": 64,
+    "aer": 64,
+    "ordo": 64,
+    "perditio": 64
   },
   "pattern": [
     "ICI",

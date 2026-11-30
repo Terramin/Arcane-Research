@@ -1,0 +1,131 @@
+package arcaneresearch.common.items.crops;
+
+import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.crops.InfusedFarmlandBlock;
+import arcaneresearch.common.crops.InfusedGrainBlock;
+import arcaneresearch.common.crops.InfusedGrainBlockEntity;
+import arcaneresearch.init.ModBlocks;
+import arcaneresearch.init.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+/** Seeds that carry an aspect and its tendencies in NBT. Works for every aspect. */
+public final class InfusedSeedsItem extends BlockItem {
+    private static final String ASPECT = "mainAspect";
+    private static final String TENDENCIES = "aspectTendencies";
+
+    public InfusedSeedsItem() {
+        super(ModBlocks.INFUSED_GRAIN.get(), new Properties().rarity(Rarity.RARE));
+    }
+
+    @Nullable
+    public static Aspect getAspect(ItemStack stack) {
+        if (!stack.hasTag() || !stack.getTag().contains(ASPECT)) {
+            return Aspect.AIR;
+        }
+        AspectList list = new AspectList();
+        list.readFromNBT(stack.getTag().getCompound(ASPECT));
+        Aspect[] aspects = list.getAspects();
+        return aspects.length == 0 ? Aspect.AIR : aspects[0];
+    }
+
+    public static void setAspect(ItemStack stack, Aspect aspect) {
+        CompoundTag tag = stack.getOrCreateTag();
+        AspectList list = new AspectList().add(aspect == null ? Aspect.AIR : aspect, 1);
+        CompoundTag listTag = new CompoundTag();
+        list.writeToNBT(listTag);
+        tag.put(ASPECT, listTag);
+    }
+
+    public static AspectList getTendencies(ItemStack stack) {
+        AspectList list = new AspectList();
+        if (stack.hasTag() && stack.getTag().contains(TENDENCIES)) {
+            list.readFromNBT(stack.getTag().getCompound(TENDENCIES));
+        }
+        return list;
+    }
+
+    public static void setTendencies(ItemStack stack, AspectList tendencies) {
+        CompoundTag listTag = new CompoundTag();
+        (tendencies == null ? new AspectList() : tendencies).writeToNBT(listTag);
+        stack.getOrCreateTag().put(TENDENCIES, listTag);
+    }
+
+    public static ItemStack stackFor(Aspect aspect) {
+        ItemStack stack = new ItemStack(ModItems.INFUSED_SEEDS.get());
+        setAspect(stack, aspect);
+        setTendencies(stack, new AspectList());
+        return stack;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        Aspect main = getAspect(stack);
+        tooltip.add(Component.translatable("tc.aspect." + main.getTag())
+                .withStyle(style -> style.withColor(main.getColor())));
+        AspectList tendencies = getTendencies(stack);
+        for (Aspect aspect : tendencies.getAspects()) {
+            tooltip.add(Component.translatable("tc.aspect." + aspect.getTag())
+                    .withStyle(style -> style.withColor(aspect.getColor()))
+                    .append(": " + tendencies.getAmount(aspect)));
+        }
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (context.getClickedFace() != Direction.UP) {
+            return InteractionResult.PASS;
+        }
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockPos above = pos.above();
+        Player player = context.getPlayer();
+        if (!(level.getBlockState(pos).getBlock() instanceof FarmBlock)
+                || level.isOutsideBuildHeight(above)
+                || !level.getBlockState(above).canBeReplaced()) {
+            return InteractionResult.PASS;
+        }
+        if (player != null && (!player.mayUseItemAt(pos, Direction.UP, context.getItemInHand())
+                || !player.mayUseItemAt(above, Direction.UP, context.getItemInHand()))) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        Aspect aspect = getAspect(context.getItemInHand());
+        level.setBlock(pos, ModBlocks.INFUSED_FARMLAND.get().defaultBlockState(), 3);
+        BlockState cropState = ((InfusedGrainBlock) ModBlocks.INFUSED_GRAIN.get()).stateFor(aspect);
+        level.setBlock(above, cropState, 3);
+        BlockEntity entity = level.getBlockEntity(above);
+        if (entity instanceof InfusedGrainBlockEntity grain) {
+            grain.setup(aspect, getTendencies(context.getItemInHand()));
+        }
+        level.playSound(null, above, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (player == null || !player.getAbilities().instabuild) {
+            context.getItemInHand().shrink(1);
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

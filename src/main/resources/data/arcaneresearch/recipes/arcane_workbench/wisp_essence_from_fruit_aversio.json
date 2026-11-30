@@ -1,0 +1,19 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "vis": 20,
+  "crystals": {},
+  "pattern": [
+    "F"
+  ],
+  "key": {
+    "F": {
+      "item": "arcaneresearch:infused_grain",
+      "nbt": "{grainAspect:{Aspects:[{key:\"aversio\",amount:1}]}}"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:wisp_essence",
+    "count": 4,
+    "nbt": "{Aspects:[{key:\"aversio\",amount:2}]}"
+  }
+}

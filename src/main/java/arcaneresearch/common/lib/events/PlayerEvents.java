@@ -28,7 +28,9 @@ import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.items.RechargeHelper;
 import arcaneresearch.common.config.ConfigResearch;
 import arcaneresearch.common.items.armor.ItemBootsTraveller;
+import arcaneresearch.common.items.resources.DimensionShards;
 import arcaneresearch.common.items.resources.ItemCrystalEssence;
+import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
 
@@ -326,6 +328,14 @@ public class PlayerEvents {
                     giveDreamJournal(serverPlayer2);
                 }
                 Arcaneresearch.LOGGER.info("Player {} picked up first crystal - sleep to receive dream!",
+                        player.getName().getString());
+            }
+        }
+        if (item == DimensionShards.netherShard() || item == DimensionShards.enderShard()) {
+            IPlayerKnowledge knowledge = ArcaneresearchCapabilities.getKnowledge(player);
+            if (knowledge != null && !knowledge.isResearchKnown("DIMENSION_SHARDS")) {
+                ResearchManager.startResearchWithPopup(player, "DIMENSION_SHARDS");
+                Arcaneresearch.LOGGER.info("Player {} picked up a dimensional shard - shard research unlocked!",
                         player.getName().getString());
             }
         }

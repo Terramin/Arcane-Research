@@ -189,8 +189,16 @@ public class PacketSyncProgressToServer {
         try {
             var holders = player.level().registryAccess()
                     .registryOrThrow(Registries.ITEM).getTag(tag);
-            if (holders.isPresent() && !holders.get().stream().toList().isEmpty()) {
-                return new ItemStack(holders.get().stream().toList().get(0).value());
+            if (holders.isPresent()) {
+                // Pick the first tag member the player actually carries, so a tag
+                // can express "any one of these items" for research requirements.
+                for (var holder : holders.get().stream().toList()) {
+                    ItemStack candidate = new ItemStack(holder.value());
+                    if (arcaneresearch.common.lib.utils.InventoryUtils
+                            .isPlayerCarryingAmount(player, candidate, false)) {
+                        return candidate;
+                    }
+                }
             }
         } catch (Exception ignored) {
         }

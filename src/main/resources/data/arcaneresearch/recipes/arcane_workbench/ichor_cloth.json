@@ -3,12 +3,12 @@
   "research": "ICHOR_CLOTH",
   "vis": 750,
   "crystals": {
-    "ignis": 125,
-    "terra": 125,
-    "aqua": 125,
-    "aer": 125,
-    "ordo": 125,
-    "perditio": 125
+    "ignis": 64,
+    "terra": 64,
+    "aqua": 64,
+    "aer": 64,
+    "ordo": 64,
+    "perditio": 64
   },
   "pattern": [
     "CCC",

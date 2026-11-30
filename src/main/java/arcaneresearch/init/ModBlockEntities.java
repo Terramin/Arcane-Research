@@ -14,6 +14,17 @@ import arcaneresearch.common.tiles.misc.TileNitor;
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Arcaneresearch.MODID);
+    public static final RegistryObject<BlockEntityType<arcaneresearch.common.blocks.misc.Funnel.FunnelBlockEntity>> FUNNEL =
+            BLOCK_ENTITIES.register("essentia_funnel",
+                    arcaneresearch.common.blocks.misc.Funnel::createBlockEntityType);
+    public static final RegistryObject<BlockEntityType<arcaneresearch.common.crops.InfusedFarmlandBlockEntity>> INFUSED_FARMLAND =
+            BLOCK_ENTITIES.register("infused_farmland", () -> BlockEntityType.Builder.of(
+                    arcaneresearch.common.crops.InfusedFarmlandBlockEntity::new,
+                    ModBlocks.INFUSED_FARMLAND.get()).build(null));
+    public static final RegistryObject<BlockEntityType<arcaneresearch.common.crops.InfusedGrainBlockEntity>> INFUSED_GRAIN =
+            BLOCK_ENTITIES.register("infused_grain", () -> BlockEntityType.Builder.of(
+                    arcaneresearch.common.crops.InfusedGrainBlockEntity::new,
+                    ModBlocks.INFUSED_GRAIN.get()).build(null));
     public static final RegistryObject<BlockEntityType<TileJar>> JAR =
             BLOCK_ENTITIES.register("jar",
                     () -> BlockEntityType.Builder.of(TileJar::new,
@@ -306,7 +317,6 @@ public class ModBlockEntities {
                     ).build(null));
 
     static {
-        arcaneresearch.common.blocks.misc.Funnel.registerBlockEntity(BLOCK_ENTITIES);
         arcaneresearch.common.necromancy.Souls.registerBlockEntity(BLOCK_ENTITIES);
     }
 }

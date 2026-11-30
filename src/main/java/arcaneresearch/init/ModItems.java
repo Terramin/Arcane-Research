@@ -34,6 +34,10 @@ import arcaneresearch.common.items.tools.voidmetal.*;
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, Arcaneresearch.MODID);
+    public static final RegistryObject<Item> INFUSED_SEEDS =
+            ITEMS.register("infused_seeds", arcaneresearch.common.items.crops.InfusedSeedsItem::new);
+    public static final RegistryObject<Item> INFUSED_GRAIN =
+            ITEMS.register("infused_grain", arcaneresearch.common.items.crops.InfusedGrainItem::new);
     public static final RegistryObject<Item> THAUMONOMICON = ITEMS.register("thaumonomicon",
             ThaumonomiconItem::new);
     public static final RegistryObject<Item> THAUMONOMICON_CHEAT = ITEMS.register("thaumonomicon_cheat",

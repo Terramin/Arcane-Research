@@ -1,0 +1,34 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "INFUSED_POTIONS",
+  "instability": 5,
+  "aspects": {
+    "herba": 32,
+    "victus": 16
+  },
+  "input": {
+    "item": "minecraft:wheat_seeds"
+  },
+  "ingredients": [
+    {
+      "type": "arcaneresearch:crystal",
+      "aspect": "metallum"
+    },
+    {
+      "type": "arcaneresearch:crystal",
+      "aspect": "metallum"
+    },
+    {
+      "type": "arcaneresearch:crystal",
+      "aspect": "metallum"
+    },
+    {
+      "type": "arcaneresearch:crystal",
+      "aspect": "metallum"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:infused_seeds",
+    "nbt": "{mainAspect:{Aspects:[{key:\"metallum\",amount:1}]},aspectTendencies:{Aspects:[]}}"
+  }
+}

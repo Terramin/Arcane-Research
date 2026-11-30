@@ -539,6 +539,11 @@ public class ModBlocks {
         BLOCK_ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
+    public static final RegistryObject<Block> INFUSED_FARMLAND =
+            registerBlock("infused_farmland", arcaneresearch.common.crops.InfusedFarmlandBlock::new);
+    public static final RegistryObject<Block> INFUSED_GRAIN =
+            registerBlock("infused_grain_crop", arcaneresearch.common.crops.InfusedGrainBlock::new);
+
     static {
         arcaneresearch.common.blocks.misc.DarkQuartz.registerBlocks(BLOCKS);
         arcaneresearch.common.blocks.misc.DarkQuartz.registerBlockItems(BLOCK_ITEMS);

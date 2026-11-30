@@ -111,6 +111,8 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
 
                     ModItems.CRYSTAL_ESSENCE.get(),
                     ModItems.WISP_ESSENCE.get(),
+                    ModItems.INFUSED_SEEDS.get(),
+                    ModItems.INFUSED_GRAIN.get(),
                     ModItems.LABEL_FILLED.get(),
                     ModItems.PHIAL_EMPTY.get(),
                     ModItems.PHIAL_FILLED.get(),

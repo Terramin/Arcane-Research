@@ -1,0 +1,25 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "INFUSED_POTIONS",
+  "vis": 8,
+  "crystals": {
+    "herba": 4
+  },
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": {
+      "type": "arcaneresearch:crystal",
+      "aspect": "victus"
+    },
+    "S": {
+      "item": "minecraft:wheat_seeds"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:infused_seeds",
+    "nbt": "{mainAspect:{Aspects:[{key:\"victus\",amount:1}]},aspectTendencies:{Aspects:[]}}"
+  }
+}

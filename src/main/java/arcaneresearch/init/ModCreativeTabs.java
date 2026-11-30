@@ -48,8 +48,6 @@ public class ModCreativeTabs {
                         acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_PILLAR);
                         acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_SLAB);
                         acceptBlockId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ_STAIRS);
-                        acceptBlockId(output, arcaneresearch.common.blocks.misc.Funnel.FUNNEL);
-                        acceptBlockId(output, arcaneresearch.common.necromancy.Souls.TABLET);
                         acceptBlock(output, ModBlocks.ARCANE_STONE.get());
                         acceptBlock(output, ModBlocks.ARCANE_STONE_BRICK.get());
                         acceptBlock(output, ModBlocks.ANCIENT_STONE.get());
@@ -106,6 +104,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.TAINT_FEATURE.get());
                         acceptBlock(output, ModBlocks.TAINT_LOG.get());
                         acceptBlock(output, ModBlocks.GRASS_AMBIENT.get());
+                        acceptBlock(output, ModBlocks.INFUSED_FARMLAND.get());
                         acceptBlock(output, ModBlocks.TABLE_WOOD.get());
                         acceptBlock(output, ModBlocks.TABLE_STONE.get());
                         Item singleTableItem = arcaneresearch.discovered.table.DiscoveredTableSetup.getSingleTableItem();
@@ -184,6 +183,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.DIOPTRA.get());
                         acceptBlock(output, ModBlocks.RESEARCH_TABLE.get());
                         acceptBlock(output, ModBlocks.DECONSTRUCTION_TABLE.get());
+                        acceptBlockId(output, arcaneresearch.common.necromancy.Souls.TABLET);
                         acceptBlock(output, ModBlocks.CRUCIBLE.get());
                         acceptBlock(output, ModBlocks.ARCANE_EAR.get());
                         acceptBlock(output, ModBlocks.ARCANE_EAR_TOGGLE.get());
@@ -202,6 +202,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.RECHARGE_PEDESTAL.get());
                         acceptBlock(output, ModBlocks.FOCAL_MANIPULATOR.get());
                         acceptBlock(output, ModBlocks.HUNGRY_CHEST.get());
+                        acceptBlockId(output, arcaneresearch.common.blocks.misc.Funnel.FUNNEL);
                         acceptBlock(output, ModBlocks.TUBE_NORMAL.get());
                         acceptBlock(output, ModBlocks.TUBE_VALVE.get());
                         acceptBlock(output, ModBlocks.TUBE_RESTRICTED.get());
@@ -320,6 +321,14 @@ public class ModCreativeTabs {
                         acceptId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ);
                         acceptId(output, arcaneresearch.common.items.resources.DimensionShards.NETHER_SHARD);
                         acceptId(output, arcaneresearch.common.items.resources.DimensionShards.ENDER_SHARD);
+                        output.accept(ModBlocks.INFUSED_FARMLAND.get().asItem());
+                        for (arcaneresearch.api.aspects.Aspect aspect
+                                : arcaneresearch.api.aspects.Aspect.aspects.values()) {
+                            output.accept(arcaneresearch.common.items.crops.InfusedSeedsItem.stackFor(aspect));
+                        }
+                        for (Aspect aspect : Aspect.aspects.values()){
+                            output.accept(arcaneresearch.common.items.crops.InfusedGrainItem.stackFor(aspect));
+                        }
                         acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR);
                         acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR_CLOTH);
                         acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_INGOT);

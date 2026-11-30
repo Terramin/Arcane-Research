@@ -152,6 +152,7 @@ public class Arcaneresearch {
             ConfigAspects.init();
             arcaneresearch.common.lib.events.DimensionShardAspects.registerAspects();
             arcaneresearch.common.necromancy.Souls.registerAspects();
+            arcaneresearch.common.crops.CropsSetup.registerAspects();
             arcaneresearch.common.config.ModConfig.modCompatibility();
             arcaneresearch.common.config.ConfigEntities.initPechTrades();
             arcaneresearch.common.config.ConfigBlocks.initMisc();
@@ -907,6 +908,10 @@ public class Arcaneresearch {
                 arcaneresearch.client.renderers.tile.DioptraRenderer::new
             );
             event.registerBlockEntityRenderer(
+                ModBlockEntities.FUNNEL.get(),
+                arcaneresearch.client.renderers.tile.FunnelRenderer::new
+            );
+            event.registerBlockEntityRenderer(
                 ModBlockEntities.FOCAL_MANIPULATOR.get(),
                 arcaneresearch.client.renderers.tile.FocalManipulatorRenderer::new
             );
@@ -1129,6 +1134,14 @@ public class Arcaneresearch {
                     return -1;
                 }, soulItems);
             }
+            event.register((stack, tintIndex) -> tintIndex == 0
+                            ? arcaneresearch.common.items.crops.InfusedSeedsItem.getAspect(stack).getColor()
+                            : -1,
+                    ModItems.INFUSED_SEEDS.get());
+            event.register((stack, tintIndex) -> tintIndex == 0
+                            ? arcaneresearch.common.items.crops.InfusedGrainItem.getAspect(stack).getColor()
+                            : -1,
+                    ModItems.INFUSED_GRAIN.get());
             LOGGER.info("Registered Arcaneresearch item color handlers");
             event.register(
                 (stack, tintIndex) -> TintHelper.crystalEssenceAspect(stack),
@@ -1224,6 +1237,29 @@ public class Arcaneresearch {
         }
         @SubscribeEvent
         public static void onRegisterBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register(
+                (state, level, pos, tintIndex) -> {
+                    arcaneresearch.api.aspects.Aspect aspect = null;
+                    if (level != null && pos != null
+                            && level.getBlockEntity(pos) instanceof arcaneresearch.common.crops.InfusedGrainBlockEntity grain) {
+                        aspect = grain.getAspect();
+                    }
+                    if (aspect == null) {
+                        arcaneresearch.common.crops.CropKind kind = state.getValue(
+                                arcaneresearch.common.crops.InfusedGrainBlock.KIND);
+                        aspect = switch (kind) {
+                            case AER -> arcaneresearch.api.aspects.Aspect.AIR;
+                            case IGNIS -> arcaneresearch.api.aspects.Aspect.FIRE;
+                            case AQUA -> arcaneresearch.api.aspects.Aspect.WATER;
+                            case TERRA -> arcaneresearch.api.aspects.Aspect.EARTH;
+                            case ORDO -> arcaneresearch.api.aspects.Aspect.ORDER;
+                            case PERDITIO -> arcaneresearch.api.aspects.Aspect.ENTROPY;
+                            default -> arcaneresearch.api.aspects.Aspect.PLANT;
+                        };
+                    }
+                    return tintIndex == 0 ? aspect.getColor() : 0xFFFFFF;
+                },
+                ModBlocks.INFUSED_GRAIN.get());
             event.register(
                 (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof arcaneresearch.common.blocks.world.ore.BlockCrystalTC crystal) {
