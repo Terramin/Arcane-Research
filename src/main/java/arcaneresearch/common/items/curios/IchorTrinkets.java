@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
@@ -204,19 +205,22 @@ public final class IchorTrinkets {
         }
 
         public static boolean isActive(ItemStack stack) {
-            return stack.hasTag() && stack.getTag().getBoolean(ACTIVE_TAG);
+            if (!stack.hasTag()) return false;
+            assert stack.getTag() != null;
+            return stack.getTag().getBoolean(ACTIVE_TAG);
         }
 
         private static void setActive(ItemStack stack, boolean active) {
             if (active) {
                 stack.getOrCreateTag().putBoolean(ACTIVE_TAG, true);
             } else if (stack.hasTag()) {
+                assert stack.getTag() != null;
                 stack.getTag().remove(ACTIVE_TAG);
             }
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (isBound(stack) && player.isShiftKeyDown()) {
                 if (!level.isClientSide) {
@@ -333,8 +337,8 @@ public final class IchorTrinkets {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                    TooltipFlag flag) {
+        public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+                                    @NotNull TooltipFlag flag) {
             super.appendHoverText(stack, level, tooltip, flag);
             Item item = stored(stack);
             if (item != Items.AIR) {
@@ -466,7 +470,7 @@ public final class IchorTrinkets {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (!player.isShiftKeyDown()) {
                 return InteractionResultHolder.pass(stack);
@@ -480,8 +484,8 @@ public final class IchorTrinkets {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                    TooltipFlag flag) {
+        public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+                                    @NotNull TooltipFlag flag) {
             super.appendHoverText(stack, level, tooltip, flag);
             tooltip.add(Component.translatable(isEnabled(stack)
                     ? "arcaneresearch.misc.active" : "arcaneresearch.misc.inactive"));
@@ -552,7 +556,7 @@ public final class IchorTrinkets {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (player.isShiftKeyDown()) {
                 if (xp(stack) >= MAX_XP) {
@@ -591,8 +595,8 @@ public final class IchorTrinkets {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                    TooltipFlag flag) {
+        public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+                                    @NotNull TooltipFlag flag) {
             super.appendHoverText(stack, level, tooltip, flag);
             tooltip.add(Component.literal("XP: " + xp(stack)));
             if (xp(stack) >= MAX_XP) {
