@@ -131,6 +131,20 @@ class NitorRulesTest {
     }
 
     @Test
+    @DisplayName("GUI sparkles use grid UVs instead of the unassigned atlas sprite")
+    void guiSparkleUsesGridUvs() {
+        String gui = java("arcaneresearch/client/fx/particles/FXGenericGui.java");
+        assertTrue(gui.contains("this.getU0()"));
+        assertTrue(gui.contains("this.getU1()"));
+        assertTrue(gui.contains("this.getV0()"));
+        assertTrue(gui.contains("this.getV1()"));
+        assertFalse(gui.contains("sprite.getU0()"),
+                "TextureSheetParticle.sprite is never assigned for grid-based GUI particles");
+        assertFalse(gui.contains("=this.sprite;"),
+                "the atlas sprite must not be read; UVs come from the sprite index");
+    }
+
+    @Test
     @DisplayName("all sixteen nitor colors have blockstates, models, loot and dye recipes")
     void colorResources() {
         String[] colors = {"white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",

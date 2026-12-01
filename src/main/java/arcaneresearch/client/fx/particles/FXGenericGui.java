@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -52,17 +51,13 @@ public class FXGenericGui extends FXGeneric {
         float py = (float) (Mth.lerp(partialTicks, this.yo, this.y) - cameraPos.y());
         float pz = (float) (Mth.lerp(partialTicks, this.zo, this.z) - cameraPos.z());
 
-        float tx1;
-        float tx2;
-        float ty1;
-        float ty2;
-
-        TextureAtlasSprite sprite = this.sprite;
-
-        tx1 = sprite.getU0();
-        tx2 = sprite.getU1();
-        ty1 = sprite.getV0();
-        ty2 = sprite.getV1();
+        // These particles use grid-based UVs (see FXGeneric.getU0/getU1/getV0/getV1).
+        // TextureSheetParticle.sprite is never assigned for them, so reading it here
+        // would be null; compute the atlas coordinates from the sprite index instead.
+        float tx1 = this.getU0();
+        float tx2 = this.getU1();
+        float ty1 = this.getV0();
+        float ty2 = this.getV1();
 
         if (this.flipped) {
             float t = tx1;
