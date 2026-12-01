@@ -509,12 +509,17 @@ public class ResearchBrowserScreen extends Screen {
             renderResearchBackground(graphics, locX, locY);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            // In the original the map was masked by the frame drawn last
+            // (genResearchBackgroundFixedPost, depth test disabled). GuiGraphics
+            // has no usable depth buffer for screens, so clip explicitly.
+            graphics.enableScissor(startX, startY, startX + screenX, startY + screenY);
             graphics.pose().pushPose();
             graphics.pose().scale(1.0f / screenZoom, 1.0f / screenZoom, 1.0f);
             renderResearchContent(graphics, mouseX, mouseY, locX, locY);
             graphics.pose().popPose();
-            RenderSystem.disableBlend();
             graphics.flush();
+            graphics.disableScissor();
+            RenderSystem.disableBlend();
         } else {
             renderSearchResults(graphics, mouseX, mouseY);
         }
@@ -697,6 +702,20 @@ public class ResearchBrowserScreen extends Screen {
     private void renderResearchContent(GuiGraphics graphics, int mouseX, int mouseY, int locX, int locY) {
         if (research.isEmpty()) return;
         RenderSystem.setShaderTexture(0, TEXTURE);
+        // Original: lines used zLevel += zMod with GL_LEQUAL (0 = dim ... 3 =
+        // bright) and icons sat at z = 0, so bright arrows drew over icons.
+        // GuiGraphics renders with depth test off, so emulate those layers
+        // purely by draw order: dim lines, icons, then increasing z layers.
+        drawConnections(graphics, locX, locY, 0);
+        drawIcons(graphics, mouseX, mouseY, locX, locY);
+        for (int pass = 1; pass <= 3; pass++) {
+            drawConnections(graphics, locX, locY, pass);
+        }
+    }
+
+    /** Draws only the connections belonging to depth layer {@code pass}. */
+    private void drawConnections(GuiGraphics graphics, int locX, int locY, int pass) {
+        RenderSystem.setShaderTexture(0, TEXTURE);
         for (ResearchEntry source : research) {
             if (source.getParents() != null && source.getParents().length > 0) {
                 for (int a = 0; a < source.getParents().length; a++) {
@@ -704,7 +723,7 @@ public class ResearchBrowserScreen extends Screen {
                     if (parentKey == null) continue;
                     if (parentKey.contains("||")) {
                         for (String alt : parentKey.split("\\|\\|")) {
-                            drawParentLine(graphics, source, alt, locX, locY);
+                            drawParentLine(graphics, source, alt, locX, locY, pass);
                         }
                         continue;
                     }
@@ -717,12 +736,12 @@ public class ResearchBrowserScreen extends Screen {
                     boolean knowsParent = ArcaneresearchCapabilities.isResearchComplete(player, parentKey);
                     boolean visible = isVisible(source) && !parentKey.startsWith("~");
                     if (visible) {
-                        if (knowsParent) {
+                        if (pass == 3 && knowsParent) {
                             drawLine(graphics, source.getDisplayColumn(), source.getDisplayRow(),
                                     parent.getDisplayColumn(), parent.getDisplayRow(),
                                     0.6f, 0.6f, 0.6f, locX, locY, 3.0f, true,
                                     source.hasMeta(ResearchEntry.EnumResearchMeta.REVERSE));
-                        } else if (isVisible(parent)) {
+                        } else if (pass == 2 && isVisible(parent)) {
                             drawLine(graphics, source.getDisplayColumn(), source.getDisplayRow(),
                                     parent.getDisplayColumn(), parent.getDisplayRow(),
                                     0.2f, 0.2f, 0.2f, locX, locY, 2.0f, true,
@@ -732,19 +751,18 @@ public class ResearchBrowserScreen extends Screen {
                 }
             }
             if (source.getSiblings() != null) {
-                source.getSiblings();
                 for (String siblingKey : source.getSiblings()) {
                     if (siblingKey == null) continue;
                     ResearchEntry sibling = ResearchCategories.getResearch(siblingKey);
                     if (sibling == null || !sibling.getCategory().equals(selectedCategory)) continue;
                     boolean knowsSibling = ArcaneresearchCapabilities.isResearchComplete(player, siblingKey);
                     if (isVisible(source) && !siblingKey.startsWith("~")) {
-                        if (knowsSibling) {
+                        if (pass == 1 && knowsSibling) {
                             drawLine(graphics, sibling.getDisplayColumn(), sibling.getDisplayRow(),
                                     source.getDisplayColumn(), source.getDisplayRow(),
                                     0.3f, 0.3f, 0.4f, locX, locY, 1.0f, false,
                                     source.hasMeta(ResearchEntry.EnumResearchMeta.REVERSE));
-                        } else if (isVisible(sibling)) {
+                        } else if (pass == 0 && isVisible(sibling)) {
                             drawLine(graphics, sibling.getDisplayColumn(), sibling.getDisplayRow(),
                                     source.getDisplayColumn(), source.getDisplayRow(),
                                     0.1875f, 0.1875f, 0.25f, locX, locY, 0.0f, false,
@@ -754,6 +772,9 @@ public class ResearchBrowserScreen extends Screen {
                 }
             }
         }
+    }
+
+    private void drawIcons(GuiGraphics graphics, int mouseX, int mouseY, int locX, int locY) {
         currentHighlight = null;
         for (ResearchEntry iconResearch : research) {
             int iconPosX = iconResearch.getDisplayColumn() * 24 - locX;
@@ -862,8 +883,9 @@ public class ResearchBrowserScreen extends Screen {
         }
     }
     private void drawParentLine(GuiGraphics graphics, ResearchEntry source, String parentKey,
-                                int locX, int locY) {
+                                int locX, int locY, int pass) {
         if (parentKey == null) return;
+        RenderSystem.setShaderTexture(0, TEXTURE);
         String cleanParent = parentKey.startsWith("~") ? parentKey.substring(1) : parentKey;
         if (cleanParent.contains("@")) {
             cleanParent = cleanParent.substring(0, cleanParent.indexOf("@"));
@@ -876,15 +898,15 @@ public class ResearchBrowserScreen extends Screen {
         boolean knowsParent = ArcaneresearchCapabilities.isResearchComplete(player, parentKey);
         boolean visible = isVisible(source) && !parentKey.startsWith("~");
         if (visible) {
-            if (knowsParent) {
+            if (pass == 3 && knowsParent) {
                 drawLine(graphics, source.getDisplayColumn(), source.getDisplayRow(),
                         parent.getDisplayColumn(), parent.getDisplayRow(),
                         0.6f, 0.6f, 0.6f, locX, locY, 3.0f, true,
                         source.hasMeta(ResearchEntry.EnumResearchMeta.REVERSE));
-            } else if (isVisible(parent)) {
+            } else if (pass == 2 && isVisible(parent)) {
                 drawLine(graphics, source.getDisplayColumn(), source.getDisplayRow(),
                         parent.getDisplayColumn(), parent.getDisplayRow(),
-                        0.2f, 0.2f, 0.2f, locX, locY, 3.0f, true,
+                        0.2f, 0.2f, 0.2f, locX, locY, 2.0f, true,
                         source.hasMeta(ResearchEntry.EnumResearchMeta.REVERSE));
             }
         }
@@ -892,8 +914,9 @@ public class ResearchBrowserScreen extends Screen {
     private void drawLine(GuiGraphics graphics, int x, int y, int x2, int y2,
                           float r, float g, float b, int locX, int locY,
                           float zMod, boolean arrow, boolean flipped) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, zMod);
+        // Original: zLevel += zMod with GL_LEQUAL (0 = dim ... 3 = bright).
+        // GuiGraphics renders screens with depth test off, so zMod is kept as a
+        // draw-order hint only: callers group lines by zMod, higher last.
         RenderSystem.setShaderColor(r, g, b, 1.0f);
         boolean bigCorner = false;
         int xd;
@@ -984,7 +1007,6 @@ public class ResearchBrowserScreen extends Screen {
             graphics.blit(TEXTURE, xx + xm * 24 * h, yy + ym * 24 * v, 24, 228, 24, 24);
         }
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        graphics.pose().popPose();
     }
     private void renderFrame(GuiGraphics graphics) {
         RenderSystem.disableDepthTest();
@@ -1161,6 +1183,9 @@ public class ResearchBrowserScreen extends Screen {
             RenderSystem.setShaderColor(frameColor, 1.0f, 1.0f, 1.0f);
             graphics.blit(TEXTURE, getX() - 3, getY() - 3 + addonShift, 13, 13, 22, 22);
             if (category.icon != null) {
+                // Original: plaque at z = 0, icon at z = -80 (GuiCategoryButton,
+                // lines 1578/1590). The 16x16 icon sits fully inside the 22x22
+                // plaque, so drawing it after the plaque gives the same result.
                 float iconBrightness = (selectedCategory != null && selectedCategory.equals(catKey)) || isHovered ? 1.0f : 0.66f;
                 RenderSystem.setShaderColor(iconBrightness, iconBrightness, iconBrightness, isHovered ? 1.0f : 0.8f);
                 if ("BASICS".equals(catKey)) {
