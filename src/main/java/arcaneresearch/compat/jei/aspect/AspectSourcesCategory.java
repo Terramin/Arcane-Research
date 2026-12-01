@@ -42,7 +42,18 @@ public class AspectSourcesCategory implements IRecipeCategory<AspectSourcesCateg
         this.title = Component.translatable("gui.arcaneresearch.aspect_sources");
     }
 
+    /**
+     * Builds a fresh immutable outer index on every call. No snapshot of
+     * {@code Sources} is kept: JEI calls this immediately after recipe/tag
+     * invalidation, so caching it was always cleared before use and added
+     * concurrency/staleness risk without saving work. The expensive
+     * recipe-output lookup remains cached in {@code ArcaneresearchCraftingManager}.
+     */
     public static List<Sources> buildIndex() {
+        return List.copyOf(computeIndex());
+    }
+
+    private static List<Sources> computeIndex() {
         Map<String, Aspect> byTag = new LinkedHashMap<>();
 
         for (Aspect aspect : Aspect.getPrimalAspects()) {

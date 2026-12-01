@@ -24,6 +24,7 @@ import arcaneresearch.api.crafting.IArcaneRecipe;
 import arcaneresearch.client.gui.screens.FocalManipulatorScreen;
 import arcaneresearch.client.gui.screens.ResearchTableScreen;
 import arcaneresearch.common.lib.crafting.ArcaneWandDynamicRecipe;
+import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
 import arcaneresearch.common.lib.crafting.CrucibleRecipeType;
 import arcaneresearch.common.lib.crafting.InfusionRecipeType;
 import arcaneresearch.common.menu.ArcaneWorkbenchMenu;
@@ -181,6 +182,8 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
         if (mc.level == null) {
             return;
         }
+        // Recipes/tags may have been reloaded since the last registration; drop caches.
+        ArcaneresearchCraftingManager.invalidateCaches();
         RecipeManager recipeManager = mc.level.getRecipeManager();
 
         List<IArcaneRecipe> arcaneRecipes = new ArrayList<>(recipeManager

@@ -260,9 +260,38 @@ public class ArcaneresearchCraftingManager {
     /** Maximum number of *distinct* aspects kept on one item stack. */
     public static final int OBJECT_ASPECT_CAP = 10;
 
+    /** One producing recipe + its already-resolved output, cached with recipeOutputIndex. */
+    private record RecipeCandidate(net.minecraft.world.item.crafting.Recipe<?> recipe, ItemStack output) {
+    }
+
+    /**
+     * Lazily built, cached index of recipe output item -> producing recipes + output.
+     * Built once on first {@link #generateTagsFromCraftingRecipes} call instead of
+     * scanning {@code recipeManager.getRecipes()} for every item. Invalidate on
+     * recipe reload via {@link #invalidateCaches()}.
+     */
+    private static volatile java.util.Map<net.minecraft.world.item.Item,
+            java.util.List<RecipeCandidate>> recipeOutputIndex;
+
+    /** Invalidates cached recipe-output index. Call after recipes/tags reload. */
+    public static synchronized void invalidateCaches() {
+        recipeOutputIndex = null;
+    }
+
     /** @return all aspects of the stack, never null; uses a fresh recursion guard */
     public static AspectList getObjectTags(ItemStack stack) {
-        return getObjectTags(stack, new java.util.ArrayList<>());
+        if (stack == null || stack.isEmpty()) {
+            return new AspectList();
+        }
+        // Cheap path: exact registered aspects, plain stack (no NBT), no container,
+        // no dynamic bonuses. Skips generateTags, getBonusTags, history allocation.
+        if (isPlainKnownStack(stack)) {
+            AspectList known = AspectHelper.getObjectAspects(stack);
+            if (known != null) {
+                return AspectHelper.capAndCull(known, ASPECT_CAP, OBJECT_ASPECT_CAP);
+            }
+        }
+        return getObjectTags(stack, new java.util.LinkedHashSet<>());
     }
 
     /**
@@ -274,9 +303,20 @@ public class ArcaneresearchCraftingManager {
      * @return a non-null list, capped to {@link #ASPECT_CAP} per aspect and
      *         {@link #OBJECT_ASPECT_CAP} distinct aspects
      */
+    @Deprecated
     public static AspectList getObjectTags(ItemStack stack, java.util.ArrayList<String> history) {
+        return getObjectTags(stack, history == null
+                ? new java.util.LinkedHashSet<>()
+                : new java.util.LinkedHashSet<>(history));
+    }
+
+    /** Same as {@link #getObjectTags(ItemStack, java.util.ArrayList)} but with O(1) history contains. */
+    public static AspectList getObjectTags(ItemStack stack, java.util.Set<String> history) {
         if (stack == null || stack.isEmpty()) {
             return new AspectList();
+        }
+        if (history == null) {
+            history = new java.util.LinkedHashSet<>();
         }
         AspectList aspects = AspectHelper.getObjectAspects(stack);
         if (stack.getItem() instanceof IEssentiaContainerItem container) {
@@ -288,6 +328,28 @@ public class ArcaneresearchCraftingManager {
         }
         aspects = getBonusTags(stack, aspects);
         return AspectHelper.cullTags(capAspects(aspects, ASPECT_CAP), OBJECT_ASPECT_CAP);
+    }
+
+    private static boolean isPlainKnownStack(ItemStack stack) {
+        net.minecraft.nbt.CompoundTag tag = stack.getTag();
+        if (tag != null && !tag.isEmpty()) {
+            return false; // NBT may contain enchantments / damage / container contents
+        }
+        if (stack.getItem() instanceof IEssentiaContainerItem) {
+            return false;
+        }
+        return !hasBonusTags(stack);
+    }
+
+    /** True when getBonusTags would add/merge anything. */
+    private static boolean hasBonusTags(ItemStack stack) {
+        net.minecraft.world.item.Item item = stack.getItem();
+        if (item instanceof net.minecraft.world.item.ArmorItem armor && armor.getDefense() > 0) return true;
+        if (item instanceof net.minecraft.world.item.SwordItem sword && sword.getDamage() > 0) return true;
+        if (item instanceof net.minecraft.world.item.BowItem) return true;
+        if (item instanceof net.minecraft.world.item.TieredItem) return true; // (tier+1)*4 always >0
+        if (item.isEdible()) return true;
+        return false; // no NBT => no enchantments / EnchantedBookItem
     }
 
     public static void registerObjectAspects(ItemStack stack, AspectList aspects) {
@@ -304,7 +366,7 @@ public class ArcaneresearchCraftingManager {
      * @return aspects, or null only for a null/empty stack
      */
     public static AspectList generateTags(ItemStack stack) {
-        AspectList tags = generateTags(stack, new java.util.ArrayList<>());
+        AspectList tags = generateTags(stack, new java.util.LinkedHashSet<>());
         if (tags == null && stack != null && !stack.isEmpty()) {
             // The original caches an empty list so unknown items are not re-scanned
             // on every tooltip, scan or crucible tick.
@@ -315,9 +377,16 @@ public class ArcaneresearchCraftingManager {
         return tags;
     }
 
+    @Deprecated
     public static AspectList generateTags(ItemStack stack, java.util.ArrayList<String> history) {
+        return generateTags(stack, history == null
+                ? new java.util.LinkedHashSet<>()
+                : new java.util.LinkedHashSet<>(history));
+    }
+
+    public static AspectList generateTags(ItemStack stack, java.util.Set<String> history) {
         if (history == null) {
-            history = new java.util.ArrayList<>();
+            history = new java.util.LinkedHashSet<>();
         }
         if (stack == null || stack.isEmpty()) {
             return new AspectList();
@@ -348,7 +417,7 @@ public class ArcaneresearchCraftingManager {
     }
 
     private static AspectList generateTagsFromCrucibleRecipes(ItemStack stack,
-                                                              java.util.ArrayList<String> history) {
+                                                              java.util.Set<String> history) {
         arcaneresearch.api.crafting.CrucibleRecipe cr =
                 arcaneresearch.api.ArcaneresearchApi.getCrucibleRecipe(stack);
         if (cr == null) {
@@ -381,7 +450,7 @@ public class ArcaneresearchCraftingManager {
     }
 
     private static AspectList generateTagsFromInfusionRecipes(ItemStack stack,
-                                                              java.util.ArrayList<String> history) {
+                                                              java.util.Set<String> history) {
         arcaneresearch.api.crafting.InfusionRecipe cr =
                 arcaneresearch.api.ArcaneresearchApi.getInfusionRecipe(stack);
         if (cr != null && cr.getRecipeOutput() instanceof ItemStack output) {
@@ -408,24 +477,52 @@ public class ArcaneresearchCraftingManager {
         return null;
     }
 
+    /** Lazily builds and caches output item -> producing recipes + output; rebuilt after invalidation. */
+    private static synchronized java.util.Map<net.minecraft.world.item.Item,
+            java.util.List<RecipeCandidate>> recipeOutputIndex(Level level) {
+        java.util.Map<net.minecraft.world.item.Item, java.util.List<RecipeCandidate>> current = recipeOutputIndex;
+        if (current != null) {
+            return current;
+        }
+        java.util.Map<net.minecraft.world.item.Item, java.util.List<RecipeCandidate>> built = new java.util.HashMap<>();
+        for (net.minecraft.world.item.crafting.Recipe<?> recipe : level.getRecipeManager().getRecipes()) {
+            ItemStack output;
+            if (recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe crafting) {
+                output = crafting.getResultItem(level.registryAccess());
+            } else if (recipe instanceof IArcaneRecipe arcane) {
+                output = arcane.getResultItem(level.registryAccess());
+            } else {
+                continue;
+            }
+            if (output == null || output.isEmpty()) {
+                continue;
+            }
+            built.computeIfAbsent(output.getItem(), k -> new java.util.ArrayList<>())
+                    .add(new RecipeCandidate(recipe, output));
+        }
+        recipeOutputIndex = built;
+        return built;
+    }
+
     private static AspectList generateTagsFromCraftingRecipes(ItemStack stack,
-                                                              java.util.ArrayList<String> history) {
+                                                              java.util.Set<String> history) {
         Level level = craftingLevel();
         if (level == null) {
             return null;
         }
         AspectList ret = null;
         int value = Integer.MAX_VALUE;
-        for (net.minecraft.world.item.crafting.Recipe<?> recipe :
-                level.getRecipeManager().getRecipes()) {
-            ItemStack output;
+        // O(1) candidate lookup instead of scanning every recipe in the modpack per item.
+        java.util.List<RecipeCandidate> candidates =
+                recipeOutputIndex(level).getOrDefault(stack.getItem(), java.util.List.of());
+        for (RecipeCandidate candidate : candidates) {
+            net.minecraft.world.item.crafting.Recipe<?> recipe = candidate.recipe();
+            ItemStack output = candidate.output(); // already resolved once when recipeOutputIndex was built
             NonNullList<Ingredient> ingredients;
             int vis = 0;
             if (recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe crafting) {
-                output = crafting.getResultItem(level.registryAccess());
                 ingredients = crafting.getIngredients();
             } else if (recipe instanceof IArcaneRecipe arcane) {
-                output = arcane.getResultItem(level.registryAccess());
                 ingredients = arcane.getIngredients();
                 vis = arcane.getVis();
             } else {
@@ -441,7 +538,7 @@ public class ArcaneresearchCraftingManager {
                     ph.add(Aspect.MAGIC,
                             (int) (Math.sqrt(1 + vis / 2.0) / (float) Math.max(1, output.getCount())));
                 }
-                for (Aspect as : ph.copy().getAspects()) {
+                for (Aspect as : ph.getAspects()) {
                     if (ph.getAmount(as) <= 0) {
                         ph.remove(as);
                     }
@@ -459,7 +556,7 @@ public class ArcaneresearchCraftingManager {
 
     private static AspectList getAspectsFromIngredients(NonNullList<Ingredient> ingredients,
                                                         ItemStack recipeOut,
-                                                        java.util.ArrayList<String> history) {
+                                                        java.util.Set<String> history) {
         AspectList out = new AspectList();
         AspectList mid = new AspectList();
         NonNullList<ItemStack> remainders = NonNullList.create();
@@ -512,7 +609,7 @@ public class ArcaneresearchCraftingManager {
     }
 
     private static AspectList generateTagsFromRecipes(ItemStack stack,
-                                                      java.util.ArrayList<String> history) {
+                                                      java.util.Set<String> history) {
         AspectList ret = generateTagsFromCrucibleRecipes(stack, history);
         if (ret != null) {
             return ret;

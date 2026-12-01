@@ -1,9 +1,9 @@
 package arcaneresearch.api.aspects;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** Registry-backed aspect lookups for items and entities. */
 public class AspectHelper {
-    private static final Map<String, AspectList> objectTags = new HashMap<>();
-    private static final Map<String, AspectList> entityTags = new HashMap<>();
-    private static final Map<String, List<EntityVariant>> entityVariants = new HashMap<>();
+    private static final Map<String, AspectList> objectTags = new ConcurrentHashMap<>();
+    private static final Map<String, AspectList> entityTags = new ConcurrentHashMap<>();
+    private static final Map<String, List<EntityVariant>> entityVariants = new ConcurrentHashMap<>();
 
     /** One NBT-specific entity registration. */
     private record EntityVariant(List<EntityTagRules.Condition> conditions, AspectList aspects) {
@@ -42,6 +42,10 @@ public class AspectHelper {
             return null;
         }
         CompoundTag tag = stack.getTag();
+        // Fast path for bare stacks (no NBT): a single map lookup, no key/candidate allocation.
+        if (tag == null || tag.isEmpty()) {
+            return objectTags.get(itemId.toString());
+        }
         for (String key : AspectLookupRules.candidates(itemId, tag)) {
             AspectList found = objectTags.get(key);
             if (found != null) {
@@ -182,8 +186,12 @@ public class AspectHelper {
         if (entityId == null || aspects == null) {
             return;
         }
-        entityVariants.computeIfAbsent(entityId.toString(), key -> new ArrayList<>())
-                .add(new EntityVariant(List.copyOf(conditions), aspects.copy()));
+        java.util.List<EntityVariant> variants = entityVariants.computeIfAbsent(
+                entityId.toString(), key -> java.util.Collections.synchronizedList(new ArrayList<>()));
+        EntityVariant variant = new EntityVariant(List.copyOf(conditions), aspects.copy());
+        synchronized (variants) {
+            variants.add(variant);
+        }
     }
 
     /**
@@ -218,16 +226,22 @@ public class AspectHelper {
             return null;
         }
         List<EntityVariant> variants = entityVariants.get(entityId.toString());
-        if (variants != null && !variants.isEmpty()) {
-            CompoundTag tag = entity.saveWithoutId(new CompoundTag());
-            AspectList found = null;
-            for (EntityVariant variant : variants) {
-                if (EntityTagRules.matches(tag, variant.conditions())) {
-                    found = variant.aspects();
-                }
+        if (variants != null) {
+            List<EntityVariant> snapshot;
+            synchronized (variants) {
+                snapshot = new ArrayList<>(variants);
             }
-            if (found != null) {
-                return found;
+            if (!snapshot.isEmpty()) {
+                CompoundTag tag = entity.saveWithoutId(new CompoundTag());
+                AspectList found = null;
+                for (EntityVariant variant : snapshot) {
+                    if (EntityTagRules.matches(tag, variant.conditions())) {
+                        found = variant.aspects();
+                    }
+                }
+                if (found != null) {
+                    return found;
+                }
             }
         }
         return getEntityAspects(entityId);
@@ -281,6 +295,52 @@ public class AspectHelper {
      */
     public static AspectList cullTags(AspectList temp) {
         return cullTags(temp, 7);
+    }
+
+    /**
+     * Copies source, clamps every amount to maxAmount, then culls to maxAspects.
+     * Single output copy equivalent to cullTags(capAspects(source,maxAmount),maxAspects)
+     * for this codebase; negative/zero amounts are preserved exactly like cap+cull order.
+     */
+    public static AspectList capAndCull(@Nullable AspectList source, int maxAmount, int maxAspects) {
+        AspectList temp2 = new AspectList();
+        if (source != null) {
+            for (Aspect tag : source.getAspects()) {
+                if (tag != null) {
+                    temp2.add(tag, Math.min(source.getAmount(tag), maxAmount));
+                }
+            }
+        }
+        while (temp2.size() > maxAspects) {
+            Aspect lowest = null;
+            float low = 32767.0F;
+            for (Aspect tag : temp2.getAspects()) {
+                if (tag != null) {
+                    float ta = temp2.getAmount(tag);
+                    if (tag.isPrimal()) {
+                        ta *= 0.9F;
+                    } else {
+                        if (!tag.getComponents()[0].isPrimal()) {
+                            ta *= 1.1F;
+                            if (!tag.getComponents()[0].getComponents()[0].isPrimal()) ta *= 1.05F;
+                            if (!tag.getComponents()[0].getComponents()[1].isPrimal()) ta *= 1.05F;
+                        }
+                        if (!tag.getComponents()[1].isPrimal()) {
+                            ta *= 1.1F;
+                            if (!tag.getComponents()[1].getComponents()[0].isPrimal()) ta *= 1.05F;
+                            if (!tag.getComponents()[1].getComponents()[1].isPrimal()) ta *= 1.05F;
+                        }
+                    }
+                    if (ta < low) {
+                        low = ta;
+                        lowest = tag;
+                    }
+                }
+            }
+            if (lowest == null) break;
+            temp2.aspects.remove(lowest);
+        }
+        return temp2;
     }
 
     /**

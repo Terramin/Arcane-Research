@@ -2,6 +2,7 @@ package arcaneresearch.api.aspects;
 
 import java.io.Serializable;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -29,8 +30,10 @@ public class AspectList implements Serializable {
 
     public AspectList copy() {
         AspectList out = new AspectList();
-        for (Aspect a : getAspects()) {
-            out.add(a, getAmount(a));
+        for (Map.Entry<Aspect, Integer> e : aspects.entrySet()) {
+            if (e.getKey() != null && e.getValue() != null) {
+                out.aspects.put(e.getKey(), e.getValue());
+            }
         }
         return out;
     }
@@ -100,7 +103,8 @@ public class AspectList implements Serializable {
     }
 
     public int getAmount(Aspect key) {
-        return aspects.get(key) == null ? 0 : aspects.get(key);
+        Integer amount = aspects.get(key);
+        return amount == null ? 0 : amount;
     }
 
     public boolean reduce(Aspect key, int amount) {
@@ -129,8 +133,8 @@ public class AspectList implements Serializable {
 
     public AspectList add(Aspect aspect, int amount) {
         if (aspect == null) return this;
-        if (aspects.containsKey(aspect)) {
-            int oldamount = aspects.get(aspect);
+        Integer oldamount = aspects.get(aspect);
+        if (oldamount != null) {
             amount += oldamount;
         }
         aspects.put(aspect, amount);
@@ -138,11 +142,10 @@ public class AspectList implements Serializable {
     }
 
     public AspectList merge(Aspect aspect, int amount) {
-        if (aspects.containsKey(aspect)) {
-            int oldamount = aspects.get(aspect);
-            if (amount < oldamount) {
-                amount = oldamount;
-            }
+        if (aspect == null) return this;
+        Integer oldamount = aspects.get(aspect);
+        if (oldamount != null && amount < oldamount) {
+            amount = oldamount;
         }
         aspects.put(aspect, amount);
         return this;
@@ -179,7 +182,8 @@ public class AspectList implements Serializable {
     }
 
     public boolean contains(Aspect aspect) {
-        return aspects.containsKey(aspect) && aspects.get(aspect) > 0;
+        Integer amount = aspects.get(aspect);
+        return amount != null && amount > 0;
     }
 
     public void readFromNBT(CompoundTag nbt) {

@@ -292,8 +292,8 @@ public class ArcaneresearchApi {
             }
             registerObjectTag(item, aspects);
         } else {
-            AspectList tmp = AspectHelper.getObjectAspects(item);
-            if (tmp == null) tmp = new AspectList();
+            AspectList existing = AspectHelper.getObjectAspects(item);
+            AspectList tmp = existing == null ? new AspectList() : existing.copy(); // do not mutate cached AspectList
             for (var tag : aspects.getAspects()) {
                 tmp.merge(tag, aspects.getAmount(tag));
             }
