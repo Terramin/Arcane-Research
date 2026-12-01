@@ -1005,42 +1005,51 @@ public class ResearchPageScreen extends Screen {
     private List<net.minecraft.network.chat.Component> drawRecipeModal(GuiGraphics graphics, int mx, int my) {
         renderingCompound = false;
         allowWithPagePopup = true;
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        RenderSystem.setShaderTexture(0, PAPER_TEX);
-        int x = (width - 256) / 2;
-        int y = (height - 256) / 2;
-        graphics.blit(PAPER_TEX, x, y, 0, 0, 255, 255);
-        List<net.minecraft.network.chat.Component> tip = null;
-        List<Object> list = recipeLists.get(shownRecipe);
-        if (list == null || list.isEmpty()) {
-            list = drilldownLists.get(shownRecipe);
-        }
-        if (list != null && !list.isEmpty()) {
-            hasRecipePages = list.size() > 1;
-            recipePageMax = list.size() - 1;
-            if (recipePage > recipePageMax) {
-                recipePage = recipePageMax;
+        // RecipeRenderer suppresses item tooltips/popups while a recipe modal is
+        // open unless allowWithPagePopup is set; enable it for the recipe page
+        // itself so hovering an item shows its tooltip.
+        boolean prevRecipePopup = RecipeRenderer.allowWithPagePopup;
+        RecipeRenderer.allowWithPagePopup = true;
+        try {
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+            RenderSystem.setShaderTexture(0, PAPER_TEX);
+            int x = (width - 256) / 2;
+            int y = (height - 256) / 2;
+            graphics.blit(PAPER_TEX, x, y, 0, 0, 255, 255);
+            List<net.minecraft.network.chat.Component> tip = null;
+            List<Object> list = recipeLists.get(shownRecipe);
+            if (list == null || list.isEmpty()) {
+                list = drilldownLists.get(shownRecipe);
             }
-            if (recipePage < 0) {
-                recipePage = 0;
-            }
-            Object recipe = list.get(recipePage % list.size());
-            if (recipe instanceof ArcaneresearchApi.BluePrint) {
-                renderingCompound = true;
-            }
-            tip = RecipeRenderer.renderRecipeObject(graphics, recipe, x + 128, y + 128, mx, my, font);
-            if (hasRecipePages) {
-                float bob = (float) Math.sin(playerTick() / 3.0) * 0.2f + 0.1f;
-                if (recipePage > 0) {
-                    drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
+            if (list != null && !list.isEmpty()) {
+                hasRecipePages = list.size() > 1;
+                recipePageMax = list.size() - 1;
+                if (recipePage > recipePageMax) {
+                    recipePage = recipePageMax;
                 }
-                if (recipePage < recipePageMax) {
-                    drawScaledBlit(graphics, x + 204, y + 232, 12, 184, 12, 8, bob);
+                if (recipePage < 0) {
+                    recipePage = 0;
+                }
+                Object recipe = list.get(recipePage % list.size());
+                if (recipe instanceof ArcaneresearchApi.BluePrint) {
+                    renderingCompound = true;
+                }
+                tip = RecipeRenderer.renderRecipeObject(graphics, recipe, x + 128, y + 128, mx, my, font);
+                if (hasRecipePages) {
+                    float bob = (float) Math.sin(playerTick() / 3.0) * 0.2f + 0.1f;
+                    if (recipePage > 0) {
+                        drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
+                    }
+                    if (recipePage < recipePageMax) {
+                        drawScaledBlit(graphics, x + 204, y + 232, 12, 184, 12, 8, bob);
+                    }
                 }
             }
+            return tip;
+        } finally {
+            allowWithPagePopup = false;
+            RecipeRenderer.allowWithPagePopup = prevRecipePopup;
         }
-        allowWithPagePopup = false;
-        return tip;
     }
     private List<net.minecraft.network.chat.Component> drawBookmarks(GuiGraphics graphics, int sw, int sh,
                                                                      int mx, int my) {
