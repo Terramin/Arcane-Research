@@ -7,10 +7,7 @@
     "F"
   ],
   "key": {
-    "F": {
-      "item": "arcaneresearch:infused_grain",
-      "nbt": "{grainAspect:{Aspects:[{key:\"auram\",amount:1}]}}"
-    }
+    "F": { "type": "arcaneresearch:infused_grain", "aspect": "auram" }
   },
   "result": {
     "item": "arcaneresearch:wisp_essence",

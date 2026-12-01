@@ -114,6 +114,9 @@ public class Arcaneresearch {
             CraftingHelper.register(
                     arcaneresearch.common.lib.crafting.CrystalAspectIngredient.TYPE_ID,
                     arcaneresearch.common.lib.crafting.CrystalAspectIngredient.Serializer.INSTANCE);
+            CraftingHelper.register(
+                    arcaneresearch.common.lib.crafting.InfusedGrainIngredient.TYPE_ID,
+                    arcaneresearch.common.lib.crafting.InfusedGrainIngredient.Serializer.INSTANCE);
         }
     }
     private void registerEntityAttributes(final net.minecraftforge.event.entity.EntityAttributeModificationEvent event) {

@@ -7,10 +7,7 @@
     "F"
   ],
   "key": {
-    "F": {
-      "item": "arcaneresearch:infused_grain",
-      "nbt": "{grainAspect:{Aspects:[{key:\"fabrico\",amount:1}]}}"
-    }
+    "F": { "type": "arcaneresearch:infused_grain", "aspect": "fabrico" }
   },
   "result": {
     "item": "arcaneresearch:wisp_essence",

@@ -7,10 +7,7 @@
     "F"
   ],
   "key": {
-    "F": {
-      "item": "arcaneresearch:infused_grain",
-      "nbt": "{grainAspect:{Aspects:[{key:\"praecantatio\",amount:1}]}}"
-    }
+    "F": { "type": "arcaneresearch:infused_grain", "aspect": "praecantatio" }
   },
   "result": {
     "item": "arcaneresearch:wisp_essence",
