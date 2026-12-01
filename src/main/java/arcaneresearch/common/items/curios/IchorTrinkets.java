@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +23,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,6 +35,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -73,26 +78,105 @@ public final class IchorTrinkets {
         private static final String COUNT_TAG = "TalismanCount";
         private static final String ACTIVE_TAG = "RingActive";
 
+        // Full modern BlockState for blocks, including blocks without an item form.
+        private static final String BLOCK_STATE_TAG = "blockState";
+
         public BlockTalisman(Properties properties) {
             super(properties);
         }
 
         public static Item stored(ItemStack stack) {
             CompoundTag tag = stack.getTag();
-            if (tag == null || !tag.contains(BLOCK_TAG, Tag.TAG_STRING)) {
+            if (tag != null && tag.contains(BLOCK_TAG, Tag.TAG_STRING)) {
+                Item item = itemById(tag.getString(BLOCK_TAG));
+                if (item != Items.AIR) {
+                    return item;
+                }
+            }
+
+            Block block = storedBlock(stack);
+            if (block != Blocks.AIR) {
+                Item blockItem = block.asItem();
+                if (blockItem != null && blockItem != Items.AIR) {
+                    return blockItem;
+                }
+            }
+            return Items.AIR;
+        }
+
+        /**
+         * Returns the stored block independently of whether it has an item form.
+         */
+        public static Block storedBlock(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            if (tag == null) {
+                return Blocks.AIR;
+            }
+
+            if (tag.contains(BLOCK_TAG, Tag.TAG_STRING)) {
+                Item item = itemById(tag.getString(BLOCK_TAG));
+                if (item instanceof BlockItem blockItem) {
+                    return blockItem.getBlock();
+                }
+            }
+
+            if (tag.contains(BLOCK_STATE_TAG, Tag.TAG_COMPOUND)) {
+                BlockState state = NbtUtils.readBlockState(
+                        BuiltInRegistries.BLOCK.asLookup(), tag.getCompound(BLOCK_STATE_TAG));
+                if (!state.isAir()) {
+                    return state.getBlock();
+                }
+            }
+
+            return Blocks.AIR;
+        }
+
+        public static boolean isBound(ItemStack stack) {
+            return storedBlock(stack) != Blocks.AIR;
+        }
+
+        public static BlockState storedBlockState(ItemStack stack) {
+            CompoundTag tag = stack.getTag();
+            if (tag != null && tag.contains(BLOCK_STATE_TAG, Tag.TAG_COMPOUND)) {
+                BlockState state = NbtUtils.readBlockState(
+                        BuiltInRegistries.BLOCK.asLookup(), tag.getCompound(BLOCK_STATE_TAG));
+                if (!state.isAir()) {
+                    return state;
+                }
+            }
+
+            Block block = storedBlock(stack);
+            return block == Blocks.AIR ? Blocks.AIR.defaultBlockState() : block.defaultBlockState();
+        }
+
+        private static Item itemById(String id) {
+            ResourceLocation location = ResourceLocation.tryParse(id);
+            if (location == null) {
                 return Items.AIR;
             }
-            ResourceLocation id = ResourceLocation.tryParse(tag.getString(BLOCK_TAG));
-            if (id == null) {
-                return Items.AIR;
-            }
-            Item item = ForgeRegistries.ITEMS.getValue(id);
+            Item item = ForgeRegistries.ITEMS.getValue(location);
             return item == null ? Items.AIR : item;
+        }
+
+        private static void applyStoredBlockState(ItemStack ring, ItemStack target) {
+            BlockState state = storedBlockState(ring);
+            if (!state.isAir()) {
+                target.getOrCreateTag().put(BlockItem.BLOCK_STATE_TAG, NbtUtils.writeBlockState(state));
+            }
+        }
+
+        private static ItemStack storedItemStack(ItemStack ring, int count) {
+            ItemStack result = new ItemStack(stored(ring), count);
+            applyStoredBlockState(ring, result);
+            return result;
         }
 
         public static int count(ItemStack stack) {
             CompoundTag tag = stack.getTag();
-            return tag != null && tag.contains(COUNT_TAG, Tag.TAG_INT)
+            if (tag == null) {
+                return 0;
+            }
+            return tag.contains(COUNT_TAG, Tag.TAG_INT)
                     ? Math.max(0, tag.getInt(COUNT_TAG)) : 0;
         }
 
@@ -134,7 +218,7 @@ public final class IchorTrinkets {
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
-            if (stored(stack) != Items.AIR && player.isShiftKeyDown()) {
+            if (isBound(stack) && player.isShiftKeyDown()) {
                 if (!level.isClientSide) {
                     setActive(stack, !isActive(stack));
                     level.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -157,27 +241,39 @@ public final class IchorTrinkets {
             }
             BlockPos pos = context.getClickedPos();
             Item item = stored(stack);
-            if (item == Items.AIR || count(stack) == 0) {
-                Item blockItem = level.getBlockState(pos).getBlock().asItem();
-                if (blockItem == Items.AIR) {
+            if (!isBound(stack) || count(stack) == 0) {
+                BlockState clickedState = level.getBlockState(pos);
+                Block block = clickedState.getBlock();
+                if (block == Blocks.AIR) {
                     return InteractionResult.PASS;
                 }
-                stack.getOrCreateTag().putString(BLOCK_TAG,
-                        BuiltInRegistries.ITEM.getKey(blockItem).toString());
+
+                CompoundTag tag = stack.getOrCreateTag();
+                tag.put(BLOCK_STATE_TAG, NbtUtils.writeBlockState(clickedState));
+
+                Item blockItem = block.asItem();
+                if (blockItem != null && blockItem != Items.AIR) {
+                    tag.putString(BLOCK_TAG, BuiltInRegistries.ITEM.getKey(blockItem).toString());
+                } else {
+                    // Keep original-style block binding even when no item form exists.
+                    tag.remove(BLOCK_TAG);
+                }
                 setCount(stack, 0);
                 return InteractionResult.SUCCESS;
             }
-            if (level.getBlockEntity(pos) instanceof Container container) {
-                return insert(stack, item, container, context.getClickedFace())
-                        ? InteractionResult.SUCCESS : InteractionResult.PASS;
-            }
-            ItemStack single = new ItemStack(item);
-            UseOnContext placement = new UseOnContext(level, player, context.getHand(), single,
-                    new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
-                            pos, context.isInside()));
-            if (single.useOn(placement).consumesAction()) {
-                remove(stack, 1);
-                return InteractionResult.SUCCESS;
+            if (item != Items.AIR) {
+                if (level.getBlockEntity(pos) instanceof Container container) {
+                    return insert(stack, container, context.getClickedFace())
+                            ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                }
+                ItemStack single = storedItemStack(stack, 1);
+                UseOnContext placement = new UseOnContext(level, player, context.getHand(), single,
+                        new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
+                                pos, context.isInside()));
+                if (single.useOn(placement).consumesAction()) {
+                    remove(stack, 1);
+                    return InteractionResult.SUCCESS;
+                }
             }
             return InteractionResult.PASS;
         }
@@ -188,7 +284,12 @@ public final class IchorTrinkets {
                     || worldly.canPlaceItemThroughFace(slot, candidate, face));
         }
 
-        private static boolean insert(ItemStack ring, Item storedItem, Container container, Direction face) {
+        private static boolean insert(ItemStack ring, Container container, Direction face) {
+            Item storedItem = stored(ring);
+            if (storedItem == null || storedItem == Items.AIR) {
+                return false;
+            }
+
             int[] slots;
             if (container instanceof WorldlyContainer worldly) {
                 slots = worldly.getSlotsForFace(face);
@@ -210,6 +311,7 @@ public final class IchorTrinkets {
                     int move = Math.min(limit, available);
                     if (move > 0) {
                         ItemStack placed = new ItemStack(storedItem, move);
+                        applyStoredBlockState(ring, placed);
                         if (canPlace(container, slot, placed, face)) {
                             remove(ring, move);
                             container.setItem(slot, placed);
@@ -246,6 +348,11 @@ public final class IchorTrinkets {
         @Override
         public boolean canEquip(SlotContext slotContext, ItemStack stack) {
             return slotContext.identifier().equals("ring");
+        }
+
+        @Override
+        public boolean canUnequip(SlotContext slotContext, ItemStack stack) {
+            return true;
         }
 
         @Override
@@ -286,8 +393,12 @@ public final class IchorTrinkets {
                 if (hasFreeSlot && (carried.isEmpty() || carried.getItem() != item)) {
                     int amount = remove(ring, item.getMaxStackSize());
                     if (amount > 0) {
-                        ItemStack given = new ItemStack(item, amount);
+                        ItemStack given = storedItemStack(ring, amount);
+                        int before = given.getCount();
                         inventory.add(given);
+                        if (given.getCount() != before) {
+                            inventory.setChanged();
+                        }
                         if (!given.isEmpty()) {
                             add(ring, given.getCount());
                         }
@@ -295,6 +406,7 @@ public final class IchorTrinkets {
                 }
                 return;
             }
+            boolean changed = false;
             for (int slot = 0; slot < size; slot++) {
                 int amount = counts[slot];
                 if (slot == highest || amount == 0) {
@@ -303,12 +415,20 @@ public final class IchorTrinkets {
                 if ((long) count(ring) + amount <= Integer.MAX_VALUE) {
                     add(ring, amount);
                     inventory.setItem(slot, ItemStack.EMPTY);
+                    changed = true;
                 }
             }
             ItemStack inHighest = inventory.getItem(highest);
             int missing = inHighest.getMaxStackSize() - inHighest.getCount();
             if (missing > 0) {
-                inHighest.grow(remove(ring, missing));
+                int added = remove(ring, missing);
+                if (added > 0) {
+                    inHighest.grow(added);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                inventory.setChanged();
             }
         }
     }
