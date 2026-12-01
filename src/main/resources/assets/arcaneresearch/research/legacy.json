@@ -3020,26 +3020,6 @@
             "arcaneresearch:infusion/infused_seeds_vitreus",
             "arcaneresearch:infusion/infused_seeds_volatus"
           ]
-        },
-        {
-          "text": "research.INFUSED_POTIONS.stage.2",
-          "recipes": []
-        },
-        {
-          "text": "research.INFUSED_POTIONS.stage.3",
-          "recipes": []
-        },
-        {
-          "text": "research.INFUSED_POTIONS.stage.4",
-          "recipes": []
-        },
-        {
-          "text": "research.INFUSED_POTIONS.stage.5",
-          "recipes": []
-        },
-        {
-          "text": "research.INFUSED_POTIONS.stage.6",
-          "recipes": []
         }
       ]
     }
