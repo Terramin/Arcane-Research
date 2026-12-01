@@ -1,5 +1,6 @@
 {
   "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "INFUSED_POTIONS",
   "vis": 20,
   "crystals": {},
   "pattern": [
