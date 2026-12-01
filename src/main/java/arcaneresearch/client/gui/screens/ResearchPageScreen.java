@@ -485,7 +485,19 @@ public class ResearchPageScreen extends Screen {
         }
     }
     private boolean isGated(String researchKey) {
-        return researchKey != null && player != null
+        if (researchKey == null || researchKey.isEmpty()) {
+            return false;
+        }
+        // Recipes that belong to the research being viewed are always shown on
+        // its own page, even before the research is fully completed. Otherwise
+        // a research would hide its own crafts until it is done, which makes
+        // them invisible while reading the entry. Crafting is still gated by
+        // isResearchKnown, so unlocking semantics are preserved.
+        if (research != null && research.getKey() != null
+                && researchKey.split("@")[0].equals(research.getKey())) {
+            return false;
+        }
+        return player != null
                 && !arcaneresearch.api.capabilities.ArcaneresearchCapabilities.knowsResearchStrict(player, researchKey);
     }
     private List<Page> parseTextPages(String rawText) {
