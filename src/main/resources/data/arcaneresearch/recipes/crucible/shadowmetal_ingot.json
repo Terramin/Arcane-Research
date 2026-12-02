@@ -1,0 +1,15 @@
+{
+  "type": "arcaneresearch:crucible",
+  "group": "arcaneresearch:shadowmetal_stuff",
+  "research": "SHADOWMETAL@1",
+  "catalyst": {
+    "item": "minecraft:iron_ingot"
+  },
+  "aspects": {
+    "tenebrae": 5,
+    "metallum": 5
+  },
+  "result": {
+    "item": "arcaneresearch:shadowmetal_ingot"
+  }
+}

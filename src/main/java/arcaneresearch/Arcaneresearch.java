@@ -147,6 +147,7 @@ public class Arcaneresearch {
             LOGGER.info("Registered {} focus elements", FocusInit.getAllFocusKeys().length);
             arcaneresearch.common.items.wands.WandItems.initWands();
             arcaneresearch.common.items.wands.IchorWand.init();
+            arcaneresearch.common.items.wands.TaintedWands.init();
             arcaneresearch.common.lib.aura.ScanNode.register();
             GolemProperties.registerDefaultParts();
             LOGGER.info("Registered golem parts");

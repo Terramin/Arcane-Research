@@ -198,15 +198,18 @@ public final class WandItemModelRenderer {
         float pulse = 0.92F + 0.08F * (0.5F + 0.5F * Mth.sin(ticks / FOCUS_LIGHT_PERIOD));
         int rgb = scaleTint(arg.focusColor() & 0xFFFFFF, pulse);
         int tint = (FOCUS_ALPHA << 24) | rgb;
-        boolean warding = arg.stack().getItem() instanceof arcaneresearch.api.wands.IFocusHost host
-                && host.getFocus(arg.stack())
-                instanceof arcaneresearch.common.items.wands.foci.ItemFocusWarding;
+        String focusId = null;
+        if (arg.stack().getItem() instanceof arcaneresearch.api.wands.IFocusHost host
+                && host.getFocus(arg.stack()) != null) {
+            focusId = host.getFocus(arg.stack()).getFocusId();
+        }
+        boolean depth = "warding".equals(focusId) || "taint_swarm".equals(focusId);
         // TC4 ModelWand: the 3D focus always uses wand.png tinted by focusColor.
         // A focus with a depth layer is rendered more transparent (0.6 vs 0.95).
-        int alpha = warding ? 0x99 : FOCUS_ALPHA;
-        if (warding) {
+        int alpha = depth ? 0x99 : FOCUS_ALPHA;
+        if (depth) {
             // Depth cube only; no ornament decals are rendered on the wand.
-            submitDepth(poseStack, buffer, ticks, isStaff);
+            submitDepth(poseStack, buffer, ticks, isStaff, depthTexture(focusId), depthFrames(focusId));
         }
         submitBox(poseStack, buffer.getBuffer(RenderType.entityTranslucent(FOCUS_TEXTURE)),
                 FOCUS_BOX, (alpha << 24) | rgb, FULL_BRIGHT);
@@ -215,8 +218,7 @@ public final class WandItemModelRenderer {
 
     /** TC4's getFocusDepthLayerIcon: a small, offset, blurred cube. */
     private static void submitDepth(PoseStack poseStack, MultiBufferSource buffer, float ticks,
-                                    boolean isStaff) {
-        ResourceLocation depth = wandTexture("focus_warding_depth.png");
+                                    boolean isStaff, ResourceLocation depth, int frames) {
         // Values are pre-Fit: the focus Fit scale (0.5 / 0.525) is already in
         // the pose, so these match TC4's 0.16 / 0.165 final depth cube.
         float size = isStaff ? 0.314F : 0.32F;
@@ -226,7 +228,7 @@ public final class WandItemModelRenderer {
         float offsetY = isStaff
                 ? (DEPTH_Y_STAFF - STAFF_FOCUS_Y) / STAFF_FOCUS_Y_SCALE
                 : DEPTH_Y_PLAIN / WAND_FOCUS_SCALE;
-        int frame = ((int) ticks) % 9;
+        int frame = ((int) ticks) % Math.max(1, frames);
         poseStack.pushPose();
         poseStack.translate(0.0F, offsetY, 0.0F);
         poseStack.scale(1.0F, height / size, 1.0F);
@@ -234,7 +236,7 @@ public final class WandItemModelRenderer {
                 buffer.getBuffer(RenderType.entityTranslucent(depth)),
                 -size / 2.0F, -size / 2.0F, -size / 2.0F,
                 size / 2.0F, size / 2.0F, size / 2.0F,
-                0, frame * 24, 8, 8, 8, 24, 24 * 9, WHITE_TINT, FULL_BRIGHT, true);
+                0, frame * 24, 8, 8, 8, 24, 24 * frames, WHITE_TINT, FULL_BRIGHT, true);
         poseStack.popPose();
     }
 
@@ -301,6 +303,17 @@ public final class WandItemModelRenderer {
                 (box.minZ() + box.depth()) * PIXEL,
                 box.u(), box.v(), box.width(), box.height(), box.depth(),
                 TEXTURE_SIZE, TEXTURE_SIZE, tint, light, true);
+    }
+
+    private static ResourceLocation depthTexture(String focusId) {
+        if ("taint_swarm".equals(focusId)) {
+            return wandTexture("focus_taint_swarm_depth.png");
+        }
+        return wandTexture("focus_warding_depth.png");
+    }
+
+    private static int depthFrames(String focusId) {
+        return 9;
     }
 
     private static ResourceLocation wandTexture(String name) {

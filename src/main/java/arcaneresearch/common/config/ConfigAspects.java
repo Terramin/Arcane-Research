@@ -839,6 +839,7 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.AMULET_VIS_CRAFTED.get()), new AspectList().add(Aspect.AURA, 20).add(Aspect.METAL, 5).add(Aspect.MAGIC, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CURIOS_RING_APPRENTICE.get()), new AspectList().add(Aspect.AURA, 5).add(Aspect.METAL, 5).add(Aspect.MAGIC, 20));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CLOUD_RING.get()), new AspectList().add(Aspect.FLIGHT, 15).add(Aspect.AIR, 15).add(Aspect.METAL, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(arcaneresearch.common.items.tainted.TaintedItems.LUMOS_RING.get()), new AspectList().add(Aspect.LIGHT, 35).add(Aspect.SENSES, 25).add(Aspect.AURA, 10).add(Aspect.METAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_NORMAL.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_VOID.get()), new AspectList().add(Aspect.VOID, 20).add(Aspect.CRYSTAL, 5).add(Aspect.DARKNESS, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_BRAIN.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.MIND, 20));

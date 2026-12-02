@@ -1,0 +1,31 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "SHADOWFORTRESS",
+  "instability": 7,
+  "aspects": {
+    "tenebrae": 30,
+    "alienis": 26,
+    "praemunio": 34,
+    "metallum": 38
+  },
+  "input": {
+    "item": "arcaneresearch:fortress_chest"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    },
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    },
+    {
+      "item": "arcaneresearch:primordial_pearl"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:shadowfortress_chestplate"
+  }
+}

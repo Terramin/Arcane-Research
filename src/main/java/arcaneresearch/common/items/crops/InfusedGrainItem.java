@@ -5,20 +5,32 @@ import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Harvested grain, tagged with the aspect of the crop it came from. */
 public final class InfusedGrainItem extends Item implements IEssentiaContainerItem {
     private static final String ASPECT = "grainAspect";
+    private static final int RANDOM_EFFECT_DURATION = 15 * 20;
 
     public InfusedGrainItem() {
-        super(new Properties());
+        super(new Properties().food(new FoodProperties.Builder()
+                .nutrition(1)
+                .saturationMod(0.5F)
+                .alwaysEat()
+                .build()));
     }
 
     public static InfusedGrainItem get() {
@@ -60,6 +72,36 @@ public final class InfusedGrainItem extends Item implements IEssentiaContainerIt
     @Override
     public boolean ignoreContainedAspects() {
         return false;
+    }
+
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        ItemStack result = super.finishUsingItem(stack, level, entity);
+        if (!level.isClientSide) {
+            MobEffect randomEffect = randomEffect(level, level.random.nextInt(3) != 0);
+            if (randomEffect != null) {
+                entity.addEffect(new MobEffectInstance(randomEffect, RANDOM_EFFECT_DURATION, 0));
+            }
+        }
+        return result;
+    }
+
+    @Nullable
+    private static MobEffect randomEffect(Level level, boolean preferBeneficial) {
+        List<MobEffect> candidates = new ArrayList<>();
+        List<MobEffect> fallback = new ArrayList<>();
+        for (MobEffect effect : ForgeRegistries.MOB_EFFECTS.getValues()) {
+            if (effect == null) continue;
+            MobEffectCategory category = effect.getCategory();
+            if (category == MobEffectCategory.NEUTRAL) continue;
+            fallback.add(effect);
+            if (category == (preferBeneficial ? MobEffectCategory.BENEFICIAL : MobEffectCategory.HARMFUL)) {
+                candidates.add(effect);
+            }
+        }
+        List<MobEffect> pool = !candidates.isEmpty() ? candidates : fallback;
+        if (pool.isEmpty()) return null;
+        return pool.get(level.random.nextInt(pool.size()));
     }
 
     @Override

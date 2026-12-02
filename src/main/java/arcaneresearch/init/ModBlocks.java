@@ -199,6 +199,20 @@ public class ModBlocks {
             BlockSaplingTC::createGreatwood);
     public static final RegistryObject<Block> SILVERWOOD_SAPLING = registerBlock("silverwood_sapling",
             BlockSaplingTC::createSilverwood);
+    public static final RegistryObject<Block> WARPWOOD_LOG = registerBlock("warpwood_log",
+            BlockWarpwoodLog::createWarpwood);
+    public static final RegistryObject<Block> WARPWOOD_LOG_KNOT = registerBlock("warpwood_log_knot",
+            BlockWarpwoodLogKnot::createWarpwoodKnot);
+    public static final RegistryObject<Block> WARPWOOD_PLANKS = registerBlock("warpwood_planks",
+            BlockWarpwoodPlanks::createWarpwood);
+    public static final RegistryObject<Block> WARPWOOD_LEAVES = registerBlock("warpwood_leaves",
+            BlockWarpwoodLeaves::createWarpwood);
+    public static final RegistryObject<Block> WARPWOOD_SAPLING = registerBlock("warpwood_sapling",
+            BlockWarpwoodSapling::createWarpwood);
+    public static final RegistryObject<Block> NIGHTSHADE_BUSH = registerBlock("nightshade_bush",
+            BlockNightshadeBush::createNightshade);
+    public static final RegistryObject<Block> LUMOS = registerBlockNoItem("lumos",
+            arcaneresearch.common.blocks.world.plants.BlockLumos::new);
     public static final RegistryObject<Block> POTTED_GREATWOOD_SAPLING = registerBlockNoItem("potted_greatwood_sapling",
             () -> new net.minecraft.world.level.block.FlowerPotBlock(
                     () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,

@@ -58,6 +58,14 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
     }
     public void setSummoned(boolean summoned) {
         this.entityData.set(DATA_SUMMONED, summoned);
+        if (summoned) {
+            this.setPersistenceRequired();
+        }
+    }
+
+    @Override
+    public boolean isPersistenceRequired() {
+        return isSummoned() || super.isPersistenceRequired();
     }
     public boolean isTaintedMob(Entity entity) {
         return entity instanceof ITaintedMob;

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "arcaneresearch:warpwood_leaves" }],
+      "conditions": [
+        { "condition": "minecraft:match_tool", "predicate": { "items": ["minecraft:shears"] } }
+      ]
+    }
+  ]
+}

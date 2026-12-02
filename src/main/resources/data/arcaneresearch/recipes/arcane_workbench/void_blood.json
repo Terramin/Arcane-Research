@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "VOIDBLOOD",
+  "vis": 35,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crimson_blood"
+    },
+    {
+      "item": "arcaneresearch:primordial_mote"
+    },
+    {
+      "item": "arcaneresearch:wisp_essence"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:void_blood"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "MACEFOCUS",
+  "instability": 3,
+  "aspects": {
+    "aversio": 32,
+    "metallum": 8,
+    "perditio": 18,
+    "praecantatio": 26
+  },
+  "input": {
+    "item": "arcaneresearch:focus_1"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "arcaneresearch:thaumium_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:focus_mage_mace"
+  }
+}

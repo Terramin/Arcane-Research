@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "arcaneresearch:block/nightshade_bush" }
+}

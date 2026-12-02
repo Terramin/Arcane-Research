@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "WARPTREE",
+  "vis": 150,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:zombie_brain"
+    },
+    {
+      "item": "arcaneresearch:warped_unbalanced_shard"
+    },
+    {
+      "item": "arcaneresearch:wisp_essence"
+    },
+    {
+      "item": "minecraft:purple_dye"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:warp_fertilizer"
+  }
+}

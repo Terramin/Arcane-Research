@@ -1,0 +1,14 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "CAP_shadowmetal",
+  "vis": 35,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"shadowmetal\"}"
+  }
+}

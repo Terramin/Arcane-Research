@@ -1,0 +1,16 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "",
+  "vis": 25,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:shadowmetal_wand_cap"
+  }
+}

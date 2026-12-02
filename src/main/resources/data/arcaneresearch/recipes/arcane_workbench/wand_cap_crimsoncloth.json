@@ -1,0 +1,14 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "CAP_crimsoncloth",
+  "vis": 25,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crimson_stained_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"crimsoncloth\"}"
+  }
+}

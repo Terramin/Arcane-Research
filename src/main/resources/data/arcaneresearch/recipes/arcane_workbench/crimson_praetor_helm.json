@@ -1,0 +1,19 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "PRAETORARMOR",
+  "vis": 40,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crimson_plating"
+    },
+    {
+      "item": "arcaneresearch:crimson_cult_amulet"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:crimson_praetor_helm"
+  }
+}

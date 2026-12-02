@@ -1,0 +1,16 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "THAUMICDISASSEMBLER",
+  "vis": 25,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:thaumium_ingot"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:thaumic_alloy_plating"
+  }
+}

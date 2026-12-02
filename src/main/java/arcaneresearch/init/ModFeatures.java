@@ -17,12 +17,19 @@ public class ModFeatures {
     public static final RegistryObject<GreatwoodTreeFeature> GREATWOOD_TREE =
             FEATURES.register("greatwood_tree",
                     () -> new GreatwoodTreeFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<WarpwoodTreeFeature> WARPWOOD_TREE =
+            FEATURES.register("warpwood_tree",
+                    () -> new WarpwoodTreeFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<GreatwoodTreeFeature> GREATWOOD_NEST =
             FEATURES.register("greatwood_nest",
                     () -> new GreatwoodTreeFeature(NoneFeatureConfiguration.CODEC, true));
     public static final RegistryObject<SilverwoodTreeFeature> SILVERWOOD_TREE =
             FEATURES.register("silverwood_tree",
-                    () -> new SilverwoodTreeFeature(NoneFeatureConfiguration.CODEC));
+                    () -> new SilverwoodTreeFeature(NoneFeatureConfiguration.CODEC, true));
+    // original silverwood sapling: WorldGenSilverwoodTrees(true, 7, 4) -> doBlockNotify=true -> worldgen=false (no shimmerleaf, flag 3)
+    public static final RegistryObject<SilverwoodTreeFeature> SILVERWOOD_TREE_FROM_SAPLING =
+            FEATURES.register("silverwood_tree_from_sapling",
+                    () -> new SilverwoodTreeFeature(NoneFeatureConfiguration.CODEC, false));
     public static final RegistryObject<BigMagicTreeFeature> BIG_MAGIC_TREE =
             FEATURES.register("big_magic_tree",
                     () -> new BigMagicTreeFeature(NoneFeatureConfiguration.CODEC,
@@ -43,6 +50,10 @@ public class ModFeatures {
             FEATURES.register("shimmerleaf_patch",
                     () -> new ArcaneresearchPlantFeature(NoneFeatureConfiguration.CODEC,
                             ArcaneresearchPlantFeature.PlantType.SHIMMERLEAF));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> NIGHTSHADE_PATCH =
+            FEATURES.register("nightshade_patch",
+                    () -> new ArcaneresearchPlantFeature(NoneFeatureConfiguration.CODEC,
+                            ArcaneresearchPlantFeature.PlantType.NIGHTSHADE));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> VISHROOM_PATCH =
             FEATURES.register("vishroom_patch",
                     () -> new ArcaneresearchPlantFeature(NoneFeatureConfiguration.CODEC,

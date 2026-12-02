@@ -373,8 +373,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        4,
-        0
+        2,
+        6
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -396,8 +396,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        6,
-        -1
+        5,
+        5
       ],
       "parents": [
         "LEGACYELDRITCHALTAR"
@@ -423,8 +423,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        8,
-        0
+        7,
+        5
       ],
       "parents": [
         "LEGACYELDRITCHEYE"
@@ -450,8 +450,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        10,
-        -1
+        9,
+        4
       ],
       "parents": [
         "LEGACYOCULUS"
@@ -472,7 +472,7 @@
       "category": "LEGACY",
       "location": [
         0,
-        3
+        8
       ],
       "parents": [
         "LEGACYTHAUMATURGE"
@@ -496,7 +496,7 @@
       "category": "LEGACY",
       "location": [
         -2,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -517,7 +517,7 @@
       "category": "LEGACY",
       "location": [
         -1,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -538,7 +538,7 @@
       "category": "LEGACY",
       "location": [
         0,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -559,7 +559,7 @@
       "category": "LEGACY",
       "location": [
         1,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -580,7 +580,7 @@
       "category": "LEGACY",
       "location": [
         2,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -601,7 +601,7 @@
       "category": "LEGACY",
       "location": [
         3,
-        6
+        10
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -622,7 +622,7 @@
       "category": "LEGACY",
       "location": [
         0,
-        10
+        12
       ],
       "meta": [
         "REVERSE"
@@ -652,8 +652,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        6,
-        3
+        4,
+        8
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -687,8 +687,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        -5,
-        3
+        -3,
+        8
       ],
       "parents": [
         "LEGACYAURANODES"
@@ -715,8 +715,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        -7,
-        5
+        -5,
+        9
       ],
       "parents": [
         "NODETRANSDUCER"
@@ -747,7 +747,7 @@
       ],
       "category": "LEGACY",
       "location": [
-        0,
+        -2,
         -4
       ],
       "parents": [
@@ -779,7 +779,7 @@
       ],
       "category": "LEGACY",
       "location": [
-        -2,
+        -4,
         -6
       ],
       "parents": [
@@ -809,8 +809,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        2,
-        -6
+        -5,
+        -5
       ],
       "parents": [
         "RUNICARMOR"
@@ -839,7 +839,7 @@
       ],
       "category": "LEGACY",
       "location": [
-        -2,
+        -4,
         -2
       ],
       "parents": [
@@ -869,8 +869,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        2,
-        -2
+        -5,
+        -3
       ],
       "parents": [
         "RUNICARMOR"
@@ -899,8 +899,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        0,
-        -8
+        -2,
+        -6
       ],
       "parents": [
         "RUNICARMOR"
@@ -1015,8 +1015,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        -16,
-        -5
+        -11,
+        -2
       ],
       "parents": [
         "ROD_greatwood",
@@ -1204,7 +1204,7 @@
       "category": "LEGACY",
       "location": [
         -13,
-        7
+        6
       ],
       "parents": [
         "ROD_greatwood",
@@ -1242,7 +1242,7 @@
       "category": "LEGACY",
       "location": [
         -11,
-        9
+        8
       ],
       "parents": [
         "ROD_silverwood"
@@ -1281,7 +1281,7 @@
       "category": "LEGACY",
       "location": [
         -21,
-        7
+        6
       ],
       "parents": [
         "ROD_reed",
@@ -1318,8 +1318,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        -19,
-        -5
+        -11,
+        -4
       ],
       "parents": [
         "ROD_blaze",
@@ -1393,7 +1393,7 @@
       "category": "LEGACY",
       "location": [
         -17,
-        7
+        6
       ],
       "parents": [
         "ROD_ice",
@@ -1430,7 +1430,7 @@
       "category": "LEGACY",
       "location": [
         -19,
-        9
+        8
       ],
       "parents": [
         "ROD_quartz",
@@ -1506,7 +1506,7 @@
       "category": "LEGACY",
       "location": [
         -11,
-        11
+        10
       ],
       "parents": [
         "ROD_silverwood",
@@ -1543,8 +1543,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        -21,
-        -4
+        -15,
+        -2
       ],
       "parents": [
         "ROD_greatwood",
@@ -1581,7 +1581,7 @@
       "category": "LEGACY",
       "location": [
         -13,
-        13
+        11
       ],
       "parents": [
         "ROD_silverwood"
@@ -1604,8 +1604,8 @@
       ],
       "category": "LEGACY",
       "location": [
-        8,
-        5
+        6,
+        9
       ],
       "parents": [
         "NODESTABILIZER"
@@ -1659,8 +1659,8 @@
         "arcaneresearch:cowl_of_the_abyssal_depths"
       ],
       "location": [
-        25,
-        4
+        20,
+        5
       ],
       "parents": [
         "ICHORCLOTH_ARMOR"
@@ -1698,8 +1698,8 @@
         "arcaneresearch:robes_of_the_stratosphere"
       ],
       "location": [
-        22,
-        4
+        18,
+        6
       ],
       "parents": [
         "ICHORCLOTH_ARMOR"
@@ -1737,8 +1737,8 @@
         "arcaneresearch:leggings_of_the_burning_mantle"
       ],
       "location": [
-        28,
-        5
+        22,
+        6
       ],
       "parents": [
         "ICHORCLOTH_ARMOR"
@@ -1776,7 +1776,7 @@
         "arcaneresearch:boots_of_the_horizontal_shield"
       ],
       "location": [
-        28,
+        23,
         8
       ],
       "parents": [
@@ -1815,8 +1815,8 @@
         "arcaneresearch:dark_quartz"
       ],
       "location": [
-        -7,
-        9
+        -6,
+        3
       ],
       "meta": [
         "ROUND",
@@ -1835,6 +1835,9 @@
             "arcaneresearch:dark_quartz_stairs"
           ]
         }
+      ],
+      "parents": [
+        "LEGACYTHAUMATURGE"
       ]
     },
     {
@@ -2128,11 +2131,11 @@
         "arcaneresearch:essentia_funnel"
       ],
       "location": [
-        -5,
-        -3
+        -9,
+        4
       ],
       "parents": [
-        "~ESSENTIASMELTER"
+        "DARK_QUARTZ"
       ],
       "meta": [
         "HIDDEN"
@@ -2154,8 +2157,8 @@
         "arcaneresearch:cleansing_talisman"
       ],
       "location": [
-        -5,
-        10
+        -7,
+        5
       ],
       "parents": [
         "DARK_QUARTZ",
@@ -2178,12 +2181,11 @@
         "arcaneresearch:xp_talisman"
       ],
       "location": [
-        -9,
-        -3
+        -5,
+        5
       ],
       "parents": [
-        "JARBRAIN",
-        "~INFUSION"
+        "DARK_QUARTZ"
       ],
       "meta": [
         "HIDDEN"
@@ -2205,8 +2207,8 @@
         "arcaneresearch:blood_sword"
       ],
       "location": [
-        -3,
-        11
+        -7,
+        7
       ],
       "parents": [
         "CLEANSING_TALISMAN",
@@ -2234,7 +2236,7 @@
         "arcaneresearch:ender_shard"
       ],
       "location": [
-        9,
+        8,
         7
       ],
       "meta": [
@@ -2249,7 +2251,8 @@
             "tag:arcaneresearch:dimension_shards"
           ]
         }
-      ]
+      ],
+      "parents": []
     },
     {
       "key": "ICHOR",
@@ -2259,8 +2262,8 @@
         "arcaneresearch:ichor"
       ],
       "location": [
-        12,
-        7
+        9,
+        9
       ],
       "meta": [
         "HIDDEN"
@@ -2305,8 +2308,8 @@
         "arcaneresearch:ichor_cloth"
       ],
       "location": [
-        16,
-        5
+        11,
+        7
       ],
       "parents": [
         "ICHOR"
@@ -2345,7 +2348,7 @@
         "arcaneresearch:ichorium_ingot"
       ],
       "location": [
-        15,
+        11,
         9
       ],
       "parents": [
@@ -2386,7 +2389,7 @@
         "arcaneresearch:wand_cap;1;{cap:\"ichor\"}"
       ],
       "location": [
-        17,
+        13,
         11
       ],
       "parents": [
@@ -2426,8 +2429,8 @@
         "arcaneresearch:wand_rod;1;{rod:\"ichorcloth\"}"
       ],
       "location": [
-        20,
-        2
+        14,
+        6
       ],
       "parents": [
         "ICHOR_CLOTH",
@@ -2467,8 +2470,8 @@
         "arcaneresearch:ichorcloth_cowl"
       ],
       "location": [
-        21,
-        6
+        16,
+        7
       ],
       "parents": [
         "ICHOR_CLOTH"
@@ -2510,7 +2513,7 @@
         "arcaneresearch:ichorium_pickaxe"
       ],
       "location": [
-        21,
+        16,
         11
       ],
       "parents": [
@@ -2554,11 +2557,11 @@
         "arcaneresearch:wand_focus_shadowbeam"
       ],
       "location": [
-        22,
-        0
+        -34,
+        1
       ],
       "parents": [
-        "ROD_ichorcloth"
+        "FOCUSWARDING"
       ],
       "meta": [
         "HIDDEN"
@@ -2594,11 +2597,11 @@
         "arcaneresearch:wand_focus_xp_drain"
       ],
       "location": [
-        18,
-        3
+        -33,
+        -2
       ],
       "parents": [
-        "ROD_ichorcloth"
+        "FOCUSWARDING"
       ],
       "meta": [
         "HIDDEN"
@@ -2634,8 +2637,8 @@
         "arcaneresearch:awakened_ichorium_pickaxe"
       ],
       "location": [
-        19,
-        14
+        18,
+        13
       ],
       "parents": [
         "ICHOR_TOOLS"
@@ -2673,8 +2676,8 @@
         "arcaneresearch:awakened_ichorium_shovel"
       ],
       "location": [
-        23,
-        14
+        22,
+        13
       ],
       "parents": [
         "ICHOR_TOOLS"
@@ -2712,8 +2715,8 @@
         "arcaneresearch:awakened_ichorium_axe"
       ],
       "location": [
-        26,
-        13
+        24,
+        11
       ],
       "parents": [
         "ICHOR_TOOLS"
@@ -2751,7 +2754,7 @@
         "arcaneresearch:awakened_ichorium_sword"
       ],
       "location": [
-        25,
+        20,
         9
       ],
       "parents": [
@@ -2790,8 +2793,8 @@
         "arcaneresearch:block_talisman"
       ],
       "location": [
-        21,
-        16
+        20,
+        15
       ],
       "parents": [
         "ICHOR_PICK_GEM",
@@ -2831,8 +2834,8 @@
         "arcaneresearch:necromancy_tablet"
       ],
       "location": [
-        -6,
-        13
+        -7,
+        9
       ],
       "parents": [
         "BLOOD_SWORD",
@@ -2895,8 +2898,8 @@
         "arcaneresearch:infused_seeds"
       ],
       "location": [
-        2,
-        0
+        -1,
+        4
       ],
       "meta": [
         "HIDDEN"
@@ -3021,6 +3024,1148 @@
             "arcaneresearch:infusion/infused_seeds_volatus"
           ]
         }
+      ]
+    },
+    {
+      "key": "TAINTEDMAGIC",
+      "name": "research.TAINTEDMAGIC.title",
+      "icons": [
+        "arcaneresearch:crimson_blood"
+      ],
+      "category": "LEGACY",
+      "location": [
+        5,
+        0
+      ],
+      "parents": [
+        "LEGACYTHAUMATURGE"
+      ],
+      "stages": [
+        {
+          "text": "research.TAINTEDMAGIC.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#TAINTEDMAGIC",
+            true
+          ]
+        },
+        {
+          "text": "research.TAINTEDMAGIC.stage.1",
+          "recipes": []
+        },
+        {
+          "text": "research.TAINTEDMAGIC.stage.2",
+          "recipes": [
+            "arcaneresearch:crafting/hollow_dagger"
+          ],
+          "required_craft": [
+            "arcaneresearch:crimson_blood"
+          ]
+        }
+      ],
+      "meta": [
+        "ROUND"
+      ]
+    },
+    {
+      "key": "SHADOWMETAL",
+      "name": "research.SHADOWMETAL.title",
+      "icons": [
+        "arcaneresearch:shadowmetal_ingot"
+      ],
+      "category": "LEGACY",
+      "location": [
+        5,
+        -2
+      ],
+      "parents": [
+        "TAINTEDMAGIC"
+      ],
+      "stages": [
+        {
+          "text": "research.SHADOWMETAL.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#SHADOWMETAL",
+            true
+          ]
+        },
+        {
+          "text": "research.SHADOWMETAL.stage.1",
+          "recipes": [
+            "arcaneresearch:crucible/shadowmetal_ingot",
+            "arcaneresearch:crafting/shadowmetal_pickaxe",
+            "arcaneresearch:crafting/shadowmetal_shovel",
+            "arcaneresearch:crafting/shadowmetal_axe",
+            "arcaneresearch:crafting/shadowmetal_hoe",
+            "arcaneresearch:crafting/shadowmetal_sword"
+          ],
+          "required_craft": [
+            "arcaneresearch:shadowmetal_ingot"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CAP_shadowmetal",
+      "name": "research.CAP_shadowmetal.title",
+      "icons": [
+        "arcaneresearch:wand_cap;1;{cap:\"shadowmetal\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        3,
+        -2
+      ],
+      "parents": [
+        "SHADOWMETAL",
+        "PRIMPEARL"
+      ],
+      "stages": [
+        {
+          "text": "research.CAP_shadowmetal.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CAP_shadowmetal",
+            true
+          ]
+        },
+        {
+          "text": "research.CAP_shadowmetal.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/wand_cap_shadowmetal"
+          ],
+          "warp": 4,
+          "required_craft": [
+            "arcaneresearch:wand_cap;1;{cap:\"shadowmetal\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CAP_cloth",
+      "name": "research.CAP_cloth.title",
+      "icons": [
+        "arcaneresearch:wand_cap;1;{cap:\"cloth\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -8,
+        -2
+      ],
+      "parents": [
+        "LEGACYWANDS"
+      ],
+      "stages": [
+        {
+          "text": "research.CAP_cloth.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CAP_cloth",
+            true
+          ]
+        },
+        {
+          "text": "research.CAP_cloth.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/wand_cap_cloth"
+          ],
+          "required_craft": [
+            "arcaneresearch:wand_cap;1;{cap:\"cloth\"}"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "SHADOWCLOTH",
+      "name": "research.SHADOWCLOTH.title",
+      "icons": [
+        "arcaneresearch:shadow_cloth"
+      ],
+      "category": "LEGACY",
+      "location": [
+        4,
+        -4
+      ],
+      "parents": [
+        "UNLOCKALCHEMY",
+        "SHADOWMETAL"
+      ],
+      "stages": [
+        {
+          "text": "research.SHADOWCLOTH.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#SHADOWCLOTH",
+            true
+          ]
+        },
+        {
+          "text": "research.SHADOWCLOTH.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/shadow_cloth"
+          ],
+          "required_craft": [
+            "arcaneresearch:shadow_cloth"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CAP_shadowcloth",
+      "name": "research.CAP_shadowcloth.title",
+      "icons": [
+        "arcaneresearch:wand_cap;1;{cap:\"shadowcloth\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        3,
+        -5
+      ],
+      "parents": [
+        "SHADOWCLOTH"
+      ],
+      "stages": [
+        {
+          "text": "research.CAP_shadowcloth.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CAP_shadowcloth",
+            true
+          ]
+        },
+        {
+          "text": "research.CAP_shadowcloth.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/wand_cap_shadowcloth"
+          ],
+          "warp": 1,
+          "required_craft": [
+            "arcaneresearch:wand_cap;1;{cap:\"shadowcloth\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "UNBALANCEDSHARDS",
+      "name": "research.UNBALANCEDSHARDS.title",
+      "icons": [
+        "arcaneresearch:tainted_unbalanced_shard"
+      ],
+      "category": "LEGACY",
+      "location": [
+        5,
+        2
+      ],
+      "parents": [
+        "TAINTEDMAGIC"
+      ],
+      "stages": [
+        {
+          "text": "research.UNBALANCEDSHARDS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#UNBALANCEDSHARDS",
+            true
+          ]
+        },
+        {
+          "text": "research.UNBALANCEDSHARDS.stage.1",
+          "recipes": [
+            "arcaneresearch:crucible/tainted_unbalanced_shard",
+            "arcaneresearch:crucible/warped_unbalanced_shard"
+          ],
+          "warp": 1,
+          "required_craft": [
+            "arcaneresearch:tainted_unbalanced_shard"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "WARPTREE",
+      "name": "research.WARPTREE.title",
+      "icons": [
+        "arcaneresearch:warp_fertilizer"
+      ],
+      "category": "LEGACY",
+      "location": [
+        7,
+        3
+      ],
+      "parents": [
+        "UNBALANCEDSHARDS"
+      ],
+      "stages": [
+        {
+          "text": "research.WARPTREE.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#WARPTREE",
+            true
+          ]
+        },
+        {
+          "text": "research.WARPTREE.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/warp_fertilizer"
+          ],
+          "warp": 2,
+          "required_craft": [
+            "arcaneresearch:warp_fertilizer"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ROD_warpwood",
+      "name": "research.ROD_warpwood.title",
+      "icons": [
+        "arcaneresearch:wand_rod;1;{rod:\"warpwood\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -15,
+        -4
+      ],
+      "parents": [
+        "METALLURGY",
+        "PRIMPEARL",
+        "ROD_primal_staff"
+      ],
+      "stages": [
+        {
+          "text": "research.ROD_warpwood.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#ROD_warpwood",
+            true
+          ]
+        },
+        {
+          "text": "research.ROD_warpwood.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/rod_warpwood"
+          ],
+          "warp": 5,
+          "required_craft": [
+            "arcaneresearch:wand_rod;1;{rod:\"warpwood\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ROD_warpwood_staff",
+      "name": "research.ROD_warpwood_staff.title",
+      "icons": [
+        "arcaneresearch:wand_rod;1;{rod:\"warpwood_staff\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -15,
+        -6
+      ],
+      "parents": [
+        "ROD_warpwood"
+      ],
+      "stages": [
+        {
+          "text": "research.ROD_warpwood_staff.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#ROD_warpwood_staff",
+            true
+          ]
+        },
+        {
+          "text": "research.ROD_warpwood_staff.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/rod_warpwood_staff"
+          ],
+          "required_craft": [
+            "arcaneresearch:wand_rod;1;{rod:\"warpwood_staff\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CRIMSONROBES",
+      "name": "research.CRIMSONROBES.title",
+      "icons": [
+        "arcaneresearch:crimson_stained_cloth"
+      ],
+      "category": "LEGACY",
+      "location": [
+        8,
+        -2
+      ],
+      "parents": [
+        "HOLLOWDAGGER"
+      ],
+      "stages": [
+        {
+          "text": "research.CRIMSONROBES.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CRIMSONROBES",
+            true
+          ]
+        },
+        {
+          "text": "research.CRIMSONROBES.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/crimson_stained_cloth"
+          ],
+          "required_craft": [
+            "arcaneresearch:crimson_stained_cloth"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CAP_crimsoncloth",
+      "name": "research.CAP_crimsoncloth.title",
+      "icons": [
+        "arcaneresearch:wand_cap;1;{cap:\"crimsoncloth\"}"
+      ],
+      "category": "LEGACY",
+      "location": [
+        10,
+        -2
+      ],
+      "parents": [
+        "CRIMSONROBES"
+      ],
+      "stages": [
+        {
+          "text": "research.CAP_crimsoncloth.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CAP_crimsoncloth",
+            true
+          ]
+        },
+        {
+          "text": "research.CAP_crimsoncloth.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/wand_cap_crimsoncloth"
+          ],
+          "required_craft": [
+            "arcaneresearch:wand_cap;1;{cap:\"crimsoncloth\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "MAGICFUNGUAR",
+      "name": "research.MAGICFUNGUAR.title",
+      "icons": [
+        "arcaneresearch:magic_funguar"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -3,
+        5
+      ],
+      "parents": [
+        "VISHROOMCRAFT"
+      ],
+      "stages": [
+        {
+          "text": "research.MAGICFUNGUAR.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#MAGICFUNGUAR",
+            true
+          ]
+        },
+        {
+          "text": "research.MAGICFUNGUAR.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/magic_funguar"
+          ],
+          "required_craft": [
+            "arcaneresearch:magic_funguar"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "VISHROOMCRAFT",
+      "name": "research.VISHROOMCRAFT.title",
+      "icons": [
+        "arcaneresearch:vishroom"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -3,
+        2
+      ],
+      "parents": [
+        "LEGACYTHAUMATURGE"
+      ],
+      "stages": [
+        {
+          "text": "research.VISHROOMCRAFT.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#VISHROOMCRAFT",
+            true
+          ]
+        },
+        {
+          "text": "research.VISHROOMCRAFT.stage.1",
+          "recipes": [],
+          "required_craft": [
+            "arcaneresearch:vishroom"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "SHADOWFORTRESS",
+      "name": "research.SHADOWFORTRESS.title",
+      "icons": [
+        "arcaneresearch:shadowfortress_helmet"
+      ],
+      "category": "LEGACY",
+      "location": [
+        6,
+        -4
+      ],
+      "parents": [
+        "SHADOWMETAL"
+      ],
+      "stages": [
+        {
+          "text": "research.SHADOWFORTRESS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#SHADOWFORTRESS",
+            true
+          ]
+        },
+        {
+          "text": "research.SHADOWFORTRESS.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/shadowfortress_helmet",
+            "arcaneresearch:infusion/shadowfortress_chestplate",
+            "arcaneresearch:infusion/shadowfortress_leggings"
+          ],
+          "warp": 3,
+          "required_craft": [
+            "arcaneresearch:shadowfortress_helmet"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "VOIDFORTRESS",
+      "name": "research.VOIDFORTRESS.title",
+      "icons": [
+        "arcaneresearch:voidfortress_helmet"
+      ],
+      "category": "LEGACY",
+      "location": [ 7,-5 ],
+      "parents": [
+        "ELDRITCHMAJOR",
+        "SHADOWFORTRESS"
+      ],
+      "stages": [
+        {
+          "text": "research.VOIDFORTRESS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#VOIDFORTRESS",
+            true
+          ]
+        },
+        {
+          "text": "research.VOIDFORTRESS.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/voidfortress_helmet",
+            "arcaneresearch:infusion/voidfortress_chestplate",
+            "arcaneresearch:infusion/voidfortress_leggings"
+          ],
+          "warp": 2,
+          "required_craft": [
+            "arcaneresearch:voidfortress_helmet"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CREATIONSHARD",
+      "name": "research.CREATIONSHARD.title",
+      "icons": [
+        "arcaneresearch:shard_of_creation"
+      ],
+      "category": "LEGACY",
+      "location": [ 0,-3 ],
+      "parents": [
+        "BREAKPEARL"
+      ],
+      "stages": [
+        {
+          "text": "research.CREATIONSHARD.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CREATIONSHARD",
+            true
+          ]
+        },
+        {
+          "text": "research.CREATIONSHARD.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/shard_of_creation"
+          ],
+          "warp": 9,
+          "required_craft": [
+            "arcaneresearch:shard_of_creation"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "CREATION",
+      "name": "research.CREATION.title",
+      "icons": [
+        "arcaneresearch:fragment_of_creation"
+      ],
+      "category": "LEGACY",
+      "location": [ 1,-5 ],
+      "parents": [
+        "CREATIONSHARD"
+      ],
+      "stages": [
+        {
+          "text": "research.CREATION.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#CREATION",
+            true
+          ]
+        },
+        {
+          "text": "research.CREATION.stage.1",
+          "recipes": []
+        },
+        {
+          "text": "research.CREATION.stage.2",
+          "recipes": []
+        },
+        {
+          "text": "research.CREATION.stage.3",
+          "recipes": []
+        },
+        {
+          "text": "research.CREATION.stage.4",
+          "recipes": []
+        },
+        {
+          "text": "research.CREATION.stage.5",
+          "recipes": []
+        },
+        {
+          "text": "research.CREATION.stage.6",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/fragment_of_creation"
+          ],
+          "required_craft": [
+            "arcaneresearch:fragment_of_creation"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "MACEFOCUS",
+      "name": "research.MACEFOCUS.title",
+      "icons": [
+        "arcaneresearch:focus_mage_mace"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -33,
+        2
+      ],
+      "parents": [
+        "FOCUSWARDING"
+      ],
+      "stages": [
+        {
+          "text": "research.MACEFOCUS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#MACEFOCUS",
+            true
+          ]
+        },
+        {
+          "text": "research.MACEFOCUS.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/focus_mage_mace"
+          ],
+          "required_craft": [
+            "arcaneresearch:focus_mage_mace"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "FOCUSSHARD",
+      "name": "research.FOCUSSHARD.title",
+      "icons": [
+        "arcaneresearch:focus_vis_shard"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -34,
+        -1
+      ],
+      "parents": [
+        "FOCUSWARDING"
+      ],
+      "stages": [
+        {
+          "text": "research.FOCUSSHARD.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#FOCUSSHARD",
+            true
+          ]
+        },
+        {
+          "text": "research.FOCUSSHARD.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/focus_vis_shard"
+          ],
+          "required_craft": [
+            "arcaneresearch:focus_vis_shard"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "TAINTFOCUS",
+      "name": "research.TAINTFOCUS.title",
+      "icons": [
+        "arcaneresearch:focus_taint_swarm"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -36,
+        -1
+      ],
+      "parents": [
+        "FOCUSWARDING"
+      ],
+      "stages": [
+        {
+          "text": "research.TAINTFOCUS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#TAINTFOCUS",
+            true
+          ]
+        },
+        {
+          "text": "research.TAINTFOCUS.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/focus_taint_swarm"
+          ],
+          "warp": 3,
+          "required_craft": [
+            "arcaneresearch:focus_taint_swarm"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "FOCUSLUMOS",
+      "name": "research.FOCUSLUMOS.title",
+      "icons": [
+        "arcaneresearch:focus_lumos"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -36,
+        1
+      ],
+      "parents": [
+        "FOCUSWARDING"
+      ],
+      "stages": [
+        {
+          "text": "research.FOCUSLUMOS.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#FOCUSLUMOS",
+            true
+          ]
+        },
+        {
+          "text": "research.FOCUSLUMOS.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/focus_lumos"
+          ],
+          "required_craft": [
+            "arcaneresearch:focus_lumos"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "KNIGHTROBES",
+      "name": "research.KNIGHTROBES.title",
+      "icons": [
+        "arcaneresearch:crimson_plating"
+      ],
+      "category": "LEGACY",
+      "location": [
+        9,
+        -5
+      ],
+      "parents": [
+        "CRIMSONROBES"
+      ],
+      "stages": [
+        {
+          "text": "research.KNIGHTROBES.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#KNIGHTROBES",
+            true
+          ]
+        },
+        {
+          "text": "research.KNIGHTROBES.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/crimson_plating"
+          ],
+          "required_craft": [
+            "arcaneresearch:crimson_plating"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "PRAETORARMOR",
+      "name": "research.PRAETORARMOR.title",
+      "icons": [
+        "arcaneresearch:crimson_praetor_helm"
+      ],
+      "category": "LEGACY",
+      "location": [ 11,-4 ],
+      "parents": [
+        "KNIGHTROBES"
+      ],
+      "stages": [
+        {
+          "text": "research.PRAETORARMOR.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#PRAETORARMOR",
+            true
+          ]
+        },
+        {
+          "text": "research.PRAETORARMOR.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/crimson_praetor_helm"
+          ],
+          "required_craft": [
+            "arcaneresearch:crimson_praetor_helm"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "VOIDBLOOD",
+      "name": "research.VOIDBLOOD.title",
+      "icons": [
+        "arcaneresearch:void_blood"
+      ],
+      "category": "LEGACY",
+      "location": [
+        10,
+        0
+      ],
+      "parents": [
+        "HOLLOWDAGGER"
+      ],
+      "stages": [
+        {
+          "text": "research.VOIDBLOOD.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#VOIDBLOOD",
+            true
+          ]
+        },
+        {
+          "text": "research.VOIDBLOOD.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/void_blood"
+          ],
+          "warp": 3,
+          "required_craft": [
+            "arcaneresearch:void_blood"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "BREAKPEARL",
+      "name": "research.BREAKPEARL.title",
+      "icons": [
+        "arcaneresearch:primordial_nodule"
+      ],
+      "category": "LEGACY",
+      "location": [ 1,-1 ],
+      "parents": [
+        "LEGACYTHAUMATURGE"
+      ],
+      "stages": [
+        {
+          "text": "research.BREAKPEARL.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#BREAKPEARL",
+            true
+          ]
+        },
+        {
+          "text": "research.BREAKPEARL.stage.1",
+          "recipes": [
+            "arcaneresearch:arcane_workbench/primordial_nodule",
+            "arcaneresearch:arcane_workbench/primordial_mote"
+          ],
+          "required_craft": [
+            "arcaneresearch:primordial_nodule"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "THAUMICDISASSEMBLER",
+      "name": "research.THAUMICDISASSEMBLER.title",
+      "icons": [
+        "arcaneresearch:causality_collapser"
+      ],
+      "category": "LEGACY",
+      "location": [ 5,-6 ],
+      "parents": [
+        "ELDRITCHMAJOR",
+        "SHADOWMETAL"
+      ],
+      "stages": [
+        {
+          "text": "research.THAUMICDISASSEMBLER.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#THAUMICDISASSEMBLER",
+            true
+          ]
+        },
+        {
+          "text": "research.THAUMICDISASSEMBLER.stage.1",
+          "recipes": [],
+          "required_craft": [
+            "arcaneresearch:causality_collapser"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
+      ]
+    },
+    {
+      "key": "HOLLOWDAGGER",
+      "name": "research.HOLLOWDAGGER.title",
+      "icons": [
+        "arcaneresearch:crimson_blood"
+      ],
+      "category": "LEGACY",
+      "location": [
+        7,
+        0
+      ],
+      "parents": [
+        "TAINTEDMAGIC"
+      ],
+      "stages": [
+        {
+          "text": "research.HOLLOWDAGGER.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#HOLLOWDAGGER",
+            true
+          ]
+        },
+        {
+          "text": "research.HOLLOWDAGGER.stage.1",
+          "recipes": [
+            "arcaneresearch:crafting/hollow_dagger"
+          ],
+          "warp": 2,
+          "required_craft": [
+            "arcaneresearch:hollow_dagger"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "LUMOSRING",
+      "name": "research.LUMOSRING.title",
+      "icons": [
+        "arcaneresearch:focus_lumos"
+      ],
+      "category": "LEGACY",
+      "location": [
+        -38,
+        0
+      ],
+      "parents": [
+        "FOCUSLUMOS"
+      ],
+      "stages": [
+        {
+          "text": "research.LUMOSRING.discovery",
+          "required_knowledge": [
+            "OBSERVATION;INFUSION;1",
+            "THEORY;INFUSION;1"
+          ],
+          "required_discovery": [
+            "#LUMOSRING",
+            true
+          ]
+        },
+        {
+          "text": "research.LUMOSRING.stage.1",
+          "recipes": [
+            "arcaneresearch:infusion/lumos_ring"
+          ],
+          "required_craft": [
+            "arcaneresearch:lumos_ring"
+          ]
+        }
+      ],
+      "meta": [
+        "HIDDEN"
       ]
     }
   ]

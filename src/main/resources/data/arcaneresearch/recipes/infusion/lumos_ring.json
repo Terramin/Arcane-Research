@@ -1,0 +1,36 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "LUMOSRING",
+  "instability": 1,
+  "aspects": {
+    "lux": 35,
+    "sensus": 25,
+    "auram": 10
+  },
+  "input": {
+    "item": "arcaneresearch:bauble_ring_mundane"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:focus_lumos"
+    },
+    {
+      "item": "arcaneresearch:crystal_order"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "arcaneresearch:crystal_air"
+    },
+    {
+      "item": "arcaneresearch:crystal_order"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:lumos_ring"
+  }
+}

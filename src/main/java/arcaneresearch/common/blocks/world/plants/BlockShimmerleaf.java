@@ -36,7 +36,7 @@ public class BlockShimmerleaf extends BushBlock {
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) ||
                 state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) ||
-                state.is(BlockTags.DIRT);
+                state.is(Blocks.SAND) || state.is(BlockTags.DIRT);
     }
     @Override
     public PlantType getPlantType(BlockGetter level, BlockPos pos) {

@@ -1,0 +1,5 @@
+{
+  "parent": "minecraft:block/leaves",
+  "render_type": "cutout_mipped",
+  "textures": { "all": "arcaneresearch:block/warpwood_leaves_transparent" }
+}

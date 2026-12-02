@@ -51,6 +51,9 @@ public class BlockLogTC extends RotatedPillarBlock {
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 5;
     }
+    // original BlockLogsTC.canSustainLeaves -> true ; isWood -> true
+    // In 1.20.1 there is no canSustainLeaves/isWood hook; vanilla LeavesBlock decay checks the minecraft:logs tag.
+    // -> silverwood/greatwood logs are added to minecraft:logs (data/minecraft/tags/block/logs.json)
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {

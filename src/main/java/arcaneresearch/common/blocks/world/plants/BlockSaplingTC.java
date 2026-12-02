@@ -45,8 +45,10 @@ public class BlockSaplingTC extends SaplingBlock {
                     @Nullable
                     @Override
                     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
+                        // original silverwood sapling uses WorldGenSilverwoodTrees(true, 7, 4),
+                        // i.e. NOT the natural-worldgen silverwood tree and NOT shimmerleaf-spawning
                         return ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                                ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "big_silverwood_tree"));
+                                ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "silverwood_tree_from_sapling"));
                     }
                 },
                 BlockBehaviour.Properties.of()
@@ -54,8 +56,7 @@ public class BlockSaplingTC extends SaplingBlock {
                         .noCollission()
                         .randomTicks()
                         .instabreak()
-                        .sound(SoundType.GRASS)
-                        .lightLevel(state -> 5));
+                        .sound(SoundType.GRASS));
     }
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
@@ -69,15 +70,13 @@ public class BlockSaplingTC extends SaplingBlock {
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 30;
     }
+    // original func_176473_a canGrow -> always true (keep vanilla behavior; no override needed)
+
     @Override
-    public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
-        if (!super.isValidBonemealTarget(level, pos, state, isClient)) {
-            return false;
-        }
-        if (level instanceof net.minecraft.world.level.Level realLevel) {
-            return realLevel.random.nextFloat() < 0.25f;
-        }
-        return true;
+    public boolean isBonemealSuccess(net.minecraft.world.level.Level level, RandomSource random, BlockPos pos, BlockState state) {
+        // original func_180670_a canUseBonemeal: worldIn.rand.nextFloat() < 0.25 ; uses WORLD random, not passed random
+        // (NOTE: 1.20.1 vanilla SaplingBlock default is < 0.45; original silverwood uses 0.25)
+        return level.random.nextFloat() < 0.25f;
     }
     @Override
     public void advanceTree(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {

@@ -19,7 +19,8 @@ public class ItemWandRod extends Item {
     public static final String[] ROD_TAGS = {
             "greatwood", "obsidian", "silverwood", "ice", "quartz", "reed", "blaze", "bone",
             "greatwood_staff", "obsidian_staff", "silverwood_staff", "ice_staff",
-            "quartz_staff", "reed_staff", "blaze_staff", "bone_staff", "primal_staff"
+            "quartz_staff", "reed_staff", "blaze_staff", "bone_staff", "primal_staff",
+            "ichorcloth", "warpwood", "warpwood_staff"
     };
 
     public ItemWandRod() {

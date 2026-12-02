@@ -543,6 +543,8 @@ public class ModItems {
     public static final RegistryObject<Item> VISNERITEINGOT = ITEMS.register("visnerite_ingot", () -> new ItemVisneriteIngot());
     public static final RegistryObject<Item> VISNERITESCRAP = ITEMS.register("visnerite_scrap", () -> new ItemVisneriteScrap());
     public static final RegistryObject<Item> PORTAL_SCROLL = ITEMS.register("portal_scroll", ItemPortalScroll::new);
+    public static final RegistryObject<Item> NIGHTSHADE_BERRIES = ITEMS.register("nightshade_berries",
+            arcaneresearch.common.items.consumables.NightshadeBerriesItem::new);
 
     static {
         arcaneresearch.common.items.armor.AwakenedArmor.register(ITEMS);
@@ -556,5 +558,6 @@ public class ModItems {
         arcaneresearch.common.items.wands.foci.Shadowbeam.registerItem(ITEMS);
         arcaneresearch.common.necromancy.Souls.registerItems(ITEMS);
         arcaneresearch.common.blocks.misc.DarkQuartz.registerItems(ITEMS);
+        arcaneresearch.common.items.tainted.TaintedItems.register(ITEMS);
     }
 }

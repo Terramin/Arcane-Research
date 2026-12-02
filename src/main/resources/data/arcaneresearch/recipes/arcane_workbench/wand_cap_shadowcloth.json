@@ -1,0 +1,14 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "CAP_shadowcloth",
+  "vis": 25,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:shadow_cloth"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"shadowcloth\"}"
+  }
+}

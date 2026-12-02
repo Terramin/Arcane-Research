@@ -1645,5 +1645,13 @@
   "item.arcaneresearch.celestial_notes_moon_6": "天文筆記",
   "item.arcaneresearch.celestial_notes_moon_7": "天文筆記",
   "item.arcaneresearch.celestial_notes_moon_8": "天文筆記",
-  "item.Focus.cost2": "Vis per tick"
+  "item.Focus.cost2": "Vis per tick",
+  "research.CRIMSONBLADE.title": "Crimson Blade",
+  "research.CRIMSONBLADE.stage.1": "By infusing a Void Metal Sword with Crimson Blood, you have recreated the blade wielded by the Crimson Cult's leader, the Crimson Praetor.<BR>This blade possesses Greater Sapping, which causes weakness and hunger afflictions.",
+  "research.CRIMSONBLADE.stage.2": "In the Infusion Matrix the blade finds its true nature: it draws warmth and memory from the enemy, visits weakness and hunger upon them, and returns a portion of the damage to me. In the hands of a knight or praetor it behaves calmly, but in idleness it begins to hum like a portal awaiting a sacrifice. I never leave it without work — the Crimson Cult feeds its gods not with prayers.",
+  "item.arcaneresearch.lumos_ring": "荧光閃爍之戒",
+  "item.arcaneresearch.lumos_ring.text": "佩戴時：永久夜視。",
+  "research.LUMOSRING.title": "荧光闪烁之戒",
+  "research.LUMOSRING.stage.1": "你用法杖核心:荧光闪烁制作出了一个饰品指环,其穿戴者会获得夜视效果.",
+  "research.LUMOSRING.discovery": "既然法杖核心能创造光芒，戒指也能将光芒带在我身边。我把这个结构改造成了首饰。"
 }

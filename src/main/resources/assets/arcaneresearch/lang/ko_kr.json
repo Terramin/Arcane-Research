@@ -1645,5 +1645,13 @@
   "item.arcaneresearch.celestial_notes_moon_6": "천체 관측기록",
   "item.arcaneresearch.celestial_notes_moon_7": "천체 관측기록",
   "item.arcaneresearch.celestial_notes_moon_8": "천체 관측기록",
-  "item.Focus.cost2": "Vis per tick"
+  "item.Focus.cost2": "Vis per tick",
+  "research.CRIMSONBLADE.title": "Crimson Blade",
+  "research.CRIMSONBLADE.stage.1": "By infusing a Void Metal Sword with Crimson Blood, you have recreated the blade wielded by the Crimson Cult's leader, the Crimson Praetor.<BR>This blade possesses Greater Sapping, which causes weakness and hunger afflictions.",
+  "research.CRIMSONBLADE.stage.2": "In the Infusion Matrix the blade finds its true nature: it draws warmth and memory from the enemy, visits weakness and hunger upon them, and returns a portion of the damage to me. In the hands of a knight or praetor it behaves calmly, but in idleness it begins to hum like a portal awaiting a sacrifice. I never leave it without work — the Crimson Cult feeds its gods not with prayers.",
+  "item.arcaneresearch.lumos_ring": "루모스의 반지",
+  "item.arcaneresearch.lumos_ring.text": "착용 시: 영구 야간 시야.",
+  "research.LUMOSRING.title": "Ring of Lumos",
+  "research.LUMOSRING.stage.1": "You have created a ring based on the Lumos focus. When the Ring of Lumos is equipped, a perpetual Night Vision effect will be applied.",
+  "research.LUMOSRING.discovery": "If a focus can make light, a ring can carry that light with me. I have adapted the pattern into jewellery."
 }

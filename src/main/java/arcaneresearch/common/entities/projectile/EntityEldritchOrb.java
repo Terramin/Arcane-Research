@@ -19,7 +19,11 @@ public class EntityEldritchOrb extends ThrowableProjectile {
         super(type, level);
     }
     public EntityEldritchOrb(Level level, LivingEntity owner) {
-        super(ModEntities.ELDRITCH_ORB.get(), owner, level);
+        this(ModEntities.ELDRITCH_ORB.get(), owner, level);
+    }
+
+    protected EntityEldritchOrb(EntityType<? extends EntityEldritchOrb> type, LivingEntity owner, Level level) {
+        super(type, owner, level);
         shootFromRotation(owner, owner.getXRot(), owner.getYRot(), -5.0f, 0.75f, 0.0f);
     }
     @Override

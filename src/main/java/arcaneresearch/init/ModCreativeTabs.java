@@ -74,6 +74,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, AuraBlocks.ELDRITCH_TRAP.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_SAPLING.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_LOG.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LOG.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_LEAVES.get());
@@ -81,8 +82,13 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.SHIMMERLEAF.get());
                         acceptBlock(output, ModBlocks.CINDERPEARL.get());
                         acceptBlock(output, ModBlocks.VISHROOM.get());
+                        acceptBlock(output, ModBlocks.NIGHTSHADE_BUSH.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_PLANKS.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_PLANKS.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LOG.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LOG_KNOT.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LEAVES.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_PLANKS.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_STAIRS.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_STAIRS.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_SLAB.get());
@@ -288,8 +294,17 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CURIOSITY.get());
                         output.accept(ModItems.KNOWLEDGE_FRAGMENT.get());
                         output.accept(ModItems.PRIMAL_CHARM.get());
-                        for (String rodTag : arcaneresearch.common.items.wands.ItemWandRod.ROD_TAGS) {
-                            output.accept(arcaneresearch.common.items.wands.ItemWandRod.createStack(rodTag));
+                        arcaneresearch.common.items.wands.WandItems.initWands();
+                        // Wand rods first, then staff cores.
+                        for (arcaneresearch.api.wands.WandRod rod : arcaneresearch.api.wands.WandRod.rods.values()) {
+                            if (!rod.isStaff()) {
+                                output.accept(arcaneresearch.common.items.wands.ItemWandRod.createStack(rod.getTag()));
+                            }
+                        }
+                        for (arcaneresearch.api.wands.WandRod rod : arcaneresearch.api.wands.WandRod.rods.values()) {
+                            if (rod.isStaff()) {
+                                output.accept(arcaneresearch.common.items.wands.ItemWandRod.createStack(rod.getTag()));
+                            }
                         }
                         output.accept(ModItems.CURIO_ARCANE.get());
                         output.accept(ModItems.CURIO_PRESERVED.get());
@@ -302,6 +317,12 @@ public class ModCreativeTabs {
                         output.accept(ModItems.LOOT_BAG_UNCOMMON.get());
                         output.accept(ModItems.LOOT_BAG_RARE.get());
                         output.accept(ModItems.PRIMORDIAL_PEARL.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.PRIMORDIAL_NODULE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.PRIMORDIAL_MOTE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.WARPED_UNBALANCED_SHARD.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.TAINTED_UNBALANCED_SHARD.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHARD_OF_CREATION.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.FRAGMENT_OF_CREATION.get());
                         output.accept(ModItems.ELDRITCH_EYE.get());
                         output.accept(ModItems.PECH_WAND.get());
                         output.accept(ModItems.CELESTIAL_NOTES_SUN.get());
@@ -329,15 +350,14 @@ public class ModCreativeTabs {
                         for (Aspect aspect : Aspect.aspects.values()){
                             output.accept(arcaneresearch.common.items.crops.InfusedGrainItem.stackFor(aspect));
                         }
-                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR);
-                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR_CLOTH);
-                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_INGOT);
-                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_NUGGET);
                         output.accept(ModItems.QUICKSILVER.get());
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR);
                         output.accept(ModItems.THAUMIUM_INGOT.get());
                         output.accept(ModItems.VOID_METAL_INGOT.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_INGOT.get());
                         output.accept(ModItems.VISNERITEINGOT.get());
                         output.accept(ModItems.BRASS_INGOT.get());
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_INGOT);
                         output.accept(Items.IRON_NUGGET);
                         output.accept(ModItems.COPPER_NUGGET.get());
                         output.accept(ModItems.TIN_NUGGET.get());
@@ -346,8 +366,10 @@ public class ModCreativeTabs {
                         output.accept(ModItems.QUICKSILVER_NUGGET.get());
                         output.accept(ModItems.THAUMIUM_NUGGET.get());
                         output.accept(ModItems.VOID_METAL_NUGGET.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_NUGGET.get());
                         output.accept(ModItems.VISNERITESCRAP.get());
                         output.accept(ModItems.BRASS_NUGGET.get());
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_NUGGET);
                         output.accept(ModItems.QUARTZ_NUGGET.get());
                         output.accept(ModItems.RAREEARTH_NUGGET.get());
                         output.accept(ModItems.CLUSTER_IRON.get());
@@ -359,6 +381,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CLUSTER_CINNABAR.get());
                         output.accept(ModItems.CLUSTER_QUARTZ.get());
                         output.accept(ModItems.ENCHANTED_FABRIC.get());
+                        acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHOR_CLOTH);
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOW_CLOTH.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_STAINED_CLOTH.get());
                         output.accept(ModItems.VIS_RESONATOR.get());
                         output.accept(ModItems.TALLOW.get());
                         output.accept(ModItems.MECHANISM_SIMPLE.get());
@@ -367,6 +392,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.PLATE_IRON.get());
                         output.accept(ModItems.PLATE_THAUMIUM.get());
                         output.accept(ModItems.PLATE_VOID.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.THAUMIC_ALLOY_PLATING.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_PLATING.get());
                         output.accept(ModItems.FILTER.get());
                         output.accept(ModItems.MORPHIC_RESONATOR.get());
                         output.accept(ModItems.SALIS_MUNDUS.get());
@@ -384,7 +411,10 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CHUNKS_RABBIT.get());
                         output.accept(ModItems.CHUNKS_MUTTON.get());
                         output.accept(ModItems.TRIPLE_MEAT_TREAT.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.MAGIC_FUNGUAR.get());
                         output.accept(ModItems.ZOMBIE_BRAIN.get());
+                        output.accept(ModItems.NIGHTSHADE_BERRIES.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.WARP_FERTILIZER.get());
                         output.accept(ModItems.LABEL_BLANK.get());
                         for (Aspect aspect : Aspect.aspects.values()) {
                             ItemStack label = new ItemStack(ModItems.LABEL_FILLED.get());
@@ -415,6 +445,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ALUMENTUM.get());
                         output.accept(ModItems.JAR_BRACE.get());
                         output.accept(ModItems.BOTTLE_TAINT.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_BLOOD.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.VOID_BLOOD.get());
                         output.accept(ModFluids.LIQUID_DEATH_BUCKET.get());
                         output.accept(ModFluids.PURIFYING_FLUID_BUCKET.get());
                         output.accept(ModItems.SANITY_SOAP.get());
@@ -483,6 +515,15 @@ public class ModCreativeTabs {
                                 EnumInfusionEnchantment.REFINING, 1));
                         output.accept(ModItems.CRIMSON_BLADE.get());
                         output.accept(ModItems.CRIMSON_CULT_BLADE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_AXE.get());
+                        output.accept(withInfusion(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_SWORD.get(),
+                                EnumInfusionEnchantment.ARCING, 2, null, 0));
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_SHOVEL.get());
+                        output.accept(withInfusion(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_PICK.get(),
+                                EnumInfusionEnchantment.REFINING, 1,
+                                EnumInfusionEnchantment.SOUNDING, 2));
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_HOE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.HOLLOW_DAGGER.get());
                         output.accept(ModItems.GRAPPLE_GUN.get());
                         output.accept(ModItems.GRAPPLE_GUN_TIP.get());
                         output.accept(ModItems.GRAPPLE_GUN_SPOOL.get());
@@ -508,6 +549,12 @@ public class ModCreativeTabs {
                         output.accept(ModItems.VOID_HELM.get());
                         output.accept(ModItems.VOID_CHEST.get());
                         output.accept(ModItems.VOID_LEGS.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWFORTRESS_HELMET.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWFORTRESS_CHESTPLATE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWFORTRESS_LEGGINGS.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.VOIDFORTRESS_HELMET.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.VOIDFORTRESS_CHESTPLATE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.VOIDFORTRESS_LEGGINGS.get());
                         // Ichorcloth armor, then its awakened version.
                         acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_COWL);
                         acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORCLOTH_ROBE);
@@ -586,6 +633,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CURIOSITY_BAND.get());
                         output.accept(ModItems.VOIDSEER_CHARM.get());
                         output.accept(ModItems.CLOUD_RING.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.LUMOS_RING.get());
                         output.accept(ModItems.CHARM_UNDYING.get());
                         output.accept(ModItems.CREATIVE_FLUX_SPONGE.get());
                         output.accept(ModItems.ENCHANTED_PLACEHOLDER.get());
@@ -594,10 +642,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FOCUS_BLANK.get());
                         output.accept(ModItems.FOCUS_ADVANCED.get());
                         output.accept(ModItems.FOCUS_POUCH.get());
-                        arcaneresearch.common.items.wands.WandItems.initWands();
                         for (arcaneresearch.api.wands.WandCap cap : arcaneresearch.api.wands.WandCap.caps.values()) {
                             output.accept(arcaneresearch.common.items.wands.ItemWandCap.createStack(cap));
                         }
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_WAND_CAP.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CLOTH_WAND_CAP.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_CLOTH_WAND_CAP.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOW_CLOTH_WAND_CAP.get());
                         // Жезлы (обычные и зачарованные)
                         for (arcaneresearch.api.wands.WandRod rod : arcaneresearch.api.wands.WandRod.rods.values()) {
                             if (rod.isStaff()) continue;
@@ -649,6 +700,10 @@ public class ModCreativeTabs {
                         acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_DEFLECT);
                         acceptId(output, arcaneresearch.common.items.wands.foci.Foci.FOCUS_XP_DRAIN);
                         acceptId(output, arcaneresearch.common.items.wands.foci.Shadowbeam.SHADOWBEAM);
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.FOCUS_LUMOS.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.FOCUS_MAGE_MACE.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.FOCUS_TAINT_SWARM.get());
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.FOCUS_VIS_SHARD.get());
                         output.accept(ModItems.GOLEM_BELL.get());
                         output.accept(ModItems.GOLEM_PLACER.get());
                         output.accept(createGolemStackById(0, 0, 0, 0, 0));

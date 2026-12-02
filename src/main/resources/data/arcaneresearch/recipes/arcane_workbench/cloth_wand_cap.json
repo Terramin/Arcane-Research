@@ -1,0 +1,16 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "",
+  "vis": 15,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:enchanted_fabric"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:cloth_wand_cap"
+  }
+}

@@ -3,6 +3,8 @@
   "values": [
     "arcaneresearch:greatwood_log",
     "arcaneresearch:silverwood_log",
-    "arcaneresearch:taint_log"
+    "arcaneresearch:taint_log",
+    "arcaneresearch:warpwood_log",
+    "arcaneresearch:warpwood_log_knot"
   ]
 }

@@ -212,11 +212,11 @@ public final class Foci {
 
     public static final class DislocationFocus extends TtFocusBase {
         private static final AspectList COST = new AspectList()
-                .add(Aspect.ENTROPY, 500).add(Aspect.ORDER, 500).add(Aspect.EARTH, 100);
+                .add(Aspect.ENTROPY, 50).add(Aspect.ORDER, 50).add(Aspect.EARTH, 10);
         private static final AspectList EXTRA_TILE = new AspectList()
-                .add(Aspect.ENTROPY, 2000).add(Aspect.ORDER, 2000).add(Aspect.EARTH, 400);
+                .add(Aspect.ENTROPY, 200).add(Aspect.ORDER, 200).add(Aspect.EARTH, 40);
         private static final AspectList EXTRA_SPAWNER = new AspectList()
-                .add(Aspect.ENTROPY, 9500).add(Aspect.ORDER, 9500).add(Aspect.EARTH, 4900);
+                .add(Aspect.ENTROPY, 950).add(Aspect.ORDER, 950).add(Aspect.EARTH, 490);
         private static final String HELD_TAG = "DislocatedBlock";
 
         public DislocationFocus() {
@@ -266,6 +266,11 @@ public final class Foci {
         @Override
         public AspectList getVisCost(ItemStack focus) {
             return COST.copy();
+        }
+
+        @Override
+        public boolean handlesOwnVisCost(ItemStack focus) {
+            return true;
         }
 
         @Nullable
@@ -331,9 +336,15 @@ public final class Foci {
                 return false;
             }
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (!host.consumeAllVis(wand, player, extra(blockEntity), true, false)) {
+            AspectList total = COST.copy();
+            AspectList extra = extra(blockEntity);
+            for (Aspect aspect : extra.getAspects()) {
+                total.add(aspect, extra.getAmount(aspect));
+            }
+            if (!host.consumeAllVis(wand, player, total, true, false)) {
                 return false;
             }
+            host.consumeAllVis(wand, player, total, false, false);
             CompoundTag tile = blockEntity == null ? new CompoundTag() : blockEntity.saveWithFullMetadata();
             setHeld(focus, new DislocatedBlock(state, tile));
             if (blockEntity != null) {

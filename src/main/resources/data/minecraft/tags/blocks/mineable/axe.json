@@ -17,6 +17,9 @@
     "arcaneresearch:pattern_crafter",
     "arcaneresearch:loot_crate_common",
     "arcaneresearch:loot_crate_uncommon",
-    "arcaneresearch:loot_crate_rare"
+    "arcaneresearch:loot_crate_rare",
+    "arcaneresearch:warpwood_log",
+    "arcaneresearch:warpwood_log_knot",
+    "arcaneresearch:warpwood_planks"
   ]
 }

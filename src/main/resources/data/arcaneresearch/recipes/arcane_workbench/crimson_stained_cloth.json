@@ -1,0 +1,19 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "CRIMSONROBES",
+  "vis": 10,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crimson_blood"
+    },
+    {
+      "item": "arcaneresearch:enchanted_fabric"
+    },
+    {
+      "item": "minecraft:string"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:crimson_stained_cloth"
+  }
+}

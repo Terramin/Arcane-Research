@@ -1,0 +1,28 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ROD_warpwood",
+  "instability": 6,
+  "aspects": {
+    "herba": 40,
+    "tenebrae": 40,
+    "alienis": 40
+  },
+  "input": {
+    "item": "arcaneresearch:warpwood_log"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:warpwood_log"
+    },
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    },
+    {
+      "item": "arcaneresearch:primordial_pearl"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_rod",
+    "nbt": "{rod:\"warpwood\"}"
+  }
+}
