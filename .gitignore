@@ -1,5 +1,8 @@
 # Local working notes (not committed)
 INFO.md
+DEBUG.md
+TESTING.md
+release.md
 
 # Gradle build cache and outputs
 .gradle/
