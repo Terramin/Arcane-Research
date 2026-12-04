@@ -1,7 +1,12 @@
 package arcaneresearch.client.lib.events;
+
 import arcaneresearch.api.wands.IFocusHost;
+import arcaneresearch.client.renderers.item.WandUseAnimation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -10,51 +15,45 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
 @OnlyIn(Dist.CLIENT)
 public final class WandTipHelper {
+
     public static final float TIP_DZ_SIDE = -0.12F;
     public static final float TIP_DZ_BEAM = -0.16F;
     public static final float TIP_DX_BEAM = 0.25F;
     public static final float TIP_DY_BEAM = 0.04F;
+
     private WandTipHelper() {
     }
+
     public static boolean isRightHand(Player player) {
-        try {
-            boolean mainHolds =
-                    player.getMainHandItem().getItem() instanceof IFocusHost;
-            boolean offHolds =
-                    player.getOffhandItem().getItem() instanceof IFocusHost;
-            InteractionHand hand = mainHolds ? InteractionHand.MAIN_HAND
-                    : (offHolds ? InteractionHand.OFF_HAND : player.getUsedItemHand());
-            return (hand == InteractionHand.MAIN_HAND)
-                    == (player.getMainArm() == HumanoidArm.RIGHT);
-        } catch (Exception e) {
-            return true;
+        InteractionHand hand = resolveHeldWandHand(player);
+        if (hand == null) {
+            hand = player.getUsedItemHand();
         }
+        return (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
     }
+
     public static float charge(Player player) {
-        try {
-            if (!player.isUsingItem()) {
-                return 0.0F;
-            }
-            ItemStack use = player.getUseItem();
-            if (!(use.getItem() instanceof IFocusHost)) {
-                return 0.0F;
-            }
-            float f = (float) use.getUseDuration() - (float) player.getUseItemRemainingTicks();
-            float f1 = f / 20.0F;
-            f1 = (f1 * f1 + f1 * 2.0F) / 3.0F;
-            return Mth.clamp(f1, 0.0F, 1.0F);
-        } catch (Exception e) {
+        if (!player.isUsingItem()) {
             return 0.0F;
         }
+        ItemStack use = player.getUseItem();
+        if (!(use.getItem() instanceof IFocusHost)) {
+            return 0.0F;
+        }
+        float elapsed = (float) use.getUseDuration() - (float) player.getUseItemRemainingTicks();
+        float f = elapsed / 20.0F;
+        f = (f * f + f * 2.0F) / 3.0F;
+        return Mth.clamp(f, 0.0F, 1.0F);
     }
+
     public static Vec3 tipWorld(Player player, float partialTicks) {
         return tipWorld(player, partialTicks, 0.0F, 0.0F, 0.0F);
-    }
-    private static boolean holdsCaster(Player player) {
-        return (player.getMainHandItem().getItem() instanceof IFocusHost host && host.isCaster())
-                || (player.getOffhandItem().getItem() instanceof IFocusHost host2 && host2.isCaster());
     }
 
     public static Vec3 tipWorld(Player player, float partialTicks,
@@ -62,39 +61,46 @@ public final class WandTipHelper {
         if (holdsCaster(player)) {
             return arcaneresearch.common.items.casters.CasterAim.origin(player);
         }
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            Camera camera = mc.gameRenderer.getMainCamera();
-            boolean first = false;
-            try {
-                first = mc.options.getCameraType().isFirstPerson() && mc.cameraEntity == player;
-            } catch (Exception ignored) {
+
+        Minecraft mc = Minecraft.getInstance();
+        if (isFirstPerson(mc, player)) {
+            Vec3 live = liveTip(player, modelDx, modelDy, modelDz);
+            if (live != null) {
+                return live;
             }
-            if (first) {
-                Vec3 live = liveTip(player, modelDx, modelDy, modelDz);
-                if (live != null) {
-                    return live;
-                }
-                Vec3 tip = solveTip(player, partialTicks, modelDx, modelDy, modelDz);
-                if (tip != null) {
-                    return tip;
-                }
-            } else {
-                return thirdPersonTip(player, partialTicks);
+            Vec3 solved = solveTip(player, partialTicks, modelDx, modelDy, modelDz);
+            if (solved != null) {
+                return solved;
             }
-            Vec3 eye = player.getEyePosition(partialTicks);
-            Vec3 look = player.getViewVector(partialTicks);
-            return eye.add(look.scale(1.0D));
-        } catch (Exception e) {
-            try {
-                Vec3 eye = player.getEyePosition(partialTicks);
-                Vec3 look = player.getViewVector(partialTicks);
-                return eye.add(look.scale(1.0D));
-            } catch (Exception ignored) {
-                return new Vec3(player.getX(), player.getY() + 1.0D, player.getZ());
-            }
+        } else {
+            return thirdPersonTip(player, partialTicks);
         }
+
+        return fallbackTip(player, partialTicks);
     }
+
+    private static boolean isFirstPerson(Minecraft mc, Player player) {
+        return mc.options.getCameraType().isFirstPerson() && mc.cameraEntity == player;
+    }
+
+    private static boolean holdsCaster(Player player) {
+        return isCaster(player.getMainHandItem()) || isCaster(player.getOffhandItem());
+    }
+
+    private static boolean isCaster(ItemStack stack) {
+        return stack.getItem() instanceof IFocusHost host && host.isCaster();
+    }
+
+    private static InteractionHand resolveHeldWandHand(Player player) {
+        if (player.getMainHandItem().getItem() instanceof IFocusHost) {
+            return InteractionHand.MAIN_HAND;
+        }
+        if (player.getOffhandItem().getItem() instanceof IFocusHost) {
+            return InteractionHand.OFF_HAND;
+        }
+        return null;
+    }
+
     private static Vec3 thirdPersonTip(Player player, float partialTicks) {
         Vec3 look = player.getViewVector(partialTicks);
         Vec3 right = new Vec3(-look.z, 0.0D, look.x);
@@ -107,99 +113,86 @@ public final class WandTipHelper {
         Vec3 base = new Vec3(player.getX(), player.getY() + player.getEyeHeight() * 0.8D, player.getZ());
         return base.add(look.scale(0.55D)).add(right.scale(side)).add(0.0D, 0.1D, 0.0D);
     }
+
     private static Vec3 liveTip(Player player, float modelDx, float modelDy, float modelDz) {
-        InteractionHand hand = heldWandHand(player);
+        InteractionHand hand = resolveHeldWandHand(player);
         if (hand == null) {
             return null;
         }
+
         Vec3 world = viewToWorld(player, hand, modelDx, modelDy, modelDz);
         if (world != null) {
             return world;
         }
-        InteractionHand other = hand == InteractionHand.MAIN_HAND
-                ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+
+        InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         return viewToWorld(player, other, modelDx, modelDy, modelDz);
     }
-    private static InteractionHand heldWandHand(Player player) {
-        if (player.getMainHandItem().getItem() instanceof IFocusHost) {
-            return InteractionHand.MAIN_HAND;
-        }
-        if (player.getOffhandItem().getItem() instanceof IFocusHost) {
-            return InteractionHand.OFF_HAND;
-        }
-        return null;
-    }
+
     private static Vec3 viewToWorld(Player player, InteractionHand hand,
                                     float modelDx, float modelDy, float modelDz) {
-        org.joml.Vector3f view = new org.joml.Vector3f();
-        if (!arcaneresearch.client.renderers.item.WandUseAnimation.projectTip(hand,
-                modelDx, modelDy, modelDz, view)) {
+        Vector3f view = new Vector3f();
+        if (!WandUseAnimation.projectTip(hand, modelDx, modelDy, modelDz, view)) {
             return null;
         }
-        Minecraft mc = Minecraft.getInstance();
-        Camera camera = mc.gameRenderer.getMainCamera();
-        org.joml.Vector3f v = new org.joml.Vector3f(-view.x, view.y, -view.z);
-        v.rotate(camera.rotation());
-        Vec3 pos = camera.getPosition();
-        return new Vec3(pos.x + v.x, pos.y + v.y, pos.z + v.z);
+        return cameraSpaceToWorld(view);
     }
+
+    private static Vec3 cameraSpaceToWorld(Vector3f view) {
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f transformed = new Vector3f(-view.x, view.y, -view.z);
+        transformed.rotate(camera.rotation());
+        Vec3 pos = camera.getPosition();
+        return new Vec3(pos.x + transformed.x, pos.y + transformed.y, pos.z + transformed.z);
+    }
+
     private static Vec3 solveTip(Player player, float partialTicks,
-                                   float modelDx, float modelDy, float modelDz) {
-        try {
-            if (!(player instanceof net.minecraft.client.player.LocalPlayer local)) {
-                return null;
-            }
-            ItemStack main = player.getMainHandItem();
-            ItemStack off = player.getOffhandItem();
-            boolean mainWand = main.getItem() instanceof IFocusHost;
-            boolean offWand = off.getItem() instanceof IFocusHost;
-            if (!mainWand && !offWand) {
-                return null;
-            }
-            InteractionHand hand = mainWand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            ItemStack handStack = mainWand ? main : off;
-            HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm()
-                    : player.getMainArm().getOpposite();
-            int i = arm == HumanoidArm.RIGHT ? 1 : -1;
-            arcaneresearch.client.renderers.item.WandUseAnimation.AnimState st =
-                    arcaneresearch.client.renderers.item.WandUseAnimation.resolveState(
-                            local, handStack, hand, partialTicks);
-            com.mojang.blaze3d.vertex.PoseStack ps = new com.mojang.blaze3d.vertex.PoseStack();
-            arcaneresearch.client.renderers.item.WandUseAnimation.applyPoseOffset(ps);
-            float bx = net.minecraft.util.Mth.lerp(partialTicks, local.xBobO, local.xBob);
-            float by = net.minecraft.util.Mth.lerp(partialTicks, local.yBobO, local.yBob);
-            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(
-                    (local.getViewXRot(partialTicks) - bx) * 0.1F));
-            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(
-                    (local.getViewYRot(partialTicks) - by) * 0.1F));
-            float equip = hand == InteractionHand.MAIN_HAND
-                    ? arcaneresearch.client.renderers.item.WandUseAnimation.lastEquipMain
-                    : arcaneresearch.client.renderers.item.WandUseAnimation.lastEquipOff;
-            InteractionHand swinging = player.swingingArm;
-            if (swinging == null) {
-                swinging = InteractionHand.MAIN_HAND;
-            }
-            float sw = swinging == hand ? player.getAttackAnim(partialTicks) : 0.0F;
-            arcaneresearch.client.renderers.item.WandUseAnimation.applyBasePose(ps, local, arm, i,
-                    st != null && st.using(), local.getUseItem(), equip, sw, partialTicks);
-            arcaneresearch.client.renderers.item.WandUseAnimation.applyModelBasis(
-                    ps, arm == HumanoidArm.RIGHT ? 1.0F : -1.0F, handStack);
-            if (st != null) {
-                arcaneresearch.client.renderers.item.WandUseAnimation.applyWaveBlock(
-                        ps, arm == HumanoidArm.RIGHT ? 1.0F : -1.0F, st.u(), st.tilt(), st.focusStack());
-            }
-            org.joml.Matrix4f m = new org.joml.Matrix4f(ps.last().pose());
-            float tipY = arcaneresearch.client.renderers.item.WandUseAnimation.tipModelY(handStack);
-            org.joml.Vector4f p = new org.joml.Vector4f(0.5F + modelDx, tipY + modelDy, 0.5F + modelDz, 1.0F);
-            m.transform(p);
-            Minecraft mc = Minecraft.getInstance();
-            Camera camera = mc.gameRenderer.getMainCamera();
-            org.joml.Vector3f v = new org.joml.Vector3f(-p.x, p.y, -p.z);
-            v.rotate(camera.rotation());
-            Vec3 pos = camera.getPosition();
-            return new Vec3(pos.x + v.x, pos.y + v.y, pos.z + v.z);
-        } catch (Exception ignored) {
+                                 float modelDx, float modelDy, float modelDz) {
+        if (!(player instanceof LocalPlayer local)) {
             return null;
         }
+
+        InteractionHand hand = resolveHeldWandHand(player);
+        if (hand == null) {
+            return null;
+        }
+
+        ItemStack handStack = player.getItemInHand(hand);
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        float mirror = (float) side;
+
+        WandUseAnimation.AnimState state = WandUseAnimation.resolveState(local, handStack, hand, partialTicks);
+        PoseStack pose = new PoseStack();
+        WandUseAnimation.applyPoseOffset(pose, mirror);
+
+        float bobX = Mth.lerp(partialTicks, local.xBobO, local.xBob);
+        float bobY = Mth.lerp(partialTicks, local.yBobO, local.yBob);
+        pose.mulPose(Axis.XP.rotationDegrees((local.getViewXRot(partialTicks) - bobX) * 0.1F));
+        pose.mulPose(Axis.YP.rotationDegrees((local.getViewYRot(partialTicks) - bobY) * 0.1F));
+
+        float equip = hand == InteractionHand.MAIN_HAND ? WandUseAnimation.lastEquipMain : WandUseAnimation.lastEquipOff;
+        InteractionHand swinging = player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm;
+        float swing = swinging == hand ? player.getAttackAnim(partialTicks) : 0.0F;
+
+        ItemStack useStack = local.getUseItem();
+        boolean using = state != null && state.using();
+        WandUseAnimation.applyBasePose(pose, local, arm, side, using, useStack, equip, swing, partialTicks);
+        WandUseAnimation.applyModelBasis(pose, mirror, handStack);
+        if (state != null) {
+            WandUseAnimation.applyWaveBlock(pose, mirror, state.u(), state.tilt(), state.focusStack());
+        }
+
+        Matrix4f matrix = new Matrix4f(pose.last().pose());
+        float tipY = WandUseAnimation.tipModelY(handStack);
+        Vector4f point = new Vector4f(0.5F + modelDx, tipY + modelDy, 0.5F + modelDz, 1.0F);
+        matrix.transform(point);
+        return cameraSpaceToWorld(new Vector3f(point.x, point.y, point.z));
+    }
+
+    private static Vec3 fallbackTip(Player player, float partialTicks) {
+        Vec3 eye = player.getEyePosition(partialTicks);
+        Vec3 look = player.getViewVector(partialTicks);
+        return eye.add(look.scale(1.0D));
     }
 }

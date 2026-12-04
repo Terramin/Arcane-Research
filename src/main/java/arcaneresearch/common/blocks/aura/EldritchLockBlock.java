@@ -1,6 +1,5 @@
 package arcaneresearch.common.blocks.aura;
 
-import arcaneresearch.common.items.resources.ItemEldritchObject;
 import arcaneresearch.common.tiles.aura.EldritchLockTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,8 +110,7 @@ public class EldritchLockBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) return InteractionResult.PASS;
-        boolean isRunedTablet = held.is(arcaneresearch.init.ModItems.RUNED_TABLET.get())
-                || (held.getItem() instanceof ItemEldritchObject && ItemEldritchObject.getType(held) == 2);
+        boolean isRunedTablet = held.is(arcaneresearch.init.ModItems.RUNED_TABLET.get());
         if (!isRunedTablet) return InteractionResult.PASS;
 
         BlockEntity te = level.getBlockEntity(pos);

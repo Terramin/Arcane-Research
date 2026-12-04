@@ -61,7 +61,7 @@ public class CultistPortalGreaterRenderer extends EntityRenderer<EntityCultistPo
         float maxU = minU + 0.0625F;
         float minV = 0.0F;
         float maxV = 1.0F;
-        RenderType renderType = TCRenderTypes.translucentPortal(TEXTURE);
+        RenderType renderType = TCRenderTypes.translucentPortalDepthWrite(TEXTURE);
         VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();

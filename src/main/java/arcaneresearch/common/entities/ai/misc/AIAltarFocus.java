@@ -1,8 +1,8 @@
 package arcaneresearch.common.entities.ai.misc;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
+import arcaneresearch.common.blocks.aura.AuraBlocks;
 import arcaneresearch.common.entities.monster.cult.EntityCultistCleric;
-import arcaneresearch.init.ModBlocks;
 import java.util.EnumSet;
 public class AIAltarFocus extends Goal {
     private final EntityCultistCleric cleric;
@@ -23,8 +23,7 @@ public class AIAltarFocus extends Goal {
         BlockPos home = cleric.getHomePos();
         if (home != null && cleric.tickCount % 40 == 0
                 && (home.distSqr(cleric.blockPosition()) > 16.0
-                || cleric.level().getBlockState(home).getBlock()
-                != ModBlocks.ELDRITCH_STONE_TILE.get())) {
+                || !cleric.level().getBlockState(home).is(AuraBlocks.ELDRITCH_ALTAR.get()))) {
             cleric.setRitualist(false);
         }
     }

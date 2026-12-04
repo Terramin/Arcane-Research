@@ -355,6 +355,11 @@ public final class IchorTrinkets {
         }
 
         @Override
+        public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
+            return false;
+        }
+
+        @Override
         public boolean canUnequip(SlotContext slotContext, ItemStack stack) {
             return true;
         }
@@ -581,27 +586,20 @@ public final class IchorTrinkets {
                         SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.3F, 0.1F);
                 return InteractionResultHolder.success(stack);
             }
-            if (xp(stack) < BOTTLE_COST || level.isClientSide) {
+            int stored = xp(stack);
+            if (stored <= 0) {
                 return InteractionResultHolder.pass(stack);
             }
-            Inventory inventory = player.getInventory();
-            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-                ItemStack candidate = inventory.getItem(slot);
-                if (!candidate.is(Items.GLASS_BOTTLE)) {
-                    continue;
-                }
-                candidate.shrink(1);
-                ItemStack bottle = new ItemStack(Items.EXPERIENCE_BOTTLE);
-                if (!inventory.add(bottle) && !bottle.isEmpty()) {
-                    player.spawnAtLocation(bottle);
-                }
-                stack.getOrCreateTag().putInt(XP_TAG, xp(stack) - BOTTLE_COST);
-                level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
-                        0.1F, 0.1F + level.getRandom().nextFloat() / 2.0F);
+            if (level.isClientSide) {
                 return InteractionResultHolder.success(stack);
             }
-            return InteractionResultHolder.pass(stack);
+            int amount = Math.min(stored, BOTTLE_COST);
+            player.giveExperiencePoints(amount);
+            stack.getOrCreateTag().putInt(XP_TAG, stored - amount);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
+                    0.1F, 0.1F + level.getRandom().nextFloat() / 2.0F);
+            return InteractionResultHolder.success(stack);
         }
 
         @Override
@@ -624,7 +622,7 @@ public final class IchorTrinkets {
 
         @Override
         public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
-            return true;
+            return false;
         }
 
         @Override

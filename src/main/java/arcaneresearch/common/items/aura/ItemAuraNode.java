@@ -46,6 +46,20 @@ public class ItemAuraNode extends BlockItem implements IEssentiaContainerItem {
         }
     }
 
+    public static ItemStack createStack(AuraNodeTile node) {
+        try {
+            AspectList aspects = node.getAspects();
+            AspectList base = node.getAspectsBase();
+            return NodeStackData.create(AuraBlocks.AURA_NODE_ITEM.get(),
+                    node.getNodeType(), node.getNodeModifier(),
+                    aspects == null ? null : aspects.copy(),
+                    base == null ? null : base.copy(),
+                    node.getId());
+        } catch (Exception e) {
+            return ItemStack.EMPTY;
+        }
+    }
+
     @Override
     protected boolean updateCustomBlockEntityTag(@NotNull BlockPos pos, @NotNull Level level, @Nullable Player player,
                                                  @NotNull ItemStack stack, @NotNull BlockState state) {

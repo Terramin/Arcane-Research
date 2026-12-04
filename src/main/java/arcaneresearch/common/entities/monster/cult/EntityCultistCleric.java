@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import arcaneresearch.client.fx.WandFX;
 import arcaneresearch.common.entities.monster.EntityEldritchGuardian;
 import arcaneresearch.common.entities.projectile.EntityGolemOrb;
 import arcaneresearch.init.ModEntities;
@@ -37,6 +38,10 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     private static final EntityDataAccessor<Boolean> DATA_RITUALIST =
             SynchedEntityData.defineId(EntityCultistCleric.class, EntityDataSerializers.BOOLEAN);
     public int rage = 0;
+    private static final int RITUAL_BEAM_COLOR = 0xAA55FF;
+    // The persistent wand-style beam particle is kept here so every tick
+    // updates the existing one instead of spawning a new particle.
+    private Object ritualBeam;
     public EntityCultistCleric(EntityType<? extends EntityCultistCleric> type, Level level) {
         super(type, level);
     }
@@ -77,6 +82,18 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     }
     public void setRitualist(boolean ritualist) {
         this.entityData.set(DATA_RITUALIST, ritualist);
+        if (!this.level().isClientSide) {
+            // The synced flag alone is not enough: the client also needs the
+            // altar position, and IEntityAdditionalSpawnData is not delivered
+            // here. Send it explicitly so the beam and facing can be created.
+            BlockPos home = getHomePos();
+            arcaneresearch.common.lib.network.PacketHandler.INSTANCE.send(
+                    net.minecraftforge.network.PacketDistributor.NEAR.with(() ->
+                            new net.minecraftforge.network.PacketDistributor.TargetPoint(
+                                    getX(), getY(), getZ(), 64.0D, level().dimension())),
+                    new arcaneresearch.common.lib.network.fx.PacketCultistRitual(
+                            getId(), home == null ? BlockPos.ZERO : home, ritualist));
+        }
     }
     @Override
     protected void setLoot(DifficultyInstance difficulty) {
@@ -122,6 +139,15 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     public boolean removeWhenFarAway(double distance) {
         return !isRitualist();
     }
+
+    // While the ritual is active the cleric must stay exactly at its place:
+    // vanilla entity pushing (Entity.push / EntitySelector.pushableBy) uses
+    // isPushable(), so return false only for ritualists. Other cultists keep
+    // their normal push behaviour.
+    @Override
+    public boolean isPushable() {
+        return !isRitualist();
+    }
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isInvulnerableTo(source)) {
@@ -133,16 +159,37 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide && isRitualist() && hasHome()) {
+        // The original TC 1.7.10 cultist only did this on the client (renderYawOffset).
+        // In 1.20.1 the rendered body yaw comes from yBodyRot, which Mob's body
+        // rotation control continuously pulls back toward the server-synced yRot.
+        // Apply the same rotation on both sides so all four ritualists really face
+        // the altar instead of keeping the yaw they were spawned with.
+        if (isRitualist() && hasHome()) {
             BlockPos home = getHomePos();
             double dx = home.getX() + 0.5 - getX();
-            double dy = home.getY() + 1.5 - (getY() + getEyeHeight());
+            double dy = home.getY() + 1.5 - getY() + getEyeHeight();
             double dz = home.getZ() + 0.5 - getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             float targetYaw = (float) (Math.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;
             float targetPitch = (float) (-(Math.atan2(dy, dist) * Mth.RAD_TO_DEG));
             setXRot(rotlerp(getXRot(), targetPitch, 10.0f));
-            yHeadRot = rotlerp(yHeadRot, targetYaw, (float) getHeadRotSpeed());
+            float newYaw = rotlerp(getYRot(), targetYaw, (float) getHeadRotSpeed());
+            setYRot(newYaw);
+            yHeadRot = newYaw;
+            setYBodyRot(newYaw);
+        }
+        // Use the wand's beam particle (FXBeamWand) instead of a bespoke ribbon:
+        // it is the same visible, additive textured beam that wand casts use.
+        if (level().isClientSide) {
+            if (isRitualist() && hasHome()) {
+                BlockPos home = getHomePos();
+                this.ritualBeam = WandFX.beamCont(level(), this,
+                        home.getX() + 0.5D, home.getY() + 1.5D, home.getZ() + 0.5D,
+                        0, RITUAL_BEAM_COLOR, false, 0.0F, this.ritualBeam, 0);
+            } else if (this.ritualBeam != null) {
+                // Stop refreshing it; the particle fades out after a few ticks.
+                this.ritualBeam = null;
+            }
         }
         if (!level().isClientSide && isRitualist() && rage >= 5) {
             setRitualist(false);

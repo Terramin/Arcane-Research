@@ -90,8 +90,6 @@ public class AuraBlocks {
             () -> new BlockItem(ELDRITCH_CRAB.get(), new Item.Properties()));
     public static final RegistryObject<Item> ELDRITCH_CAP_ITEM = BLOCK_ITEMS.register("eldritch_cap",
             () -> new BlockItem(ELDRITCH_CAP.get(), new Item.Properties()));
-    public static final RegistryObject<Item> ELDRITCH_LOCK_ITEM = BLOCK_ITEMS.register("eldritch_lock",
-            () -> new BlockItem(ELDRITCH_LOCK.get(), new Item.Properties()));
     private AuraBlocks() {
     }
 }

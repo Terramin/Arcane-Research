@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TCRenderTypes extends RenderStateShard {
     private static final Map<ResourceLocation, RenderType> ADDITIVE = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> PORTAL = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, RenderType> PORTAL_DEPTH = new ConcurrentHashMap<>();
     private static final Map<String, RenderType> MIRROR = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> GHOST = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> OBJ_SOLID = new ConcurrentHashMap<>();
@@ -140,6 +141,22 @@ public final class TCRenderTypes extends RenderStateShard {
                         .setLightmapState(RenderStateShard.LIGHTMAP)
                         .setOverlayState(RenderStateShard.OVERLAY)
                         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .createCompositeState(true)));
+    }
+
+    public static RenderType translucentPortalDepthWrite(ResourceLocation texture) {
+        return PORTAL_DEPTH.computeIfAbsent(texture, tex -> RenderType.create(
+                "arcaneresearch_portal_depth", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 256, true, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
                         .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                         .createCompositeState(true)));
     }

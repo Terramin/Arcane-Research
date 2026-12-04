@@ -108,12 +108,31 @@ public class TeleporterArcaneresearch implements ITeleporter {
                     currentWorld.dimension().location(), entity.blockPosition());
         }
         long t0 = System.nanoTime();
-        BlockPos spawn = MazeArrival.ensureArrivalRoom(destWorld);
-        LOGGER.info("[Arcaneresearch] arrival ensured in {}ms, spawn {}",
-                (System.nanoTime() - t0) / 1_000_000L, spawn);
+        BlockPos roomSpawn = MazeArrival.ensureArrivalRoom(destWorld);
+        LOGGER.info("[Arcaneresearch] arrival ensured in {}ms, roomSpawn {}",
+                (System.nanoTime() - t0) / 1_000_000L, roomSpawn);
+
+        // Original-like: locate existing portal block, but place on a safe spot (no void fall).
+        BlockPos portal = findPortalNear(destWorld, ARRIVAL_PORTAL_SLOT, NEAR_RADIUS);
+        BlockPos spawn = null;
+        if (portal != null) {
+            spawn = freeSpotNearPortal(destWorld, portal);
+        }
+        if (spawn == null && isSafeFeet(destWorld, roomSpawn)) {
+            spawn = roomSpawn;
+        }
+        if (spawn == null) {
+            spawn = MazeArrival.findRoomSpawn(destWorld);
+        }
+        if (spawn == null) {
+            spawn = roomSpawn; // ensureArrivalRoom already falls back to a pad
+        }
+
         moveTo(destWorld, entity, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, yaw);
-        LOGGER.info("[Arcaneresearch] spawned at {} below={} feet={} head={}",
-                spawn, destWorld.getBlockState(spawn.below()), destWorld.getBlockState(spawn),
+        LOGGER.info("[Arcaneresearch] spawned at {} portal={} below={} feet={} head={}",
+                spawn, portal,
+                destWorld.getBlockState(spawn.below()),
+                destWorld.getBlockState(spawn),
                 destWorld.getBlockState(spawn.above()));
         return entity;
     }
@@ -122,23 +141,90 @@ public class TeleporterArcaneresearch implements ITeleporter {
         if (destWorld == null) {
             return entity;
         }
-        BlockPos p = null;
+        BlockPos target = null;
         if (entity instanceof ServerPlayer player) {
             try {
                 BlockPos respawn = player.getRespawnPosition();
                 if (respawn != null) {
-                    p = respawn.immutable();
+                    target = respawn.immutable();
                 }
             } catch (Exception ignored) {
             }
         }
-        if (p == null) {
-            p = destWorld.getSharedSpawnPos();
+        if (target == null) {
+            target = destWorld.getSharedSpawnPos();
         }
-        p = freeSpot(destWorld, p);
-        LOGGER.info("[Arcaneresearch] return to personal spawn {}", p);
-        moveTo(destWorld, entity, p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D, yaw);
+
+        // Original TC: search for an existing eldritch portal near destination coords.
+        BlockPos portal = findPortalNear(destWorld, target, 128);
+        BlockPos spawn;
+        if (portal != null) {
+            spawn = freeSpotNearPortal(destWorld, portal);
+            if (spawn == null) {
+                spawn = freeSpot(destWorld, target);
+            }
+            LOGGER.info("[Arcaneresearch] return via portal {} -> {}", portal, spawn);
+        } else {
+            // No portal found (original makePortal was no-op); keep safe fallback.
+            spawn = freeSpot(destWorld, target);
+            LOGGER.info("[Arcaneresearch] return to personal spawn {} (no portal)", spawn);
+        }
+
+        moveTo(destWorld, entity, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, yaw);
         return entity;
+    }
+
+    private static BlockPos freeSpotNearPortal(ServerLevel level, BlockPos portal) {
+        if (level == null || portal == null) {
+            return null;
+        }
+        // Prefer TC-like offset (one block to side) but only if safe.
+        int[][] preferred = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}};
+        for (int[] off : preferred) {
+            BlockPos feet = portal.offset(off[0], 0, off[1]);
+            if (isSafeFeet(level, feet)) {
+                return feet;
+            }
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos feet = portal.offset(dx, 0, dz);
+                if (isSafeFeet(level, feet)) {
+                    return feet;
+                }
+            }
+        }
+        // Scan vertically near portal as a last resort.
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(portal.getX(), portal.getY(), portal.getZ());
+        for (int dy = -2; dy <= 4; dy++) {
+            cursor.set(portal.getX() + 1, portal.getY() + dy, portal.getZ());
+            if (isSafeFeet(level, cursor)) {
+                return cursor.immutable();
+            }
+            cursor.set(portal.getX() - 1, portal.getY() + dy, portal.getZ());
+            if (isSafeFeet(level, cursor)) {
+                return cursor.immutable();
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSafeFeet(ServerLevel level, BlockPos feet) {
+        if (level == null || feet == null) {
+            return false;
+        }
+        try {
+            if (!level.getBlockState(feet).isAir()) return false;
+            if (!level.getBlockState(feet.above()).isAir()) return false;
+            if (!level.getBlockState(feet.below()).canOcclude()) return false;
+            // Avoid standing inside/against portal block.
+            if (level.getBlockState(feet).is(AuraBlocks.ELDRITCH_PORTAL.get())) return false;
+            if (level.getBlockState(feet.above()).is(AuraBlocks.ELDRITCH_PORTAL.get())) return false;
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static BlockPos freeSpot(ServerLevel level, BlockPos pos) {
@@ -147,13 +233,25 @@ public class TeleporterArcaneresearch implements ITeleporter {
         }
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(
                 pos.getX(), pos.getY(), pos.getZ());
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
+            if (isSafeFeet(level, cursor)) {
+                return cursor.immutable();
+            }
+            // accept simple 2-air space even if floor is weak? no - keep safe
             if (level.getBlockState(cursor).isAir()
-                    && level.getBlockState(cursor.move(0, 1, 0)).isAir()) {
-                cursor.move(0, -1, 0);
+                    && level.getBlockState(cursor.above()).isAir()
+                    && level.getBlockState(cursor.below()).canOcclude()) {
                 return cursor.immutable();
             }
             cursor.move(0, 1, 0);
+        }
+        // Search downward a bit (avoid falling into void if pos is floating)
+        cursor.set(pos.getX(), pos.getY(), pos.getZ());
+        for (int i = 0; i < 8; i++) {
+            cursor.move(0, -1, 0);
+            if (isSafeFeet(level, cursor)) {
+                return cursor.immutable();
+            }
         }
         return pos;
     }

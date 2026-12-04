@@ -141,8 +141,8 @@ public final class WandUseAnimation {
                 60.0F * Math.min(elapsed, 3.0F) / 3.0F, useStack);
     }
 
-    public static void applyPoseOffset(PoseStack pose) {
-        pose.translate(POSE_OFFSET_X, POSE_OFFSET_Y, POSE_OFFSET_Z);
+    public static void applyPoseOffset(PoseStack pose, float mirror) {
+        pose.translate(mirror * POSE_OFFSET_X, POSE_OFFSET_Y, POSE_OFFSET_Z);
     }
 
     public static boolean applyHandPose(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack handStack,
@@ -151,12 +151,14 @@ public final class WandUseAnimation {
         if (handStack.isEmpty() || !(handStack.getItem() instanceof IFocusHost)) {
             return false;
         }
-        applyPoseOffset(pose);
+        applyPoseOffset(pose, mirror);
         applyPoseChain(pose, player, arm, handStack, hand, mirror, partialTick, equipProgress, swingProgress);
 
         captureTip(pose, hand, handStack);
 
-        pose.translate(0.5F, 0.5F, 0.5F);
+        // Final centering offset must be mirrored too, otherwise the left-hand wand
+        // is shifted right/towards the screen relative to the right-hand one.
+        pose.translate(mirror * 0.5F, 0.5F, 0.5F);
         return true;
     }
 

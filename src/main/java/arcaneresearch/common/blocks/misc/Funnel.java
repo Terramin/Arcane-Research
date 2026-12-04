@@ -159,13 +159,19 @@ public final class Funnel {
 
         @Override
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            if (level.getBlockEntity(pos) instanceof FunnelBlockEntity holder && !holder.isEmpty()) {
+                return Shapes.block();
+            }
             return SHAPE;
         }
 
         @Override
         public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
                                             CollisionContext context) {
-            return Shapes.block();
+            if (level.getBlockEntity(pos) instanceof FunnelBlockEntity holder && !holder.isEmpty()) {
+                return Shapes.block();
+            }
+            return SHAPE;
         }
 
         @Override

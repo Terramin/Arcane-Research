@@ -188,25 +188,30 @@ public class EldritchLockRenderer implements BlockEntityRenderer<EldritchLockTil
     }
 
     private void renderPortalField(PoseStack poseStack, MultiBufferSource buffer, Direction dir, boolean inrange) {
-        // TC lock portal field: 5x5 plane on facing side. User-requested: end portal background, shifted slightly left/down.
-        final float minA = -2.2F;
-        final float maxA = 2.8F;
-        final float minY = -2.2F;
-        final float maxY = 2.8F;
+        // TC lock portal field: 5x5 plane on facing side. Restored perfectly centered 5x5 alignment.
+        final float minA = -2.0F;
+        final float maxA = 3.0F;
+        final float minY = -2.0F;
+        final float maxY = 3.0F;
         final float offset = 0.501F;
 
         poseStack.pushPose();
-        poseStack.translate(0.5D, 0.5D, 0.5D);
+        poseStack.translate(0.0D, 0.0D, 0.0D);
         applyFacing(poseStack, dir);
         poseStack.translate(0.0D, 0.0D, offset);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.endPortal());
         Matrix4f m = poseStack.last().pose();
-        // RenderType.endPortal expects POSITION vertices.
+        // RenderType.endPortal expects POSITION vertices. Render both sides.
         vc.vertex(m, minA, minY, 0).endVertex();
         vc.vertex(m, maxA, minY, 0).endVertex();
         vc.vertex(m, maxA, maxY, 0).endVertex();
         vc.vertex(m, minA, maxY, 0).endVertex();
+        // back face
+        vc.vertex(m, minA, maxY, 0).endVertex();
+        vc.vertex(m, maxA, maxY, 0).endVertex();
+        vc.vertex(m, maxA, minY, 0).endVertex();
+        vc.vertex(m, minA, minY, 0).endVertex();
 
         poseStack.popPose();
     }

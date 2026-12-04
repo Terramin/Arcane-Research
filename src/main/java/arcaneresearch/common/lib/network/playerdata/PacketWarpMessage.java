@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
+import arcaneresearch.client.lib.PlayerNotifications;
 import arcaneresearch.init.ModSounds;
 
 import java.util.function.Supplier;
@@ -51,34 +52,32 @@ public class PacketWarpMessage {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
         String textKey;
-        boolean playSound = msg.change > 0;
         switch (msg.type) {
             case 0 -> {
                 if (msg.change > 0) {
                     textKey = "tc.addwarp";
-                    assert Minecraft.getInstance().level != null;
-                    Minecraft.getInstance().level.playLocalSound(
-                            player.getX(), player.getY(), player.getZ(),
-                            ModSounds.WHISPERS.get(), SoundSource.PLAYERS,
-                            0.5f, 1.0f, false);
+                    if (Minecraft.getInstance().level != null) {
+                        Minecraft.getInstance().level.playLocalSound(
+                                player.getX(), player.getY(), player.getZ(),
+                                ModSounds.WHISPERS.get(), SoundSource.PLAYERS,
+                                0.5f, 1.0f, false);
+                    }
                 } else {
                     textKey = "tc.removewarp";
-                    playSound = false;
                 }
             }
             case 1 -> {
                 if (msg.change > 0) {
                     textKey = "tc.addwarpsticky";
-                    assert Minecraft.getInstance().level != null;
-                    Minecraft.getInstance().level.playLocalSound(
-                            player.getX(), player.getY(), player.getZ(),
-                            ModSounds.WHISPERS.get(), SoundSource.PLAYERS,
-                            0.5f, 1.0f, false);
+                    if (Minecraft.getInstance().level != null) {
+                        Minecraft.getInstance().level.playLocalSound(
+                                player.getX(), player.getY(), player.getZ(),
+                                ModSounds.WHISPERS.get(), SoundSource.PLAYERS,
+                                0.5f, 1.0f, false);
+                    }
                 } else {
                     textKey = "tc.removewarpsticky";
-                    playSound = false;
                 }
-                player.displayClientMessage(Component.translatable(textKey), true);
             }
             case 2 -> {
                 if (msg.change > 0) {
@@ -86,11 +85,11 @@ public class PacketWarpMessage {
                 } else {
                     textKey = "tc.removewarptemp";
                 }
-                player.displayClientMessage(Component.translatable(textKey), true);
             }
             default -> {
                 return;
             }
         }
+        PlayerNotifications.addNotification(Component.translatable(textKey).getString());
     }
 }

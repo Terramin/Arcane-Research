@@ -266,6 +266,19 @@ public class UtilsFX {
         RenderSystem.setShaderTexture(0, texture);
         drawTexturedQuadFull(graphics, x, y);
     }
+    public static void drawTexturedQuadFull(GuiGraphics graphics, ResourceLocation texture,
+                                            float x, float y, float z) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, texture);
+        Matrix4f matrix = graphics.pose().last().pose();
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        buf.vertex(matrix, x, y + 16.0F, z).uv(0.0F, 1.0F).endVertex();
+        buf.vertex(matrix, x + 16.0F, y + 16.0F, z).uv(1.0F, 1.0F).endVertex();
+        buf.vertex(matrix, x + 16.0F, y, z).uv(1.0F, 0.0F).endVertex();
+        buf.vertex(matrix, x, y, z).uv(0.0F, 0.0F).endVertex();
+        BufferUploader.drawWithShader(buf.end());
+    }
     public static void renderItemInGUI(GuiGraphics graphics, ItemStack stack, int x, int y, int z) {
         if (stack.isEmpty()) {
             return;

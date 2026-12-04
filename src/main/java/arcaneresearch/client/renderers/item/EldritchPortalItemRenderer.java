@@ -72,8 +72,10 @@ public class EldritchPortalItemRenderer extends BlockEntityWithoutLevelRenderer 
                                  float halfX, float halfY,
                                  float r, float g, float b, float a,
                                  float u0, float u1, int packedOverlay) {
+        // Same UV orientation as TC's TileEldritchPortalRenderer: u follows the
+        // up vector and v the right vector, so the texture lies horizontally.
         float[][] corners = {{-halfX, -halfY}, {-halfX, halfY}, {halfX, halfY}, {halfX, -halfY}};
-        float[][] uvs = {{u1, 1.0F}, {u1, 0.0F}, {u0, 0.0F}, {u0, 1.0F}};
+        float[][] uvs = {{u0, 1.0F}, {u1, 1.0F}, {u1, 0.0F}, {u0, 0.0F}};
         for (int i = 0; i < 4; i++) {
             float px = center.x() + right.x() * corners[i][0] + up.x() * corners[i][1];
             float py = center.y() + right.y() * corners[i][0] + up.y() * corners[i][1];

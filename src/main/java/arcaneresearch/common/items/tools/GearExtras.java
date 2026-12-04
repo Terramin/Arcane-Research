@@ -80,15 +80,15 @@ public final class GearExtras {
         private static final Multimap<Attribute, AttributeModifier> ATTRIBUTES =
                 ImmutableMultimap.<Attribute, AttributeModifier>builder()
                         .put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID,
-                                "Blood sword damage", 10.0D, AttributeModifier.Operation.ADDITION))
+                                "Blood sword damage", 8.0D, AttributeModifier.Operation.ADDITION))
                         .put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID,
                                 "Blood sword speed", -2.4D, AttributeModifier.Operation.ADDITION))
                         .put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_UUID,
-                                "Blood sword movement", 0.25D, AttributeModifier.Operation.MULTIPLY_BASE))
+                                "Blood sword movement", 0.15D, AttributeModifier.Operation.MULTIPLY_BASE))
                         .build();
 
         public BloodSwordItem(Tier tier, Properties properties) {
-            super(tier, 10, -2.4F, properties);
+            super(tier, 8, -2.4F, properties);
         }
 
         public static boolean isActivated(ItemStack stack) {

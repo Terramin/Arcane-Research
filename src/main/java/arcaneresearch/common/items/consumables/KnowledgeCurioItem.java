@@ -170,10 +170,11 @@ public class KnowledgeCurioItem extends Item {
                 stack.shrink(1);
             }
 
-            player.displayClientMessage(
-                    Component.translatable("tc.knowledge.gained").withStyle(ChatFormatting.DARK_PURPLE),
-                    false
-            );
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                arcaneresearch.common.lib.network.PacketHandler.sendToPlayer(
+                        new arcaneresearch.common.lib.network.misc.PacketNotificationToClient("tc.knowledge.gained"),
+                        sp);
+            }
         }
 
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));

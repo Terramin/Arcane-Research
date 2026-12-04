@@ -3,6 +3,7 @@ package arcaneresearch.common.items.resources;
 import arcaneresearch.Arcaneresearch;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
@@ -27,8 +28,8 @@ public final class DimensionShards {
     }
 
     public static void register(net.minecraftforge.registries.DeferredRegister<Item> items) {
-        items.register(NETHER_SHARD.getPath(), () -> new Item(new Item.Properties().stacksTo(64)));
-        items.register(ENDER_SHARD.getPath(), () -> new Item(new Item.Properties().stacksTo(64)));
+        items.register(NETHER_SHARD.getPath(), () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.EPIC)));
+        items.register(ENDER_SHARD.getPath(), () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.EPIC)));
     }
 
     public static Item netherShard() {

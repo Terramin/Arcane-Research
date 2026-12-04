@@ -33,6 +33,11 @@ public final class InfusedGrainItem extends Item implements IEssentiaContainerIt
                 .build()));
     }
 
+    @Override
+    public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+        return net.minecraft.world.item.UseAnim.DRINK;
+    }
+
     public static InfusedGrainItem get() {
         return (InfusedGrainItem) arcaneresearch.init.ModItems.INFUSED_GRAIN.get();
     }
@@ -72,6 +77,32 @@ public final class InfusedGrainItem extends Item implements IEssentiaContainerIt
     @Override
     public boolean ignoreContainedAspects() {
         return false;
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        if (level.isClientSide && remainingUseDuration % 2 == 0) {
+            int color = getAspect(stack).getColor();
+            float r = ((color >> 16) & 0xFF) / 255.0F;
+            float g = ((color >> 8) & 0xFF) / 255.0F;
+            float b = (color & 0xFF) / 255.0F;
+            double yaw = Math.toRadians(entity.getYRot());
+            double pitch = Math.toRadians(entity.getXRot());
+            double forwardX = -Math.sin(yaw) * Math.cos(pitch);
+            double forwardY = -Math.sin(pitch);
+            double forwardZ = Math.cos(yaw) * Math.cos(pitch);
+            for (int i = 0; i < 2; i++) {
+                level.addParticle(
+                        new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(r, g, b), 1.0F),
+                        entity.getX() + forwardX * 0.3D + (entity.getRandom().nextDouble() - 0.5D) * 0.15D,
+                        entity.getEyeY() - 0.15D + forwardY * 0.2D + (entity.getRandom().nextDouble() - 0.5D) * 0.1D,
+                        entity.getZ() + forwardZ * 0.3D + (entity.getRandom().nextDouble() - 0.5D) * 0.15D,
+                        forwardX * 0.05D + (entity.getRandom().nextDouble() - 0.5D) * 0.05D,
+                        entity.getRandom().nextDouble() * 0.05D,
+                        forwardZ * 0.05D + (entity.getRandom().nextDouble() - 0.5D) * 0.05D);
+            }
+        }
+        super.onUseTick(level, entity, stack, remainingUseDuration);
     }
 
     @Override

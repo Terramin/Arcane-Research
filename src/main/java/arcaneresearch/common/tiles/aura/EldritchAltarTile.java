@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -109,6 +110,7 @@ public class EldritchAltarTile extends TileArcaneresearch {
             return;
         }
 
+        knight.setHomePos(this.worldPosition, 16);
         knight.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                 MobSpawnType.EVENT, null, null);
         serverLevel.addFreshEntity(knight);
@@ -145,6 +147,7 @@ public class EldritchAltarTile extends TileArcaneresearch {
             return;
         }
 
+        guardian.setHomePos(this.worldPosition, 16);
         guardian.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                 MobSpawnType.EVENT, null, null);
 
@@ -170,12 +173,20 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
             cleric.moveTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
 
+            // Face the altar from this corner right away, instead of spawning every
+            // ritualist with the default yaw and only rotating on the client later.
+            float yaw = (float) (Math.atan2(-corner[1], -corner[0]) * Mth.RAD_TO_DEG) - 90.0F;
+            cleric.setYRot(yaw);
+            cleric.setYBodyRot(yaw);
+            cleric.yHeadRot = yaw;
+
             if (!level.noCollision(cleric)
                     || !serverLevel.getEntities(cleric, cleric.getBoundingBox(),
                     e -> e != cleric && !e.isSpectator() && e.canBeCollidedWith()).isEmpty()) {
                 continue;
             }
 
+            cleric.setHomePos(this.worldPosition, 8);
             cleric.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                     MobSpawnType.EVENT, null, null);
 

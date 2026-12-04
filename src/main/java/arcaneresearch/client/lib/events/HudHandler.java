@@ -27,6 +27,7 @@ import arcaneresearch.api.research.ResearchCategory;
 import arcaneresearch.api.research.ScanningManager;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.client.lib.AspectRenderer;
+import arcaneresearch.client.lib.NotifyHandler;
 import arcaneresearch.client.renderers.ScanPopupRenderer;
 import arcaneresearch.common.items.tools.ItemSanityChecker;
 import arcaneresearch.common.items.tools.ItemThaumometer;
@@ -126,6 +127,13 @@ public class HudHandler {
             renderKnowledgeGains(graphics, mc, partialTick);
         }
     };
+
+    public static final IGuiOverlay NOTIFICATIONS = (gui, graphics, partialTick, screenWidth, screenHeight) -> {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui) return;
+        long time = System.nanoTime() / 1000000L;
+        NotifyHandler.handleNotifications(graphics, time);
+    };
     public static ResourceLocation getKnowledgeTypeIcon(int ordinal) {
         if (ordinal < 0 || ordinal >= KNOW_TYPE.length) {
             return KNOW_TYPE[0];
@@ -172,6 +180,7 @@ public class HudHandler {
         event.registerAboveAll("arcaneresearch_hud", ARCANERESEARCH_HUD);
         event.registerAboveAll("arcaneresearch_warp_vignette", WARP_VIGNETTE);
         event.registerAboveAll("arcaneresearch_hunger_tint", HUNGER_TINT);
+        event.registerAboveAll("arcaneresearch_notifications", NOTIFICATIONS);
         Arcaneresearch.LOGGER.info("Registered Arcaneresearch HUD overlay");
     }
     private static void renderKnowledgeGains(GuiGraphics graphics, Minecraft mc, float partialTick) {

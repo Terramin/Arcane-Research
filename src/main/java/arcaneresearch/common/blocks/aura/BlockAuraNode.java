@@ -1,6 +1,7 @@
 package arcaneresearch.common.blocks.aura;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -57,6 +58,21 @@ public class BlockAuraNode extends BaseEntityBlock {
     public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return 1.0F;
     }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        try {
+            BlockEntity te = level.getBlockEntity(pos);
+            if (te instanceof AuraNodeTile node) {
+                ItemStack stack = arcaneresearch.common.items.aura.ItemAuraNode.createStack(node);
+                if (!stack.isEmpty()) {
+                    return stack;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return super.getCloneItemStack(level, pos, state);
+    }
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -66,6 +82,17 @@ public class BlockAuraNode extends BaseEntityBlock {
             return null;
         }
     }
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.getAbilities().instabuild) {
+            BlockEntity te = level.getBlockEntity(pos);
+            if (te instanceof AuraNodeTile node) {
+                node.setAspects(new AspectList());
+            }
+        }
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos,
                          BlockState newState, boolean movedByPiston) {

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "arcaneresearch:item/focus_taint_swarm"
+    "layer0": "arcaneresearch:item/wand/focus_taint_swarm"
   }
 }

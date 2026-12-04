@@ -21,6 +21,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import arcaneresearch.Arcaneresearch;
+import arcaneresearch.common.tiles.aura.EldritchAltarTile;
+import arcaneresearch.common.tiles.misc.TileBanner;
+import arcaneresearch.init.ModBlocks;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.InputStream;
@@ -102,9 +105,17 @@ public final class EldritchAltarStructure {
                         }
                     }
                     if (x == i && z == k) {
-                        StructureHelper.set(level, new BlockPos(x, j + 1, z), altar);
+                        BlockPos altarPos = new BlockPos(x, j + 1, z);
+                        StructureHelper.set(level, altarPos, altar);
                         StructureHelper.set(level, new BlockPos(x, j, z), pavement);
-                        placeBanners(level, new BlockPos(x, j + 1, z));
+                        // TC WorldGenEldritchRing: 4/10 ritual clerics, 2/10 guardian, 4/10 empty.
+                        int r = random.nextInt(10);
+                        if (r >= 1 && r <= 4) {
+                            placeBanners(level, altarPos);
+                            configureAltar(level, altarPos, (byte) 0);
+                        } else if (r == 6 || r == 7) {
+                            configureAltar(level, altarPos, (byte) 1);
+                        }
                         StructureHelper.set(level, new BlockPos(x, j + 3, z), obelisk);
                         StructureHelper.set(level, new BlockPos(x, j + 4, z), obelisk);
                         StructureHelper.set(level, new BlockPos(x, j + 5, z), obelisk);
@@ -133,8 +144,42 @@ public final class EldritchAltarStructure {
         for (int[] side : BANNER_SIDES) {
             BlockPos pos = altar.offset(side[0], 0, side[1]);
             if (level.getBlockState(pos).isAir()) {
-                StructureHelper.set(level, pos, Blocks.WHITE_BANNER.defaultBlockState()
-                        .setValue(BlockStateProperties.ROTATION_16, side[2]));
+                BlockState bannerState = ModBlocks.BANNER_CRIMSON_CULT.get().defaultBlockState()
+                        .setValue(BlockStateProperties.ROTATION_16, side[2]);
+                StructureHelper.set(level, pos, bannerState);
+                if (level.getBlockEntity(pos) instanceof TileBanner banner) {
+                    banner.setBannerFacing((byte) side[2]);
+                }
+            }
+        }
+    }
+
+    private static void configureAltar(LevelAccessor level, BlockPos altarPos, byte spawnType) {
+        if (level == null || altarPos == null) return;
+        if (level.getBlockEntity(altarPos) instanceof EldritchAltarTile altar) {
+            altar.setSpawner(true);
+            altar.setSpawnType(spawnType);
+        }
+    }
+
+    private static void configureGeneratedAltars(LevelAccessor level, BlockPos origin, Vec3i size, RandomSource random) {
+        if (level == null || origin == null || size == null || random == null) return;
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    if (level.getBlockEntity(pos) instanceof EldritchAltarTile altar && !altar.isSpawner()) {
+                        int r = random.nextInt(10);
+                        if (r >= 1 && r <= 4) {
+                            placeBanners(level, pos);
+                            altar.setSpawner(true);
+                            altar.setSpawnType((byte) 0);
+                        } else if (r == 6 || r == 7) {
+                            altar.setSpawner(true);
+                            altar.setSpawnType((byte) 1);
+                        }
+                    }
+                }
             }
         }
     }
@@ -176,8 +221,12 @@ public final class EldritchAltarStructure {
             StructurePlaceSettings settings = new StructurePlaceSettings()
                     .setMirror(Mirror.NONE)
                     .setIgnoreEntities(true);
-            return template.placeInWorld(level, origin, BlockPos.ZERO, settings, random,
+            boolean placed = template.placeInWorld(level, origin, BlockPos.ZERO, settings, random,
                     Block.UPDATE_CLIENTS);
+            if (placed) {
+                configureGeneratedAltars(level, origin, size, random);
+            }
+            return placed;
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Failed to place eldritch altar structure template", e);
             return false;

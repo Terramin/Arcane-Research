@@ -90,9 +90,9 @@ public final class GenKeyRoom {
         }
         GenCommon.generateConnections(world, random, cx, cz, y, cell, 3, true);
 
-        // key pedestal (original: blockEldritch meta 3)
-        world.setBlock(new BlockPos(x + 8, y + 2, z + 8), StructureHelper.state("arcaneresearch:eldritch_stone"),
-                3);
+        // key pedestal (original: blockEldritch meta 3 = Eldritch Capstone)
+        world.setBlock(new BlockPos(x + 8, y + 2, z + 8),
+                arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_CAP.get().defaultBlockState(), 3);
 
         if (!(world instanceof net.minecraft.world.level.Level level)) {
             return;
@@ -101,7 +101,9 @@ public final class GenKeyRoom {
         EntitySpecialItem key = new EntitySpecialItem(level, x + 8.5D, y + 3.5D, z + 8.5D,
                 new net.minecraft.world.item.ItemStack(ModItems.RUNED_TABLET.get()));
         key.setDeltaMovement(0.0D, 0.0D, 0.0D);
+        key.setNoGravity(true);
         key.setUnlimitedLifetime();
+        key.setInvulnerable(true);
         level.addFreshEntity(key);
 
         // guardian spawns

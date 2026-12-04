@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "arcaneresearch:item/focus_vis_shard"
+    "layer0": "arcaneresearch:item/wand/focus_vis_shard"
   }
 }

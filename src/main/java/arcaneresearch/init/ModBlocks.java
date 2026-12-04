@@ -62,7 +62,7 @@ public class ModBlocks {
             () -> BlockStoneTC.createReinforced());
     public static final RegistryObject<Block> ELDRITCH_STONE = registerBlock("eldritch_stone",
             () -> BlockStoneTC.create(true));
-    public static final RegistryObject<Block> ELDRITCH_NOTHING = registerBlock("eldritch_nothing",
+    public static final RegistryObject<Block> ELDRITCH_NOTHING = registerBlockNoItem("eldritch_nothing",
             () -> new EldritchNothingBlock());
     public static final RegistryObject<Block> POROUS_STONE = registerBlock("porous_stone",
             () -> new BlockStonePorous(BlockBehaviour.Properties.of()

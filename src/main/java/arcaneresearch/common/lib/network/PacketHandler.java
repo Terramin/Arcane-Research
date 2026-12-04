@@ -100,6 +100,11 @@ public class PacketHandler {
                 .decoder(PacketFXZap::decode)
                 .consumerMainThread(PacketFXZap::handle)
                 .add();
+        INSTANCE.messageBuilder(PacketCultistRitual.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PacketCultistRitual::encode)
+                .decoder(PacketCultistRitual::decode)
+                .consumerMainThread(PacketCultistRitual::handle)
+                .add();
         INSTANCE.messageBuilder(PacketFXBlockZap.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(PacketFXBlockZap::encode)
                 .decoder(PacketFXBlockZap::decode)
@@ -241,6 +246,11 @@ public class PacketHandler {
                 .decoder(PacketKnowledgeGain::decode)
                 .consumerMainThread(PacketKnowledgeGain::handle)
                 .add();
+        INSTANCE.messageBuilder(PacketNotificationToClient.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PacketNotificationToClient::encode)
+                .decoder(PacketNotificationToClient::decode)
+                .consumerMainThread(PacketNotificationToClient::handle)
+                .add();
         INSTANCE.messageBuilder(PacketSealFilterToClient.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(PacketSealFilterToClient::encode)
                 .decoder(PacketSealFilterToClient::decode)
@@ -347,10 +357,12 @@ public class PacketHandler {
                 .decoder(arcaneresearch.common.items.wands.foci.Shadowbeam.BeamPayload::decode)
                 .consumerMainThread((payload, supplier) -> {
                     arcaneresearch.client.fx.FXDispatcher fx = arcaneresearch.client.fx.FXDispatcher.INSTANCE;
-                    int step = Math.max(1, payload.path.size() / 64);
-                    for (int i = 0; i < payload.path.size(); i += step) {
+                    for (int i = 0; i < payload.path.size(); i++) {
                         net.minecraft.world.phys.Vec3 point = payload.path.get(i);
-                        fx.spark(point.x, point.y, point.z, 2.0F, 0.15F, 0.02F, 0.25F, 0.8F);
+                        fx.spark(point.x, point.y, point.z, 3.0F, 0.25F, 0.0F, 0.35F, 0.9F);
+                        if (i % 3 == 0) {
+                            fx.spark(point.x, point.y, point.z, 4.0F, 0.1F, 0.0F, 0.15F, 0.8F);
+                        }
                     }
                     supplier.get().setPacketHandled(true);
                 })

@@ -74,7 +74,6 @@ public class ModCreativeTabs {
                         acceptBlock(output, AuraBlocks.ELDRITCH_PORTAL.get());
                         acceptBlock(output, AuraBlocks.ELDRITCH_STAIRS.get());
                         acceptBlock(output, AuraBlocks.ELDRITCH_TRAP.get());
-                        acceptBlock(output, AuraBlocks.ELDRITCH_LOCK.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_SAPLING.get());
@@ -294,8 +293,6 @@ public class ModCreativeTabs {
                         if (arcaneresearch.common.config.ModConfig.allowCheatSheet) {
                             output.accept(ModItems.THAUMONOMICON_CHEAT.get());
                         }
-                        output.accept(ModItems.CURIOSITY.get());
-                        output.accept(ModItems.KNOWLEDGE_FRAGMENT.get());
                         output.accept(ModItems.PRIMAL_CHARM.get());
                         arcaneresearch.common.items.wands.WandItems.initWands();
                         // Wand rods first, then staff cores.
@@ -309,6 +306,7 @@ public class ModCreativeTabs {
                                 output.accept(arcaneresearch.common.items.wands.ItemWandRod.createStack(rod.getTag()));
                             }
                         }
+                        output.accept(ModItems.KNOWLEDGE_FRAGMENT.get());
                         output.accept(ModItems.CURIO_ARCANE.get());
                         output.accept(ModItems.CURIO_PRESERVED.get());
                         output.accept(ModItems.CURIO_ANCIENT.get());
@@ -324,6 +322,8 @@ public class ModCreativeTabs {
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.PRIMORDIAL_MOTE.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.WARPED_UNBALANCED_SHARD.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.TAINTED_UNBALANCED_SHARD.get());
+                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.NETHER_SHARD);
+                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.ENDER_SHARD);
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHARD_OF_CREATION.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.FRAGMENT_OF_CREATION.get());
                         output.accept(ModItems.ELDRITCH_EYE.get());
@@ -345,8 +345,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CELESTIAL_NOTES_MOON_8.get());
                         output.accept(ModItems.AMBER.get());
                         acceptId(output, arcaneresearch.common.blocks.misc.DarkQuartz.DARK_QUARTZ);
-                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.NETHER_SHARD);
-                        acceptId(output, arcaneresearch.common.items.resources.DimensionShards.ENDER_SHARD);
                         output.accept(ModBlocks.INFUSED_FARMLAND.get().asItem());
                         for (arcaneresearch.api.aspects.Aspect aspect
                                 : arcaneresearch.api.aspects.Aspect.aspects.values()) {
@@ -485,28 +483,16 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TAINTACLE_GIANT_SPAWN_EGG.get());
                         output.accept(ModItems.ELDRITCH_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.ELDRITCH_WARDEN_SPAWN_EGG.get());
-                        output.accept(ModItems.THAUMIUM_AXE.get());
                         output.accept(ModItems.THAUMIUM_SWORD.get());
-                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SWORD);
-                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SHOVEL);
-                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_PICKAXE);
-                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_AXE);
-                        acceptId(output, arcaneresearch.common.items.tools.GearExtras.BLOOD_SWORD);
-                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SWORD);
-                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SHOVEL);
-                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.PICKAXE);
-                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.AXE);
                         output.accept(ModItems.THAUMIUM_SHOVEL.get());
                         output.accept(ModItems.THAUMIUM_PICK.get());
+                        output.accept(ModItems.THAUMIUM_AXE.get());
                         output.accept(ModItems.THAUMIUM_HOE.get());
-                        output.accept(ModItems.VOID_AXE.get());
                         output.accept(ModItems.VOID_SWORD.get());
                         output.accept(ModItems.VOID_SHOVEL.get());
                         output.accept(ModItems.VOID_PICK.get());
+                        output.accept(ModItems.VOID_AXE.get());
                         output.accept(ModItems.VOID_HOE.get());
-                        output.accept(withInfusion(ModItems.ELEMENTAL_AXE.get(),
-                                EnumInfusionEnchantment.BURROWING, 1,
-                                EnumInfusionEnchantment.COLLECTOR, 1));
                         output.accept(withInfusion(ModItems.ELEMENTAL_SWORD.get(),
                                 EnumInfusionEnchantment.ARCING, 2, null, 0));
                         output.accept(withInfusion(ModItems.ELEMENTAL_SHOVEL.get(),
@@ -514,19 +500,31 @@ public class ModCreativeTabs {
                         output.accept(withInfusion(ModItems.ELEMENTAL_PICK.get(),
                                 EnumInfusionEnchantment.REFINING, 1,
                                 EnumInfusionEnchantment.SOUNDING, 2));
+                        output.accept(withInfusion(ModItems.ELEMENTAL_AXE.get(),
+                                EnumInfusionEnchantment.BURROWING, 1,
+                                EnumInfusionEnchantment.COLLECTOR, 1));
                         output.accept(ModItems.ELEMENTAL_HOE.get());
                         output.accept(withInfusion(ModItems.PRIMAL_CRUSHER.get(),
                                 EnumInfusionEnchantment.DESTRUCTIVE, 1,
                                 EnumInfusionEnchantment.REFINING, 1));
                         output.accept(ModItems.CRIMSON_BLADE.get());
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SWORD);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_SHOVEL);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_PICKAXE);
+                        acceptId(output, arcaneresearch.common.items.tools.IchorGear.ICHORIUM_AXE);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SWORD);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.SHOVEL);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.PICKAXE);
+                        acceptId(output, arcaneresearch.common.items.tools.AwakenedTools.AXE);
+                        acceptId(output, arcaneresearch.common.items.tools.GearExtras.BLOOD_SWORD);
                         output.accept(ModItems.CRIMSON_CULT_BLADE.get());
-                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_AXE.get());
                         output.accept(withInfusion(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_SWORD.get(),
                                 EnumInfusionEnchantment.ARCING, 2, null, 0));
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_SHOVEL.get());
                         output.accept(withInfusion(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_PICK.get(),
                                 EnumInfusionEnchantment.REFINING, 1,
                                 EnumInfusionEnchantment.SOUNDING, 2));
+                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_AXE.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_HOE.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.HOLLOW_DAGGER.get());
                         output.accept(ModItems.GRAPPLE_GUN.get());
