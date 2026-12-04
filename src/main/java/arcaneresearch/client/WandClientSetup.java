@@ -40,6 +40,12 @@ public class WandClientSetup {
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
                     arcaneresearch.common.blocks.aura.AuraBlockEntities.JAR_NODE.get(),
                     arcaneresearch.client.renderers.tile.JarNodeRenderer::new);
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+                    arcaneresearch.common.blocks.aura.AuraBlockEntities.ELDRITCH_LOCK.get(),
+                    arcaneresearch.client.renderers.tile.EldritchLockRenderer::new);
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+                    arcaneresearch.common.blocks.aura.AuraBlockEntities.ELDRITCH_NOTHING.get(),
+                    arcaneresearch.client.renderers.tile.EldritchNothingRenderer::new);
         });
     }
 }

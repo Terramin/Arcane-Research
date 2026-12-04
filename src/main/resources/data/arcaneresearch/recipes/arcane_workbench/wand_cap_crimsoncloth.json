@@ -1,12 +1,20 @@
 {
-  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "type": "arcaneresearch:arcane_workbench_shaped",
   "research": "CAP_crimsoncloth",
-  "vis": 25,
-  "ingredients": [
-    {
-      "item": "arcaneresearch:crimson_stained_cloth"
-    }
+  "vis": 75,
+  "crystals": {},
+  "pattern": [
+    "AAA",
+    "ABA"
   ],
+  "key": {
+    "A": {
+      "item": "arcaneresearch:crimson_stained_cloth"
+    },
+    "B": {
+      "item": "arcaneresearch:salis_mundus"
+    }
+  },
   "result": {
     "item": "arcaneresearch:wand_cap",
     "nbt": "{cap:\"crimsoncloth\"}"

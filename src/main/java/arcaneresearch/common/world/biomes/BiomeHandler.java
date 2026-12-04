@@ -31,6 +31,9 @@ public class BiomeHandler {
     public static final ResourceKey<Biome> ELDRITCH =
             ResourceKey.create(Registries.BIOME,
                     ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "eldritch"));
+    public static final ResourceKey<Biome> TAINT =
+            ResourceKey.create(Registries.BIOME,
+                    ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "taint"));
 
     public static final TagKey<Biome> IS_ARCANERESEARCH =
             TagKey.create(Registries.BIOME,

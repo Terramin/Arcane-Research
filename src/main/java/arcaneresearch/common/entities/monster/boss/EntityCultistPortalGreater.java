@@ -191,22 +191,7 @@ public class EntityCultistPortalGreater extends Monster {
         if (pulse > 0) {
             --pulse;
         }
-        if (level().isClientSide) {
-            if (random.nextInt(2) == 0) {
-                double dx = (random.nextDouble() - 0.5) * getBbWidth();
-                double dz = (random.nextDouble() - 0.5) * getBbWidth();
-                level().addParticle(ParticleTypes.PORTAL,
-                        getX() + dx, getY() + random.nextDouble() * getBbHeight(), getZ() + dz,
-                        dx * 0.5, random.nextDouble() * 0.5, dz * 0.5);
-            }
-            if (random.nextInt(4) == 0) {
-                level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,
-                        getX() + (random.nextDouble() - 0.5) * 1.5,
-                        getY() + random.nextDouble() * getBbHeight(),
-                        getZ() + (random.nextDouble() - 0.5) * 1.5,
-                        0, 0.02, 0);
-            }
-        }
+        // TC 1.7.10 EntityCultistPortal had no ambient portal/flame particles in tick.
     }
     private int getTiming() {
         AABB searchBox = getBoundingBox().inflate(32.0);
@@ -291,13 +276,16 @@ public class EntityCultistPortalGreater extends Monster {
     public void handleEntityEvent(byte id) {
         if (id == 16) {
             pulse = 10;
-            for (int i = 0; i < 15; i++) {
-                double dx = (random.nextDouble() - 0.5) * 2.0;
-                double dy = random.nextDouble() * getBbHeight();
-                double dz = (random.nextDouble() - 0.5) * 2.0;
-                level().addParticle(ParticleTypes.WITCH,
-                        getX() + dx, getY() + dy, getZ() + dz,
-                        dx * 0.2, 0.2, dz * 0.2);
+            // TC 1.7.10: spawnExplosionParticle()
+            for (int i = 0; i < 20; ++i) {
+                double d0 = this.random.nextGaussian() * 0.02D;
+                double d1 = this.random.nextGaussian() * 0.02D;
+                double d2 = this.random.nextGaussian() * 0.02D;
+                level().addParticle(ParticleTypes.POOF,
+                        getX() + (random.nextFloat() * getBbWidth() * 2.0F) - getBbWidth(),
+                        getY() + random.nextFloat() * getBbHeight(),
+                        getZ() + (random.nextFloat() * getBbWidth() * 2.0F) - getBbWidth(),
+                        d0, d1, d2);
             }
         } else {
             super.handleEntityEvent(id);

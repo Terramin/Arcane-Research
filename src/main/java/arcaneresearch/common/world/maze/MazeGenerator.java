@@ -310,17 +310,12 @@ public class MazeGenerator {
 
         if (!deadEndsloc.isEmpty()) {
             int count = 0;
-            while (count < deadEndsloc.size() * 0.75D) {
+            while (count < deadEndsloc.size() / 2) {
                 int m = this.rand.nextInt(deadEndsloc.size());
                 CellLoc cellLoc = deadEndsloc.get(m);
                 Cell cell = new Cell((short) this.grid[cellLoc.x][cellLoc.z]);
                 if (cell.feature == 0) {
-                    switch (this.rand.nextInt(5)) {
-                        case 0: cell.feature = 7; break;
-                        case 1: cell.feature = 8; break;
-                        case 2: cell.feature = 9; break;
-                        default: cell.feature = 11; break;
-                    }
+                    cell.feature = (byte) (7 + this.rand.nextInt(3));
                     this.grid[cellLoc.x][cellLoc.z] = cell.pack();
                     deadEndsloc.remove(m);
                     count++;
@@ -332,16 +327,17 @@ public class MazeGenerator {
             for (int bb = 0; bb < this.width; bb++) {
                 c = new Cell((short) this.grid[j][bb]);
                 if (c.feature == 0 && (c.north || c.south || c.west || c.east)
-                        && this.rand.nextBoolean()) {
-                    switch (this.rand.nextInt(10)) {
+                        && this.rand.nextInt(25) == 0) {
+                    switch (this.rand.nextInt(8)) {
                         case 0: c.feature = 8; break;
-                        case 1:
-                        case 2: c.feature = 10; break;
-                        case 3: c.feature = 21; break;
-                        case 4: c.feature = 22; break;
-                        case 5: c.feature = 23; break;
-                        case 6: c.feature = 24; break;
-                        default: c.feature = 11; break;
+                        case 1: c.feature = 10; break;
+                        case 2:
+                        case 3: c.feature = 11; break;
+                        case 4:
+                        case 5: c.feature = 12; break;
+                        case 6: c.feature = 13; break;
+                        case 7: c.feature = 14; break;
+                        default: break;
                     }
                     this.grid[j][bb] = c.pack();
                 }

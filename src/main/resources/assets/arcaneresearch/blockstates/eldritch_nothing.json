@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=false": { "model": "arcaneresearch:block/eldritch_nothing" },
+    "active=true": { "model": "arcaneresearch:block/eldritch_nothing" }
+  }
+}

@@ -100,6 +100,11 @@ public class PacketHandler {
                 .decoder(PacketFXZap::decode)
                 .consumerMainThread(PacketFXZap::handle)
                 .add();
+        INSTANCE.messageBuilder(PacketFXBlockZap.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PacketFXBlockZap::encode)
+                .decoder(PacketFXBlockZap::decode)
+                .consumerMainThread(PacketFXBlockZap::handle)
+                .add();
         INSTANCE.messageBuilder(PacketFXNodeBolt.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(PacketFXNodeBolt::encode)
                 .decoder(PacketFXNodeBolt::decode)

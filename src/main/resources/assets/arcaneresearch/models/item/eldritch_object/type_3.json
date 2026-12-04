@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "arcaneresearch:item/shadowmetal_wand_cap"
+    "layer0": "arcaneresearch:item/eldritch_object_3"
   }
 }

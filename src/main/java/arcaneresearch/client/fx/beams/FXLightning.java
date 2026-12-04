@@ -84,12 +84,15 @@ public class FXLightning extends TextureSheetParticle {
             double d = Math.max(-1.0D, Math.min(1.0D, a.dot(b)));
             return Math.acos(d);
         }
+        // TC WRVector3.getPerpendicular: xCrossProduct when z!=0, else zCrossProduct. Not normalized.
         static V perpendicular(V v) {
-            double ax = Math.abs(v.x), ay = Math.abs(v.y);
-            V ref = (ax < 0.9D || ay < 0.9D)
-                    ? (ax < ay ? new V(1, 0, 0) : new V(0, 1, 0))
-                    : new V(0, 0, 1);
-            return cross(v, ref).normalize();
+            if (v.z == 0.0F) {
+                return new V(-v.y, v.x, 0.0D);
+            }
+            return new V(0.0D, v.z, -v.y);
+        }
+        static V xCrossProduct(V v) {
+            return new V(0.0D, v.z, -v.y);
         }
         V rotate(double deg, V axis) {
             double rad = Math.toRadians(deg);
@@ -246,7 +249,7 @@ public class FXLightning extends TextureSheetParticle {
                     prev.next = next;
                 }
                 if (i != 0 && rand.nextFloat() < splitchance) {
-                    V splitrot = V.cross(new V(1, 0, 0), next.diff)
+                    V splitrot = V.xCrossProduct(next.diff)
                             .rotate(rand.nextFloat() * 360.0F, next.diff);
                     V diff = next.diff.copy()
                             .rotate((rand.nextFloat() * 0.66F + 0.33F) * splitangle, splitrot)

@@ -497,6 +497,16 @@ public final class IchorTrinkets {
         }
 
         @Override
+        public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        public boolean canSync(SlotContext slotContext, ItemStack stack) {
+            return true;
+        }
+
+        @Override
         public void curioTick(SlotContext slotContext, ItemStack stack) {
             LivingEntity entity = slotContext.entity();
             if (entity.level() instanceof ServerLevel level && entity instanceof Player
@@ -610,6 +620,16 @@ public final class IchorTrinkets {
         @Override
         public boolean canEquip(SlotContext slotContext, ItemStack stack) {
             return slotContext.identifier().equals("necklace");
+        }
+
+        @Override
+        public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        public boolean canSync(SlotContext slotContext, ItemStack stack) {
+            return true;
         }
 
         @Override

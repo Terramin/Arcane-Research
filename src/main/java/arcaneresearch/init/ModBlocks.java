@@ -19,6 +19,7 @@ import arcaneresearch.common.blocks.crafting.*;
 import arcaneresearch.common.blocks.devices.*;
 import arcaneresearch.common.blocks.essentia.*;
 import arcaneresearch.common.blocks.misc.*;
+import arcaneresearch.common.blocks.aura.EldritchNothingBlock;
 import arcaneresearch.common.blocks.world.BlockGrassAmbient;
 import arcaneresearch.common.blocks.world.BlockLoot;
 import arcaneresearch.common.blocks.world.ore.BlockCrystalTC;
@@ -41,7 +42,16 @@ public class ModBlocks {
     public static final RegistryObject<Block> ANCIENT_STONE_ROCK = registerBlock("ancient_rock",
             () -> BlockStoneTC.createUnbreakable());
     public static final RegistryObject<Block> ANCIENT_STONE_GLYPHED = registerBlock("ancient_stone_glyphed",
+            arcaneresearch.common.blocks.world.BlockGlyphedStone::new);
+    public static final RegistryObject<Block> CRUSTED_STONE = registerBlock("crusted_stone",
             () -> BlockStoneTC.create(false));
+    public static final RegistryObject<Block> GLOWING_CRUSTED_STONE = registerBlock("glowing_crusted_stone",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(2.0F, 30.0F)
+                    .sound(SoundType.STONE)
+                    .lightLevel(s -> 12)
+                    .requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> OBSIDIAN_TILE = registerBlock("obsidian_tile",
             () -> new Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                     .requiresCorrectToolForDrops()
@@ -52,6 +62,8 @@ public class ModBlocks {
             () -> BlockStoneTC.createReinforced());
     public static final RegistryObject<Block> ELDRITCH_STONE = registerBlock("eldritch_stone",
             () -> BlockStoneTC.create(true));
+    public static final RegistryObject<Block> ELDRITCH_NOTHING = registerBlock("eldritch_nothing",
+            () -> new EldritchNothingBlock());
     public static final RegistryObject<Block> POROUS_STONE = registerBlock("porous_stone",
             () -> new BlockStonePorous(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)

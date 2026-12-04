@@ -38,6 +38,13 @@ public class InvScanNetwork {
                 InvScanServer.sendScannedSync(serverPlayer);
             }
         }
+
+        @SubscribeEvent
+        public static void onPlayerRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                InvScanServer.sendScannedSync(serverPlayer);
+            }
+        }
     }
 
     @Mod.EventBusSubscriber(modid = Arcaneresearch.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)

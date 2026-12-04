@@ -27,8 +27,9 @@ public class EldritchPortalRenderer implements BlockEntityRenderer<EldritchPorta
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);
-        int c = Math.min(30, tile.opencount + (int) partialTicks);
-        int e = Math.min(5, tile.opencount + (int) partialTicks);
+        float open = tile.opencount + partialTicks;
+        float c = Math.min(30.0F, open);
+        float e = Math.min(5.0F, open);
         float scale = e / 5.0F;
         float scaley = c / 30.0F;
         long time = System.nanoTime() / 50_000_000L;

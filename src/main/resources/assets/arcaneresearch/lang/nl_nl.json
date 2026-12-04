@@ -1648,5 +1648,7 @@
   "item.arcaneresearch.lumos_ring.text": "Uitgerust: permanent nachtzicht.",
   "research.LUMOSRING.title": "Ring of Lumos",
   "research.LUMOSRING.stage.1": "You have created a ring based on the Lumos focus. When the Ring of Lumos is equipped, a perpetual Night Vision effect will be applied.",
-  "research.LUMOSRING.discovery": "If a focus can make light, a ring can carry that light with me. I have adapted the pattern into jewellery."
+  "research.LUMOSRING.discovery": "If a focus can make light, a ring can carry that light with me. I have adapted the pattern into jewellery.",
+  "entity.arcaneresearch.cultist_portal_greater": "Hoger Karmozijnen Portaal",
+  "entity.arcaneresearch.cultist_portal_lesser": "Minder Karmozijnen Portaal"
 }

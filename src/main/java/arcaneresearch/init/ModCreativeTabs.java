@@ -54,6 +54,8 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.ANCIENT_STONE_TILE.get());
                         acceptBlock(output, ModBlocks.ANCIENT_STONE_ROCK.get());
                         acceptBlock(output, ModBlocks.ANCIENT_STONE_GLYPHED.get());
+                        acceptBlock(output, ModBlocks.CRUSTED_STONE.get());
+                        acceptBlock(output, ModBlocks.GLOWING_CRUSTED_STONE.get());
                         acceptBlock(output, ModBlocks.ANCIENT_STONE_DOORWAY.get());
                         acceptBlock(output, ModBlocks.ELDRITCH_STONE_TILE.get());
                         acceptBlock(output, ModBlocks.ELDRITCH_STONE.get());
@@ -72,6 +74,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, AuraBlocks.ELDRITCH_PORTAL.get());
                         acceptBlock(output, AuraBlocks.ELDRITCH_STAIRS.get());
                         acceptBlock(output, AuraBlocks.ELDRITCH_TRAP.get());
+                        acceptBlock(output, AuraBlocks.ELDRITCH_LOCK.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_SAPLING.get());
@@ -324,6 +327,8 @@ public class ModCreativeTabs {
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHARD_OF_CREATION.get());
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.FRAGMENT_OF_CREATION.get());
                         output.accept(ModItems.ELDRITCH_EYE.get());
+                        output.accept(ModItems.CRIMSON_RITES.get());
+                        output.accept(ModItems.RUNED_TABLET.get());
                         output.accept(ModItems.PECH_WAND.get());
                         output.accept(ModItems.CELESTIAL_NOTES_SUN.get());
                         output.accept(ModItems.CELESTIAL_NOTES_STARS_1.get());
@@ -645,10 +650,6 @@ public class ModCreativeTabs {
                         for (arcaneresearch.api.wands.WandCap cap : arcaneresearch.api.wands.WandCap.caps.values()) {
                             output.accept(arcaneresearch.common.items.wands.ItemWandCap.createStack(cap));
                         }
-                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOWMETAL_WAND_CAP.get());
-                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CLOTH_WAND_CAP.get());
-                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_CLOTH_WAND_CAP.get());
-                        output.accept(arcaneresearch.common.items.tainted.TaintedItems.SHADOW_CLOTH_WAND_CAP.get());
                         // Жезлы (обычные и зачарованные)
                         for (arcaneresearch.api.wands.WandRod rod : arcaneresearch.api.wands.WandRod.rods.values()) {
                             if (rod.isStaff()) continue;

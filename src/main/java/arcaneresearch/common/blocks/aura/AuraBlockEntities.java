@@ -6,6 +6,7 @@ import arcaneresearch.common.tiles.aura.AuraTotemTile;
 import arcaneresearch.common.tiles.aura.EldritchAltarTile;
 import arcaneresearch.common.tiles.aura.EldritchCapTile;
 import arcaneresearch.common.tiles.aura.EldritchCrabTile;
+import arcaneresearch.common.tiles.aura.EldritchLockTile;
 import arcaneresearch.common.tiles.aura.EldritchObeliskTile;
 import arcaneresearch.common.tiles.aura.EldritchPortalTile;
 import arcaneresearch.common.tiles.aura.EldritchTrapTile;
@@ -88,6 +89,14 @@ public class AuraBlockEntities {
             BLOCK_ENTITIES.register("eldritch_cap", () ->
                     BlockEntityType.Builder.of(AuraBlockEntities::createEldritchCap,
                             AuraBlocks.ELDRITCH_CAP.get()).build(null));
+    public static final RegistryObject<BlockEntityType<arcaneresearch.common.tiles.aura.EldritchLockTile>> ELDRITCH_LOCK =
+            BLOCK_ENTITIES.register("eldritch_lock", () ->
+                    BlockEntityType.Builder.of(AuraBlockEntities::createEldritchLock,
+                            AuraBlocks.ELDRITCH_LOCK.get()).build(null));
+    public static final RegistryObject<BlockEntityType<arcaneresearch.common.tiles.aura.EldritchNothingTile>> ELDRITCH_NOTHING =
+            BLOCK_ENTITIES.register("eldritch_nothing", () ->
+                    BlockEntityType.Builder.of(AuraBlockEntities::createEldritchNothing,
+                            arcaneresearch.init.ModBlocks.ELDRITCH_NOTHING.get()).build(null));
     private AuraBlockEntities() {
     }
     private static StabilizerTile createStabilizerTile(net.minecraft.core.BlockPos pos,
@@ -157,5 +166,15 @@ public class AuraBlockEntities {
     private static arcaneresearch.common.tiles.aura.EldritchCapTile createEldritchCap(net.minecraft.core.BlockPos pos,
                                                                           net.minecraft.world.level.block.state.BlockState state) {
         return new arcaneresearch.common.tiles.aura.EldritchCapTile(ELDRITCH_CAP.get(), pos, state);
+    }
+
+    private static arcaneresearch.common.tiles.aura.EldritchLockTile createEldritchLock(net.minecraft.core.BlockPos pos,
+                                                                            net.minecraft.world.level.block.state.BlockState state) {
+        return new arcaneresearch.common.tiles.aura.EldritchLockTile(ELDRITCH_LOCK.get(), pos, state);
+    }
+
+    private static arcaneresearch.common.tiles.aura.EldritchNothingTile createEldritchNothing(net.minecraft.core.BlockPos pos,
+                                                                                  net.minecraft.world.level.block.state.BlockState state) {
+        return new arcaneresearch.common.tiles.aura.EldritchNothingTile(ELDRITCH_NOTHING.get(), pos, state);
     }
 }

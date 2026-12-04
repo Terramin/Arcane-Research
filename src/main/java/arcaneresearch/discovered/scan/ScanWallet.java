@@ -15,12 +15,93 @@ public final class ScanWallet {
     private ScanWallet() {
     }
 
-    private static CompoundTag root(Player player) {
+    /**
+     * Stores the wallet in Forge's {@link Player#PERSISTED_NBT_TAG} section, which is copied
+     * to the new player instance on respawn/dimension clone and saved with the player.
+     * Legacy saves kept {@code HexScanWallet} directly under the Forge data root; those are
+     * migrated on first access. Never loses data if {@code getCompound} returns a fresh tag.
+     */
+    private static CompoundTag persisted(Player player) {
         CompoundTag persistent = player.getPersistentData();
-        if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) {
-            persistent.put(ROOT, new CompoundTag());
+        CompoundTag persisted = persistent.getCompound(Player.PERSISTED_NBT_TAG);
+        migrateLegacyWallet(persistent, persisted);
+        persistent.put(Player.PERSISTED_NBT_TAG, persisted);
+        return persisted;
+    }
+
+    private static void migrateLegacyWallet(CompoundTag persistent, CompoundTag persisted) {
+        if (!persisted.contains(ROOT, Tag.TAG_COMPOUND) && persistent.contains(ROOT, Tag.TAG_COMPOUND)) {
+            persisted.put(ROOT, persistent.getCompound(ROOT).copy());
+            persistent.remove(ROOT);
         }
-        return persistent.getCompound(ROOT);
+    }
+
+    private static CompoundTag root(Player player) {
+        CompoundTag persisted = persisted(player);
+        if (!persisted.contains(ROOT, Tag.TAG_COMPOUND)) {
+            persisted.put(ROOT, new CompoundTag());
+        }
+        return persisted.getCompound(ROOT);
+    }
+
+    /**
+     * Clone fallback for old saves. Vanilla {@code restoreFrom} copies {@code PlayerPersisted}
+     * before {@code PlayerEvent.Clone}; it does not copy legacy root-level wallet data. Never
+     * overwrites a wallet already present on {@code newPlayer}, and never aliases old NBT.
+     */
+    public static void copyAcrossClone(Player oldPlayer, Player newPlayer) {
+        if (oldPlayer == null || newPlayer == null || oldPlayer == newPlayer) {
+            return;
+        }
+
+        CompoundTag oldPersistent = oldPlayer.getPersistentData();
+        CompoundTag oldPersisted = oldPersistent.getCompound(Player.PERSISTED_NBT_TAG);
+
+        CompoundTag wallet = null;
+        if (oldPersisted.contains(ROOT, Tag.TAG_COMPOUND)) {
+            wallet = oldPersisted.getCompound(ROOT);
+        } else if (oldPersistent.contains(ROOT, Tag.TAG_COMPOUND)) {
+            wallet = oldPersistent.getCompound(ROOT); // legacy format
+        }
+        if (wallet == null || wallet.isEmpty()) {
+            return;
+        }
+
+        CompoundTag newPersistent = newPlayer.getPersistentData();
+        CompoundTag newPersisted = newPersistent.getCompound(Player.PERSISTED_NBT_TAG);
+        if (!newPersisted.contains(ROOT, Tag.TAG_COMPOUND)) {
+            newPersisted.put(ROOT, wallet.copy());
+            newPersistent.put(Player.PERSISTED_NBT_TAG, newPersisted);
+        }
+    }
+
+    /**
+     * Full wallet snapshot used by death persistence: both aspect amounts and scanned keys.
+     * The returned tag is a copy and is safe to store in another NBT compound.
+     */
+    public static CompoundTag serialize(Player player) {
+        CompoundTag tag = new CompoundTag();
+        if (player == null) {
+            return tag;
+        }
+        tag.put(ASPECTS, aspectsTag(player).copy());
+        ListTag scanned = root(player).getList(SCANNED, Tag.TAG_STRING);
+        tag.put(SCANNED, scanned.copy());
+        return tag;
+    }
+
+    /** Restores a wallet snapshot produced by {@link #serialize(Player)}. */
+    public static void restore(Player player, CompoundTag tag) {
+        if (player == null || tag == null) {
+            return;
+        }
+        CompoundTag root = root(player);
+        if (tag.contains(ASPECTS, Tag.TAG_COMPOUND)) {
+            root.put(ASPECTS, tag.getCompound(ASPECTS).copy());
+        }
+        if (tag.contains(SCANNED, Tag.TAG_LIST)) {
+            root.put(SCANNED, tag.getList(SCANNED, Tag.TAG_STRING).copy());
+        }
     }
 
     private static CompoundTag aspectsTag(Player player) {

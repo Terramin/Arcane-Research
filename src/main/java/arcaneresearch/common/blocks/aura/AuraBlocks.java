@@ -51,6 +51,8 @@ public class AuraBlocks {
             arcaneresearch.common.blocks.aura.EldritchObeliskBodyBlock::new);
     public static final RegistryObject<Block> ELDRITCH_CAP = BLOCKS.register("eldritch_cap",
             arcaneresearch.common.blocks.aura.EldritchCapBlock::new);
+    public static final RegistryObject<Block> ELDRITCH_LOCK = BLOCKS.register("eldritch_lock",
+            arcaneresearch.common.blocks.aura.EldritchLockBlock::new);
     public static final RegistryObject<Item> JAR_NODE_ITEM = BLOCK_ITEMS.register("jar_node",
             () -> new ItemJarNode(JAR_NODE.get(), new Item.Properties()));
     public static final RegistryObject<Item> AURA_NODE_ITEM = BLOCK_ITEMS.register("aura_node",
@@ -88,6 +90,8 @@ public class AuraBlocks {
             () -> new BlockItem(ELDRITCH_CRAB.get(), new Item.Properties()));
     public static final RegistryObject<Item> ELDRITCH_CAP_ITEM = BLOCK_ITEMS.register("eldritch_cap",
             () -> new BlockItem(ELDRITCH_CAP.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ELDRITCH_LOCK_ITEM = BLOCK_ITEMS.register("eldritch_lock",
+            () -> new BlockItem(ELDRITCH_LOCK.get(), new Item.Properties()));
     private AuraBlocks() {
     }
 }

@@ -3042,17 +3042,6 @@
       ],
       "stages": [
         {
-          "text": "research.TAINTEDMAGIC.discovery",
-          "required_knowledge": [
-            "OBSERVATION;INFUSION;1",
-            "THEORY;INFUSION;1"
-          ],
-          "required_discovery": [
-            "#TAINTEDMAGIC",
-            true
-          ]
-        },
-        {
           "text": "research.TAINTEDMAGIC.stage.1",
           "recipes": []
         },
@@ -3142,7 +3131,7 @@
         {
           "text": "research.CAP_shadowmetal.stage.1",
           "recipes": [
-            "arcaneresearch:arcane_workbench/wand_cap_shadowmetal"
+            "arcaneresearch:infusion/wand_cap_shadowmetal"
           ],
           "warp": 4,
           "required_craft": [
@@ -3560,9 +3549,9 @@
         },
         {
           "text": "research.VISHROOMCRAFT.stage.1",
-          "recipes": [],
-          "required_craft": [
-            "arcaneresearch:vishroom"
+          "recipes": [
+            "arcaneresearch:crucible/vishroom_red",
+            "arcaneresearch:crucible/vishroom_brown"
           ]
         }
       ],

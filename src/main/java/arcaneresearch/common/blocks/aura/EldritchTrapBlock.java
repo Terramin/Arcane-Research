@@ -14,9 +14,11 @@ import arcaneresearch.common.blocks.aura.AuraBlockEntities;
 import javax.annotation.Nullable;
 public class EldritchTrapBlock extends BaseEntityBlock {
     public EldritchTrapBlock() {
+        // TC 1.7.10 BlockEldritch meta 10 (Runed Stone / eldritch trap): hardness 15, resistance 30.
         super(BlockBehaviour.Properties.of()
-                .strength(-1.0F, 3600000.0F)
+                .strength(15.0F, 30.0F)
                 .sound(SoundType.STONE)
+                .noOcclusion()
                 .noLootTable());
     }
     @Override

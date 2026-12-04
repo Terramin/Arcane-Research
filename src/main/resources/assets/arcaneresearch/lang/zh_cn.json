@@ -1653,5 +1653,7 @@
   "item.arcaneresearch.lumos_ring.text": "佩戴时：永久夜视。",
   "research.LUMOSRING.title": "荧光闪烁之戒",
   "research.LUMOSRING.stage.1": "你用法杖核心:荧光闪烁制作出了一个饰品指环,其穿戴者会获得夜视效果.",
-  "research.LUMOSRING.discovery": "既然法杖核心能创造光芒，戒指也能将光芒带在我身边。我把这个结构改造成了首饰。"
+  "research.LUMOSRING.discovery": "既然法杖核心能创造光芒，戒指也能将光芒带在我身边。我把这个结构改造成了首饰。",
+  "entity.arcaneresearch.cultist_portal_greater": "巨型血腥传送门",
+  "entity.arcaneresearch.cultist_portal_lesser": "小型血腥传送门"
 }

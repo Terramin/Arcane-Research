@@ -21,10 +21,13 @@ public class TeleporterArcaneresearch implements ITeleporter {
     public static final int ARRIVAL_CHUNK_Z = 6;
     public static final int NEAR_RADIUS = 16;
 
+    // TC GenPortal: walkable floor at y+1, portal at y+3 (y = MAZE_LEVEL).
     private static final BlockPos ARRIVAL_POS =
-            new BlockPos(ARRIVAL_CHUNK_X * 16 + 8, WorldProviderOuter.MAZE_LEVEL + 1,
+            new BlockPos(ARRIVAL_CHUNK_X * 16 + 8, WorldProviderOuter.MAZE_LEVEL + 2,
                     ARRIVAL_CHUNK_Z * 16 + 8);
-    private static final BlockPos ARRIVAL_PORTAL_SLOT = ARRIVAL_POS.above();
+    private static final BlockPos ARRIVAL_PORTAL_SLOT =
+            new BlockPos(ARRIVAL_CHUNK_X * 16 + 8, WorldProviderOuter.MAZE_LEVEL + 3,
+                    ARRIVAL_CHUNK_Z * 16 + 8);
 
     public static BlockPos arrival() {
         return ARRIVAL_POS;

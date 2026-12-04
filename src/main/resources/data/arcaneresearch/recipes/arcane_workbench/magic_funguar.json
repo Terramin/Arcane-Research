@@ -1,13 +1,16 @@
 {
   "type": "arcaneresearch:arcane_workbench_shapeless",
   "research": "MAGICFUNGUAR",
-  "vis": 1,
+  "vis": 6,
   "ingredients": [
     {
       "item": "arcaneresearch:vishroom"
     },
     {
-      "item": "minecraft:amethyst_shard"
+      "type": "arcaneresearch:crystal"
+    },
+    {
+      "item": "minecraft:ink_sac"
     },
     {
       "item": "minecraft:sugar"

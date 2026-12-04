@@ -112,25 +112,22 @@ public final class MazeArrival {
         if (level == null) {
             return false;
         }
-        int y = WorldProviderOuter.MAZE_LEVEL;
+        // TC GenPortal: y+1 is walkable stone floor, y+3 is portal, y+2 is stone under portal.
+        int floorY = WorldProviderOuter.MAZE_LEVEL + 1;
         int cx = arrivalChunkX() * 16 + 8;
         int cz = arrivalChunkZ() * 16 + 8;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        cursor.set(cx, y, cz);
+        cursor.set(cx, floorY, cz);
         if (!level.getBlockState(cursor).canOcclude()) {
             return false;
         }
-        cursor.set(cx + 2, y, cz);
+        cursor.set(cx + 2, floorY, cz);
         if (!level.getBlockState(cursor).canOcclude()) {
             return false;
         }
-        for (int dx = -8; dx <= 8; dx += 16) {
-            for (int dz = -8; dz <= 8; dz += 16) {
-                cursor.set(cx + dx, y + 2, cz + dz);
-                if (!level.getBlockState(cursor).canOcclude()) {
-                    return false;
-                }
-            }
+        cursor.set(cx, WorldProviderOuter.MAZE_LEVEL + 2, cz);
+        if (!level.getBlockState(cursor).canOcclude()) {
+            return false;
         }
         return isPortal(level, TeleporterArcaneresearch.arrivalPortalSlot());
     }
@@ -140,6 +137,8 @@ public final class MazeArrival {
             return null;
         }
         BlockPos slot = TeleporterArcaneresearch.arrivalPortalSlot();
+        // TC GenPortal: walkable floor block is at MAZE_LEVEL+1; player feet at MAZE_LEVEL+2.
+        int feetY = WorldProviderOuter.MAZE_LEVEL + 2;
         int floorY = WorldProviderOuter.MAZE_LEVEL + 1;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos best = null;
@@ -152,19 +151,19 @@ public final class MazeArrival {
                 int fx = slot.getX() + dx;
                 int fz = slot.getZ() + dz;
                 try {
+                    cursor.set(fx, feetY, fz);
+                    if (!level.getBlockState(cursor).isAir()) {
+                        continue;
+                    }
+                    cursor.set(fx, feetY + 1, fz);
+                    if (!level.getBlockState(cursor).isAir()) {
+                        continue;
+                    }
                     cursor.set(fx, floorY, fz);
-                    if (!level.getBlockState(cursor).isAir()) {
-                        continue;
-                    }
-                    cursor.set(fx, floorY + 1, fz);
-                    if (!level.getBlockState(cursor).isAir()) {
-                        continue;
-                    }
-                    cursor.set(fx, floorY - 1, fz);
                     if (!level.getBlockState(cursor).canOcclude()) {
                         continue;
                     }
-                    if (!hasCeiling(level, fx, floorY, fz, cursor)) {
+                    if (!hasCeiling(level, fx, feetY, fz, cursor)) {
                         continue;
                     }
                 } catch (Exception ignored) {
@@ -173,7 +172,7 @@ public final class MazeArrival {
                 double dist = dx * dx + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
-                    best = new BlockPos(fx, floorY, fz);
+                    best = new BlockPos(fx, feetY, fz);
                 }
             }
         }

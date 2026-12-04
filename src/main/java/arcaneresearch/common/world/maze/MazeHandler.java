@@ -116,17 +116,28 @@ public final class MazeHandler {
             return;
         }
         clear();
-        try {
-            File file = mazeFile(level);
-            if (!file.exists()) {
+        File file = mazeFile(level);
+        if (file != null && file.exists()) {
+            try {
+                CompoundTag root = NbtIo.readCompressed(file);
+                if (root != null && root.contains("Data", Tag.TAG_COMPOUND)) {
+                    readNBT(root.getCompound("Data"));
+                }
                 return;
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load labyrinth data, trying backup", e);
             }
-            CompoundTag root = NbtIo.readCompressed(file);
-            if (root.contains("Data", Tag.TAG_COMPOUND)) {
-                readNBT(root.getCompound("Data"));
+        }
+        File old = (file == null) ? null : new File(file.getParentFile(), "labyrinth.dat_old");
+        if (old != null && old.exists()) {
+            try {
+                CompoundTag root = NbtIo.readCompressed(old);
+                if (root != null && root.contains("Data", Tag.TAG_COMPOUND)) {
+                    readNBT(root.getCompound("Data"));
+                }
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load labyrinth backup data", e);
             }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to load labyrinth data", e);
         }
     }
 
@@ -136,9 +147,20 @@ public final class MazeHandler {
         }
         try {
             File file = mazeFile(level);
+            if (file == null) return;
+            File parent = file.getParentFile();
+            File fileNew = new File(parent, "labyrinth.dat_new");
+            File fileOld = new File(parent, "labyrinth.dat_old");
+
             CompoundTag root = new CompoundTag();
             root.put("Data", writeNBT());
-            NbtIo.writeCompressed(root, file);
+            NbtIo.writeCompressed(root, fileNew);
+
+            if (fileOld.exists()) fileOld.delete();
+            if (file.exists()) file.renameTo(fileOld);
+            if (file.exists()) file.delete();
+            fileNew.renameTo(file);
+            if (fileNew.exists()) fileNew.delete();
         } catch (Exception e) {
             LOGGER.warn("Failed to save labyrinth data", e);
         }
@@ -165,5 +187,6 @@ public final class MazeHandler {
             return;
         }
         MazeRooms.build(level, random, cx, cz, MazeFeature.FLOOR_Y, cell);
+        GenCommon.processDecorations(level, random);
     }
 }

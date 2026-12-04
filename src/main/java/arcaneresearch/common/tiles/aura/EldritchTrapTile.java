@@ -2,25 +2,17 @@ package arcaneresearch.common.tiles.aura;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.capabilities.IPlayerWarp;
 import arcaneresearch.common.lib.network.PacketHandler;
-import arcaneresearch.common.lib.network.fx.PacketFXZap;
+import arcaneresearch.common.lib.network.fx.PacketFXBlockZap;
 import arcaneresearch.common.tiles.TileArcaneresearch;
 
-import java.util.List;
-
 public class EldritchTrapTile extends TileArcaneresearch {
-    private static final double TRAP_RADIUS = 3.0D;
-    private static final double FX_RADIUS = 32.0D;
-
     private int count = 20;
 
     public EldritchTrapTile(BlockEntityType<?> tileType, BlockPos pos, BlockState state) {
@@ -31,70 +23,33 @@ public class EldritchTrapTile extends TileArcaneresearch {
         tile.serverTick();
     }
 
-    protected void serverTick() {
-        Level level = getLevel();
-
-        if (level == null || level.isClientSide) return;
-
-        if (this.count > 0) {
-            this.count--;
+    private void serverTick() {
+        if (level == null || level.isClientSide || count-- > 0) {
             return;
         }
 
-        this.count = 10 + level.random.nextInt(25);
-
-        double cx = this.worldPosition.getX() + 0.5D;
-        double cy = this.worldPosition.getY() + 0.5D;
-        double cz = this.worldPosition.getZ() + 0.5D;
-
-        AABB box = new AABB(this.worldPosition).inflate(TRAP_RADIUS);
-
-        List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, box);
-
-        if (players.isEmpty()) return;
-
-        ServerPlayer target = null;
-        double best = Double.MAX_VALUE;
-
-        for (ServerPlayer player : players) {
-            double dist = player.distanceToSqr(cx, cy, cz);
-
-            if (dist < best) {
-                best = dist;
-                target = player;
-            }
+        // TC 1.7.10 TileEldritchTrap: 10-34 tick cooldown, nearest player within 3.0, no LOS check.
+        count = 10 + level.random.nextInt(25);
+        double cx = worldPosition.getX() + 0.5D;
+        double cy = worldPosition.getY() + 0.5D;
+        double cz = worldPosition.getZ() + 0.5D;
+        ServerPlayer p = (ServerPlayer) level.getNearestPlayer(cx, cy, cz, 3.0D, e -> e instanceof ServerPlayer sp && sp.isAlive() && !sp.isSpectator());
+        if (p == null) {
+            return;
         }
 
-        if (target == null) return;
+        p.hurt(level.damageSources().magic(), 2.0F);
+        // TC targets eye position: boundingBox.minY + eyeHeight.
+        float tx = (float) p.getX();
+        float ty = (float) (p.getBoundingBox().minY + p.getEyeHeight());
+        float tz = (float) p.getZ();
+        PacketHandler.INSTANCE.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                        cx, cy, cz, 32.0D, level.dimension())),
+                new PacketFXBlockZap((float) cx, (float) cy, (float) cz, tx, ty, tz));
 
-        DamageSource magic = target.damageSources().magic();
-
-        target.hurt(magic, 2.0F);
-
+        // TC: if (rand.nextBoolean()) addWarp 1+rand.nextInt(2) TEMPORARY.
         if (level.random.nextBoolean()) {
-            try {
-                ArcaneresearchApi.internalMethods.addWarpToPlayer(
-                        target,
-                        1 + level.random.nextInt(2),
-                        IPlayerWarp.EnumWarpType.TEMPORARY
-                );
-            } catch (Exception ignored) {
-            }
-        }
-
-        Vec3 center = new Vec3(cx, cy, cz);
-        Vec3 eyes = new Vec3(target.getX(), target.getY() + target.getEyeHeight(), target.getZ());
-
-        PacketFXZap zap = new PacketFXZap(center, eyes, 0xFFFFFF, 0.5F);
-
-        try {
-            PacketHandler.sendToNear(
-                    zap,
-                    new PacketDistributor.TargetPoint(
-                            cx, cy, cz, FX_RADIUS, level.dimension()
-                    )
-            );
-        } catch (Exception ignored) {
+            ArcaneresearchApi.internalMethods.addWarpToPlayer(p, 1 + level.random.nextInt(2), IPlayerWarp.EnumWarpType.TEMPORARY);
         }
     }
 }

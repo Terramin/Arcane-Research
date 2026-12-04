@@ -48,6 +48,8 @@ public class ModItems {
             ThaumonomiconWrittenItem::new);
     public static final RegistryObject<Item> CRIMSON_RITES = ITEMS.register("crimson_rites",
             ItemCrimsonRites::new);
+    public static final RegistryObject<Item> RUNED_TABLET = ITEMS.register("runed_tablet",
+            arcaneresearch.common.items.resources.ItemRunedTablet::new);
     public static final RegistryObject<Item> ELDRITCH_OBELISK_PLACER = ITEMS.register("eldritch_obelisk_placer",
             arcaneresearch.common.items.misc.ItemEldritchObeliskPlacer::new);
     public static final RegistryObject<Item> THAUMOMETER = ITEMS.register("thaumometer",
@@ -164,6 +166,8 @@ public class ModItems {
             arcaneresearch.common.items.resources.PrimordialPearlItem::new);
     public static final RegistryObject<Item> ELDRITCH_EYE = ITEMS.register("eldritch_eye",
             arcaneresearch.common.items.resources.EldritchEyeItem::new);
+    public static final RegistryObject<Item> ELDRITCH_OBJECT = ITEMS.register("eldritch_object",
+            arcaneresearch.common.items.resources.ItemEldritchObject::new);
     public static final RegistryObject<Item> TAINT_SLIME = ITEMS.register("taint_slime",
             ItemMaterial::basic);
     public static final RegistryObject<Item> TAINT_TENDRIL = ITEMS.register("taint_tendril",

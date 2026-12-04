@@ -504,4 +504,38 @@ public class Utils {
                 || state.is(BlockTags.create(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "ores")))
                 || state.is(Tags.Blocks.ORES);
     }
+
+    /**
+     * 1.20.1 faithful equivalent of TC 1.7.10 Utils.setBiomeAt: sets biome for the
+     * column at (x,z) across all sections. Used by OUTERLANDS taint features.
+     */
+    public static void setBiomeAt(net.minecraft.world.level.LevelAccessor level, int x, int z, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biomeKey) {
+        if (level == null || biomeKey == null) return;
+        if (!(level.getChunk(x >> 4, z >> 4) instanceof LevelChunk chunk)) return;
+        var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var holderOpt = registry.getHolder(biomeKey);
+        if (holderOpt.isEmpty()) return;
+        var holder = holderOpt.get();
+        int qx = net.minecraft.core.QuartPos.fromBlock(x) & 3;
+        int qz = net.minecraft.core.QuartPos.fromBlock(z) & 3;
+        for (var section : chunk.getSections()) {
+            if (section == null) continue;
+            var biomesRO = section.getBiomes();
+            if (!(biomesRO instanceof net.minecraft.world.level.chunk.PalettedContainer<?> pc)) continue;
+            @SuppressWarnings("unchecked")
+            var biomes = (net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>>) pc;
+            for (int qy = 0; qy < 4; qy++) {
+                try {
+                    biomes.set(qx, qy, qz, holder);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        chunk.setUnsaved(true);
+    }
+
+    public static void setBiomeAt(net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biomeKey) {
+        if (pos == null) return;
+        setBiomeAt(level, pos.getX(), pos.getZ(), biomeKey);
+    }
 }

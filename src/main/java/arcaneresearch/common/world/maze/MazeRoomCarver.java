@@ -36,7 +36,7 @@ public final class MazeRoomCarver {
     private static final ResourceLocation RL_CRAB = rl("arcaneresearch:eldritch_crab");
     private static final ResourceLocation RL_TRAP = rl("arcaneresearch:eldritch_trap");
     private static final ResourceLocation RL_ALTAR = rl("arcaneresearch:eldritch_altar");
-    private static final ResourceLocation RL_STAIRS = rl("arcaneresearch:eldritch_stairs");
+    private static final ResourceLocation RL_STAIRS = rl("arcaneresearch:ancient_stone_stairs");
 
     private static ResourceLocation rl(String id) {
         try {

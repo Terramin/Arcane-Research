@@ -1,4 +1,4 @@
-﻿{
+{
   "parent": "minecraft:item/generated",
   "textures": { "layer0": "arcaneresearch:item/wand_rod_bone" }
 }

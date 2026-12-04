@@ -316,6 +316,7 @@ public class Arcaneresearch {
                             int damage = stack.getDamageValue();
                             return damage < 3 ? 0.0F : (damage < 6 ? 1.0F : 2.0F);
                         });
+
                 net.minecraft.world.item.Item[] casters = {
                         ModItems.CASTER_BASIC.get()
                 };

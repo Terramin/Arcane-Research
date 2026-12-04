@@ -1,0 +1,31 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "CAP_shadowmetal",
+  "instability": 8,
+  "aspects": {
+    "alienis": 55,
+    "tenebrae": 47,
+    "praecantatio": 52,
+    "metallum": 45,
+    "vacuos": 55
+  },
+  "input": {
+    "type": "forge:partial_nbt",
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"void\"}"
+  },
+  "ingredients": [
+    { "item": "arcaneresearch:warped_unbalanced_shard" },
+    { "item": "arcaneresearch:shadowmetal_ingot" },
+    { "item": "arcaneresearch:primordial_pearl" },
+    { "item": "arcaneresearch:shadowmetal_ingot" },
+    { "item": "arcaneresearch:primordial_nodule" },
+    { "item": "arcaneresearch:shadowmetal_ingot" },
+    { "item": "arcaneresearch:primordial_pearl" },
+    { "item": "arcaneresearch:shadowmetal_ingot" }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"shadowmetal\"}"
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "arcaneresearch:block/deco_3",
+        "north": "arcaneresearch:block/deco_2",
+        "south": "arcaneresearch:block/deco_3",
+        "east": "arcaneresearch:block/deco_3",
+        "west": "arcaneresearch:block/deco_3",
+        "up": "arcaneresearch:block/deco_3",
+        "down": "arcaneresearch:block/deco_3"
+    }
+}

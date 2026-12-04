@@ -40,10 +40,6 @@ public final class TaintedItems {
     public static RegistryObject<Item> VOIDFORTRESS_CHESTPLATE;
     public static RegistryObject<Item> VOIDFORTRESS_LEGGINGS;
 
-    public static RegistryObject<Item> SHADOWMETAL_WAND_CAP;
-    public static RegistryObject<Item> CLOTH_WAND_CAP;
-    public static RegistryObject<Item> CRIMSON_CLOTH_WAND_CAP;
-    public static RegistryObject<Item> SHADOW_CLOTH_WAND_CAP;
     public static RegistryObject<Item> WARP_FERTILIZER;
     public static RegistryObject<Item> CRIMSON_BLOOD;
     public static RegistryObject<Item> MAGIC_FUNGUAR;
@@ -94,10 +90,6 @@ public final class TaintedItems {
         VOIDFORTRESS_LEGGINGS = items.register("voidfortress_leggings",
                 () -> new arcaneresearch.common.items.armor.TaintedFortressArmor(TaintedMaterials.ARMOR_VOIDFORTRESS, ArmorItem.Type.LEGGINGS, "void_fortress_armor", Rarity.RARE, 5, 3, true, false));
 
-        SHADOWMETAL_WAND_CAP = items.register("shadowmetal_wand_cap", () -> simple(Rarity.RARE));
-        CLOTH_WAND_CAP = items.register("cloth_wand_cap", () -> simple(Rarity.RARE));
-        CRIMSON_CLOTH_WAND_CAP = items.register("crimson_cloth_wand_cap", () -> simple(Rarity.RARE));
-        SHADOW_CLOTH_WAND_CAP = items.register("shadow_cloth_wand_cap", () -> simple(Rarity.RARE));
         WARP_FERTILIZER = items.register("warp_fertilizer", WarpFertilizerItem::new);
         CRIMSON_BLOOD = items.register("crimson_blood", () -> simple(Rarity.UNCOMMON));
         MAGIC_FUNGUAR = items.register("magic_funguar", MagicFunguarItem::new);

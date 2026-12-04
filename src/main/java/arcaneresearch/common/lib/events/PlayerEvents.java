@@ -31,6 +31,7 @@ import arcaneresearch.common.items.armor.ItemBootsTraveller;
 import arcaneresearch.common.items.resources.DimensionShards;
 import arcaneresearch.common.items.resources.ItemCrystalEssence;
 import arcaneresearch.common.lib.research.ResearchManager;
+import arcaneresearch.discovered.scan.ScanWallet;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
 
@@ -66,6 +67,47 @@ public class PlayerEvents {
             Arcaneresearch.LOGGER.error("Could not clone player [{}] knowledge when respawning/changing dimensions",
                     event.getOriginal().getName().getString(), e);
         }
+        // Keep research wallet data across respawn/dimension clone. Separate try/catch so
+        // knowledge/warp problems cannot abort wallet preservation, and vice versa.
+        try {
+            ScanWallet.copyAcrossClone(event.getOriginal(), event.getEntity());
+        } catch (Exception e) {
+            Arcaneresearch.LOGGER.error("Could not clone player [{}] scan wallet when respawning/changing dimensions",
+                    event.getOriginal().getName().getString(), e);
+        }
+        // Runic shield state is keyed by entity id; a respawned player is a new entity.
+        try {
+            transferRunicState(event.getOriginal(), event.getEntity());
+        } catch (Exception e) {
+            Arcaneresearch.LOGGER.error("Could not clone player [{}] runic shield state when respawning/changing dimensions",
+                    event.getOriginal().getName().getString(), e);
+        }
+    }
+
+    /** Moves all id-keyed runic shield bookkeeping from the old player entity to the new one. */
+    public static void transferRunicState(Player oldPlayer, Player newPlayer) {
+        int oldId = oldPlayer.getId();
+        int newId = newPlayer.getId();
+        if (oldId == newId) {
+            return;
+        }
+        Integer charge = runicCharge.remove(oldId);
+        if (charge != null) runicCharge.put(newId, charge);
+        Integer[] info = runicInfo.remove(oldId);
+        if (info != null) runicInfo.put(newId, info);
+        Integer last = lastCharge.remove(oldId);
+        if (last != null) lastCharge.put(newId, last);
+        Long cycle = nextCycle.remove(oldId);
+        if (cycle != null) nextCycle.put(newId, cycle);
+        for (int suffix = 2; suffix <= 4; suffix++) {
+            Long ready = upgradeCooldown.remove(oldId + ":" + suffix);
+            if (ready != null) upgradeCooldown.put(newId + ":" + suffix, ready);
+        }
+        Integer newCharge = runicCharge.get(newId);
+        if (newCharge != null && newPlayer instanceof ServerPlayer serverPlayer) {
+            serverPlayer.getPersistentData().putInt("TC.RunicCharge", newCharge);
+        }
+        runicDirty = true;
     }
 
     @SubscribeEvent
