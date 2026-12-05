@@ -362,19 +362,27 @@ public final class GenCommon {
 
         for (BlockPos cc : crabSpawner) {
             int exp = countExposedSides(world, cc);
-            if (exp == 1 && !isBlockAdjacentToAtleast(world, cc.getX(), cc.getY(), cc.getZ(),
+            if (exp != 1 || isBlockAdjacentToAtleast(world, cc.getX(), cc.getY(), cc.getZ(),
                     arcaneresearch.init.ModBlocks.ELDRITCH_STONE.get(), 32767, 1)) {
-                BlockState crab = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_CRAB.get().defaultBlockState();
-                set(world, cc.getX(), cc.getY(), cc.getZ(), crab, 3);
-                var tile = world.getBlockEntity(cc);
-                if (tile instanceof arcaneresearch.common.tiles.aura.EldritchCrabTile crabTile) {
-                    for (Direction dir : Direction.values()) {
-                        if (world.isEmptyBlock(cc.relative(dir))) {
-                            crabTile.setFacing(dir);
-                            break;
-                        }
-                    }
+                continue;
+            }
+            // TC allows the vent on any single exposed side (including floor/ceiling).
+            Direction exposed = null;
+            for (Direction dir : Direction.values()) {
+                if (world.isEmptyBlock(cc.relative(dir))) {
+                    exposed = dir;
+                    break;
                 }
+            }
+            if (exposed == null) {
+                continue;
+            }
+            BlockState crab = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_CRAB.get()
+                    .defaultBlockState().setValue(arcaneresearch.common.blocks.aura.EldritchCrabBlock.FACING, exposed);
+            set(world, cc.getX(), cc.getY(), cc.getZ(), crab, 3);
+            var tile = world.getBlockEntity(cc);
+            if (tile instanceof arcaneresearch.common.tiles.aura.EldritchCrabTile crabTile) {
+                crabTile.setFacing(exposed);
             }
         }
         crabSpawner.clear();

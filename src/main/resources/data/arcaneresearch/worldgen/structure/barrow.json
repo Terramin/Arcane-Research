@@ -1,12 +1,9 @@
 {
-  "type": "arcaneresearch:pool",
-  "start_pool": "arcaneresearch:barrow",
-  "size": 1,
-  "y_offset": -10,
-  "flat_radius": 9,
-  "flat_variance": 4,
-  "min_y": 60,
-  "max_y": 200,
+  "type": "arcaneresearch:feature",
+  "feature": "arcaneresearch:mound",
+  "box_half_width": 20,
+  "box_height_up": 8,
+  "box_height_down": 10,
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",

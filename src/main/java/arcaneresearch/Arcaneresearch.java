@@ -155,6 +155,7 @@ public class Arcaneresearch {
             ConfigResearch.init();
             ConfigAspects.init();
             arcaneresearch.common.lib.events.DimensionShardAspects.registerAspects();
+            arcaneresearch.common.lib.events.StoneBlockAspects.registerAspects();
             arcaneresearch.common.necromancy.Souls.registerAspects();
             arcaneresearch.common.crops.CropsSetup.registerAspects();
             arcaneresearch.common.config.ModConfig.modCompatibility();
@@ -363,6 +364,14 @@ public class Arcaneresearch {
                             }
                             return 0.0F;
                         });
+                ItemProperties.register(ModItems.THAUMIUM_SHIELD.get(),
+                        ResourceLocation.parse("blocking"),
+                        (stack, level, entity, seed) ->
+                                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                ItemProperties.register(ModItems.VOID_SHIELD.get(),
+                        ResourceLocation.parse("blocking"),
+                        (stack, level, entity, seed) ->
+                                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 ItemProperties.register(
                         arcaneresearch.common.items.wands.WandItems.WAND_CAP.get(),
                         ResourceLocation.fromNamespaceAndPath(MODID, "cap"),

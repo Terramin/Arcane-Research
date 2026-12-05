@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -115,9 +116,10 @@ public class EntityFluxRift extends Entity {
                 for (Player target : targets) {
                     if (!ArcaneresearchCapabilities.isResearchKnown(target, "f_toomuchflux")) {
                         if (target instanceof ServerPlayer serverPlayer) {
-                            StoryTellingAPI.sendStandartMsg(serverPlayer,
-                                    Component.translatable("tc.fluxevent.3")
-                                            .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+                            Component msg = Component.translatable("tc.fluxevent.3")
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
+                            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                                    0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                         }
                         ArcaneresearchApi.internalMethods.completeResearch(target, "f_toomuchflux");
                     }
@@ -399,9 +401,10 @@ public class EntityFluxRift extends Entity {
                         didit = true;
                         if (target instanceof Player player) {
                             if (player instanceof ServerPlayer serverPlayer) {
-                                StoryTellingAPI.sendStandartMsg(serverPlayer,
-                                        Component.translatable("tc.fluxevent.2")
-                                                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+                                Component msg = Component.translatable("tc.fluxevent.2")
+                                        .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
+                                StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                                        0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                             }
                         }
                         MobEffectInstance pe = new MobEffectInstance(

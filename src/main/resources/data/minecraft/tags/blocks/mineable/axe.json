@@ -2,7 +2,9 @@
   "replace": false,
   "values": [
     "arcaneresearch:greatwood_log",
+    "arcaneresearch:greatwood_log_knot",
     "arcaneresearch:silverwood_log",
+    "arcaneresearch:silverwood_log_knot",
     "arcaneresearch:taint_log",
     "arcaneresearch:greatwood_planks",
     "arcaneresearch:silverwood_planks",

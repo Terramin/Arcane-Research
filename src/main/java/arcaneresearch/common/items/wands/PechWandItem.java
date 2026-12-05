@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -68,8 +69,9 @@ public class PechWandItem extends Item {
             if (!knowledge.isResearchKnown("FOCUSPECH")) {
                 ArcaneresearchApi.internalMethods.progressResearch(player, "FOCUSPECH");
                 if (player instanceof ServerPlayer serverPlayer) {
-                    StoryTellingAPI.sendStandartMsg(serverPlayer,
-                            Component.literal("§5" + Component.translatable("got.pechwand").getString()));
+                    Component msg = Component.literal("§5" + Component.translatable("got.pechwand").getString());
+                    StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                            0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                 }
             }
 

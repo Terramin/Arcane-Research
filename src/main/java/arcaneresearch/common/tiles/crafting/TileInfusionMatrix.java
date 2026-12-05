@@ -52,6 +52,7 @@ import arcaneresearch.common.lib.network.fx.PacketFXInfusionStream;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.lib.utils.InventoryUtils;
 import arcaneresearch.common.lib.utils.StreamPathHelper;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import net.minecraft.server.level.ServerPlayer;
 import arcaneresearch.common.tiles.TileArcaneresearch;
@@ -1076,8 +1077,9 @@ public class TileInfusionMatrix extends TileArcaneresearch implements IAspectCon
             if (!ArcaneresearchCapabilities.knowsResearch(player, "!INSTABILITY")) {
                 ResearchManager.completeResearch(player, "!INSTABILITY");
                 if (player instanceof ServerPlayer serverPlayer) {
-                    StoryTellingAPI.sendStandartMsg(serverPlayer,
-                            Component.literal("§5" + Component.translatable("got.instability").getString()));
+                    Component msg = Component.literal("§5" + Component.translatable("got.instability").getString());
+                    StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                            0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                 }
             }
         }

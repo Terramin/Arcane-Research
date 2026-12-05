@@ -20,8 +20,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import arcaneresearch.common.blocks.aura.AuraBlockEntities;
 import javax.annotation.Nullable;
 public class EldritchCrabBlock extends BaseEntityBlock {
-    public static final DirectionProperty FACING = DirectionProperty.create("facing",
-            Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST);
+    public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.values());
     public EldritchCrabBlock() {
         super(BlockBehaviour.Properties.of()
                 .strength(15.0F, 30.0F)
@@ -38,7 +37,7 @@ public class EldritchCrabBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         try {
-            Direction facing = context.getHorizontalDirection().getOpposite();
+            Direction facing = context.getClickedFace().getOpposite();
             return this.defaultBlockState().setValue(FACING, facing);
         } catch (Exception e) {
             return this.defaultBlockState();

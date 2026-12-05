@@ -58,6 +58,7 @@ public final class WandUseAnimation {
     public static final class Tip {
         private final org.joml.Matrix4f matrix = new org.joml.Matrix4f();
         private float tipY = 1.16F;
+        private float mirror = 1.0F;
         private long stamp;
         private boolean valid;
 
@@ -69,8 +70,10 @@ public final class WandUseAnimation {
             if (!fresh()) {
                 return false;
             }
-            org.joml.Vector4f p = new org.joml.Vector4f(0.5F + modelDx, this.tipY + modelDy,
-                    0.5F + modelDz, 1.0F);
+            // The final centering translate is mirror * 0.5 on X and +0.5 on Y/Z.
+            // It is folded into the probe point, so X must follow the hand mirror.
+            org.joml.Vector4f p = new org.joml.Vector4f(this.mirror * 0.5F + modelDx,
+                    this.tipY + modelDy, 0.5F + modelDz, 1.0F);
             this.matrix.transform(p);
             out.set(p.x, p.y, p.z);
             return true;
@@ -106,16 +109,15 @@ public final class WandUseAnimation {
         return sceptre ? 0.58125F : 0.5625F;
     }
 
-    private static void captureTip(PoseStack pose, InteractionHand hand, ItemStack stack) {
+    private static void captureTip(PoseStack pose, InteractionHand hand, ItemStack stack, float mirror) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
             return;
         }
         float tipY = tipModelY(stack);
-        org.joml.Vector3f probe = new org.joml.Vector3f(0.5F, tipY, 0.5F);
-        pose.last().pose().transformPosition(probe);
         Tip target = tip(hand);
         target.matrix.set(pose.last().pose());
         target.tipY = tipY;
+        target.mirror = mirror;
         target.stamp = System.nanoTime();
         target.valid = true;
     }
@@ -154,7 +156,7 @@ public final class WandUseAnimation {
         applyPoseOffset(pose, mirror);
         applyPoseChain(pose, player, arm, handStack, hand, mirror, partialTick, equipProgress, swingProgress);
 
-        captureTip(pose, hand, handStack);
+        captureTip(pose, hand, handStack, mirror);
 
         // Final centering offset must be mirrored too, otherwise the left-hand wand
         // is shifted right/towards the screen relative to the right-hand one.

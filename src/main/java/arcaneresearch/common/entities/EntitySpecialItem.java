@@ -29,13 +29,10 @@ public class EntitySpecialItem extends ItemEntity {
     }
     @Override
     public void tick() {
-        if (tickCount > 1) {
-            if (getDeltaMovement().y > 0) {
-                setDeltaMovement(getDeltaMovement().multiply(1.0, 0.9, 1.0));
-            }
-            setDeltaMovement(getDeltaMovement().add(0, 0.04, 0));
-            super.tick();
-        }
+        // Permanent items are placed with setNoGravity(true) and zero motion.
+        // Do NOT add upward acceleration here: it made key-room tablets float
+        // from the pedestal up to the ceiling, where they were invisible.
+        super.tick();
     }
     @Override
     public boolean hurt(DamageSource source, float amount) {

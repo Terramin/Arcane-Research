@@ -30,6 +30,7 @@ import arcaneresearch.common.lib.network.fx.PacketFXPollute;
 import arcaneresearch.common.lib.network.playerdata.PacketWarpMessage;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.world.aura.AuraHandler;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 
 public class InternalMethodHandler implements IInternalMethodHandler {
@@ -93,8 +94,10 @@ public class InternalMethodHandler implements IInternalMethodHandler {
                 && !ArcaneresearchCapabilities.knowsResearchStrict(player, "WARP")) {
             completeResearch(player, "WARP");
             if (player instanceof ServerPlayer serverPlayer) {
-                StoryTellingAPI.sendStandartMsg(serverPlayer, Component.literal("§5§o" +
-                        Component.translatable("research.WARP.warn").getString()));
+                Component msg = Component.literal("§5§o" +
+                        Component.translatable("research.WARP.warn").getString());
+                StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                        0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
             }
         }
         if (player instanceof ServerPlayer serverPlayer) {

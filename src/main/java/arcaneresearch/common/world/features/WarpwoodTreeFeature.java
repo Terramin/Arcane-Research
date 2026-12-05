@@ -87,21 +87,18 @@ public class WarpwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        int chance = height;
-        boolean lastBlock = false;
+        // 10% chance: replace exactly one vertical trunk block with a knot.
+        int knotIndex = (random.nextInt(10) == 0) ? (1 + random.nextInt(Math.max(1, height - 1))) : -1;
 
         // Trunk.
         int k;
         for (k = 0; k < height; k++) {
             BlockPos pos = origin.above(k);
             if (canReplace(level, pos)) {
-                if (k > 0 && !lastBlock && random.nextInt(chance) == 0) {
+                if (k == knotIndex) {
                     placeBlock(level, pos, knot);
-                    lastBlock = true;
                 } else {
                     placeBlock(level, pos, trunk);
-                    lastBlock = false;
-                    chance--;
                 }
                 placeBlock(level, pos.offset(-1, 0, 0), trunk);
                 placeBlock(level, pos.offset(1, 0, 0), trunk);

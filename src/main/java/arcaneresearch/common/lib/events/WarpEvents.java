@@ -25,6 +25,7 @@ import arcaneresearch.common.entities.monster.EntityMindSpider;
 import arcaneresearch.common.entities.monster.cult.EntityCultistPortalLesser;
 import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.misc.PacketMiscEvent;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import arcaneresearch.init.ModEffects;
 import arcaneresearch.init.ModEntities;
@@ -384,7 +385,9 @@ public class WarpEvents {
 
     private static void sendWarpText(Player player, int index) {
         if (player instanceof ServerPlayer serverPlayer) {
-            StoryTellingAPI.sendStandartMsg(serverPlayer, getWarpText(index));
+            net.minecraft.network.chat.Component msg = getWarpText(index);
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
         }
     }
 

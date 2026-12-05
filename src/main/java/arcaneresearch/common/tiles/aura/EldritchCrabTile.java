@@ -180,12 +180,12 @@ public class EldritchCrabTile extends TileArcaneresearch {
     }
 
     private Direction getDirection() {
-        return switch (this.facing & 3) {
-            case 1 -> Direction.SOUTH;
-            case 2 -> Direction.WEST;
-            case 3 -> Direction.EAST;
-            default -> Direction.NORTH;
-        };
+        // Byte matches TC ForgeDirection/MC Direction order: DOWN, UP, NORTH, SOUTH, WEST, EAST.
+        int f = this.facing & 7;
+        if (f >= 0 && f < Direction.values().length) {
+            return Direction.values()[f];
+        }
+        return Direction.DOWN;
     }
 
     private AABB spawnBox() {
@@ -214,15 +214,8 @@ public class EldritchCrabTile extends TileArcaneresearch {
     }
 
     public void setFacing(Direction facing) {
-        if (facing == null) facing = Direction.NORTH;
-
-        this.facing = switch (facing) {
-            case SOUTH -> 1;
-            case WEST -> 2;
-            case EAST -> 3;
-            default -> 0;
-        };
-
+        if (facing == null) facing = Direction.DOWN;
+        this.facing = (byte) facing.ordinal(); // MC order: DOWN, UP, NORTH, SOUTH, WEST, EAST
         setChanged();
     }
 
@@ -236,7 +229,7 @@ public class EldritchCrabTile extends TileArcaneresearch {
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
-        this.facing = (byte) (tag.getByte("facing") & 3);
+        this.facing = (byte) (tag.getByte("facing") & 7);
         this.count = tag.getInt("crabCount");
     }
 
@@ -250,7 +243,7 @@ public class EldritchCrabTile extends TileArcaneresearch {
     @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
-        this.facing = tag.contains("facing") ? (byte) (tag.getByte("facing") & 3) : 0;
+        this.facing = tag.contains("facing") ? (byte) (tag.getByte("facing") & 7) : 0;
         this.count = tag.contains("crabCount") ? tag.getInt("crabCount") : 150;
     }
 

@@ -217,7 +217,7 @@ public final class StoryTelling {
         var font = mc.font;
 
         cachedHasIcon = !StoryMessage.NONE.equals(msg.icon());
-        cachedTitleLines = font.split(msg.title(), MAX_WIDTH);
+        cachedTitleLines = msg.hasTitle() ? font.split(msg.title(), MAX_WIDTH) : List.of();
         cachedTextLines = font.split(msg.text(), MAX_WIDTH);
 
         int textWidth = 0;

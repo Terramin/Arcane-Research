@@ -94,36 +94,58 @@ public final class GenKeyRoom {
         world.setBlock(new BlockPos(x + 8, y + 2, z + 8),
                 arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_CAP.get().defaultBlockState(), 3);
 
-        if (!(world instanceof net.minecraft.world.level.Level level)) {
+        // World generation passes a WorldGenLevel (a WorldGenRegion). Spawning via the
+        // backing ServerLevel at this point loses the entity: the chunk is still being
+        // generated and is not yet registered in the level's chunk storage. LevelWriter
+        // (implemented by WorldGenRegion) attaches entities to the chunk being generated.
+        net.minecraft.server.level.ServerLevel entityLevel;
+        if (world instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            entityLevel = serverLevel;
+        } else if (world instanceof net.minecraft.world.level.WorldGenLevel genLevel) {
+            entityLevel = genLevel.getLevel();
+        } else {
             return;
         }
+
+        // Prevent duplicate keys when generation is retried; keep a single key at the intended position.
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(x + 7.0D, y + 2.0D, z + 7.0D, x + 10.0D, y + 12.0D, z + 10.0D);
+        for (EntitySpecialItem old : entityLevel.getEntitiesOfClass(EntitySpecialItem.class, box,
+                e -> e.getItem().is(ModItems.RUNED_TABLET.get()))) {
+            old.discard();
+        }
+
         // permanent key item entity (faithful TC: Runed Tablet / Eldritch Object type 2)
-        EntitySpecialItem key = new EntitySpecialItem(level, x + 8.5D, y + 3.5D, z + 8.5D,
+        EntitySpecialItem key = new EntitySpecialItem(entityLevel, x + 8.5D, y + 3.5D, z + 8.5D,
                 new net.minecraft.world.item.ItemStack(ModItems.RUNED_TABLET.get()));
         key.setDeltaMovement(0.0D, 0.0D, 0.0D);
         key.setNoGravity(true);
         key.setUnlimitedLifetime();
         key.setInvulnerable(true);
-        level.addFreshEntity(key);
+        spawnDuringGeneration(world, key);
 
         // guardian spawns
-        net.minecraft.world.Difficulty diff = level.getDifficulty();
+        net.minecraft.world.Difficulty diff = entityLevel.getDifficulty();
         int zz = 2 + (diff == net.minecraft.world.Difficulty.HARD ? 2
                 : (diff == net.minecraft.world.Difficulty.NORMAL ? 1 : 0));
         for (int qq = 0; qq < zz; qq++) {
-            EntityEldritchGuardian eg = new EntityEldritchGuardian(level);
+            EntityEldritchGuardian eg = new EntityEldritchGuardian(entityLevel);
             double i1 = x + 8.5D + (net.minecraft.util.Mth.nextInt(random, 1, 3) * net.minecraft.util.Mth.nextInt(random, -1, 1));
             double j1 = y + 2;
             double k1 = z + 8.5D + (net.minecraft.util.Mth.nextInt(random, 1, 3) * net.minecraft.util.Mth.nextInt(random, -1, 1));
             eg.moveTo(i1, j1, k1, 0.0F, 0.0F);
-            eg.finalizeSpawn((net.minecraft.world.level.ServerLevelAccessor) level,
-                    level.getCurrentDifficultyAt(new BlockPos((int) i1, (int) j1, (int) k1)),
+            eg.finalizeSpawn(entityLevel,
+                    entityLevel.getCurrentDifficultyAt(new BlockPos((int) i1, (int) j1, (int) k1)),
                     net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
             eg.restrictTo(new BlockPos(x + 8, y + 2, z + 8), 16);
             if (qq == 0 && zz >= 4) {
                 arcaneresearch.common.lib.utils.EntityUtils.makeChampion(eg, true);
             }
-            level.addFreshEntity(eg);
+            spawnDuringGeneration(world, eg);
         }
+    }
+
+    /** Attach an entity to the chunk currently being generated, not to the world directly. */
+    private static void spawnDuringGeneration(LevelAccessor world, net.minecraft.world.entity.Entity entity) {
+        world.addFreshEntity(entity);
     }
 }

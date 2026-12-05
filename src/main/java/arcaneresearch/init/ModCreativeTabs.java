@@ -78,18 +78,20 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.SILVERWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_SAPLING.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_LOG.get());
+                        acceptBlock(output, ModBlocks.GREATWOOD_LOG_KNOT.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LOG.get());
+                        acceptBlock(output, ModBlocks.SILVERWOOD_LOG_KNOT.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LOG.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LOG_KNOT.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_LEAVES.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LEAVES.get());
+                        acceptBlock(output, ModBlocks.WARPWOOD_LEAVES.get());
                         acceptBlock(output, ModBlocks.SHIMMERLEAF.get());
                         acceptBlock(output, ModBlocks.CINDERPEARL.get());
                         acceptBlock(output, ModBlocks.VISHROOM.get());
                         acceptBlock(output, ModBlocks.NIGHTSHADE_BUSH.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_PLANKS.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_PLANKS.get());
-                        acceptBlock(output, ModBlocks.WARPWOOD_LOG.get());
-                        acceptBlock(output, ModBlocks.WARPWOOD_LOG_KNOT.get());
-                        acceptBlock(output, ModBlocks.WARPWOOD_LEAVES.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_PLANKS.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_STAIRS.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_STAIRS.get());
@@ -488,11 +490,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.THAUMIUM_PICK.get());
                         output.accept(ModItems.THAUMIUM_AXE.get());
                         output.accept(ModItems.THAUMIUM_HOE.get());
+                        output.accept(ModItems.THAUMIUM_SHIELD.get());
                         output.accept(ModItems.VOID_SWORD.get());
                         output.accept(ModItems.VOID_SHOVEL.get());
                         output.accept(ModItems.VOID_PICK.get());
                         output.accept(ModItems.VOID_AXE.get());
                         output.accept(ModItems.VOID_HOE.get());
+                        output.accept(ModItems.VOID_SHIELD.get());
                         output.accept(withInfusion(ModItems.ELEMENTAL_SWORD.get(),
                                 EnumInfusionEnchantment.ARCING, 2, null, 0));
                         output.accept(withInfusion(ModItems.ELEMENTAL_SHOVEL.get(),

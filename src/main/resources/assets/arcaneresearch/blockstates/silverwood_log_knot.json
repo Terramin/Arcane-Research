@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "arcaneresearch:block/silverwood_log_knot_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "arcaneresearch:block/silverwood_log_knot"
+    },
+    "axis=z": {
+      "model": "arcaneresearch:block/silverwood_log_knot_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -302,6 +302,14 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
         this.nodeModifier = nodeModifier;
     }
 
+    /**
+     * Fixed nodes (e.g. warpwood knot) do not exchange vis with other nodes and
+     * other nodes do not exchange vis with them.
+     */
+    public boolean isFixedNode() {
+        return false;
+    }
+
     @Override
     public int getNodeVisBase(Aspect aspect) {
         return this.aspectsBase.getAmount(aspect);
@@ -377,6 +385,7 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
     }
 
     private boolean handleDischarge(Level level, boolean change) {
+        if (isFixedNode()) return change;
         NodeModifier mod = getNodeModifier();
         if (mod == NodeModifier.FADING) return change;
         if (getLock() == 1) return change;
@@ -393,6 +402,7 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
 
         BlockPos np = worldPosition.offset(x, y, z);
         if (!(level.getBlockEntity(np) instanceof AuraNodeTile other)) return change;
+        if (other.isFixedNode()) return change;
         if (other.getLock() > 0) return change;
 
         int ndavg = (other.getAspects().size() + other.getAspectsBase().size()) / 2;

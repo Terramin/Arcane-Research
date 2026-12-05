@@ -38,14 +38,16 @@ public final class MazeArrival {
         t0 = System.nanoTime();
         try (ArcaneLogger.Timing ignored = LOGGER.timer("maze.arrival.neighborhood")) {
             forceLoad(level, arrivalChunkX(), arrivalChunkZ(), 1);
-            buildNeighborhood(level);
+            if (!isArrivalRoomReady(level)) {
+                buildNeighborhood(level);
+            }
         }
-        LOGGER.info("[Arcaneresearch] arrival neighborhood built in {}ms",
+        LOGGER.info("[Arcaneresearch] arrival neighborhood checked in {}ms",
                 (System.nanoTime() - t0) / 1_000_000L);
 
         boolean ready = isArrivalRoomReady(level);
         if (!ready) {
-            LOGGER.warn("[Arcaneresearch] arrival room missing after canonical build, retrying once");
+            LOGGER.warn("[Arcaneresearch] arrival room missing after build, retrying once");
             buildNeighborhood(level);
             ready = isArrivalRoomReady(level);
         }
@@ -126,7 +128,10 @@ public final class MazeArrival {
             return false;
         }
         cursor.set(cx, WorldProviderOuter.MAZE_LEVEL + 2, cz);
-        if (!level.getBlockState(cursor).canOcclude()) {
+        // TC GenPortal: blockEldritch meta 3 (cap) sits under the portal. It has noOcclusion(),
+        // so a plain canOcclude() check would reject a perfectly valid arrival room.
+        BlockState underPortal = level.getBlockState(cursor);
+        if (!underPortal.is(AuraBlocks.ELDRITCH_CAP.get()) && !underPortal.canOcclude()) {
             return false;
         }
         return isPortal(level, TeleporterArcaneresearch.arrivalPortalSlot());
@@ -192,7 +197,7 @@ public final class MazeArrival {
 
     private static boolean hasCeiling(ServerLevel level, int fx, int fy, int fz,
                                       BlockPos.MutableBlockPos cursor) {
-        for (int dy = 2; dy <= 5; dy++) {
+        for (int dy = 2; dy <= 12; dy++) {
             cursor.set(fx, fy + dy, fz);
             if (level.getBlockState(cursor).canOcclude()) {
                 return true;

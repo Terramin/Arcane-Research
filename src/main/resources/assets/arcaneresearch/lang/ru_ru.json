@@ -148,6 +148,7 @@
   "item.arcaneresearch.thaumium_sword": "Меч из таумиума",
   "item.arcaneresearch.thaumium_pick": "Кирка из таумиума",
   "item.arcaneresearch.thaumium_hoe": "Мотыга из таумиума",
+  "item.arcaneresearch.thaumium_shield": "Таумический щит",
   "item.arcaneresearch.elemental_shovel": "Лопата землероя",
   "item.arcaneresearch.elemental_pick": "Кирка сущности",
   "item.arcaneresearch.elemental_axe": "Топор потока",
@@ -158,6 +159,7 @@
   "item.arcaneresearch.void_sword": "Пустотный меч",
   "item.arcaneresearch.void_pick": "Пустотная кирка",
   "item.arcaneresearch.void_hoe": "Пустотная мотыга",
+  "item.arcaneresearch.void_shield": "Пустотный щит",
   "item.arcaneresearch.crimson_blade": "Багровый клинок",
   "item.arcaneresearch.crimson_cult_blade": "Клинок багряного культа",
   "item.arcaneresearch.crimson_cult_amulet": "Амулет кровавого культа",
@@ -2875,5 +2877,9 @@
   "block.arcaneresearch.crusted_stone": "Заросший камень",
   "block.arcaneresearch.glowing_crusted_stone": "Светящийся заросший камень",
   "entity.arcaneresearch.cultist_portal_greater": "Большой багровый портал",
-  "entity.arcaneresearch.cultist_portal_lesser": "Маленький багровый портал"
+  "entity.arcaneresearch.cultist_portal_lesser": "Маленький багровый портал",
+  "block.arcaneresearch.greatwood_log_knot": "Бревно великого дерева с узлом",
+  "block.arcaneresearch.silverwood_log_knot": "Бревно серебряного дерева с узлом",
+  "tooltip.arcaneresearch.log_knot": "Содержит случайную первородную ауру",
+  "entity.arcaneresearch.eldritch_crab": "Потусторонний краб"
 }

@@ -1,4 +1,5 @@
 package arcaneresearch.common.config;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ambient.Bat;
@@ -36,6 +37,7 @@ import arcaneresearch.common.lib.research.*;
 import arcaneresearch.common.lib.research.theorycraft.TheoryRegistry;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 public class ConfigResearch {
     public static final String[] TC_CATEGORIES = {
@@ -251,32 +253,36 @@ public class ConfigResearch {
         if (!knowledge.isResearchKnown("m_hellandback") && dimKey.getPath().contains("nether")) {
             knowledge.addResearch("m_hellandback");
             knowledge.sync(serverPlayer);
-            StoryTellingAPI.sendStandartMsg(serverPlayer,
-                    net.minecraft.network.chat.Component.literal("\u00A75" +
-                            net.minecraft.network.chat.Component.translatable("got.hellandback").getString()));
+            Component _msg = Component.literal("\u00A75" +
+                                    Component.translatable("got.hellandback").getString());
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
         }
         if (!knowledge.isResearchKnown("m_endoftheworld") && dimKey.getPath().contains("end")) {
             knowledge.addResearch("m_endoftheworld");
             knowledge.sync(serverPlayer);
-            StoryTellingAPI.sendStandartMsg(serverPlayer,
-                    net.minecraft.network.chat.Component.literal("\u00A75" +
-                            net.minecraft.network.chat.Component.translatable("got.endoftheworld").getString()));
+            Component _msg = Component.literal("\u00A75" +
+                                    Component.translatable("got.endoftheworld").getString());
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
         }
         if (knowledge.isResearchKnown("UNLOCKAUROMANCY@1") && !knowledge.isResearchKnown("UNLOCKAUROMANCY@2")) {
             if (player.getY() < 10 && !knowledge.isResearchKnown("m_deepdown")) {
                 knowledge.addResearch("m_deepdown");
                 knowledge.sync(serverPlayer);
-                StoryTellingAPI.sendStandartMsg(serverPlayer,
-                        net.minecraft.network.chat.Component.literal("\u00A75" +
-                                net.minecraft.network.chat.Component.translatable("got.deepdown").getString()));
+                Component _msg = Component.literal("\u00A75" +
+                                        Component.translatable("got.deepdown").getString());
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
             }
             int worldHeight = player.level().getMaxBuildHeight();
             if (player.getY() > worldHeight * 0.4 && !knowledge.isResearchKnown("m_uphigh")) {
                 knowledge.addResearch("m_uphigh");
                 knowledge.sync(serverPlayer);
-                StoryTellingAPI.sendStandartMsg(serverPlayer,
-                        net.minecraft.network.chat.Component.literal("\u00A75" +
-                                net.minecraft.network.chat.Component.translatable("got.uphigh").getString()));
+                Component _msg = Component.literal("\u00A75" +
+                                        Component.translatable("got.uphigh").getString());
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
             }
         }
         var stats = serverPlayer.getStats();

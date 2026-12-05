@@ -20,6 +20,13 @@ public record StoryMessage(
     public static final ResourceLocation NONE =
             ResourceLocation.fromNamespaceAndPath("arcaneresearch", "none");
 
+    /** Use as title when the message should be shown without a speaker/name line. */
+    public static final Component NO_TITLE = Component.empty();
+
+    public boolean hasTitle() {
+        return title != null && !title.getString().isEmpty();
+    }
+
     public StoryMessage {
         Objects.requireNonNull(title, "title");
         Objects.requireNonNull(text, "text");

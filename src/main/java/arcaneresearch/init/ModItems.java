@@ -31,6 +31,8 @@ import arcaneresearch.common.items.tools.*;
 import arcaneresearch.common.items.tools.elemental.*;
 import arcaneresearch.common.items.tools.thaumium.*;
 import arcaneresearch.common.items.tools.voidmetal.*;
+import arcaneresearch.common.items.shields.ThaumiumShieldItem;
+import arcaneresearch.common.items.shields.VoidShieldItem;
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, Arcaneresearch.MODID);
@@ -219,6 +221,10 @@ public class ModItems {
             VoidShovelItem::new);
     public static final RegistryObject<Item> VOID_HOE = ITEMS.register("void_hoe",
             VoidHoeItem::new);
+    public static final RegistryObject<Item> THAUMIUM_SHIELD = ITEMS.register("thaumium_shield",
+            ThaumiumShieldItem::new);
+    public static final RegistryObject<Item> VOID_SHIELD = ITEMS.register("void_shield",
+            VoidShieldItem::new);
     public static final RegistryObject<Item> THAUMIUM_HELM = ITEMS.register("thaumium_helm",
             ItemThaumiumArmor::createHelmet);
     public static final RegistryObject<Item> THAUMIUM_CHEST = ITEMS.register("thaumium_chest",

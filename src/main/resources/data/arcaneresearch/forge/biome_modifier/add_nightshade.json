@@ -1,6 +1,6 @@
 {
   "type": "forge:add_features",
-  "biomes": "arcaneresearch:eldritch",
+  "biomes": "arcaneresearch:eerie",
   "features": "arcaneresearch:nightshade_patch",
   "step": "vegetal_decoration"
 }

@@ -186,7 +186,28 @@ public final class MazeHandler {
         if (cell == null) {
             return;
         }
-        MazeRooms.build(level, random, cx, cz, MazeFeature.FLOOR_Y, cell);
+        Cell effective = normalizeConnections(cell, cx, cz);
+        MazeRooms.build(level, random, cx, cz, MazeFeature.FLOOR_Y, effective);
         GenCommon.processDecorations(level, random);
+    }
+
+    private static Cell normalizeConnections(Cell cell, int cx, int cz) {
+        Cell n = new Cell(cell.pack());
+        if (n.north && !isOpen(get(new CellLoc(cx, cz - 1)), net.minecraft.core.Direction.SOUTH)) n.north = false;
+        if (n.south && !isOpen(get(new CellLoc(cx, cz + 1)), net.minecraft.core.Direction.NORTH)) n.south = false;
+        if (n.east && !isOpen(get(new CellLoc(cx + 1, cz)), net.minecraft.core.Direction.WEST)) n.east = false;
+        if (n.west && !isOpen(get(new CellLoc(cx - 1, cz)), net.minecraft.core.Direction.EAST)) n.west = false;
+        return n;
+    }
+
+    private static boolean isOpen(Cell neighbor, net.minecraft.core.Direction towardCurrent) {
+        if (neighbor == null) return false;
+        return switch (towardCurrent) {
+            case NORTH -> neighbor.north;
+            case SOUTH -> neighbor.south;
+            case EAST -> neighbor.east;
+            case WEST -> neighbor.west;
+            default -> false;
+        };
     }
 }

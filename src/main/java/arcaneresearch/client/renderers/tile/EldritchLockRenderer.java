@@ -188,7 +188,8 @@ public class EldritchLockRenderer implements BlockEntityRenderer<EldritchLockTil
     }
 
     private void renderPortalField(PoseStack poseStack, MultiBufferSource buffer, Direction dir, boolean inrange) {
-        // TC lock portal field: 5x5 plane on facing side. Restored perfectly centered 5x5 alignment.
+        // Faithful TC lock portal field: a 5x5 plane through the block center on the lock axis.
+        // TC draws N/S as a Z-plane and W/E as an X-plane, both at block-center (x/z + 0.5).
         final float minA = -2.0F;
         final float maxA = 3.0F;
         final float minY = -2.0F;
@@ -196,34 +197,34 @@ public class EldritchLockRenderer implements BlockEntityRenderer<EldritchLockTil
         final float offset = 0.501F;
 
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.0D, 0.0D);
-        applyFacing(poseStack, dir);
-        poseStack.translate(0.0D, 0.0D, offset);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.endPortal());
         Matrix4f m = poseStack.last().pose();
-        // RenderType.endPortal expects POSITION vertices. Render both sides.
-        vc.vertex(m, minA, minY, 0).endVertex();
-        vc.vertex(m, maxA, minY, 0).endVertex();
-        vc.vertex(m, maxA, maxY, 0).endVertex();
-        vc.vertex(m, minA, maxY, 0).endVertex();
-        // back face
-        vc.vertex(m, minA, maxY, 0).endVertex();
-        vc.vertex(m, maxA, maxY, 0).endVertex();
-        vc.vertex(m, maxA, minY, 0).endVertex();
-        vc.vertex(m, minA, minY, 0).endVertex();
+        if (dir.getAxis() == Direction.Axis.X) {
+            // EAST/WEST: plane at fixed X, spans Z (horizontal) and Y (vertical)
+            vc.vertex(m, offset, minY, minA).endVertex();
+            vc.vertex(m, offset, minY, maxA).endVertex();
+            vc.vertex(m, offset, maxY, maxA).endVertex();
+            vc.vertex(m, offset, maxY, minA).endVertex();
+            // back face
+            vc.vertex(m, offset, maxY, minA).endVertex();
+            vc.vertex(m, offset, maxY, maxA).endVertex();
+            vc.vertex(m, offset, minY, maxA).endVertex();
+            vc.vertex(m, offset, minY, minA).endVertex();
+        } else {
+            // NORTH/SOUTH: plane at fixed Z, spans X (horizontal) and Y (vertical)
+            vc.vertex(m, minA, minY, offset).endVertex();
+            vc.vertex(m, maxA, minY, offset).endVertex();
+            vc.vertex(m, maxA, maxY, offset).endVertex();
+            vc.vertex(m, minA, maxY, offset).endVertex();
+            // back face
+            vc.vertex(m, minA, maxY, offset).endVertex();
+            vc.vertex(m, maxA, maxY, offset).endVertex();
+            vc.vertex(m, maxA, minY, offset).endVertex();
+            vc.vertex(m, minA, minY, offset).endVertex();
+        }
 
         poseStack.popPose();
-    }
-
-    private static void applyFacing(PoseStack poseStack, Direction dir) {
-        switch (dir) {
-            case SOUTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
-            case NORTH -> { }
-            default -> { }
-        }
     }
 
     @Override

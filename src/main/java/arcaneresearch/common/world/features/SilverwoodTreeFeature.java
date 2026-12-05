@@ -86,13 +86,15 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
                 .setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);   // meta 0
         BlockState logZ = ModBlocks.SILVERWOOD_LOG.get().defaultBlockState()
                 .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);   // meta 2
+        BlockState knotY = ModBlocks.SILVERWOOD_LOG_KNOT.get().defaultBlockState()
+                .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
         BlockState leafState = ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState(); // persistent=false
 
         // NOTE: sapling removal/restoration is done by vanilla SaplingBlock + AbstractTreeGrower,
         // matching original func_180501_a(pos, AIR, 4) + restore func_180501_a(pos, state, 4).
 
         generateLeafCanopy(level, random, x, y, z, height, leafState, flags);
-        generateTrunk(level, random, x, y, z, height, logY, logX, logZ, flags);
+        generateTrunk(level, random, x, y, z, height, logY, logX, logZ, knotY, flags);
 
         // original: only if this.worldgen (doBlockNotify == false)
         if (worldGen) generateShimmerleaf(level, random, pos);
@@ -157,13 +159,16 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
 
     private void generateTrunk(WorldGenLevel level, RandomSource random,
                                int x, int y, int z, int height,
-                               BlockState logY, BlockState logX, BlockState logZ, int flags) {
+                               BlockState logY, BlockState logX, BlockState logZ, BlockState knotY, int flags) {
+        // 10% chance: replace exactly one vertical trunk block with a knot.
+        int knotIndex = (random.nextInt(10) == 0) ? (1 + random.nextInt(Math.max(1, height - 1))) : -1;
+
         // trunk: "plus" cross-section of 5 per layer, center check only; replaceable re-checked in func_175903_a
         for (int ty = 0; ty < height; ty++) {
             BlockPos center = new BlockPos(x, y + ty, z);
             if (!isReplaceableForTree(level, center)) continue;   // original checks CENTER only
 
-            setBlockReplaceable(level, center, logY, flags);
+            setBlockReplaceable(level, center, (ty == knotIndex ? knotY : logY), flags);
             setBlockReplaceable(level, center.offset(-1, 0, 0), logY, flags);   // (x-1,z)
             setBlockReplaceable(level, center.offset(1, 0, 0), logY, flags);    // (x+1,z)
             setBlockReplaceable(level, center.offset(0, 0, -1), logY, flags);   // (x,z-1)

@@ -3,23 +3,47 @@ package arcaneresearch.common.world.maze;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.ProfileCategory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ITeleporter;
 import arcaneresearch.common.blocks.aura.AuraBlocks;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Function;
 
 public class TeleporterArcaneresearch implements ITeleporter {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.WORLD);
 
+    /** Portal lookup is read-only and scan-heavy, so split it across worker threads. */
+    private static final ExecutorService PORTAL_SEARCH_POOL = Executors.newFixedThreadPool(
+            Math.max(2, Math.min(8, Runtime.getRuntime().availableProcessors())),
+            r -> {
+                Thread t = new Thread(r, "Arcaneresearch-Portal-Search");
+                t.setDaemon(true);
+                return t;
+            });
+
     public static final int ARRIVAL_CHUNK_X = 6;
     public static final int ARRIVAL_CHUNK_Z = 6;
     public static final int NEAR_RADIUS = 16;
+    private static final String ENTRY_PORTAL_KEY = "arcaneresearch.outer_entry_portal";
 
     // TC GenPortal: walkable floor at y+1, portal at y+3 (y = MAZE_LEVEL).
     private static final BlockPos ARRIVAL_POS =
@@ -42,6 +66,48 @@ public class TeleporterArcaneresearch implements ITeleporter {
             return null;
         }
         return server.getLevel(MazeFeature.DIMENSION);
+    }
+
+    /** Remember the portal the player used to enter Outer Lands, so return lands there. */
+    public static void rememberEntryPortal(ServerPlayer player, BlockPos portalPos, ResourceKey<Level> dim) {
+        if (player == null || portalPos == null || dim == null) {
+            return;
+        }
+        CompoundTag data = player.getPersistentData();
+        CompoundTag entry = new CompoundTag();
+        entry.putInt("x", portalPos.getX());
+        entry.putInt("y", portalPos.getY());
+        entry.putInt("z", portalPos.getZ());
+        entry.putString("dim", dim.location().toString());
+        data.put(ENTRY_PORTAL_KEY, entry);
+    }
+
+    @Nullable
+    private static BlockPos entryPortalPos(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(ENTRY_PORTAL_KEY, CompoundTag.TAG_COMPOUND)) {
+            return null;
+        }
+        CompoundTag entry = data.getCompound(ENTRY_PORTAL_KEY);
+        return new BlockPos(entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
+    }
+
+    @Nullable
+    public static ResourceKey<Level> entryPortalDim(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(ENTRY_PORTAL_KEY, CompoundTag.TAG_COMPOUND)) {
+            return null;
+        }
+        String id = data.getCompound(ENTRY_PORTAL_KEY).getString("dim");
+        if (id.isEmpty()) {
+            return null;
+        }
+        ResourceLocation loc = ResourceLocation.tryParse(id);
+        return loc == null ? null : ResourceKey.create(Registries.DIMENSION, loc);
+    }
+
+    private static void forgetEntryPortal(ServerPlayer player) {
+        player.getPersistentData().remove(ENTRY_PORTAL_KEY);
     }
 
     @Override
@@ -143,6 +209,15 @@ public class TeleporterArcaneresearch implements ITeleporter {
         }
         BlockPos target = null;
         if (entity instanceof ServerPlayer player) {
+            ResourceKey<Level> entryDim = entryPortalDim(player);
+            BlockPos entryPos = entryPortalPos(player);
+            if (entryPos != null && (entryDim == null || entryDim.equals(destWorld.dimension()))) {
+                target = entryPos;
+                LOGGER.info("[Arcaneresearch] return to entry portal near {}", entryPos);
+            }
+            forgetEntryPortal(player);
+        }
+        if (target == null && entity instanceof ServerPlayer player) {
             try {
                 BlockPos respawn = player.getRespawnPosition();
                 if (respawn != null) {
@@ -178,10 +253,12 @@ public class TeleporterArcaneresearch implements ITeleporter {
         if (level == null || portal == null) {
             return null;
         }
+        // Portal block sits one block above the walkable feet level.
+        BlockPos feetBase = portal.below();
         // Prefer TC-like offset (one block to side) but only if safe.
         int[][] preferred = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}};
         for (int[] off : preferred) {
-            BlockPos feet = portal.offset(off[0], 0, off[1]);
+            BlockPos feet = feetBase.offset(off[0], 0, off[1]);
             if (isSafeFeet(level, feet)) {
                 return feet;
             }
@@ -189,22 +266,23 @@ public class TeleporterArcaneresearch implements ITeleporter {
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 if (dx == 0 && dz == 0) continue;
-                BlockPos feet = portal.offset(dx, 0, dz);
+                BlockPos feet = feetBase.offset(dx, 0, dz);
                 if (isSafeFeet(level, feet)) {
                     return feet;
                 }
             }
         }
         // Scan vertically near portal as a last resort.
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(portal.getX(), portal.getY(), portal.getZ());
-        for (int dy = -2; dy <= 4; dy++) {
-            cursor.set(portal.getX() + 1, portal.getY() + dy, portal.getZ());
-            if (isSafeFeet(level, cursor)) {
-                return cursor.immutable();
-            }
-            cursor.set(portal.getX() - 1, portal.getY() + dy, portal.getZ());
-            if (isSafeFeet(level, cursor)) {
-                return cursor.immutable();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = -3; dy <= 4; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (dx == 0 && dz == 0) continue;
+                    cursor.set(portal.getX() + dx, portal.getY() + dy, portal.getZ() + dz);
+                    if (isSafeFeet(level, cursor)) {
+                        return cursor.immutable();
+                    }
+                }
             }
         }
         return null;
@@ -256,12 +334,28 @@ public class TeleporterArcaneresearch implements ITeleporter {
         return pos;
     }
 
+    /** Result of one worker's slice of the portal search. */
+    private static final class PortalHit {
+        final BlockPos pos;
+        final double distSq;
+
+        PortalHit(BlockPos pos, double distSq) {
+            this.pos = pos;
+            this.distSq = distSq;
+        }
+    }
+
+    /**
+     * Find the closest eldritch portal near {@code near}. The scan is read-only and
+     * covers up to (2*radius+1)^2 * 17 block states, so it is split across worker
+     * threads. Chunks are resolved on the caller thread first, and workers only
+     * read from those already-loaded chunk snapshots (never touch ChunkMap).
+     */
     public static BlockPos findPortalNear(ServerLevel level, BlockPos near, int radius) {
         if (level == null || near == null) {
             return null;
         }
         Block portalBlock = AuraBlocks.ELDRITCH_PORTAL.get();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int nx = near.getX();
         int nz = near.getZ();
         int minY = Math.max(level.getMinBuildHeight(), near.getY() - 8);
@@ -269,29 +363,87 @@ public class TeleporterArcaneresearch implements ITeleporter {
         if (minY > maxY) {
             return null;
         }
-        double best = -1.0D;
-        BlockPos result = null;
-        for (int x = nx - radius; x <= nx + radius; x++) {
+
+        int minCX = (nx - radius) >> 4;
+        int maxCX = (nx + radius) >> 4;
+        int minCZ = (nz - radius) >> 4;
+        int maxCZ = (nz + radius) >> 4;
+        int cxCount = maxCX - minCX + 1;
+        int czCount = maxCZ - minCZ + 1;
+
+        // Resolving chunks must happen on the server thread (ChunkMap is not
+        // thread-safe). Workers only read block states from these snapshots.
+        ChunkAccess[] chunks = new ChunkAccess[cxCount * czCount];
+        for (int cx = minCX; cx <= maxCX; cx++) {
+            for (int cz = minCZ; cz <= maxCZ; cz++) {
+                chunks[(cx - minCX) * czCount + (cz - minCZ)] =
+                        level.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.FULL, false);
+            }
+        }
+
+        int threads = Math.min(PORTAL_SEARCH_POOL_threads(), 2 * radius + 1);
+        List<Callable<PortalHit>> tasks = new ArrayList<>(threads);
+        int span = 2 * radius + 1;
+        for (int t = 0; t < threads; t++) {
+            final int xStart = nx - radius + (span * t) / threads;
+            final int xEnd = nx - radius + (span * (t + 1)) / threads;
+            tasks.add(() -> scanPortalSlice(chunks, minCX, minCZ, cxCount, czCount,
+                    portalBlock, xStart, xEnd, nz - radius, nz + radius, minY, maxY, nx, nz));
+        }
+
+        PortalHit best = null;
+        try {
+            List<Future<PortalHit>> futures = PORTAL_SEARCH_POOL.invokeAll(tasks);
+            for (Future<PortalHit> future : futures) {
+                PortalHit hit = future.get();
+                if (hit != null && (best == null || hit.distSq < best.distSq)) {
+                    best = hit;
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            LOGGER.error("[Arcaneresearch] portal search worker failed", e.getCause());
+        }
+        return best == null ? null : best.pos;
+    }
+
+    private static int PORTAL_SEARCH_POOL_threads() {
+        return Math.max(2, Math.min(8, Runtime.getRuntime().availableProcessors()));
+    }
+
+    private static PortalHit scanPortalSlice(ChunkAccess[] chunks, int minCX, int minCZ,
+                                             int cxCount, int czCount, Block portalBlock,
+                                             int xStart, int xEnd, int zStart, int zEnd,
+                                             int minY, int maxY, int nx, int nz) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        PortalHit best = null;
+        for (int x = xStart; x < xEnd; x++) {
             double dx = x + 0.5D - nx;
             double dx2 = dx * dx;
-            for (int z = nz - radius; z <= nz + radius; z++) {
+            int cx = x >> 4;
+            for (int z = zStart; z <= zEnd; z++) {
                 double dz = z + 0.5D - nz;
                 double horizDist = dx2 + dz * dz;
-                if (best >= 0.0D && horizDist >= best) {
+                if (best != null && horizDist >= best.distSq) {
+                    continue;
+                }
+                ChunkAccess chunk = chunks[(cx - minCX) * czCount + ((z >> 4) - minCZ)];
+                if (chunk == null) {
                     continue;
                 }
                 for (int y = minY; y <= maxY; y++) {
                     cursor.set(x, y, z);
-                    if (!level.getBlockState(cursor).is(portalBlock)) {
+                    if (!chunk.getBlockState(cursor).is(portalBlock)) {
                         continue;
                     }
-                    if (best < 0.0D || horizDist < best) {
-                        best = horizDist;
-                        result = new BlockPos(x, y, z);
+                    if (best == null || horizDist < best.distSq) {
+                        best = new PortalHit(new BlockPos(x, y, z), horizDist);
                     }
+                    break;
                 }
             }
         }
-        return result;
+        return best;
     }
 }

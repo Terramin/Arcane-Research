@@ -1,4 +1,5 @@
 package arcaneresearch.client.renderers.entity;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -8,61 +9,71 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.common.entities.EntitySpecialItem;
+
 import java.util.Random;
+
 @OnlyIn(Dist.CLIENT)
 public class SpecialItemRenderer extends EntityRenderer<ItemEntity> {
     private static final ResourceLocation BLANK =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/misc/blank.png");
+
     private final ItemRenderer itemRenderer;
-    private final Random random = new Random(187L);
+    private final Random random = new Random(245L);
+
     public SpecialItemRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.itemRenderer = context.getItemRenderer();
         this.shadowRadius = 0.15F;
         this.shadowStrength = 0.75F;
     }
+
     @Override
     public ResourceLocation getTextureLocation(ItemEntity entity) {
         return BLANK;
     }
+
     @Override
     public void render(ItemEntity entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         float bobOffs = entity instanceof EntitySpecialItem special ? special.bobOffs : 0.0F;
         float bob = Mth.sin((entity.getAge() + partialTicks) / 10.0F + bobOffs) * 0.1F + 0.1F;
+
+        // Tendrils: same as original (offset bob + 0.15F, seed 245L)
         poseStack.pushPose();
-        poseStack.translate(0.0D, bob + 0.25D, 0.0D);
+        poseStack.translate(0.0D, bob + 0.15F, 0.0D);
         renderGlowingTendrils(entity, partialTicks, poseStack, buffer);
-        poseStack.pushPose();
-        float spin = (entity.getAge() + partialTicks) * 2.0F;
-        poseStack.mulPose(Axis.YP.rotationDegrees(spin));
-        poseStack.scale(0.5F, 0.5F, 0.5F);
-        itemRenderer.renderStatic(
-                entity.getItem(),
-                ItemDisplayContext.GROUND,
-                0xF000F0,
-                OverlayTexture.NO_OVERLAY,
-                poseStack,
-                buffer,
-                entity.level(),
-                entity.getId()
-        );
         poseStack.popPose();
-        poseStack.popPose();
+
+        // Item: render like vanilla EntityItem (original delegated to RenderItem.doRender)
+        ItemStack itemStack = entity.getItem();
+        if (!itemStack.isEmpty()) {
+            BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
+            float modelYScale = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
+            poseStack.pushPose();
+            poseStack.translate(0.0D, bob + 0.25F * modelYScale, 0.0D);
+            poseStack.mulPose(Axis.YP.rotation(entity.getSpin(partialTicks)));
+            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer,
+                    packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
+            poseStack.popPose();
+        }
+
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
+
     private void renderGlowingTendrils(ItemEntity entity, float partialTicks,
                                        PoseStack poseStack, MultiBufferSource buffer) {
-        random.setSeed(187L);
+        random.setSeed(245L);
         int count = Minecraft.getInstance().options.graphicsMode().get().getId() >= 1 ? 10 : 5;
         float age = entity.getAge() / 500.0F;
         VertexConsumer vertexConsumer =

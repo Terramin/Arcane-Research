@@ -185,7 +185,8 @@ public final class WandTipHelper {
 
         Matrix4f matrix = new Matrix4f(pose.last().pose());
         float tipY = WandUseAnimation.tipModelY(handStack);
-        Vector4f point = new Vector4f(0.5F + modelDx, tipY + modelDy, 0.5F + modelDz, 1.0F);
+        Vector4f point = new Vector4f(mirror * 0.5F + modelDx, tipY + modelDy,
+                0.5F + modelDz, 1.0F);
         matrix.transform(point);
         return cameraSpaceToWorld(new Vector3f(point.x, point.y, point.z));
     }

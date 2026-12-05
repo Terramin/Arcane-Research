@@ -115,8 +115,12 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> GREATWOOD_LOG = registerBlock("greatwood_log",
             BlockLogTC::createGreatwood);
+    public static final RegistryObject<Block> GREATWOOD_LOG_KNOT = registerBlock("greatwood_log_knot",
+            arcaneresearch.common.blocks.basic.BlockLogTCKnot::createGreatwood);
     public static final RegistryObject<Block> SILVERWOOD_LOG = registerBlock("silverwood_log",
             BlockLogTC::createSilverwood);
+    public static final RegistryObject<Block> SILVERWOOD_LOG_KNOT = registerBlock("silverwood_log_knot",
+            arcaneresearch.common.blocks.basic.BlockLogTCKnot::createSilverwood);
     public static final RegistryObject<Block> GREATWOOD_PLANKS = registerBlock("greatwood_planks",
             BlockPlanksTC::createGreatwood);
     public static final RegistryObject<Block> SILVERWOOD_PLANKS = registerBlock("silverwood_planks",

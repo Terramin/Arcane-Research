@@ -2,6 +2,7 @@ package arcaneresearch.common.lib.events;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
@@ -52,6 +53,7 @@ import arcaneresearch.common.items.curios.CharmUndyingItem;
 import arcaneresearch.common.lib.compat.CuriosCompat;
 import arcaneresearch.common.lib.potions.PotionLifeLeach;
 import arcaneresearch.common.lib.network.PacketHandler;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import arcaneresearch.common.lib.network.fx.PacketFXShield;
 import arcaneresearch.common.lib.utils.EntityUtils;
@@ -194,9 +196,10 @@ public class EntityEvents {
                     knowledge.addResearch("f_onfire");
                     if (player instanceof ServerPlayer serverPlayer) {
                         knowledge.sync(serverPlayer);
-                        StoryTellingAPI.sendStandartMsg(serverPlayer,
-                                net.minecraft.network.chat.Component.literal("§5" +
-                                        net.minecraft.network.chat.Component.translatable("got.onfire").getString()));
+                        Component msg = Component.literal("§5" +
+                                Component.translatable("got.onfire").getString());
+                        StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                                0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                     }
                 }
             }
@@ -223,9 +226,10 @@ public class EntityEvents {
                 }
                 if (discovered && player instanceof ServerPlayer sp) {
                     knowledge.sync(sp);
-                    StoryTellingAPI.sendStandartMsg(sp,
-                            net.minecraft.network.chat.Component.literal("§5" +
-                                    net.minecraft.network.chat.Component.translatable("got.projectile").getString()));
+                    Component msg = Component.literal("§5" +
+                            Component.translatable("got.projectile").getString());
+                    StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                            0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), sp);
                 }
             }
         }

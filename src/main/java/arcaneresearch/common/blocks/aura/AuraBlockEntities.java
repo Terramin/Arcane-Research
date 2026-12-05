@@ -24,6 +24,12 @@ public class AuraBlockEntities {
             BLOCK_ENTITIES.register("aura_node", () ->
                     BlockEntityType.Builder.of(AuraBlockEntities::createNodeTile,
                             AuraBlocks.AURA_NODE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileWarpwoodLogKnot>> WARPWOOD_LOG_KNOT_NODE =
+            BLOCK_ENTITIES.register("warpwood_log_knot", () ->
+                    BlockEntityType.Builder.of(AuraBlockEntities::createWarpwoodKnotTile,
+                            arcaneresearch.init.ModBlocks.WARPWOOD_LOG_KNOT.get(),
+                            arcaneresearch.init.ModBlocks.GREATWOOD_LOG_KNOT.get(),
+                            arcaneresearch.init.ModBlocks.SILVERWOOD_LOG_KNOT.get()).build(null));
     public static final RegistryObject<BlockEntityType<TileJarNode>> JAR_NODE =
             BLOCK_ENTITIES.register("jar_node", () ->
                     BlockEntityType.Builder.of(AuraBlockEntities::createJarTile,
@@ -114,6 +120,11 @@ public class AuraBlockEntities {
     private static AuraNodeTile createNodeTile(net.minecraft.core.BlockPos pos,
                                                net.minecraft.world.level.block.state.BlockState state) {
         return new AuraNodeTile(AURA_NODE.get(), pos, state);
+    }
+
+    private static TileWarpwoodLogKnot createWarpwoodKnotTile(net.minecraft.core.BlockPos pos,
+                                                              net.minecraft.world.level.block.state.BlockState state) {
+        return new TileWarpwoodLogKnot(WARPWOOD_LOG_KNOT_NODE.get(), pos, state);
     }
     private static TileJarNode createJarTile(net.minecraft.core.BlockPos pos,
                                               net.minecraft.world.level.block.state.BlockState state) {

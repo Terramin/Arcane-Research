@@ -32,7 +32,7 @@ public final class StoryTellingAPI {
     public static void sendStandartMsg(ServerPlayer player, Component text) {
         if (text == null) return;
         int duration = Math.max(300, text.getString().length() * 5);
-        send(new StoryMessage(player.getName(), text, StoryMessage.NONE,
+        send(new StoryMessage(StoryMessage.NO_TITLE, text, StoryMessage.NONE,
                 0xFFFFFF, 0xFFFFFF, duration, 100, false, true), player);
     }
 

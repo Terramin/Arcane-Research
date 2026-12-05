@@ -87,8 +87,11 @@ public class EldritchPortalTile extends TileArcaneresearch {
             if (player.level().dimension().equals(MazeFeature.DIMENSION)) {
                 ServerLevel dest;
 
-                ResourceKey<Level> respawnDim = player.getRespawnDimension();
-                dest = server.getLevel(respawnDim);
+                ResourceKey<Level> returnDim = TeleporterArcaneresearch.entryPortalDim(player);
+                if (returnDim == null || returnDim.equals(MazeFeature.DIMENSION)) {
+                    returnDim = player.getRespawnDimension();
+                }
+                dest = server.getLevel(returnDim);
 
                 if (dest == null || dest.dimension().equals(MazeFeature.DIMENSION)) {
                     dest = server.overworld();
@@ -100,6 +103,9 @@ public class EldritchPortalTile extends TileArcaneresearch {
                 ServerLevel mazeLevel = server.getLevel(MazeFeature.DIMENSION);
                 if (mazeLevel == null) continue;
 
+                // Remember this portal so returning from Outer Lands lands here, not at spawn.
+                TeleporterArcaneresearch.rememberEntryPortal(player, this.worldPosition,
+                        player.level().dimension());
                 player.setPortalCooldown(PORTAL_COOLDOWN);
                 player.changeDimension(mazeLevel, new TeleporterArcaneresearch());
 

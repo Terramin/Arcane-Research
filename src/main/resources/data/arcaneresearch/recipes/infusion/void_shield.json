@@ -1,0 +1,24 @@
+﻿{
+  "type": "arcaneresearch:infusion",
+  "group": "arcaneresearch:void_stuff",
+  "research": "VOIDROBEARMOR",
+  "instability": 6,
+  "input": {
+    "item": "arcaneresearch:thaumium_shield"
+  },
+  "ingredients": [
+    { "item": "arcaneresearch:plate_void" },
+    { "item": "arcaneresearch:silverwood_planks" },
+    { "item": "arcaneresearch:plate_void" },
+    { "item": "arcaneresearch:void_seed" }
+  ],
+  "aspects": {
+    "alienis": 25,
+    "metallum": 25,
+    "praemunio": 35,
+    "vacuos": 25
+  },
+  "result": {
+    "item": "arcaneresearch:void_shield"
+  }
+}

@@ -3,6 +3,7 @@ import arcaneresearch.common.world.maze.MazeFeature;
 import arcaneresearch.common.world.structures.AuraNodeStructure;
 import arcaneresearch.common.world.structures.EldritchAltarStructure;
 import arcaneresearch.common.world.structures.HilltopStonesStructure;
+import arcaneresearch.common.world.structures.MoundFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraftforge.registries.DeferredRegister;
@@ -96,6 +97,9 @@ public class ModFeatures {
     public static final RegistryObject<arcaneresearch.common.world.structures.HilltopStonesStructure.Feature> HILLTOP_STONES =
             FEATURES.register("hilltop_stones",
                     () -> new arcaneresearch.common.world.structures.HilltopStonesStructure.Feature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<MoundFeature> MOUND =
+            FEATURES.register("mound",
+                    () -> new MoundFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<arcaneresearch.common.world.maze.MazeFeature> MAZE_ROOM =
             FEATURES.register("maze_room",
                     () -> new arcaneresearch.common.world.maze.MazeFeature(NoneFeatureConfiguration.CODEC));

@@ -38,6 +38,9 @@ public class WandClientSetup {
                     arcaneresearch.common.blocks.aura.AuraBlockEntities.AURA_NODE.get(),
                     arcaneresearch.client.renderers.tile.AuraNodeRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
+                    arcaneresearch.common.blocks.aura.AuraBlockEntities.WARPWOOD_LOG_KNOT_NODE.get(),
+                    arcaneresearch.client.renderers.tile.AuraNodeRenderer::new);
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(
                     arcaneresearch.common.blocks.aura.AuraBlockEntities.JAR_NODE.get(),
                     arcaneresearch.client.renderers.tile.JarNodeRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(

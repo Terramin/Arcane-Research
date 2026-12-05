@@ -1,5 +1,10 @@
 {
     "variants": {
-        "": { "model": "arcaneresearch:block/eldritch_crab" }
+        "facing=down": { "model": "arcaneresearch:block/eldritch_crab", "x": 90 },
+        "facing=up": { "model": "arcaneresearch:block/eldritch_crab", "x": -90 },
+        "facing=north": { "model": "arcaneresearch:block/eldritch_crab", "y": 180 },
+        "facing=south": { "model": "arcaneresearch:block/eldritch_crab" },
+        "facing=west": { "model": "arcaneresearch:block/eldritch_crab", "y": -90 },
+        "facing=east": { "model": "arcaneresearch:block/eldritch_crab", "y": 90 }
     }
 }

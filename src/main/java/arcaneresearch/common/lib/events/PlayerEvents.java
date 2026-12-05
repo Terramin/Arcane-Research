@@ -3,6 +3,7 @@ package arcaneresearch.common.lib.events;
 import arcaneresearch.common.items.curios.CuriosityBandItem;
 import arcaneresearch.common.items.curios.RunicCurioItem;
 import arcaneresearch.common.items.wands.FocusManager;
+import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -306,7 +307,9 @@ public class PlayerEvents {
 
     private static void sendStoryMessage(Player player, Component text) {
         if (player instanceof ServerPlayer serverPlayer) {
-            StoryTellingAPI.sendStandartMsg(serverPlayer, text);
+            int duration = Math.max(300, text.getString().length() * 5);
+            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, text, StoryMessage.NONE,
+                    0xFFFFFF, 0xFFFFFF, duration, 100, false, true), serverPlayer);
         }
     }
 
@@ -332,7 +335,9 @@ public class PlayerEvents {
         if (!player.getInventory().add(book)) {
             player.drop(book, false);
         }
-        StoryTellingAPI.sendStandartMsg(player, Component.literal("§5" + Component.translatable("got.dream").getString()));
+        Component msg = Component.literal("§5" + Component.translatable("got.dream").getString());
+        StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
+                0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), player);
     }
 
     @SubscribeEvent

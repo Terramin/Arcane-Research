@@ -1,0 +1,25 @@
+﻿{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "METALLURGY",
+  "vis": 60,
+  "crystals": {
+    "terra": 2,
+    "ordo": 1
+  },
+  "pattern": [
+    "GGG",
+    "TTT",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "arcaneresearch:greatwood_planks"
+    },
+    "T": {
+      "item": "arcaneresearch:plate_thaumium"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:thaumium_shield"
+  }
+}

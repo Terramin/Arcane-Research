@@ -25,13 +25,17 @@ public class EldritchCrabRenderer implements BlockEntityRenderer<EldritchCrabTil
     private static final ResourceLocation VENT_TEX =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/block/crabvent.png");
 
-    private static final Quaternionf[] FACING_ROTATIONS = new Quaternionf[4];
+    // Matches TC TileEldritchCrabSpawnerRenderer: facing byte 0..5 = DOWN, UP, N, S, W, E
+    // (MC Direction.ordinal order). The vent model faces SOUTH by default.
+    private static final Quaternionf[] FACING_ROTATIONS = new Quaternionf[6];
 
     static {
-        FACING_ROTATIONS[0] = Axis.YP.rotationDegrees(180.0F);
-        FACING_ROTATIONS[1] = new Quaternionf();
-        FACING_ROTATIONS[2] = Axis.YP.rotationDegrees(270.0F);
-        FACING_ROTATIONS[3] = Axis.YP.rotationDegrees(90.0F);
+        FACING_ROTATIONS[0] = Axis.XP.rotationDegrees(90.0F);   // DOWN
+        FACING_ROTATIONS[1] = Axis.XP.rotationDegrees(-90.0F);  // UP
+        FACING_ROTATIONS[2] = Axis.YP.rotationDegrees(180.0F);  // NORTH
+        FACING_ROTATIONS[3] = new Quaternionf();                 // SOUTH
+        FACING_ROTATIONS[4] = Axis.YP.rotationDegrees(-90.0F);  // WEST
+        FACING_ROTATIONS[5] = Axis.YP.rotationDegrees(90.0F);   // EAST
     }
 
     private static final class Holder {
@@ -70,7 +74,7 @@ public class EldritchCrabRenderer implements BlockEntityRenderer<EldritchCrabTil
         if (facing >= 0 && facing < FACING_ROTATIONS.length) {
             facingRot = FACING_ROTATIONS[facing];
         } else {
-            facingRot = FACING_ROTATIONS[1];
+            facingRot = FACING_ROTATIONS[3];
         }
 
         try {
@@ -78,7 +82,7 @@ public class EldritchCrabRenderer implements BlockEntityRenderer<EldritchCrabTil
             poseStack.pushPose();
             try {
                 poseStack.translate(0.5D, 0.5D, 0.5D);
-                if (facingRot != null && facing != 1) {
+                if (facingRot != null) {
                     poseStack.mulPose(facingRot);
                 }
                 model.renderGroup(poseStack, consumer, "Vent", packedLight, packedOverlay,
