@@ -65,30 +65,45 @@ public class FeatureStructure extends Structure {
         ResourceKey<PlacedFeature> key = this.featureKey;
 
         if (y < min + 2 || y > max - 20) {
-            int flat = min + 2;
-            if (flat > max - 20) {
-                return Optional.empty();
-            }
-            BlockPos flatPos = new BlockPos(x, flat, z);
-            BoundingBox flatBox = new BoundingBox(x - halfWidth, flat - this.boxHeightDown, z - halfWidth,
-                    x + halfWidth, flat + this.boxHeightUp, z + halfWidth);
-            return Optional.of(new GenerationStub(flatPos,
-                    builder -> builder.addPiece(new FeatureStructurePiece(key, flatBox, flatPos))));
+            return Optional.empty();
         }
 
-        NoiseColumn column = chunkGenerator.getBaseColumn(x, z, heightAccessor, randomState);
-        int blockY = y - 1;
-        if (blockY < min) {
-            return Optional.empty();
-        }
-        BlockState topState;
-        try {
-            topState = column.getBlock(blockY);
-        } catch (Exception ignored) {
-            return Optional.empty();
-        }
-        if (!topState.getFluidState().isEmpty()) {
-            return Optional.empty();
+        // Validate center and corners of the footprint (matches original
+        // WorldGenMound 5-point validity check) to avoid placing on slopes
+        // where parts of the structure would hang in the air.
+        int hw = Math.max(2, this.boxHalfWidth);
+        int[][] sampleOffsets = {
+                {0, 0},
+                {hw / 2, hw / 2},
+                {hw, 0},
+                {hw, hw},
+                {0, hw}
+        };
+        for (int[] off : sampleOffsets) {
+            int sx = x + off[0];
+            int sz = z + off[1];
+            int sy = chunkGenerator.getBaseHeight(sx, sz, Heightmap.Types.WORLD_SURFACE_WG,
+                    heightAccessor, randomState);
+            if (Math.abs(sy - y) > 3) {
+                return Optional.empty();
+            }
+            if (sy < min + 2 || sy > max - 20) {
+                return Optional.empty();
+            }
+            NoiseColumn column = chunkGenerator.getBaseColumn(sx, sz, heightAccessor, randomState);
+            int blockY = sy - 1;
+            if (blockY < min) {
+                return Optional.empty();
+            }
+            BlockState topState;
+            try {
+                topState = column.getBlock(blockY);
+            } catch (Exception ignored) {
+                return Optional.empty();
+            }
+            if (!topState.getFluidState().isEmpty() || topState.isAir()) {
+                return Optional.empty();
+            }
         }
 
         BlockPos pos = new BlockPos(x, y, z);
