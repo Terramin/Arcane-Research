@@ -1,5 +1,16 @@
 {
   "variants": {
-    "": { "model": "arcaneresearch:block/candle" }
+    "lit=false,waterlogged=false": {
+      "model": "arcaneresearch:block/candle"
+    },
+    "lit=false,waterlogged=true": {
+      "model": "arcaneresearch:block/candle"
+    },
+    "lit=true,waterlogged=false": {
+      "model": "arcaneresearch:block/candle"
+    },
+    "lit=true,waterlogged=true": {
+      "model": "arcaneresearch:block/candle"
+    }
   }
 }

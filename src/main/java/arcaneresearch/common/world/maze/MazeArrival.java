@@ -41,6 +41,11 @@ public final class MazeArrival {
             if (!isArrivalRoomReady(level)) {
                 buildNeighborhood(level);
             }
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    GenCommon.settleEldritchNothing(level, arrivalChunkX() + dx, arrivalChunkZ() + dz);
+                }
+            }
         }
         LOGGER.info("[Arcaneresearch] arrival neighborhood checked in {}ms",
                 (System.nanoTime() - t0) / 1_000_000L);
@@ -86,11 +91,26 @@ public final class MazeArrival {
         if (level == null) {
             return;
         }
+        if (MazeHandler.get(new CellLoc(cx, cz)) == null) {
+            return;
+        }
+        if (!isRoomMissing(level, cx, cz)) {
+            return;
+        }
         try {
             MazeHandler.generateEldritch(level, level.random, cx, cz);
         } catch (Exception e) {
             LOGGER.error("[Arcaneresearch] buildRoom failed at {},{}", cx, cz, e);
         }
+    }
+
+    /**
+     * A maze room always has a non-air block at the center of its floor (bedrock, void,
+     * stone or portal base). If that position is air, the room was never generated.
+     */
+    public static boolean isRoomMissing(ServerLevel level, int cx, int cz) {
+        BlockPos center = new BlockPos(cx * 16 + 8, MazeFeature.FLOOR_Y + 1, cz * 16 + 8);
+        return level.getBlockState(center).isAir();
     }
 
     public static void forceLoad(ServerLevel level, int cx, int cz, int radius) {

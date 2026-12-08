@@ -1,0 +1,14 @@
+{
+    "type":  "arcaneresearch:add_item",
+    "conditions":  [
+                       {
+                           "condition":  "minecraft:entity_properties",
+                           "entity":  "this",
+                           "predicate":  {
+                                             "type":  "minecraft:magma_cube"
+                                         }
+                       }
+                   ],
+    "item":  "arcaneresearch:nether_shard",
+    "chance":  0.01
+}

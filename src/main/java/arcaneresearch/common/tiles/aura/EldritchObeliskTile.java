@@ -62,14 +62,12 @@ public class EldritchObeliskTile extends TileArcaneresearch {
         if (entities.isEmpty()) return;
 
         double ox = this.worldPosition.getX() + 0.5D;
-        double oy = this.worldPosition.getY() + 1.0D;
+        double oy = this.worldPosition.getY() + 1.0D + level.random.nextFloat() * 3.0F;
         double oz = this.worldPosition.getZ() + 0.5D;
 
         for (LivingEntity entity : entities) {
             if (!(entity instanceof IEldritchMob)) continue;
-
-            arcaneresearch.client.fx.FXDispatcher.INSTANCE.wispFXEG(
-                    ox, oy + level.random.nextFloat() * 3.0F, oz, entity);
+            arcaneresearch.client.fx.FXDispatcher.INSTANCE.wispFX4(ox, oy, oz, entity, 5, true, 1.0F);
         }
     }
 

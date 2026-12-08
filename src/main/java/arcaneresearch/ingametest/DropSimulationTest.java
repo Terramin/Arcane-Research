@@ -6,7 +6,7 @@ import java.util.List;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.common.blocks.world.ore.BlockCrystalTC;
+import arcaneresearch.common.blocks.world.ore.AspectBlockCrystal;
 import arcaneresearch.common.items.resources.ItemCrystalEssence;
 import arcaneresearch.common.items.tools.GearExtras;
 import arcaneresearch.common.necromancy.SoulDrops;
@@ -128,8 +128,8 @@ public final class DropSimulationTest {
 
         // Deterministic custom ore drop: one crystal per size + 1, so SIZE=2 => 3.
         BlockState crystalState = ModBlocks.CRYSTAL_AIR.get().defaultBlockState()
-                .setValue(BlockCrystalTC.SIZE, 2)
-                .setValue(BlockCrystalTC.GENERATION, 1);
+                .setValue(AspectBlockCrystal.SIZE, 2)
+                .setValue(AspectBlockCrystal.GENERATION, 1);
         level.setBlock(pos, crystalState, 3);
 
         List<ItemStack> crystalDrops = Block.getDrops(crystalState, level, pos, null, player, tool);

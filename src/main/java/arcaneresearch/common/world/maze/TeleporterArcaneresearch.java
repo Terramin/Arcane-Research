@@ -40,8 +40,8 @@ public class TeleporterArcaneresearch implements ITeleporter {
                 return t;
             });
 
-    public static final int ARRIVAL_CHUNK_X = 6;
-    public static final int ARRIVAL_CHUNK_Z = 6;
+    public static final int ARRIVAL_CHUNK_X = MazeFeature.SIZE / 2 + 1;
+    public static final int ARRIVAL_CHUNK_Z = MazeFeature.SIZE / 2 + 1;
     public static final int NEAR_RADIUS = 16;
     private static final String ENTRY_PORTAL_KEY = "arcaneresearch.outer_entry_portal";
 

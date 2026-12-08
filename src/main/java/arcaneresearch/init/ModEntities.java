@@ -14,6 +14,8 @@ import arcaneresearch.common.entities.EntitySpecialItem;
 import arcaneresearch.common.entities.construct.EntityArcaneBore;
 import arcaneresearch.common.entities.construct.EntityTurretCrossbow;
 import arcaneresearch.common.entities.construct.EntityTurretCrossbowAdvanced;
+import arcaneresearch.common.entities.construct.EntityTurretEldritch;
+import arcaneresearch.common.entities.construct.EntityTurretFocus;
 import arcaneresearch.common.entities.monster.*;
 import arcaneresearch.common.entities.monster.boss.*;
 import arcaneresearch.common.entities.monster.cult.EntityCultist;
@@ -318,6 +320,20 @@ public class ModEntities {
                             .clientTrackingRange(8)
                             .updateInterval(3)
                             .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "turret_crossbow_advanced").toString()));
+    public static final RegistryObject<EntityType<EntityTurretFocus>> TURRET_FOCUS =
+            ENTITY_TYPES.register("turret_focus", () ->
+                    EntityType.Builder.<EntityTurretFocus>of(EntityTurretFocus::new, MobCategory.MISC)
+                            .sized(0.9f, 0.9f)
+                            .clientTrackingRange(8)
+                            .updateInterval(3)
+                            .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "turret_focus").toString()));
+    public static final RegistryObject<EntityType<EntityTurretEldritch>> TURRET_ELDRITCH =
+            ENTITY_TYPES.register("turret_eldritch", () ->
+                    EntityType.Builder.<EntityTurretEldritch>of(EntityTurretEldritch::new, MobCategory.MONSTER)
+                            .sized(0.9f, 0.9f)
+                            .clientTrackingRange(8)
+                            .updateInterval(3)
+                            .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "turret_eldritch").toString()));
     public static final RegistryObject<EntityType<EntityArcaneresearchGolem>> ARCANERESEARCH_GOLEM =
             ENTITY_TYPES.register("arcaneresearch_golem", () ->
                     EntityType.Builder.<EntityArcaneresearchGolem>of(EntityArcaneresearchGolem::new, MobCategory.MISC)

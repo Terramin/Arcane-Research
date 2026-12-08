@@ -15,9 +15,13 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.common.PlantType;
 import arcaneresearch.Arcaneresearch;
 import javax.annotation.Nullable;
 
+/**
+ * Warpwood sapling. Non-flammable and uses the legacy 25% bonemeal success chance.
+ */
 public class BlockWarpwoodSapling extends SaplingBlock {
     public BlockWarpwoodSapling(BlockBehaviour.Properties properties) {
         super(new AbstractTreeGrower() {
@@ -52,5 +56,15 @@ public class BlockWarpwoodSapling extends SaplingBlock {
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
+    }
+
+    @Override
+    public boolean isBonemealSuccess(net.minecraft.world.level.Level level, RandomSource random, BlockPos pos, BlockState state) {
+        return (double) random.nextFloat() < 0.25D;
+    }
+
+    @Override
+    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
+        return PlantType.PLAINS;
     }
 }

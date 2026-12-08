@@ -187,8 +187,10 @@ public final class MazeHandler {
             return;
         }
         Cell effective = normalizeConnections(cell, cx, cz);
+        GenCommon.clearPendingDecorations();
         MazeRooms.build(level, random, cx, cz, MazeFeature.FLOOR_Y, effective);
         GenCommon.processDecorations(level, random);
+        GenCommon.settleEldritchNothing(level, cx, cz);
     }
 
     private static Cell normalizeConnections(Cell cell, int cx, int cz) {

@@ -1,0 +1,8 @@
+{
+  "step": "underground_decoration",
+  "features": [
+    "arcaneresearch:crystal_nether"
+  ],
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_nether"
+}

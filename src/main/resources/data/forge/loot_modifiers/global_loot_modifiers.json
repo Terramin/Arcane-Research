@@ -1,6 +1,19 @@
 {
-  "replace": false,
-  "entries": [
-    "arcaneresearch:refining"
-  ]
+    "replace":  false,
+    "entries":  [
+                    "arcaneresearch:refining",
+                    "arcaneresearch:nether_shard_blaze",
+                    "arcaneresearch:nether_shard_ghast",
+                    "arcaneresearch:nether_shard_magma_cube",
+                    "arcaneresearch:nether_shard_wither_skeleton",
+                    "arcaneresearch:nether_shard_zombified_piglin",
+                    "arcaneresearch:nether_shard_piglin",
+                    "arcaneresearch:nether_shard_piglin_brute",
+                    "arcaneresearch:nether_shard_hoglin",
+                    "arcaneresearch:nether_shard_zoglin",
+                    "arcaneresearch:nether_shard_strider",
+                    "arcaneresearch:ender_shard_enderman",
+                    "arcaneresearch:ender_shard_endermite",
+                    "arcaneresearch:ender_shard_shulker"
+                ]
 }

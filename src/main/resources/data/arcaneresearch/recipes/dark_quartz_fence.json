@@ -1,0 +1,17 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "arcaneresearch:dark_quartz_block"
+                      }
+            },
+    "category":  "building",
+    "pattern":  [
+                    "QQQ",
+                    "QQQ"
+                ],
+    "result":  {
+                   "count":  6,
+                   "item":  "arcaneresearch:dark_quartz_fence"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

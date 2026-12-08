@@ -38,6 +38,14 @@ public class EldritchLockTile extends TileArcaneresearch {
         super(type, pos, state);
     }
 
+    /**
+     * Handles the server-side lock countdown and staged boss progression.
+     *
+     * @param level current level
+     * @param pos   block position
+     * @param state current block state
+     * @param tile  lock tile instance
+     */
     public static void serverTick(Level level, BlockPos pos, BlockState state, EldritchLockTile tile) {
         if (level.isClientSide) return;
         if (tile.count == -1) return;
@@ -84,7 +92,6 @@ public class EldritchLockTile extends TileArcaneresearch {
             default -> spawnTaintBossRoom(serverLevel, centerx, centerz, exit);
         }
 
-        // TC 1.7.10: activate nearby eldritch locks in 3x3x3 and spawn sparkles
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
@@ -114,11 +121,24 @@ public class EldritchLockTile extends TileArcaneresearch {
         int x2 = x;
         int z2 = z;
         switch (exit) {
-            case 2 -> { x2 += 8; z2 += 8; }
-            case 3 -> { x2 -= 8; z2 += 8; }
-            case 4 -> { x2 += 8; z2 -= 8; }
-            case 5 -> { x2 -= 8; z2 -= 8; }
-            default -> { }
+            case 2 -> {
+                x2 += 8;
+                z2 += 8;
+            }
+            case 3 -> {
+                x2 -= 8;
+                z2 += 8;
+            }
+            case 4 -> {
+                x2 += 8;
+                z2 -= 8;
+            }
+            case 5 -> {
+                x2 -= 8;
+                z2 -= 8;
+            }
+            default -> {
+            }
         }
         GenCommon.genObelisk(level, x2, y + 4, z);
         GenCommon.genObelisk(level, x, y + 4, z2);
@@ -159,16 +179,28 @@ public class EldritchLockTile extends TileArcaneresearch {
         int x2 = 0;
         int z2 = 0;
         switch (exit) {
-            case 2 -> { x2 = 8; z2 = 8; }
-            case 3 -> { x2 = -8; z2 = 8; }
-            case 4 -> { x2 = 8; z2 = -8; }
-            case 5 -> { x2 = -8; z2 = -8; }
-            default -> { }
+            case 2 -> {
+                x2 = 8;
+                z2 = 8;
+            }
+            case 3 -> {
+                x2 = -8;
+                z2 = 8;
+            }
+            case 4 -> {
+                x2 = 8;
+                z2 = -8;
+            }
+            case 5 -> {
+                x2 = -8;
+                z2 = -8;
+            }
+            default -> {
+            }
         }
         GenCommon.genObelisk(level, x + x2, y + 4, z + z2);
         GenCommon.genObelisk(level, x - x2, y + 4, z + z2);
         GenCommon.genObelisk(level, x + x2, y + 4, z - z2);
-        // TC 1.7.10: blockEldritch meta 3 (lock) at obelisk bases
         level.setBlock(new BlockPos(x + x2, y + 2, z + z2),
                 arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_LOCK.get().defaultBlockState(), 3);
         level.setBlock(new BlockPos(x - x2, y + 2, z + z2),
@@ -211,7 +243,6 @@ public class EldritchLockTile extends TileArcaneresearch {
         for (int a = 0; a < 5; a++) {
             for (int b = 0; b < 5; b++) {
                 if (a == 0 || a == 4 || b == 0 || b == 4) {
-                    // TC 1.7.10: cosmeticSolid 11 (ancient stone), blockEldritch 5, slab 1/9
                     level.setBlock(new BlockPos(x - 8 + b * 4, y + 2, z - 8 + a * 4),
                             arcaneresearch.init.ModBlocks.ANCIENT_STONE.get().defaultBlockState(), 3);
                     level.setBlock(new BlockPos(x - 8 + b * 4, y + 3, z - 8 + a * 4),
@@ -297,7 +328,6 @@ public class EldritchLockTile extends TileArcaneresearch {
                 int v = PED[a][b];
                 BlockPos p = new BlockPos(x - 1 + b, y + 2, z - 1 + a);
                 if (v < 0) {
-                    // TC 1.7.10: blockEldritch meta 4 (Glowing Crusted Stone)
                     level.setBlock(p, arcaneresearch.init.ModBlocks.GLOWING_CRUSTED_STONE.get().defaultBlockState(), 3);
                 } else {
                     BlockState stairs = StructureHelper.state("arcaneresearch:ancient_stone_stairs");

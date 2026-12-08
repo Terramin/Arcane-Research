@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.common.blocks.world.ore.BlockCrystalTC;
+import arcaneresearch.common.blocks.world.ore.AspectBlockCrystal;
 import arcaneresearch.common.blocks.world.ore.ShardType;
 import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.world.biomes.BiomeHandler;
@@ -41,8 +41,8 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
             BlockState base = t.getOre().defaultBlockState();
             BlockState[] arr = new BlockState[4];
             for (int i = 1; i <= 3; i++) {
-                arr[i] = base.setValue(BlockCrystalTC.SIZE, i)
-                        .setValue(BlockCrystalTC.GENERATION, GENERATION_VALUE);
+                arr[i] = base.setValue(AspectBlockCrystal.SIZE, i)
+                        .setValue(AspectBlockCrystal.GENERATION, GENERATION_VALUE);
             }
             return arr;
         });
@@ -92,7 +92,7 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
             }
 
             ShardType shard = ShardType.byMetadata(md);
-            if (!(shard.getOre() instanceof BlockCrystalTC)) continue;
+            if (!(shard.getOre() instanceof AspectBlockCrystal)) continue;
 
             BlockState[] states = getStates(shard);
 
@@ -109,7 +109,7 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
                         BlockState bs = level.getBlockState(cursor);
                         if (!bs.getFluidState().isEmpty()) continue;
                         if ((bs.isAir() || bs.canBeReplaced())
-                                && BlockCrystalTC.isTouchingRock(level, cursor)) {
+                                && AspectBlockCrystal.isTouchingRock(level, cursor)) {
                             int amt = 1 + random.nextInt(3);
                             level.setBlock(cursor, states[amt], SET_BLOCK_FLAGS);
                             cc += amt;

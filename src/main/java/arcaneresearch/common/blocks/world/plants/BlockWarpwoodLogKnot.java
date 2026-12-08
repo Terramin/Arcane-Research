@@ -27,6 +27,11 @@ import net.minecraft.world.item.TooltipFlag;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * Warpwood knot log variant that contains an aura node.
+ * <p>
+ * Matches legacy code behavior for node-bearing logs, including the reduced vis cap and recharge rate.
+ */
 public class BlockWarpwoodLogKnot extends BlockWarpwoodLog implements EntityBlock {
     public BlockWarpwoodLogKnot(BlockBehaviour.Properties properties) {
         super(properties);
@@ -71,7 +76,7 @@ public class BlockWarpwoodLogKnot extends BlockWarpwoodLog implements EntityBloc
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.arcaneresearch.log_knot").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        tooltip.add(Component.translatable("tooltip.arcaneresearch.log_knot").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     @Override

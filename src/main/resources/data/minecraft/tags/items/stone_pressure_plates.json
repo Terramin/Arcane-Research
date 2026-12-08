@@ -1,0 +1,7 @@
+{
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:arcane_stone_pressure_plate",
+                   "arcaneresearch:dark_quartz_pressure_plate"
+               ]
+}

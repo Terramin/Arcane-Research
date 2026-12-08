@@ -13,6 +13,9 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.util.RandomSource;
+import arcaneresearch.common.blocks.aura.AuraBlockEntities;
+import arcaneresearch.common.blocks.aura.EldritchNothingBlock;
+import arcaneresearch.common.tiles.aura.EldritchNothingTile;
 import arcaneresearch.common.world.structures.StructureHelper;
 import arcaneresearch.init.ModBlocks;
 
@@ -53,9 +56,12 @@ public final class GenCommon {
             {1, 8, 8, 8, 8, 8, 8, 8, 8, 8, 1},
             {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0}};
 
-    private static final List<BlockPos> decoCommon = new ArrayList<>();
-    private static final List<BlockPos> crabSpawner = new ArrayList<>();
-    private static final List<BlockPos> decoUrn = new ArrayList<>();
+    // Chunk generation runs on several worker threads at once. The original mod had a
+    // single world thread, so these queues were plain static lists; per-thread storage
+    // keeps concurrent maze rooms from corrupting each other.
+    private static final ThreadLocal<List<BlockPos>> decoCommon = ThreadLocal.withInitial(ArrayList::new);
+    private static final ThreadLocal<List<BlockPos>> crabSpawner = ThreadLocal.withInitial(ArrayList::new);
+    private static final ThreadLocal<List<BlockPos>> decoUrn = ThreadLocal.withInitial(ArrayList::new);
 
     private GenCommon() {
     }
@@ -97,9 +103,9 @@ public final class GenCommon {
                         if (random.nextInt(25) == 0) {
                             boolean crab = (cell.feature == 7) || (random.nextInt(50) == 0);
                             if ((crab && cell.feature == 0) || (crab && cell.feature == 7)) {
-                                crabSpawner.add(new BlockPos(x, y, z));
+                                crabSpawner.get().add(new BlockPos(x, y, z));
                             } else {
-                                decoCommon.add(new BlockPos(x, y, z));
+                                decoCommon.get().add(new BlockPos(x, y, z));
                             }
                         }
                         state = block.defaultBlockState();
@@ -124,7 +130,7 @@ public final class GenCommon {
                                 || (cell.feature == 12 && random.nextBoolean())
                                 || (random.nextInt(25) == 0);
                         if ((crab && cell.feature == 0) || (crab && cell.feature == 7) || (crab && cell.feature == 12)) {
-                            crabSpawner.add(new BlockPos(x, y, z));
+                            crabSpawner.get().add(new BlockPos(x, y, z));
                         }
                     }
                 }
@@ -163,17 +169,17 @@ public final class GenCommon {
             case DOOR_BLOCK:
                 block = ModBlocks.ELDRITCH_STONE.get();
                 meta = 7;
-                decoCommon.remove(new BlockPos(x, y, z));
-                crabSpawner.remove(new BlockPos(x, y, z));
-                decoUrn.remove(new BlockPos(x, y, z));
+                decoCommon.get().remove(new BlockPos(x, y, z));
+                crabSpawner.get().remove(new BlockPos(x, y, z));
+                decoUrn.get().remove(new BlockPos(x, y, z));
                 state = block.defaultBlockState();
                 break;
             case DOOR_LOCK:
                 block = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_LOCK.get();
                 meta = 8;
-                decoCommon.remove(new BlockPos(x, y, z));
-                crabSpawner.remove(new BlockPos(x, y, z));
-                decoUrn.remove(new BlockPos(x, y, z));
+                decoCommon.get().remove(new BlockPos(x, y, z));
+                crabSpawner.get().remove(new BlockPos(x, y, z));
+                decoUrn.get().remove(new BlockPos(x, y, z));
                 state = block.defaultBlockState();
                 if (state.hasProperty(arcaneresearch.common.blocks.aura.EldritchLockBlock.FACING)) {
                     Direction face = (dir.getAxis().isHorizontal()) ? dir : Direction.NORTH;
@@ -191,9 +197,9 @@ public final class GenCommon {
                 meta = 0;
                 state = Blocks.AIR.defaultBlockState();
                 flags = 0;
-                decoCommon.remove(new BlockPos(x, y, z));
-                crabSpawner.remove(new BlockPos(x, y, z));
-                decoUrn.remove(new BlockPos(x, y, z));
+                decoCommon.get().remove(new BlockPos(x, y, z));
+                crabSpawner.get().remove(new BlockPos(x, y, z));
+                decoUrn.get().remove(new BlockPos(x, y, z));
                 break;
             case 7:
                 // TC 1.7.10: blockEldritch meta 4 (Glowing Crusted Stone)
@@ -235,7 +241,7 @@ public final class GenCommon {
                 if (stairState != null) {
                     if (b == 3 || b == 4) {
                         if (random.nextFloat() < 0.005F) {
-                            decoUrn.add(new BlockPos(x, y, z));
+                            decoUrn.get().add(new BlockPos(x, y, z));
                         }
                     }
                     state = stairState;
@@ -308,7 +314,22 @@ public final class GenCommon {
         if (world == null || state == null) {
             return;
         }
-        world.setBlock(new BlockPos(x, y, z), state, flags);
+        BlockPos pos = new BlockPos(x, y, z);
+        if (!state.hasBlockEntity()) {
+            // World generation can leave a pending block entity behind when a block with a
+            // block entity is overwritten later (e.g. a trapped/door block replaced by a
+            // wall). Remove it so chunks do not save orphaned block entity data.
+            world.getChunk(x >> 4, z >> 4).removeBlockEntity(pos);
+        }
+        int effectiveFlags = flags;
+        if (world instanceof net.minecraft.server.level.ServerLevel) {
+            // On a live server, flag 1 makes vanilla read neighbouring blocks, which
+            // force-loads chunks and can cascade through the whole maze while a room is
+            // being (re)built. Shape updates are suppressed as well; the maze resolves
+            // stairs and connections manually.
+            effectiveFlags = (flags & ~1) | 16;
+        }
+        world.setBlock(pos, state, effectiveFlags);
     }
 
     public static void genObelisk(LevelAccessor world, int x, int y, int z) {
@@ -322,8 +343,60 @@ public final class GenCommon {
         }
     }
 
+    /** Removes a position from the pending decoration queues (original GenCommon did this inline). */
+    static void removeDecoration(BlockPos pos) {
+        decoCommon.get().remove(pos);
+        crabSpawner.get().remove(pos);
+        decoUrn.get().remove(pos);
+    }
+
+    /** Drops leftovers from a previous room generation on this thread. */
+    public static void clearPendingDecorations() {
+        decoCommon.get().clear();
+        crabSpawner.get().clear();
+        decoUrn.get().clear();
+    }
+
+    /**
+     * After a room is written to a live level, make sure every exposed eldritch nothing
+     * block has its ACTIVE state and block entity so the void faces render. Neighbour
+     * updates are suppressed while the room is built, so those states can be stale.
+     */
+    public static void settleEldritchNothing(LevelAccessor world, int cx, int cz) {
+        if (!(world instanceof net.minecraft.server.level.ServerLevel)) {
+            return;
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = MazeFeature.FLOOR_Y - 1; y <= MazeFeature.FLOOR_Y + 14; y++) {
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    pos.set(cx * 16 + x, y, cz * 16 + z);
+                    BlockState state = world.getBlockState(pos);
+                    if (!(state.getBlock() instanceof EldritchNothingBlock)) {
+                        continue;
+                    }
+                    boolean exposed = EldritchNothingBlock.isExposed(world, pos);
+                    BlockState updated = state;
+                    if (exposed != state.getValue(EldritchNothingBlock.ACTIVE)) {
+                        updated = state.setValue(EldritchNothingBlock.ACTIVE, exposed);
+                        world.setBlock(pos, updated, 2 | 16);
+                    }
+                    if (exposed) {
+                        if (world.getBlockEntity(pos) == null) {
+                            world.getChunk(cx, cz).setBlockEntity(
+                                    new EldritchNothingTile(AuraBlockEntities.ELDRITCH_NOTHING.get(),
+                                            pos.immutable(), updated));
+                        }
+                    } else if (world.getBlockEntity(pos) != null) {
+                        world.getChunk(cx, cz).removeBlockEntity(pos);
+                    }
+                }
+            }
+        }
+    }
+
     public static void processDecorations(LevelAccessor world, RandomSource random) {
-        for (BlockPos cc : decoUrn) {
+        for (BlockPos cc : decoUrn.get()) {
             if (world.isEmptyBlock(new BlockPos(cc.getX(), cc.getY() + 1, cc.getZ()))) {
                 // TC 1.7.10: blockCosmeticSolid meta 15 (Ancient Stone Pedestal/Tile base)
                 set(world, cc.getX(), cc.getY(), cc.getZ(),
@@ -333,9 +406,9 @@ public final class GenCommon {
                 set(world, cc.getX(), cc.getY() + 1, cc.getZ(), urnState(meta), 3);
             }
         }
-        decoUrn.clear();
+        decoUrn.get().clear();
 
-        for (BlockPos cc : decoCommon) {
+        for (BlockPos cc : decoCommon.get()) {
             int exp = countExposedSides(world, cc);
             if (exp > 0 && (exp == 1 || !isBedrockShowing(world, cc.getX(), cc.getY(), cc.getZ()))
                     && !isBlockAdjacentToAtleast(world, cc.getX(), cc.getY(), cc.getZ(),
@@ -358,9 +431,9 @@ public final class GenCommon {
                 }
             }
         }
-        decoCommon.clear();
+        decoCommon.get().clear();
 
-        for (BlockPos cc : crabSpawner) {
+        for (BlockPos cc : crabSpawner.get()) {
             int exp = countExposedSides(world, cc);
             if (exp != 1 || isBlockAdjacentToAtleast(world, cc.getX(), cc.getY(), cc.getZ(),
                     arcaneresearch.init.ModBlocks.ELDRITCH_STONE.get(), 32767, 1)) {
@@ -385,7 +458,7 @@ public final class GenCommon {
                 crabTile.setFacing(exposed);
             }
         }
-        crabSpawner.clear();
+        crabSpawner.get().clear();
     }
 
     public static void urn(LevelAccessor world, BlockPos pos, RandomSource random) {

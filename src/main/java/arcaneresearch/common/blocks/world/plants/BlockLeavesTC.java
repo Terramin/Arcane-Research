@@ -35,7 +35,6 @@ public class BlockLeavesTC extends LeavesBlock {
                 .randomTicks()
                 .sound(SoundType.GRASS)
                 .noOcclusion()
-                .lightLevel(state -> 4)
                 .isValidSpawn((state, level, pos, type) -> false)
                 .isSuffocating((state, level, pos) -> false)
                 .isViewBlocking((state, level, pos) -> false),

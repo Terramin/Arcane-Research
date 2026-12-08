@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": { "texture": "arcaneresearch:block/warpwood_planks" }
+}

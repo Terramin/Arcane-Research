@@ -65,7 +65,17 @@ public class FeatureStructure extends Structure {
         ResourceKey<PlacedFeature> key = this.featureKey;
 
         if (y < min + 2 || y > max - 20) {
-            return Optional.empty();
+            // Void / empty dimension (e.g. the Outer Lands flat world): there is no terrain
+            // surface to validate against, so fall back to a fixed Y like the original code did.
+            int flat = min + 2;
+            if (flat > max - 20) {
+                return Optional.empty();
+            }
+            BlockPos flatPos = new BlockPos(x, flat, z);
+            BoundingBox flatBox = new BoundingBox(x - halfWidth, flat - this.boxHeightDown, z - halfWidth,
+                    x + halfWidth, flat + this.boxHeightUp, z + halfWidth);
+            return Optional.of(new GenerationStub(flatPos,
+                    builder -> builder.addPiece(new FeatureStructurePiece(key, flatBox, flatPos))));
         }
 
         // Validate center and corners of the footprint (matches original

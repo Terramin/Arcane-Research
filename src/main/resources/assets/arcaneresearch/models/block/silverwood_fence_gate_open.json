@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/template_fence_gate_open",
+  "textures": { "texture": "arcaneresearch:block/plank_silverwood" }
+}

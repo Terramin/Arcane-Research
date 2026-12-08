@@ -1,0 +1,14 @@
+{
+    "ingredients":  [
+                        {
+                            "item":  "arcaneresearch:warpwood_planks"
+                        }
+                    ],
+    "group":  "wooden_button",
+    "category":  "redstone",
+    "result":  {
+                   "count":  1,
+                   "item":  "arcaneresearch:warpwood_button"
+               },
+    "type":  "minecraft:crafting_shapeless"
+}

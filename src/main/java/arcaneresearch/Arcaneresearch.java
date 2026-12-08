@@ -244,6 +244,10 @@ public class Arcaneresearch {
                     arcaneresearch.common.entities.construct.EntityTurretCrossbow.createAttributes().build());
             event.put(ModEntities.TURRET_CROSSBOW_ADVANCED.get(),
                     arcaneresearch.common.entities.construct.EntityTurretCrossbowAdvanced.createAttributes().build());
+            event.put(ModEntities.TURRET_FOCUS.get(),
+                    arcaneresearch.common.entities.construct.EntityTurretFocus.createAttributes().build());
+            event.put(ModEntities.TURRET_ELDRITCH.get(),
+                    arcaneresearch.common.entities.construct.EntityTurretEldritch.createAttributes().build());
             event.put(ModEntities.ARCANE_BORE.get(),
                     arcaneresearch.common.entities.construct.EntityArcaneBore.createAttributes().build());
             event.put(ModEntities.ARCANERESEARCH_GOLEM.get(),
@@ -402,6 +406,14 @@ public class Arcaneresearch {
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.TURRET_CROSSBOW_ADVANCED.get(),
                     arcaneresearch.client.renderers.entity.TurretCrossbowAdvancedRenderer::new
+                );
+                net.minecraft.client.renderer.entity.EntityRenderers.register(
+                    ModEntities.TURRET_FOCUS.get(),
+                    arcaneresearch.client.renderers.entity.TurretFocusRenderer::new
+                );
+                net.minecraft.client.renderer.entity.EntityRenderers.register(
+                    ModEntities.TURRET_ELDRITCH.get(),
+                    arcaneresearch.client.renderers.entity.TurretEldritchRenderer::new
                 );
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.ARCANE_BORE.get(),
@@ -639,6 +651,10 @@ public class Arcaneresearch {
                 net.minecraft.client.gui.screens.MenuScreens.register(
                     ModMenuTypes.TURRET_ADVANCED.get(),
                     arcaneresearch.client.gui.screens.TurretScreen::new
+                );
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                    ModMenuTypes.TURRET_FOCUS.get(),
+                    arcaneresearch.client.gui.screens.TurretFocusScreen::new
                 );
                 net.minecraft.client.gui.screens.MenuScreens.register(
                     ModMenuTypes.ARCANE_BORE.get(),
@@ -1052,6 +1068,10 @@ public class Arcaneresearch {
                     arcaneresearch.client.renderers.entity.TurretCrossbowRenderer::new);
             event.registerEntityRenderer(ModEntities.TURRET_CROSSBOW_ADVANCED.get(),
                     arcaneresearch.client.renderers.entity.TurretCrossbowAdvancedRenderer::new);
+            event.registerEntityRenderer(ModEntities.TURRET_FOCUS.get(),
+                    arcaneresearch.client.renderers.entity.TurretFocusRenderer::new);
+            event.registerEntityRenderer(ModEntities.TURRET_ELDRITCH.get(),
+                    arcaneresearch.client.renderers.entity.TurretEldritchRenderer::new);
             event.registerEntityRenderer(ModEntities.ARCANE_BORE.get(),
                     arcaneresearch.client.renderers.entity.ArcaneBoreRenderer::new);
             event.registerEntityRenderer(ModEntities.ARCANERESEARCH_GOLEM.get(),
@@ -1177,6 +1197,8 @@ public class Arcaneresearch {
             event.register((stack, tintIndex) -> Aspect.ORDER.getColor(), ModBlocks.CRYSTAL_ORDER.get().asItem());
             event.register((stack, tintIndex) -> Aspect.ENTROPY.getColor(), ModBlocks.CRYSTAL_ENTROPY.get().asItem());
             event.register((stack, tintIndex) -> Aspect.FLUX.getColor(), ModBlocks.CRYSTAL_FLUX.get().asItem());
+            event.register((stack, tintIndex) -> 0x885271, ModBlocks.CRYSTAL_NETHER.get().asItem());
+            event.register((stack, tintIndex) -> 0x678D95, ModBlocks.CRYSTAL_ENDER.get().asItem());
             event.register(
                 (stack, tintIndex) -> TintHelper.candleMapColor(stack),
                 ModBlocks.CANDLE_WHITE.get().asItem(),
@@ -1276,8 +1298,8 @@ public class Arcaneresearch {
                 ModBlocks.INFUSED_GRAIN.get());
             event.register(
                 (state, level, pos, tintIndex) -> {
-                    if (state.getBlock() instanceof arcaneresearch.common.blocks.world.ore.BlockCrystalTC crystal) {
-                        return crystal.getAspect().getColor();
+                    if (state.getBlock() instanceof arcaneresearch.common.blocks.world.ore.BlockCrystalBase crystal) {
+                        return crystal.getColor();
                     }
                     return 0xFFFFFF;
                 },
@@ -1287,7 +1309,9 @@ public class Arcaneresearch {
                 ModBlocks.CRYSTAL_EARTH.get(),
                 ModBlocks.CRYSTAL_ORDER.get(),
                 ModBlocks.CRYSTAL_ENTROPY.get(),
-                ModBlocks.CRYSTAL_FLUX.get()
+                ModBlocks.CRYSTAL_FLUX.get(),
+                ModBlocks.CRYSTAL_NETHER.get(),
+                ModBlocks.CRYSTAL_ENDER.get()
             );
             event.register(
                 (state, level, pos, tintIndex) -> {

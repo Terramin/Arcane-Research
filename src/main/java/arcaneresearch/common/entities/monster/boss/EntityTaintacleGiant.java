@@ -1,4 +1,5 @@
 package arcaneresearch.common.entities.monster.boss;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -27,12 +28,15 @@ import arcaneresearch.api.entities.ITaintedMob;
 import arcaneresearch.common.entities.monster.tainted.EntityTaintacle;
 import arcaneresearch.init.ModEntities;
 import arcaneresearch.init.ModItems;
+
 import javax.annotation.Nullable;
 import java.util.List;
+
 public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob, IEldritchMob {
     private static final EntityDataAccessor<Integer> DATA_ANGER =
             SynchedEntityData.defineId(EntityTaintacleGiant.class, EntityDataSerializers.INT);
     protected final ServerBossEvent bossEvent;
+
     public EntityTaintacleGiant(EntityType<? extends EntityTaintacleGiant> type, Level level) {
         super(type, level);
         this.xpReward = 20;
@@ -40,35 +44,43 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
         this.bossEvent = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
         this.bossEvent.setDarkenScreen(true);
     }
+
     public EntityTaintacleGiant(Level level) {
         this(ModEntities.TAINTACLE_GIANT.get(), level);
     }
+
     public static AttributeSupplier.Builder createAttributes() {
         return EntityTaintacle.createAttributes()
                 .add(Attributes.MAX_HEALTH, 175.0)
                 .add(Attributes.ATTACK_DAMAGE, 9.0);
     }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_ANGER, 0);
     }
+
     public int getAnger() {
         return this.entityData.get(DATA_ANGER);
     }
+
     public void setAnger(int anger) {
         this.entityData.set(DATA_ANGER, anger);
     }
+
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.bossEvent.addPlayer(player);
     }
+
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
         this.bossEvent.removePlayer(player);
     }
+
     @Override
     public void tick() {
         super.tick();
@@ -89,11 +101,13 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
             heal(1.0f);
         }
     }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
         this.bossEvent.setProgress(getHealth() / getMaxHealth());
     }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide) {
@@ -117,10 +131,12 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
         }
         return super.hurt(source, amount);
     }
+
     @Override
     public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType spawnType) {
         return false;
     }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
@@ -133,36 +149,43 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
         this.bossEvent.setName(getDisplayName());
         return spawnData;
     }
+
     @Override
     public boolean removeWhenFarAway(double distance) {
         return false;
     }
+
     @Override
     public boolean canBreatheUnderwater() {
         return true;
     }
+
     @Override
     protected int decreaseAirSupply(int air) {
         return air;
     }
+
     @Override
     public boolean isNoAi() {
         return false;
     }
+
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
         AABB searchBox = getBoundingBox().inflate(48.0);
         List<EntityTaintacleGiant> others = level().getEntitiesOfClass(EntityTaintacleGiant.class, searchBox,
                 e -> e != this);
         if (others.isEmpty()) {
-            spawnAtLocation(new ItemStack(ModItems.PRIMORDIAL_PEARL.get()));
+            spawnAtLocation(new ItemStack(ModItems.PRIMORDIAL_PEARL.get(), 3));
         }
     }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Anger", getAnger());
     }
+
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
@@ -173,6 +196,7 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
             this.bossEvent.setName(getDisplayName());
         }
     }
+
     @Override
     public void setCustomName(@Nullable Component name) {
         super.setCustomName(name);

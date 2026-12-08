@@ -36,6 +36,10 @@ public class EntityPrimalOrb extends ThrowableItemProjectile {
         return Items.SNOWBALL;
     }
     @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return !ProjectileRules.isFriendly(getOwner(), entity) && super.canHitEntity(entity);
+    }
+    @Override
     protected float getGravity() {
         return 0.001F;
     }
@@ -121,8 +125,8 @@ public class EntityPrimalOrb extends ThrowableItemProjectile {
             return;
         }
         boolean inWater = this.isInWater();
-        this.level().explode(null, this.getX(), this.getY(), this.getZ(), inWater ? 4.0F : 2.0F, true,
-                Level.ExplosionInteraction.MOB);
+        this.level().explode(this.getOwner(), this.getX(), this.getY(), this.getZ(),
+                inWater ? 4.0F : 2.0F, true, Level.ExplosionInteraction.MOB);
         if (!this.seeker && this.random.nextInt(100) <= (inWater ? 10.0F : 1.0F)) {
             taintSplosion();
         }

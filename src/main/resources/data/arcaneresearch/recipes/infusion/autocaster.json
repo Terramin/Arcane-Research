@@ -1,0 +1,27 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "FOCUSTURRET",
+  "instability": 5,
+  "aspects": {
+    "auram": 16,
+    "machina": 32,
+    "cognitio": 16,
+    "sensus": 16,
+    "aversio": 16
+  },
+  "input": {
+    "item": "arcaneresearch:brain_curious"
+  },
+  "ingredients": [
+    {"item": "arcaneresearch:crystal_order"},
+    {"item": "arcaneresearch:morphic_resonator"},
+    {"item": "arcaneresearch:greatwood_planks"},
+    {"item": "arcaneresearch:mechanism_simple"},
+    {"item": "arcaneresearch:wand"},
+    {"item": "arcaneresearch:plate_brass"},
+    {"item": "arcaneresearch:greatwood_planks"}
+  ],
+  "result": {
+    "item": "arcaneresearch:turret_placer_focus"
+  }
+}

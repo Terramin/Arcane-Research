@@ -15,8 +15,13 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.PlantType;
+
+/**
+ * Cinderpearl plant that grows on hot/arid soils and emits a small flame-and-smoke effect.
+ */
 public class BlockCinderpearl extends BushBlock {
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+
     public BlockCinderpearl() {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_ORANGE)
@@ -30,15 +35,24 @@ public class BlockCinderpearl extends BushBlock {
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
+    /**
+     * Allows placement on sand, dirt, terracotta, and sandstone-like soils.
+     */
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.SAND) ||
-                state.is(Blocks.RED_SAND) ||
-                state.is(Blocks.DIRT) ||
-                state.is(Blocks.TERRACOTTA) ||
-                state.is(BlockTags.TERRACOTTA) ||
-                state.is(BlockTags.SAND);
+        return state.is(BlockTags.SAND)
+                || state.is(BlockTags.DIRT)
+                || state.is(BlockTags.TERRACOTTA)
+                || state.is(net.minecraftforge.common.Tags.Blocks.SAND)
+                || state.is(net.minecraftforge.common.Tags.Blocks.SANDSTONE);
     }
+
+    @Override
+    public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        BlockPos below = pos.below();
+        return this.mayPlaceOn(level.getBlockState(below), level, below);
+    }
+
     @Override
     public PlantType getPlantType(BlockGetter level, BlockPos pos) {
         return PlantType.DESERT;

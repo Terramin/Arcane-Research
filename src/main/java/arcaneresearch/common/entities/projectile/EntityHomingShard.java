@@ -31,11 +31,15 @@ public class EntityHomingShard extends ThrowableProjectile {
     }
     public EntityHomingShard(Level level, LivingEntity owner, LivingEntity target, int strength, boolean persistent) {
         super(ModEntities.HOMING_SHARD.get(), owner, level);
-        this.target = target;
         this.targetClass = target.getClass();
         this.persistent = persistent;
         setStrength(strength);
-        entityData.set(DATA_TARGET_ID, target.getId());
+        if (isAlliedTarget(owner, target)) {
+            this.target = null;
+        } else {
+            this.target = target;
+            entityData.set(DATA_TARGET_ID, target.getId());
+        }
         Vec3 look = owner.getLookAngle();
         setPos(owner.getX() + look.x / 2.0,
                 owner.getEyeY() + look.y / 2.0,
@@ -48,10 +52,27 @@ public class EntityHomingShard extends ThrowableProjectile {
         double my = -Mth.sin(pitch * Mth.DEG_TO_RAD) * speed;
         setDeltaMovement(mx, my, mz);
     }
+
+    private static boolean isAlliedTarget(Entity owner, Entity target) {
+        return owner instanceof arcaneresearch.api.entities.IEldritchMob
+                && target instanceof arcaneresearch.api.entities.IEldritchMob;
+    }
     @Override
     protected void defineSynchedData() {
         entityData.define(DATA_STRENGTH, (byte) 0);
         entityData.define(DATA_TARGET_ID, -1);
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        if (entity == getOwner()) {
+            return false;
+        }
+        if (getOwner() instanceof arcaneresearch.api.entities.IEldritchMob
+                && entity instanceof arcaneresearch.api.entities.IEldritchMob) {
+            return false;
+        }
+        return super.canHitEntity(entity);
     }
     public int getStrength() {
         return entityData.get(DATA_STRENGTH);
@@ -82,6 +103,10 @@ public class EntityHomingShard extends ThrowableProjectile {
                         target = le;
                     }
                 }
+            }
+            if (target != null && isAlliedTarget(getOwner(), target)) {
+                target = null;
+                entityData.set(DATA_TARGET_ID, -1);
             }
             if (persistent && (target == null || !target.isAlive() || distanceToSqr(target) > 1250.0)) {
                 findNewTarget();
@@ -114,7 +139,9 @@ public class EntityHomingShard extends ThrowableProjectile {
         if (targetClass == null) return;
         AABB searchBox = getBoundingBox().inflate(16.0);
         List<LivingEntity> entities = level().getEntitiesOfClass(LivingEntity.class, searchBox,
-                e -> targetClass.isInstance(e) && e.isAlive() && (getOwner() == null || e.getId() != getOwner().getId()));
+                e -> targetClass.isInstance(e) && e.isAlive()
+                        && (getOwner() == null || e.getId() != getOwner().getId())
+                        && !isAlliedTarget(getOwner(), e));
         if (!entities.isEmpty()) {
             target = entities.get(0);
             entityData.set(DATA_TARGET_ID, target.getId());
@@ -138,7 +165,7 @@ public class EntityHomingShard extends ThrowableProjectile {
             Entity owner = getOwner();
             if (owner != null && hit == owner) return;
             float damage = 1.0f + getStrength() * 0.5f;
-            DamageSource source = level().damageSources().indirectMagic(this, owner);
+            DamageSource source = level().damageSources().thrown(this, owner);
             hit.hurt(source, damage);
             playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
             level().broadcastEntityEvent(this, (byte) 16);

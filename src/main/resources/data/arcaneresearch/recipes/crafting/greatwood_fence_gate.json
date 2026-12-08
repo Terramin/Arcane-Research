@@ -1,0 +1,21 @@
+{
+    "pattern":  [
+                    "SPS",
+                    "SPS"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "arcaneresearch:greatwood_fence_gate"
+               },
+    "type":  "minecraft:crafting_shaped",
+    "key":  {
+                "S":  {
+                          "item":  "minecraft:stick"
+                      },
+                "P":  {
+                          "item":  "arcaneresearch:greatwood_planks"
+                      }
+            },
+    "category":  "redstone",
+    "group":  "wooden_fence_gate"
+}

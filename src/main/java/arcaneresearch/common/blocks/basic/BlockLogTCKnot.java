@@ -30,6 +30,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
 
+/**
+ * Knot log variant that contains an aura node.
+ * <p>
+ * Matches legacy code behavior for node-bearing logs, including the reduced vis cap and recharge rate.
+ */
 public class BlockLogTCKnot extends BlockLogTC implements EntityBlock {
     public BlockLogTCKnot(Properties properties) {
         super(properties);
@@ -48,8 +53,7 @@ public class BlockLogTCKnot extends BlockLogTC implements EntityBlock {
                 .mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ?
                         MapColor.QUARTZ : MapColor.WOOL)
                 .strength(2.0f, 5.0f)
-                .sound(SoundType.WOOD)
-                .lightLevel(state -> 5));
+                .sound(SoundType.WOOD));
     }
 
     @Nullable
@@ -74,7 +78,7 @@ public class BlockLogTCKnot extends BlockLogTC implements EntityBlock {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.arcaneresearch.log_knot").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        tooltip.add(Component.translatable("tooltip.arcaneresearch.log_knot").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     @Override

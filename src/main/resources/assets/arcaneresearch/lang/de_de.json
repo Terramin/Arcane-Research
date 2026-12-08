@@ -639,6 +639,7 @@
   "tc.addaddendum": "Â§aAnhang hizugefügt zu %1$sÂ§0",
   "tc.addendumtext": "Â§oAnhang %1$sÂ§r",
   "tc.addaspect": "Â§aDu hast praktisches Wissen über %1$sÂ§0 erlernt.",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5Du hast permanent Warp erhalten!§0",
   "tc.addwarptemp": "§5Du hast temporär Warp erhalten!§0",
   "tc.addwarpsticky": "§5Du hast Warp erhalten!§0",

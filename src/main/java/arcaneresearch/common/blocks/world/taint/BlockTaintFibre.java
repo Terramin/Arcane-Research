@@ -156,7 +156,7 @@ public class BlockTaintFibre extends Block implements ITaintBlock {
     }
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return getShape(state, level, pos, context);
+        return Shapes.empty();
     }
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {

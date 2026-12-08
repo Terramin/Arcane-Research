@@ -56,7 +56,16 @@ public class ItemFocusShard extends FocusItem {
             return false;
         }
         Entity pointed = WandTargets.getPointedEntity(level, entity, 0.0D, 32.0D, 1.1F);
+        if (entity instanceof net.minecraft.world.entity.Mob casterMob) {
+            LivingEntity mobTarget = casterMob.getTarget();
+            if (mobTarget != null && (pointed == null || entity.isAlliedTo(pointed))) {
+                pointed = mobTarget;
+            }
+        }
         if (!(pointed instanceof LivingEntity target)) {
+            return false;
+        }
+        if (entity.isAlliedTo(target)) {
             return false;
         }
         if (level.isClientSide) {

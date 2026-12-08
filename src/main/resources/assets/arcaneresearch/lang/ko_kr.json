@@ -868,6 +868,7 @@
   "tc.addaddendum": "§a%1$s에 새로운 부록이 추가되었습니다!§0",
   "tc.addendumtext": "§o부록: %1$s§r",
   "tc.addaspect": "§a%1$s에 대한 실용적인 지식을 얻었다§0",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5영구적인 워프 수치가 증가하였습니다!§0",
   "tc.addwarptemp": "§5일시적인 워프 수치가 증가하였습니다!§0",
   "tc.addwarpsticky": "§5워프 수치가 증가하였습니다!§0",

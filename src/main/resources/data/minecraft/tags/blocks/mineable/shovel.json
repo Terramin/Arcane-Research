@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "arcaneresearch:grass_ambient"
+    "arcaneresearch:grass_ambient",
+    "arcaneresearch:taint_soil",
+    "arcaneresearch:taint_crust",
+    "arcaneresearch:taint_geyser"
   ]
 }

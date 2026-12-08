@@ -32,6 +32,10 @@ public class EntityEmber extends ThrowableItemProjectile {
         return Items.FIRE_CHARGE;
     }
     @Override
+    protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
+        return !ProjectileRules.isFriendly(getOwner(), entity) && super.canHitEntity(entity);
+    }
+    @Override
     public void tick() {
         if (this.level().isClientSide) {
             arcaneresearch.client.fx.WandFX.flameMote(this.level(),

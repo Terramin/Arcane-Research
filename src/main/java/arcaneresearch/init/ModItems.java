@@ -1,4 +1,4 @@
-package arcaneresearch.init;
+ package arcaneresearch.init;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -475,6 +475,8 @@ public class ModItems {
             ItemTurretPlacer::createAdvanced);
     public static final RegistryObject<Item> TURRET_PLACER_BORE = ITEMS.register("turret_placer_bore",
             ItemTurretPlacer::createBore);
+    public static final RegistryObject<Item> TURRET_PLACER_FOCUS = ITEMS.register("turret_placer_focus",
+            ItemTurretPlacer::createFocus);
     public static final RegistryObject<Item> GRAPPLE_GUN_SPOOL = ITEMS.register("grapple_gun_spool",
             ItemMaterial::basic);
     public static final RegistryObject<Item> GRAPPLE_GUN_TIP = ITEMS.register("grapple_gun_tip",
@@ -543,6 +545,8 @@ public class ModItems {
     public static final RegistryObject<Item> ELDRITCH_WARDEN_SPAWN_EGG = ITEMS.register("eldritch_warden_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ELDRITCH_WARDEN, 0x0F0F1A, 0x9D4EDD,
                     new Item.Properties()));
+    public static final RegistryObject<Item> CREATIVE_PLACER = ITEMS.register("creative_placer",
+            ItemCreativePlacer::new);
     public static final RegistryObject<Item> CREATIVE_FLUX_SPONGE = ITEMS.register("creative_flux_sponge",
             () -> new ItemCreativeFluxSponge(new Item.Properties()));
 

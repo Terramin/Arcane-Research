@@ -184,7 +184,7 @@ public class EntityEvents {
 
     private static void handlePlayerHurt(LivingHurtEvent event) {
         Player player = (Player) event.getEntity();
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide || event.isCanceled() || event.getAmount() <= 0) return;
         DamageSource source = event.getSource();
         if (source == null) return;
         float amount = event.getAmount();
@@ -309,8 +309,8 @@ public class EntityEvents {
             }
         }
         if (charge <= 0) {
-            PlayerEvents.rechargeDelay =
-                    Math.max(1, arcaneresearch.common.config.ModConfig.shieldWait / 50);
+            PlayerEvents.rechargeDelay.put(pid,
+                    Math.max(1, arcaneresearch.common.config.ModConfig.shieldWait / 50));
         }
         PlayerEvents.runicCharge.put(pid, charge);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {

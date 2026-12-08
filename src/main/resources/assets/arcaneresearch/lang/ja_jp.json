@@ -860,6 +860,7 @@
   "tc.addaddendum": "§a追補が%1$sに加わった§0",
   "tc.addendumtext": "§o追補%1$s§r",
   "tc.addaspect": "§aあなたは%1$sの実用的知識を得た§0",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5あなたは永遠の歪みを得た!§0",
   "tc.addwarptemp": "§5あなたは一時の歪みを得た!§0",
   "tc.addwarpsticky": "§5あなたは歪みを得た!§0",

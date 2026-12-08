@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:arcane_stone_stairs",
+    "arcaneresearch:arcane_stone_brick_stairs",
+    "arcaneresearch:ancient_stone_stairs",
+    "arcaneresearch:eldritch_stairs",
+    "arcaneresearch:greatwood_stairs",
+    "arcaneresearch:silverwood_stairs",
+    "arcaneresearch:warpwood_stairs",
+    "arcaneresearch:dark_quartz_stairs"
+  ]
+}

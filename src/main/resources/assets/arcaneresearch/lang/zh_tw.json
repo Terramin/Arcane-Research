@@ -871,6 +871,7 @@
   "tc.addaddendum": "§a已添加至附錄 %1$s§0",
   "tc.addendumtext": "§o附錄 %1$s§r",
   "tc.addaspect": "§a你獲得了關於%1$s的實用知識§0",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5你產生了永久的扭曲！§0",
   "tc.addwarptemp": "§5你出現了短暫的扭曲！§0",
   "tc.addwarpsticky": "§5你產生了扭曲！§0",

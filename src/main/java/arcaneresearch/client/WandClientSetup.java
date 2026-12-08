@@ -15,22 +15,22 @@ public class WandClientSetup {
         event.enqueueWork(() -> {
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.EMBER.get(),
-                    arcaneresearch.client.renderers.entity.NoProjectileRenderer::new);
+                    arcaneresearch.client.renderers.entity.EmberRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.EXPLOSIVE_ORB.get(),
                     arcaneresearch.client.renderers.entity.NoProjectileRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.FROST_SHARD.get(),
-                    net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+                    arcaneresearch.client.renderers.entity.FrostShardRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.SHOCK_ORB.get(),
-                    net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+                    arcaneresearch.client.renderers.entity.ShockOrbRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.PRIMAL_ORB.get(),
-                    net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+                    arcaneresearch.client.renderers.entity.PrimalOrbRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.PECH_BLAST.get(),
-                    net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+                    arcaneresearch.client.renderers.entity.NoProjectileRenderer::new);
             net.minecraft.client.renderer.entity.EntityRenderers.register(
                     arcaneresearch.common.entities.WandEntities.HELLBAT.get(),
                     arcaneresearch.client.renderers.entity.FireBatRenderer::new);

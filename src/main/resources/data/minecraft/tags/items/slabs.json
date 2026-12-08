@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:arcane_stone_slab",
+    "arcaneresearch:arcane_stone_brick_slab",
+    "arcaneresearch:ancient_stone_slab",
+    "arcaneresearch:eldritch_stone_slab",
+    "arcaneresearch:greatwood_slab",
+    "arcaneresearch:silverwood_slab",
+    "arcaneresearch:warpwood_slab",
+    "arcaneresearch:dark_quartz_slab"
+  ]
+}

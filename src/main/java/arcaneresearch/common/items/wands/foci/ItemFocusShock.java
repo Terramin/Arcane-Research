@@ -171,6 +171,12 @@ public class ItemFocusShock extends FocusItem {
         int potency = wand.getFocusPotency(stack);
         Entity pointed = WandTargets.getPointedEntityOrClose(level, caster, 0.0D, 20.0D, 1.1F,
                 2.5D, 0.35D);
+        if (caster instanceof net.minecraft.world.entity.Mob casterMob) {
+            LivingEntity mobTarget = casterMob.getTarget();
+            if (mobTarget != null && (pointed == null || caster.isAlliedTo(pointed))) {
+                pointed = mobTarget;
+            }
+        }
 
         if (level.isClientSide) {
             BlockHitResult mop = BlockUtils.getTargetBlock(level, caster, false);
@@ -213,6 +219,9 @@ public class ItemFocusShock extends FocusItem {
         if (!(pointed instanceof LivingEntity target)) {
             return;
         }
+        if (caster.isAlliedTo(target)) {
+            return;
+        }
         boolean pvpAllowed = !(target instanceof Player) || !(caster instanceof Player)
                 || (level.getServer() != null && level.getServer().isPvpAllowed());
         if (!pvpAllowed) {
@@ -221,7 +230,7 @@ public class ItemFocusShock extends FocusItem {
 
         ItemStack focusStack = wand.getFocusStack(stack);
         int chain = getUpgradeLevel(focusStack, chainlightning) * 2;
-        target.hurt(caster.damageSources().lightningBolt(), (chain > 0 ? 6 : 4) + potency);
+        target.hurt(caster.damageSources().thrown(caster, caster), (chain > 0 ? 6 : 4) + potency);
 
         if (chain <= 0) {
             return;
@@ -239,6 +248,7 @@ public class ItemFocusShock extends FocusItem {
                             center.getX() + 8.0D, center.getY() + 8.0D, center.getZ() + 8.0D),
                     e -> {
                         if (hitIds.contains(e.getId()) || e.isRemoved()) return false;
+                        if (caster.isAlliedTo(e)) return false;
                         if (e instanceof Player && caster instanceof Player) {
                             var server = level.getServer();
                             if (server == null || !server.isPvpAllowed()) return false;

@@ -4,8 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Faithful port of the original Thaumcraft 1.7.10
- * {@code thaumcraft.common.lib.world.dim.MapBossData}.
+ * Stores the global boss counter used by eldritch maze boss encounters.
  */
 public class MapBossData extends SavedData {
     public static final String DATA_NAME = "BossMapData";

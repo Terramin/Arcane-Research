@@ -1,0 +1,21 @@
+{
+    "pattern":  [
+                    "PSP",
+                    "PSP"
+                ],
+    "result":  {
+                   "count":  3,
+                   "item":  "arcaneresearch:warpwood_fence"
+               },
+    "type":  "minecraft:crafting_shaped",
+    "key":  {
+                "S":  {
+                          "item":  "minecraft:stick"
+                      },
+                "P":  {
+                          "item":  "arcaneresearch:warpwood_planks"
+                      }
+            },
+    "category":  "misc",
+    "group":  "wooden_fence"
+}

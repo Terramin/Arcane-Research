@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -48,7 +49,8 @@ public class BlockBannerTC extends Block implements EntityBlock {
                 .strength(1.0f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
-                .noCollission());
+                .noCollission()
+                .pushReaction(PushReaction.DESTROY));
         this.dyeColor = color;
         registerDefaultState(stateDefinition.any().setValue(ROTATION, 0));
     }

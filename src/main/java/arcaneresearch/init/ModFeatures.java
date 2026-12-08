@@ -69,6 +69,9 @@ public class ModFeatures {
     public static final RegistryObject<CrystalClusterFeature> CRYSTAL =
             FEATURES.register("crystal",
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<ShardCrystalClusterFeature> SHARD_CRYSTAL =
+            FEATURES.register("shard_crystal",
+                    () -> new ShardCrystalClusterFeature(ShardCrystalClusterFeature.Config.CODEC));
     public static final RegistryObject<ArcaneresearchOreFeature> ORE_CINNABAR =
             FEATURES.register("ore_cinnabar",
                     () -> new ArcaneresearchOreFeature(NoneFeatureConfiguration.CODEC,

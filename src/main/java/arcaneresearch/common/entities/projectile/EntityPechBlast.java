@@ -41,6 +41,10 @@ public class EntityPechBlast extends ThrowableItemProjectile {
         }
     }
     @Override
+    protected boolean canHitEntity(Entity entity) {
+        return !ProjectileRules.isFriendly(getOwner(), entity) && super.canHitEntity(entity);
+    }
+    @Override
     public void tick() {
         super.tick();
         if (this.tickCount > 500) {
@@ -54,7 +58,7 @@ public class EntityPechBlast extends ThrowableItemProjectile {
             List<Entity> list = this.level().getEntities(this.getOwner(), new AABB(this.getX() - 2.0D, this.getY() - 2.0D, this.getZ() - 2.0D,
                     this.getX() + 2.0D, this.getY() + 2.0D, this.getZ() + 2.0D));
             for (Entity e : list) {
-                if (e instanceof EntityPech) {
+                if (e instanceof EntityPech || ProjectileRules.isFriendly(this.getOwner(), e)) {
                     continue;
                 }
                 if (e instanceof LivingEntity living) {

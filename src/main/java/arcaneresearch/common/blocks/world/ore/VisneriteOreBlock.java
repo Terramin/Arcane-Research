@@ -13,18 +13,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Visnerite ore found in netherrack. Requires a netherite-tier pickaxe to harvest.
+ */
 public class VisneriteOreBlock extends DropExperienceBlock {
     public VisneriteOreBlock(BlockBehaviour.Properties properties, UniformInt experience) {
         super(properties, experience);
     }
 
+    /** Creates the default visnerite ore block. */
     public static VisneriteOreBlock createVisneriteOre() {
         return new VisneriteOreBlock(BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.STONE)
-                        .strength(35.0f, 2000.0f)
-                        .sound(SoundType.ANCIENT_DEBRIS)
+                        .mapColor(MapColor.NETHER)
+                        .strength(35.0f, 1200.0f)
+                        .sound(SoundType.NETHER_ORE)
                         .requiresCorrectToolForDrops(),
-                UniformInt.of(1, 4));
+                UniformInt.of(2, 5));
     }
 
     @Override

@@ -871,6 +871,7 @@
   "tc.addaddendum": "§a附录添加至 %1$s§0",
   "tc.addendumtext": "§o附录 %1$s§r",
   "tc.addaspect": "§a你发现了一些有关%1$s的东西§0",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5你身上开始出现永久扭曲！§0",
   "tc.addwarptemp": "§5你身上暂时出现了扭曲！§0",
   "tc.addwarpsticky": "§5你身上开始出现扭曲！§0",

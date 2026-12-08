@@ -861,6 +861,7 @@
   "tc.addaddendum": "§aAddendum added to %1$s§0",
   "tc.addendumtext": "§oAddendum %1$s§r",
   "tc.addaspect": "§aYou have gained practical knowledge of %1$s§0",
+  "tc.addaspectpool": "§aGained %s research point(s) for %s§0",
   "tc.addwarp": "§5You have gained permanent Warp!§0",
   "tc.addwarptemp": "§5You have gained temporary Warp!§0",
   "tc.addwarpsticky": "§5You have gained Warp!§0",

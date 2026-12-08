@@ -18,20 +18,19 @@ import net.minecraftforge.common.IPlantable;
 import arcaneresearch.init.ModBlocks;
 
 /**
- * Silverwood tree, faithful port of Thaumcraft 1.12.2 {@code WorldGenSilverwoodTrees}.
+ * Silverwood tree generator ported from legacy code.
  *
- * <p>Differences vs. original that cannot exist in 1.20.1 are noted:
- * the original distinguishes {@code doBlockNotify} (sapling -> true, worldgen -> false).
- * In 1.20.1 vanilla {@code SaplingBlock}/{@code AbstractTreeGrower} handles sapling removal,
- * restoration, stage and events, so this feature only needs {@link #worldGen}:
+ * <p>Generation behavior is preserved, with 1.20.1 integration differences:
+ * vanilla sapling growth handles sapling removal/restoration, so this feature uses {@link #worldGen}
+ * to distinguish natural generation from sapling growth.</p>
  * <ul>
- *   <li>{@code worldGen=true}: block flag 2 + shimmerleaf (natural worldgen, original {@code doBlockNotify=false})</li>
- *   <li>{@code worldGen=false}: block flag 3 + no shimmerleaf (sapling-grown, original {@code doBlockNotify=true})</li>
+ *   <li>{@code worldGen=true}: natural worldgen (block flag 2, with shimmerleaf)</li>
+ *   <li>{@code worldGen=false}: sapling-grown tree (block flag 3, no shimmerleaf)</li>
  * </ul>
  */
 public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
 
-    // original sapling: new WorldGenSilverwoodTrees(true, 7, 4); height = random.nextInt(4) + 7 -> [7,10]
+    // Legacy sapling generation uses height in [7, 10].
     private static final int MIN_HEIGHT = 7;
     private static final int RANDOM_HEIGHT = 4;
 
@@ -57,27 +56,25 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         int y = pos.getY();
         int z = pos.getZ();
 
-        // original: y >= 1 && y + height + 1 <= 256 ; modern 1.20.1 uses real world bounds (minY=-64, maxHeight=320)
-        // original `y >= 1` because 1.12.2 minY==0; faithful intent = "y-1 must be inside world and sustainable"
+        // Use actual 1.20.1 world bounds.
         int minY = level.getMinBuildHeight();
         int maxY = level.getMaxBuildHeight();
         if (y <= minY || y + height + 1 > maxY) return false;
 
         BlockPos soilPos = new BlockPos(x, y - 1, z);
         BlockState soil = level.getBlockState(soilPos);
-        // original: block.canSustainPlant(state, world, (x,y-1,z), UP, (IPlantable) Blocks.SAPLING)
+        // Soil must be able to sustain the sapling.
         if (!soil.canSustainPlant(level, soilPos, Direction.UP, (IPlantable) Blocks.OAK_SAPLING)) return false;
-        // original also calls block.onPlantGrow(...) which converts grass/mycelium to dirt;
-        // 1.20.1 has no onPlantGrow hook, replicate it manually (see vanilla TreeConfiguration.dirtProvider too)
+        // Mirror legacy soil conversion for grass/mycelium.
         if (soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.MYCELIUM)) {
             level.setBlock(soilPos, Blocks.DIRT.defaultBlockState(), worldGen ? 2 : 3);
         }
-        // original also required y < 256 - height - 1 ; use actual max build height
+        // Ensure there is room for the full tree height.
         if (y >= maxY - height - 1) return false;
 
         if (!hasSpaceForTree(level, x, y, z, height)) return false;
 
-        // block flags follow worldGen of THIS call (original doBlockNotify/worldgen are tied together)
+        // Block flags follow generation mode.
         int flags = worldGen ? 2 : 3;
 
         BlockState logY = ModBlocks.SILVERWOOD_LOG.get().defaultBlockState()
@@ -90,13 +87,13 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
                 .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
         BlockState leafState = ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState(); // persistent=false
 
-        // NOTE: sapling removal/restoration is done by vanilla SaplingBlock + AbstractTreeGrower,
-        // matching original func_180501_a(pos, AIR, 4) + restore func_180501_a(pos, state, 4).
+        // Sapling removal/restoration is handled by vanilla sapling growth.
 
         generateLeafCanopy(level, random, x, y, z, height, leafState, flags);
         generateTrunk(level, random, x, y, z, height, logY, logX, logZ, knotY, flags);
+        updateLeafDistances(level, x, y, z, height);
 
-        // original: only if this.worldgen (doBlockNotify == false)
+        // Generate shimmerleaf only for natural worldgen.
         if (worldGen) generateShimmerleaf(level, random, pos);
         return true;
     }
@@ -115,7 +112,7 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
             for (int j1 = x - spread; j1 <= x + spread; ++j1) {
                 for (int k1 = z - spread; k1 <= z + spread; ++k1) {
                     BlockState state = level.getBlockState(new BlockPos(j1, i1, k1));
-                    if (state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced()) continue; // original isAir/isLeaves/isReplaceable
+                    if (state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced()) continue;
                     if (i1 > y) return false;
                 }
             }
@@ -143,7 +140,7 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
                     double dz = lz - z;
                     double dist = dxSq + dySq + dz * dz;
 
-                    // original: dist < (10 + random.nextInt(8)) ; nextInt(8) ALWAYS consumed ; then canBeReplacedByLeaves
+                    // Legacy canopy shape check; random is always consumed to preserve generation parity.
                     if (dist >= 10 + random.nextInt(8)) continue;
 
                     BlockPos leafPos = new BlockPos(lx, ly, lz);
@@ -166,7 +163,7 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         // trunk: "plus" cross-section of 5 per layer, center check only; replaceable re-checked in func_175903_a
         for (int ty = 0; ty < height; ty++) {
             BlockPos center = new BlockPos(x, y + ty, z);
-            if (!isReplaceableForTree(level, center)) continue;   // original checks CENTER only
+            if (!isReplaceableForTree(level, center)) continue;
 
             setBlockReplaceable(level, center, (ty == knotIndex ? knotY : logY), flags);
             setBlockReplaceable(level, center.offset(-1, 0, 0), logY, flags);   // (x-1,z)
@@ -184,7 +181,7 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         setBlockReplaceable(level, new BlockPos(x + 1, y, z + 1), logY, flags);
         setBlockReplaceable(level, new BlockPos(x - 1, y, z + 1), logY, flags);
         setBlockReplaceable(level, new BlockPos(x + 1, y, z - 1), logY, flags);
-        // 4 corners at y+1, each with probability 2/3 (random.nextInt(3) != 0), original order
+        // 4 corners at y+1, each with probability 2/3.
         if (random.nextInt(3) != 0) setBlockReplaceable(level, new BlockPos(x - 1, y + 1, z - 1), logY, flags);
         if (random.nextInt(3) != 0) setBlockReplaceable(level, new BlockPos(x + 1, y + 1, z + 1), logY, flags);
         if (random.nextInt(3) != 0) setBlockReplaceable(level, new BlockPos(x - 1, y + 1, z + 1), logY, flags);
@@ -207,7 +204,7 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         setBlockReplaceable(level, new BlockPos(x + 1, flareY, z + 1), logY, flags);
         setBlockReplaceable(level, new BlockPos(x - 1, flareY, z + 1), logY, flags);
         setBlockReplaceable(level, new BlockPos(x + 1, flareY, z - 1), logY, flags);
-        // 4 corners at flareY-1, each with probability 1/3 (random.nextInt(3) == 0), original order
+        // 4 corners at flareY-1, each with probability 1/3.
         int lowerFlareY = flareY - 1; // y + height - 5
         if (random.nextInt(3) == 0) setBlockReplaceable(level, new BlockPos(x - 1, lowerFlareY, z - 1), logY, flags);
         if (random.nextInt(3) == 0) setBlockReplaceable(level, new BlockPos(x + 1, lowerFlareY, z + 1), logY, flags);
@@ -234,14 +231,14 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
 
             BlockPos below = pos.below();
             BlockState ground = level.getBlockState(below);
-            // original: Blocks.GRASS || Blocks.SAND
+
             if (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.SAND)) {
                 level.setBlock(pos, shimmerState, 3);
             }
         }
     }
 
-    /** Original func_175903_a: place only if air || isLeaves || isReplaceable, then super (flag). */
+    /** Places a block only when the target position is replaceable for tree generation. */
     private static void setBlockReplaceable(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
         if (isReplaceableForTree(level, pos)) {
             level.setBlock(pos, state, flags);
@@ -251,5 +248,45 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean isReplaceableForTree(LevelAccessor level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced();
+    }
+
+    /**
+     * Recomputes leaf distance after logs are placed so generated leaves do not decay.
+     */
+    private static void updateLeafDistances(WorldGenLevel level, int x, int y, int z, int height) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int ly = y + height - 5; ly <= y + height + 6; ly++) {
+            for (int lx = x - 6; lx <= x + 6; lx++) {
+                for (int lz = z - 6; lz <= z + 6; lz++) {
+                    cursor.set(lx, ly, lz);
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE)) {
+                        BlockState updated = updateLeafDistance(state, level, cursor);
+                        if (updated != state) {
+                            level.setBlock(cursor, updated, 2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    private static net.minecraft.world.level.block.state.BlockState updateLeafDistance(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
+        int i = 7;
+        net.minecraft.core.BlockPos.MutableBlockPos mutable = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+            mutable.setWithOffset(pos, dir);
+            i = Math.min(i, getDistanceAt(level.getBlockState(mutable)) + 1);
+            if (i == 1) {
+                break;
+            }
+        }
+        return state.setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, Integer.valueOf(i));
+    }
+
+    private static int getDistanceAt(net.minecraft.world.level.block.state.BlockState state) {
+        if (state.is(net.minecraft.tags.BlockTags.LOGS)) {
+            return 0;
+        }
+        return state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) : 7;
     }
 }

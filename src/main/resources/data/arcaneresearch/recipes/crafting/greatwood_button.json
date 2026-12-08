@@ -1,0 +1,14 @@
+{
+    "ingredients":  [
+                        {
+                            "item":  "arcaneresearch:greatwood_planks"
+                        }
+                    ],
+    "group":  "wooden_button",
+    "category":  "redstone",
+    "result":  {
+                   "count":  1,
+                   "item":  "arcaneresearch:greatwood_button"
+               },
+    "type":  "minecraft:crafting_shapeless"
+}

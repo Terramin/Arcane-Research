@@ -20,7 +20,6 @@ public class BlockTaintLog extends RotatedPillarBlock implements ITaintBlock {
                 .mapColor(MapColor.COLOR_PURPLE)
                 .strength(3.0f, 100.0f)
                 .sound(ModSounds.GORE_TYPE)
-                .requiresCorrectToolForDrops()
                 .randomTicks());
         registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Y));
     }
@@ -36,6 +35,7 @@ public class BlockTaintLog extends RotatedPillarBlock implements ITaintBlock {
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 4;
     }
+
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 4;

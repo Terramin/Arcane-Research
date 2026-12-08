@@ -95,6 +95,10 @@ public class ProxyEntities {
                 arcaneresearch.client.renderers.entity.TurretCrossbowRenderer::new);
         event.registerEntityRenderer(ModEntities.TURRET_CROSSBOW_ADVANCED.get(),
                 arcaneresearch.client.renderers.entity.TurretCrossbowAdvancedRenderer::new);
+        event.registerEntityRenderer(ModEntities.TURRET_FOCUS.get(),
+                arcaneresearch.client.renderers.entity.TurretFocusRenderer::new);
+        event.registerEntityRenderer(ModEntities.TURRET_ELDRITCH.get(),
+                arcaneresearch.client.renderers.entity.TurretEldritchRenderer::new);
         event.registerEntityRenderer(ModEntities.ARCANE_BORE.get(),
                 arcaneresearch.client.renderers.entity.ArcaneBoreRenderer::new);
         event.registerEntityRenderer(ModEntities.ARCANERESEARCH_GOLEM.get(),

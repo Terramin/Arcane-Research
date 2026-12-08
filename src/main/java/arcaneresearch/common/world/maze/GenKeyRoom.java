@@ -133,8 +133,12 @@ public final class GenKeyRoom {
             double j1 = y + 2;
             double k1 = z + 8.5D + (net.minecraft.util.Mth.nextInt(random, 1, 3) * net.minecraft.util.Mth.nextInt(random, -1, 1));
             eg.moveTo(i1, j1, k1, 0.0F, 0.0F);
-            eg.finalizeSpawn(entityLevel,
-                    entityLevel.getCurrentDifficultyAt(new BlockPos((int) i1, (int) j1, (int) k1)),
+            // Inside world generation, finalize against the generating region: the server
+            // level may block on the chunk this thread is currently generating.
+            net.minecraft.world.level.ServerLevelAccessor spawnLevel =
+                    world instanceof net.minecraft.world.level.WorldGenLevel genLevel ? genLevel : entityLevel;
+            eg.finalizeSpawn(spawnLevel,
+                    world.getCurrentDifficultyAt(new BlockPos((int) i1, (int) j1, (int) k1)),
                     net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
             eg.restrictTo(new BlockPos(x + 8, y + 2, z + 8), 16);
             if (qq == 0 && zz >= 4) {

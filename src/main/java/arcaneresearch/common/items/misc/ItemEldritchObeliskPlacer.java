@@ -20,6 +20,9 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * Creative-only item that places the eldritch obelisk multiblock structure.
+ */
 public class ItemEldritchObeliskPlacer extends Item {
 
     public ItemEldritchObeliskPlacer() {
@@ -66,7 +69,7 @@ public class ItemEldritchObeliskPlacer extends Item {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.translatable("item.arcaneresearch.eldritch_obelisk_placer.tooltip")
-                .withStyle(ChatFormatting.ITALIC));
+        tooltip.add(Component.translatable("is.creative.only.tooltip")
+                .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

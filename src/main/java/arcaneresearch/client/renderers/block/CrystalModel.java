@@ -23,7 +23,7 @@ import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.client.lib.obj.MeshLoader;
 import arcaneresearch.client.lib.obj.MeshModel;
 import arcaneresearch.client.lib.obj.MeshPart;
-import arcaneresearch.common.blocks.world.ore.BlockCrystalTC;
+import arcaneresearch.common.blocks.world.ore.BlockCrystalBase;
 import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -62,9 +62,9 @@ public class CrystalModel implements BakedModel {
     public static CrystalModel create() {
         return new CrystalModel(null);
     }
-    private static boolean isRockOn(BlockAndTintGetter level, BlockPos neighborPos, Direction side) {
+    private static boolean isRockOn(BlockCrystalBase crystal, BlockAndTintGetter level, BlockPos neighborPos, Direction side) {
         BlockState neighbor = level.getBlockState(neighborPos);
-        return BlockCrystalTC.isValidSupport(neighbor, level, neighborPos, side.getOpposite());
+        return crystal.mayAttachTo(neighbor, level, neighborPos, side.getOpposite());
     }
     private static boolean getFlag(ModelData data, ModelProperty<Boolean> property) {
         Boolean value = data.get(property);
@@ -86,26 +86,26 @@ public class CrystalModel implements BakedModel {
     }
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-        if (level == null || pos == null || !(state.getBlock() instanceof BlockCrystalTC)) {
+        if (level == null || pos == null || !(state.getBlock() instanceof BlockCrystalBase)) {
             return data;
         }
         return ModelData.builder()
-                .with(UP, isRockOn(level, pos.above(), Direction.UP))
-                .with(DOWN, isRockOn(level, pos.below(), Direction.DOWN))
-                .with(NORTH, isRockOn(level, pos.north(), Direction.NORTH))
-                .with(SOUTH, isRockOn(level, pos.south(), Direction.SOUTH))
-                .with(EAST, isRockOn(level, pos.east(), Direction.EAST))
-                .with(WEST, isRockOn(level, pos.west(), Direction.WEST))
+                .with(UP, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.above(), Direction.UP))
+                .with(DOWN, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.below(), Direction.DOWN))
+                .with(NORTH, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.north(), Direction.NORTH))
+                .with(SOUTH, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.south(), Direction.SOUTH))
+                .with(EAST, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.east(), Direction.EAST))
+                .with(WEST, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.west(), Direction.WEST))
                 .build();
     }
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                     RandomSource rand, ModelData data,
                                     @Nullable net.minecraft.client.renderer.RenderType renderType) {
-        if (side == null && state != null && state.getBlock() instanceof BlockCrystalTC) {
+        if (side == null && state != null && state.getBlock() instanceof BlockCrystalBase) {
             List<BakedQuad> ret = new ArrayList<BakedQuad>();
             long baseSeed = rand.nextLong();
-            int m = ((BlockCrystalTC) state.getBlock()).getGrowth(state) + 1;
+            int m = ((BlockCrystalBase) state.getBlock()).getGrowth(state) + 1;
             MeshModel mm = sourceMesh.clone();
             try {
                 if (data != null) {

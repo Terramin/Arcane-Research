@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": { "texture": "arcaneresearch:block/plank_greatwood" }
+}

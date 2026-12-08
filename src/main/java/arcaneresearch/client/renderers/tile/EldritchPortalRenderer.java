@@ -44,10 +44,10 @@ public class EldritchPortalRenderer implements BlockEntityRenderer<EldritchPorta
         // right vector. That 90-degree UV swap is what makes the portal texture
         // lie horizontally; mapping u to right/v to up renders it vertically.
         Vector3f[] corners = {
-                new Vector3f(right).mul(-0.5F).add(new Vector3f(up).mul(-0.5F)), // bottom-left  (v1)
-                new Vector3f(right).mul(-0.5F).add(new Vector3f(up).mul(0.5F)),  // top-left     (v2)
-                new Vector3f(right).mul(0.5F).add(new Vector3f(up).mul(0.5F)),   // top-right    (v3)
-                new Vector3f(right).mul(0.5F).add(new Vector3f(up).mul(-0.5F)),  // bottom-right (v4)
+                new Vector3f(right).mul(-1.0F).add(new Vector3f(up).mul(-1.0F)), // bottom-left  (v1)
+                new Vector3f(right).mul(-1.0F).add(new Vector3f(up).mul(1.0F)),  // top-left     (v2)
+                new Vector3f(right).mul(1.0F).add(new Vector3f(up).mul(1.0F)),   // top-right    (v3)
+                new Vector3f(right).mul(1.0F).add(new Vector3f(up).mul(-1.0F)),  // bottom-right (v4)
         };
         float[] us = {u0, u1, u1, u0};
         float[] vs = {1.0F, 1.0F, 0.0F, 0.0F};

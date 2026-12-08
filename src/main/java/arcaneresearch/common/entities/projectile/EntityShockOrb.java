@@ -7,8 +7,10 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.client.fx.FXDispatcher;
@@ -28,6 +30,10 @@ public class EntityShockOrb extends ThrowableItemProjectile {
         return Items.SNOWBALL;
     }
     @Override
+    protected boolean canHitEntity(Entity entity) {
+        return !ProjectileRules.isFriendly(getOwner(), entity) && super.canHitEntity(entity);
+    }
+    @Override
     public void tick() {
         super.tick();
         if (this.tickCount > 500) {
@@ -38,12 +44,23 @@ public class EntityShockOrb extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (!this.level().isClientSide) {
+            Entity owner = getOwner();
             List<Entity> list = new ArrayList<>(this.level().getEntities(this,
                     new AABB(this.getX() - this.area, this.getY() - this.area, this.getZ() - this.area,
                             this.getX() + this.area, this.getY() + this.area, this.getZ() + this.area)));
             for (Entity e : list) {
+                if (e == this || e == owner) {
+                    continue;
+                }
+                if (owner instanceof arcaneresearch.api.entities.IEldritchMob
+                        && e instanceof arcaneresearch.api.entities.IEldritchMob) {
+                    continue;
+                }
+                if (!canSee(e)) {
+                    continue;
+                }
                 e.hurt(this.damageSources().indirectMagic(this,
-                        this.getOwner() instanceof LivingEntity o ? o : this), this.damage);
+                        owner instanceof LivingEntity o ? o : this), this.damage);
             }
             for (int a = 0; a < 20; a++) {
                 int xx = (int) Math.floor(this.getX()) + this.random.nextInt(this.area) - this.random.nextInt(this.area);
@@ -66,5 +83,12 @@ public class EntityShockOrb extends ThrowableItemProjectile {
     @OnlyIn(Dist.CLIENT)
     private void spawnBurstFX() {
         FXDispatcher.INSTANCE.burst(this.getX(), this.getY(), this.getZ(), 3.0F);
+    }
+
+    private boolean canSee(Entity target) {
+        Vec3 from = this.position();
+        Vec3 to = new Vec3(target.getX(), target.getY() + target.getEyeHeight(), target.getZ());
+        return this.level().clip(new ClipContext(from, to,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 }

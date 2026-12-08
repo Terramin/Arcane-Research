@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "arcaneresearch:block/warpwood_planks",
+    "top": "arcaneresearch:block/warpwood_planks",
+    "side": "arcaneresearch:block/warpwood_planks"
+  }
+}

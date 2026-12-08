@@ -1,4 +1,5 @@
 package arcaneresearch.proxies;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -24,10 +25,12 @@ import arcaneresearch.common.tiles.devices.TileHungryChest;
 import arcaneresearch.common.tiles.devices.TilePotionSprayer;
 import arcaneresearch.common.tiles.devices.TileSpa;
 import arcaneresearch.common.tiles.essentia.TileSmelter;
+
 public class ProxyGUI {
     public static int researchBrowserId() {
         return RefGui.THAUMONOMICON;
     }
+
     private static <T> T tileAt(Level level, BlockPos pos, Class<T> type) {
         if (level == null || pos == null) {
             return null;
@@ -39,6 +42,7 @@ public class ProxyGUI {
             return null;
         }
     }
+
     private static <T extends Entity> T entityAt(Level level, int entityId, Class<T> type) {
         if (level == null || level.isClientSide) {
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
@@ -53,6 +57,7 @@ public class ProxyGUI {
         }
         return null;
     }
+
     private static BlockHitResult retrace(Player player) {
         try {
             double range = 5.0;
@@ -66,6 +71,7 @@ public class ProxyGUI {
             return null;
         }
     }
+
     private static ISealEntity findSeal(Player player, Level level, BlockPos fallback) {
         BlockHitResult ray = retrace(player);
         if (ray != null && ray.getType() == HitResult.Type.BLOCK) {
@@ -93,9 +99,11 @@ public class ProxyGUI {
         }
         return null;
     }
+
     public AbstractContainerMenu getServerGuiElement(int id, Player player, Level level, BlockPos pos, int entityId) {
         return getServerGuiElement(id, player.getInventory(), player, level, pos, entityId, player.containerMenu.containerId);
     }
+
     public AbstractContainerMenu getServerGuiElement(int id, Inventory playerInventory, Player player,
                                                      Level level, BlockPos pos, int entityId, int containerId) {
         return switch (id) {
@@ -109,6 +117,10 @@ public class ProxyGUI {
                     : new PechMenu(containerId, playerInventory, entityAt(level, entityId, EntityPech.class));
             case 16, 17 -> entityAt(level, entityId, EntityTurretCrossbow.class) == null ? null
                     : new TurretMenu(containerId, playerInventory, entityAt(level, entityId, EntityTurretCrossbow.class));
+            case 15 -> 
+                    entityAt(level, entityId, arcaneresearch.common.entities.construct.EntityTurretFocus.class) == null ? null
+                            : new arcaneresearch.common.menu.TurretFocusMenu(containerId, playerInventory,
+                            entityAt(level, entityId, arcaneresearch.common.entities.construct.EntityTurretFocus.class));
             case 3 -> tileAt(level, pos, TileThaumatorium.class) == null ? null
                     : new ThaumatoriumMenu(containerId, playerInventory, tileAt(level, pos, TileThaumatorium.class));
             case 14 -> entityAt(level, entityId, EntityArcaneBore.class) == null ? null
@@ -147,6 +159,7 @@ public class ProxyGUI {
             default -> null;
         };
     }
+
     @OnlyIn(Dist.CLIENT)
     public Object getClientGuiElement(int id, Player player, Level level, BlockPos pos, int entityId) {
         return switch (id) {
@@ -154,6 +167,7 @@ public class ProxyGUI {
             default -> null;
         };
     }
+
     @OnlyIn(Dist.CLIENT)
     public Object getClientGuiElement(AbstractContainerMenu menu, Inventory playerInventory, Component title) {
         if (menu instanceof ArcaneWorkbenchMenu m) {

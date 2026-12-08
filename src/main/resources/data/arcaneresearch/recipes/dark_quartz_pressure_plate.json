@@ -1,0 +1,16 @@
+{
+    "key":  {
+                "Q":  {
+                          "item":  "arcaneresearch:dark_quartz_block"
+                      }
+            },
+    "category":  "redstone",
+    "pattern":  [
+                    "QQ"
+                ],
+    "result":  {
+                   "count":  1,
+                   "item":  "arcaneresearch:dark_quartz_pressure_plate"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

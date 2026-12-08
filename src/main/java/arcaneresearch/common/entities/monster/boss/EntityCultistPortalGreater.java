@@ -1,4 +1,5 @@
 package arcaneresearch.common.entities.monster.boss;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -25,12 +26,15 @@ import arcaneresearch.common.entities.monster.cult.EntityCultistCleric;
 import arcaneresearch.common.entities.monster.cult.EntityCultistKnight;
 import arcaneresearch.init.ModEntities;
 import arcaneresearch.init.ModItems;
+
 import java.util.List;
+
 public class EntityCultistPortalGreater extends Monster {
     protected final ServerBossEvent bossEvent;
     public int pulse = 0;
     private int stage = 0;
     private int stageCounter = 200;
+
     public EntityCultistPortalGreater(EntityType<? extends EntityCultistPortalGreater> type, Level level) {
         super(type, level);
         this.xpReward = 30;
@@ -38,9 +42,11 @@ public class EntityCultistPortalGreater extends Monster {
         this.bossEvent = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
         this.bossEvent.setDarkenScreen(true);
     }
+
     public EntityCultistPortalGreater(Level level) {
         this(ModEntities.CULTIST_PORTAL_GREATER.get(), level);
     }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 500.0)
@@ -48,14 +54,17 @@ public class EntityCultistPortalGreater extends Monster {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.ARMOR, 5.0);
     }
+
     @Override
     protected void registerGoals() {
     }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("stage", stage);
     }
+
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
@@ -64,43 +73,53 @@ public class EntityCultistPortalGreater extends Monster {
             this.bossEvent.setName(getDisplayName());
         }
     }
+
     @Override
     public void setCustomName(Component name) {
         super.setCustomName(name);
         this.bossEvent.setName(getDisplayName());
     }
+
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.bossEvent.addPlayer(player);
     }
+
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
         this.bossEvent.removePlayer(player);
     }
+
     @Override
     public boolean isPickable() {
         return true;
     }
+
     @Override
     public boolean isPushable() {
         return false;
     }
+
     @Override
     public void move(MoverType type, Vec3 movement) {
     }
+
     @Override
     protected void customServerAiStep() {
     }
+
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return distance < 4096.0;
     }
+
     @Override
     public float getLightLevelDependentMagicValue() {
         return 1.0f;
     }
+
     @Override
     public void tick() {
         super.tick();
@@ -193,11 +212,13 @@ public class EntityCultistPortalGreater extends Monster {
         }
         // TC 1.7.10 EntityCultistPortal had no ambient portal/flame particles in tick.
     }
+
     private int getTiming() {
         AABB searchBox = getBoundingBox().inflate(32.0);
         List<EntityCultist> cultists = level().getEntitiesOfClass(EntityCultist.class, searchBox);
         return cultists.size() * 20;
     }
+
     private void spawnMinion() {
         EntityCultist cultist;
         if (random.nextFloat() > 0.33f) {
@@ -223,6 +244,7 @@ public class EntityCultistPortalGreater extends Monster {
             hurt(damageSources().fellOutOfWorld(), 5 + random.nextInt(5));
         }
     }
+
     private void spawnBoss() {
         EntityCultistLeader leader = new EntityCultistLeader(level());
         leader.moveTo(
@@ -240,6 +262,7 @@ public class EntityCultistPortalGreater extends Monster {
         leader.spawnExplosionParticle();
         leader.playSound(arcaneresearch.init.ModSounds.WAND_FAIL.get(), 1.0f, 1.0f);
     }
+
     @Override
     public void playerTouch(Player player) {
         if (distanceToSqr(player) < 3.0) {
@@ -248,30 +271,37 @@ public class EntityCultistPortalGreater extends Monster {
             }
         }
     }
+
     @Override
     protected float getSoundVolume() {
         return 0.75f;
     }
+
     @Override
     public int getAmbientSoundInterval() {
         return 540;
     }
+
     @Override
     protected SoundEvent getAmbientSound() {
         return arcaneresearch.init.ModSounds.MONOLITH.get();
     }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return arcaneresearch.init.ModSounds.ZAP.get();
     }
+
     @Override
     protected SoundEvent getDeathSound() {
         return arcaneresearch.init.ModSounds.SHOCK.get();
     }
+
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        spawnAtLocation(new ItemStack(ModItems.PRIMORDIAL_PEARL.get()));
+        spawnAtLocation(new ItemStack(ModItems.PRIMORDIAL_PEARL.get(), 3));
     }
+
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 16) {
@@ -291,14 +321,17 @@ public class EntityCultistPortalGreater extends Monster {
             super.handleEntityEvent(id);
         }
     }
+
     @Override
     public boolean addEffect(MobEffectInstance effect, Entity source) {
         return false;
     }
+
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
         return false;
     }
+
     @Override
     public void die(DamageSource source) {
         if (!level().isClientSide) {
@@ -306,10 +339,12 @@ public class EntityCultistPortalGreater extends Monster {
         }
         super.die(source);
     }
+
     @Override
     public boolean removeWhenFarAway(double distance) {
         return false;
     }
+
     @Override
     public boolean fireImmune() {
         return true;

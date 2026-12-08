@@ -1,12 +1,15 @@
 {
-  "replace": false,
-  "values": [
-    "arcaneresearch:greatwood_log",
-    "arcaneresearch:greatwood_log_knot",
-    "arcaneresearch:silverwood_log",
-    "arcaneresearch:silverwood_log_knot",
-    "arcaneresearch:taint_log",
-    "arcaneresearch:warpwood_log",
-    "arcaneresearch:warpwood_log_knot"
-  ]
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:greatwood_log",
+                   "arcaneresearch:greatwood_log_knot",
+                   "arcaneresearch:silverwood_log",
+                   "arcaneresearch:silverwood_log_knot",
+                   "arcaneresearch:taint_log",
+                   "arcaneresearch:warpwood_log",
+                   "arcaneresearch:warpwood_log_knot",
+                   "arcaneresearch:greatwood_wood",
+                   "arcaneresearch:silverwood_wood",
+                   "arcaneresearch:warpwood_wood"
+               ]
 }

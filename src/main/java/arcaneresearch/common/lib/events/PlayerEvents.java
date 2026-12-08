@@ -47,7 +47,7 @@ public class PlayerEvents {
     private static final Map<Integer, Long> nextCycle = new HashMap<>();
     static final Map<String, Long> upgradeCooldown = new HashMap<>();
     static boolean runicDirty = true;
-    static int rechargeDelay = 0;
+    static final java.util.Map<Integer, Integer> rechargeDelay = new java.util.HashMap<>();
 
     @SubscribeEvent
     public static void cloneCapabilitiesEvent(PlayerEvent.Clone event) {
@@ -100,6 +100,8 @@ public class PlayerEvents {
         if (last != null) lastCharge.put(newId, last);
         Long cycle = nextCycle.remove(oldId);
         if (cycle != null) nextCycle.put(newId, cycle);
+        Integer delay = rechargeDelay.remove(oldId);
+        if (delay != null) rechargeDelay.put(newId, delay);
         for (int suffix = 2; suffix <= 4; suffix++) {
             Long ready = upgradeCooldown.remove(oldId + ":" + suffix);
             if (ready != null) upgradeCooldown.put(newId + ":" + suffix, ready);
@@ -256,8 +258,9 @@ public class PlayerEvents {
                 sendRunicCharge(player, 0, 0);
             }
         }
-        if (rechargeDelay > 0) {
-            rechargeDelay--;
+        int delay = rechargeDelay.getOrDefault(id, 0);
+        if (delay > 0) {
+            rechargeDelay.put(id, delay - 1);
         } else if (runicInfo.containsKey(id)) {
             lastCharge.putIfAbsent(id, -1);
             runicCharge.putIfAbsent(id, 0);

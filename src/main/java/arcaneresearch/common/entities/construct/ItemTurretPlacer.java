@@ -24,11 +24,17 @@ public class ItemTurretPlacer extends Item {
     public static ItemTurretPlacer createAdvanced() {
         return new ItemTurretPlacer(TurretType.ADVANCED_CROSSBOW);
     }
+    public static ItemTurretPlacer createFocus() {
+        return new ItemTurretPlacer(TurretType.FOCUS);
+    }
     public static ItemTurretPlacer createBore() {
         return new ItemTurretPlacer(TurretType.ARCANE_BORE);
     }
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        if (turretType == TurretType.FOCUS) {
+            return placeFocusTurret(context);
+        }
         Level level = context.getLevel();
         BlockPos clickedPos = context.getClickedPos();
         Direction side = context.getClickedFace();
@@ -73,6 +79,43 @@ public class ItemTurretPlacer extends Item {
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
+    private InteractionResult placeFocusTurret(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos clickedPos = context.getClickedPos();
+        Direction side = context.getClickedFace();
+        ItemStack stack = context.getItemInHand();
+        boolean replaceable = level.getBlockState(clickedPos).canBeReplaced();
+        BlockPos placePos = replaceable ? clickedPos : clickedPos.relative(side);
+        if (context.getPlayer() != null && !context.getPlayer().mayUseItemAt(placePos, side, stack)) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isEmptyBlock(placePos) && !level.getBlockState(placePos).canBeReplaced()) {
+            return InteractionResult.PASS;
+        }
+        double x = placePos.getX();
+        double y = placePos.getY();
+        double z = placePos.getZ();
+        List<Entity> entities = level.getEntities(null, new AABB(x, y, z, x + 1, y + 1, z + 1));
+        if (!entities.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            level.removeBlock(placePos, false);
+            EntityTurretFocus turret = new EntityTurretFocus(
+                    ModEntities.TURRET_FOCUS.get(), level, placePos, side);
+            level.addFreshEntity(turret);
+            turret.setOwned(true);
+            turret.setValidSpawn();
+            if (context.getPlayer() != null) {
+                turret.setOwnerUUID(context.getPlayer().getUUID());
+            }
+            level.playSound(null, turret.getX(), turret.getY(), turret.getZ(),
+                    SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75f, 0.8f);
+            stack.shrink(1);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.sidedSuccess(true);
+    }
     private EntityOwnedConstruct createTurret(Level level, BlockPos pos, UseOnContext context) {
         return switch (turretType) {
             case BASIC_CROSSBOW -> {
@@ -97,11 +140,13 @@ public class ItemTurretPlacer extends Item {
                 bore.setFacing(facing);
                 yield bore;
             }
+            case FOCUS -> null;
         };
     }
     public enum TurretType {
         BASIC_CROSSBOW,
         ADVANCED_CROSSBOW,
+        FOCUS,
         ARCANE_BORE
     }
 }

@@ -18,6 +18,9 @@ import net.minecraftforge.registries.ForgeRegistries;
  * Ported from ThaumicTinkerBase DarkQuartzFeature: smokey quartz item and
  * its block/pillar/slab/stairs family. Self-contained registration in temp.
  */
+/**
+ * Registration helpers and constants for the dark (smokey) quartz block family.
+ */
 public final class DarkQuartz {
     public static final ResourceLocation DARK_QUARTZ = id("dark_quartz");
     public static final ResourceLocation DARK_QUARTZ_BLOCK = id("dark_quartz_block");
@@ -25,6 +28,9 @@ public final class DarkQuartz {
     public static final ResourceLocation DARK_QUARTZ_PILLAR = id("dark_quartz_pillar");
     public static final ResourceLocation DARK_QUARTZ_SLAB = id("dark_quartz_slab");
     public static final ResourceLocation DARK_QUARTZ_STAIRS = id("dark_quartz_stairs");
+    public static final ResourceLocation DARK_QUARTZ_FENCE = id("dark_quartz_fence");
+    public static final ResourceLocation DARK_QUARTZ_PRESSURE_PLATE = id("dark_quartz_pressure_plate");
+    public static final ResourceLocation DARK_QUARTZ_BUTTON = id("dark_quartz_button");
 
     private static final ResourceLocation MAIN_TAB =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "arcaneresearch_tab");
@@ -58,6 +64,14 @@ public final class DarkQuartz {
         blocks.register(DARK_QUARTZ_SLAB.getPath(), () -> new SlabBlock(quartz()));
         blocks.register(DARK_QUARTZ_STAIRS.getPath(), () -> new StairBlock(
                 () -> ForgeRegistries.BLOCKS.getValue(DARK_QUARTZ_BLOCK).defaultBlockState(), quartz()));
+        blocks.register(DARK_QUARTZ_FENCE.getPath(), () -> new net.minecraft.world.level.block.FenceBlock(quartz()));
+        blocks.register(DARK_QUARTZ_PRESSURE_PLATE.getPath(), () -> new net.minecraft.world.level.block.PressurePlateBlock(
+                net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.MOBS,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM).noCollission().strength(0.5F).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+                net.minecraft.world.level.block.state.properties.BlockSetType.STONE));
+        blocks.register(DARK_QUARTZ_BUTTON.getPath(), () -> new net.minecraft.world.level.block.ButtonBlock(
+                BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+                net.minecraft.world.level.block.state.properties.BlockSetType.STONE, 20, false));
     }
 
     public static void registerItems(net.minecraftforge.registries.DeferredRegister<Item> items) {
@@ -70,6 +84,9 @@ public final class DarkQuartz {
         registerBlockItem(items, DARK_QUARTZ_PILLAR);
         registerBlockItem(items, DARK_QUARTZ_SLAB);
         registerBlockItem(items, DARK_QUARTZ_STAIRS);
+        registerBlockItem(items, DARK_QUARTZ_FENCE);
+        registerBlockItem(items, DARK_QUARTZ_PRESSURE_PLATE);
+        registerBlockItem(items, DARK_QUARTZ_BUTTON);
     }
 
     private static void registerBlockItem(net.minecraftforge.registries.DeferredRegister<Item> items, ResourceLocation id) {

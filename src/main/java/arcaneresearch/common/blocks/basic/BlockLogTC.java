@@ -32,7 +32,6 @@ public class BlockLogTC extends RotatedPillarBlock {
                                 MapColor.QUARTZ : MapColor.WOOL)
                         .strength(2.0f, 5.0f)
                         .sound(SoundType.WOOD)
-                        .lightLevel(state -> 5)
         );
     }
     @Override

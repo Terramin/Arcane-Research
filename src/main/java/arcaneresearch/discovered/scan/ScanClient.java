@@ -1,11 +1,6 @@
 package arcaneresearch.discovered.scan;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -23,7 +17,6 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.client.fx.ScanRippleFx;
-import arcaneresearch.client.lib.AspectRenderer;
 import arcaneresearch.init.ModSounds;
 
 @OnlyIn(Dist.CLIENT)
@@ -49,22 +42,6 @@ public final class ScanClient {
         studyingTicks = 0;
     }
 
-    private static final class Orb {
-        Aspect aspect;
-        float startX;
-        float startY;
-        long created;
-        long expire;
-    }
-
-    private static final class Line {
-        Component text;
-        long expire;
-    }
-
-    private static final List<Orb> orbs = new ArrayList<>();
-    private static final List<Line> lines = new ArrayList<>();
-
     public static void notifyReward(AspectList granted) {
         Minecraft mc = Minecraft.getInstance();
         if (granted == null || mc.level == null) {
@@ -74,30 +51,19 @@ public final class ScanClient {
         if (aspects == null) {
             return;
         }
-        long now = System.currentTimeMillis();
-        int stagger = 0;
         for (Aspect aspect : aspects) {
             if (aspect == null) {
                 continue;
             }
             int amount = granted.getAmount(aspect);
-            Line line = new Line();
-            line.text = Component.literal("+" + amount + " " + aspect.getName());
-            line.expire = now + 2500L + stagger * 150L;
-            lines.add(line);
-            for (int i = 0; i < amount; i++) {
-                Orb orb = new Orb();
-                orb.aspect = aspect;
-                orb.startX = 0.4F + mc.level.random.nextFloat() * 0.2F;
-                orb.startY = 0.4F + mc.level.random.nextFloat() * 0.2F;
-                orb.created = now + stagger * 150L + mc.level.random.nextInt(400);
-                orb.expire = orb.created + 1500L;
-                orbs.add(orb);
-                stagger++;
+            if (amount <= 0) {
+                continue;
             }
-        }
-        while (lines.size() > 6) {
-            lines.remove(0);
+            String text = Component.translatable("tc.addaspectpool", amount, aspect.getName()).getString();
+            arcaneresearch.client.lib.PlayerNotifications.addNotification(text, aspect);
+            for (int i = 0; i < amount; i++) {
+                arcaneresearch.client.lib.PlayerNotifications.addAspectNotification(aspect);
+            }
         }
         Player player = mc.player;
         if (player != null) {
@@ -217,83 +183,5 @@ public final class ScanClient {
             }
         }
 
-        @SubscribeEvent
-        public static void onRenderGui(RenderGuiEvent.Post event) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || orbs.isEmpty() && lines.isEmpty()) {
-                return;
-            }
-            long now = System.currentTimeMillis();
-            orbs.removeIf(orb -> orb.expire < now);
-            lines.removeIf(line -> line.expire < now);
-            if (orbs.isEmpty() && lines.isEmpty()) {
-                return;
-            }
-            GuiGraphics graphics = event.getGuiGraphics();
-            int sw = event.getWindow().getGuiScaledWidth();
-            int sh = event.getWindow().getGuiScaledHeight();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            drawOrbs(graphics, sw, sh, now);
-            drawLines(graphics, mc, sw, sh, now);
-        }
-
-        private static void drawOrbs(GuiGraphics graphics, int sw, int sh, long now) {
-            for (Orb orb : orbs) {
-                if (orb.created > now || orb.aspect == null) {
-                    continue;
-                }
-                double startX = sw * orb.startX;
-                double startY = sh * orb.startY;
-                double endY = -8.0D;
-                double bezierX = sw * (0.25D + orb.startX);
-                double bezierY = sh * orb.startY;
-                double t = (double) (now - orb.created) / Math.max(1L, orb.expire - orb.created);
-                if (t < 0.0D || t > 1.0D) {
-                    continue;
-                }
-                double x = (1.0D - t) * (1.0D - t) * startX
-                        + 2.0D * (1.0D - t) * t * bezierX + t * t * (double) sw;
-                double y = (1.0D - t) * (1.0D - t) * startY
-                        + 2.0D * (1.0D - t) * t * bezierY + t * t * endY;
-                float alpha = 1.0F;
-                if (t < 0.3D) {
-                    alpha = (float) (t / 0.3D);
-                } else if (t > 0.66D) {
-                    alpha = (float) (1.0D - (t - 0.66D) / 0.34D);
-                }
-                float scale = 1.2F * alpha;
-                if (scale <= 0.01F) {
-                    continue;
-                }
-                graphics.pose().pushPose();
-                graphics.pose().translate(x, y, 0.0F);
-                graphics.pose().scale(scale, scale, 1.0F);
-                AspectRenderer.drawAspect(graphics, -8, -8, orb.aspect,
-                        0, 0, alpha * 0.66F, false);
-                graphics.pose().popPose();
-            }
-        }
-
-        private static void drawLines(GuiGraphics graphics, Minecraft mc,
-                                      int sw, int sh, long now) {
-            int i = 0;
-            for (Line line : lines) {
-                if (line.text != null) {
-                    int width = mc.font.width(line.text);
-                    int x = sw - width - 12;
-                    int y = sh - 64 - i * 12;
-                    float alpha = 1.0F;
-                    long left = line.expire - now;
-                    if (left < 500L) {
-                        alpha = Math.max(0.0F, left / 500.0F);
-                    }
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-                    graphics.drawString(mc.font, line.text, x, y, 0xFFFFFF, true);
-                }
-                i++;
-            }
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
     }
 }

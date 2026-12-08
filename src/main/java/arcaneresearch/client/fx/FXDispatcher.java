@@ -1134,9 +1134,33 @@ public class FXDispatcher {
         if (level != null) {
             for (int a = 0; a < 2; ++a) {
                 FXWisp particle = new FXWisp(level, posX, posY, posZ, target);
+                particle.setBlendMode(1);
+                particle.setColor(0.4F + rand.nextFloat() * 0.2F, 0.0F, 0.6F + rand.nextFloat() * 0.2F);
+                particle.setScale(0.2F + rand.nextFloat() * 0.15F);
                 addParticle(particle);
             }
         }
+    }
+
+    public void wispFX4(double posX, double posY, double posZ, Entity target, int type, boolean shrink, float gravity) {
+        ClientLevel level = getClientLevel();
+        if (level == null) return;
+        FXWisp particle = new FXWisp(level, posX, posY, posZ, target);
+        particle.shrink = shrink;
+        particle.particleGravity = gravity;
+        int maxAge = (int) (15.0D / (Math.random() * 0.3D + 0.7D));
+        particle.setMaxAge(maxAge);
+        particle.moteHalfLife = maxAge / 2;
+        particle.moteParticleScale = 0.4F;
+        particle.setScale(0.4F);
+        if (type == 5) {
+            particle.setBlendMode(771);
+            particle.setColor(rand.nextFloat() * 0.1F, rand.nextFloat() * 0.1F, rand.nextFloat() * 0.1F);
+        } else {
+            particle.setBlendMode(1);
+            particle.setColor(0.5F + rand.nextFloat() * 0.2F, 0.0F, 0.6F + rand.nextFloat() * 0.3F);
+        }
+        addParticle(particle);
     }
     public void drawWispParticles(double x, double y, double z, double x2, double y2, double z2, int color, int a) {
         ClientLevel level = getClientLevel();

@@ -22,7 +22,7 @@ import arcaneresearch.common.blocks.misc.*;
 import arcaneresearch.common.blocks.aura.EldritchNothingBlock;
 import arcaneresearch.common.blocks.world.BlockGrassAmbient;
 import arcaneresearch.common.blocks.world.BlockLoot;
-import arcaneresearch.common.blocks.world.ore.BlockCrystalTC;
+import arcaneresearch.common.blocks.world.ore.AspectBlockCrystal;
 import arcaneresearch.common.blocks.world.ore.BlockOreTC;
 import arcaneresearch.common.blocks.world.ore.VisneriteOreBlock;
 import arcaneresearch.common.blocks.world.plants.*;
@@ -85,6 +85,15 @@ public class ModBlocks {
                     .strength(2.0f, 10.0f)
                     .sound(SoundType.STONE)
                     .requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> ARCANE_STONE_FENCE = registerBlock("arcane_stone_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(ARCANE_STONE.get())));
+    public static final RegistryObject<Block> ARCANE_STONE_PRESSURE_PLATE = registerBlock("arcane_stone_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.MOBS,
+                    BlockBehaviour.Properties.copy(ARCANE_STONE.get()).noCollission().strength(0.5F).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE));
+    public static final RegistryObject<Block> ARCANE_STONE_BUTTON = registerBlock("arcane_stone_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(ARCANE_STONE.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE, 20, false));
     public static final RegistryObject<Block> ARCANE_STONE_BRICK_SLAB = registerBlock("arcane_stone_brick_slab",
             () -> new SlabBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
@@ -141,6 +150,50 @@ public class ModBlocks {
                     .mapColor(MapColor.QUARTZ)
                     .strength(1.0f, 2.0f)
                     .sound(SoundType.WOOD), true));
+    public static final RegistryObject<Block> GREATWOOD_WOOD = registerBlock("greatwood_wood",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.copy(GREATWOOD_LOG.get())) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> SILVERWOOD_WOOD = registerBlock("silverwood_wood",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.copy(SILVERWOOD_LOG.get())) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> GREATWOOD_FENCE = registerBlock("greatwood_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get())) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 20; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> SILVERWOOD_FENCE = registerBlock("silverwood_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get())) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 20; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> GREATWOOD_FENCE_GATE = registerBlock("greatwood_fence_gate",
+            () -> new net.minecraft.world.level.block.FenceGateBlock(BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get()), net.minecraft.world.level.block.state.properties.WoodType.OAK) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 20; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> SILVERWOOD_FENCE_GATE = registerBlock("silverwood_fence_gate",
+            () -> new net.minecraft.world.level.block.FenceGateBlock(BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get()), net.minecraft.world.level.block.state.properties.WoodType.OAK) {
+                @Override public int getFlammability(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 20; }
+                @Override public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction direction) { return 5; }
+            });
+    public static final RegistryObject<Block> GREATWOOD_PRESSURE_PLATE = registerBlock("greatwood_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.EVERYTHING,
+                    BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK));
+    public static final RegistryObject<Block> SILVERWOOD_PRESSURE_PLATE = registerBlock("silverwood_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.EVERYTHING,
+                    BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK));
+    public static final RegistryObject<Block> GREATWOOD_BUTTON = registerBlock("greatwood_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK, 30, true));
+    public static final RegistryObject<Block> SILVERWOOD_BUTTON = registerBlock("silverwood_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK, 30, true));
     public static final RegistryObject<Block> BRASS_BLOCK = registerBlock("brass_block",
             () -> BlockMetalTC.create(MapColor.GOLD));
     public static final RegistryObject<Block> THAUMIUM_BLOCK = registerBlock("thaumium_block",
@@ -186,19 +239,31 @@ public class ModBlocks {
     public static final RegistryObject<Block> DEEPSLATE_QUARTZ_ORE = registerBlock("deepslate_quartz_ore",
             BlockOreTC::createDeepslateQuartzOre);
     public static final RegistryObject<Block> CRYSTAL_AIR = registerBlock("crystal_air",
-            () -> new BlockCrystalTC(Aspect.AIR));
+            () -> new AspectBlockCrystal(Aspect.AIR));
     public static final RegistryObject<Block> CRYSTAL_FIRE = registerBlock("crystal_fire",
-            () -> new BlockCrystalTC(Aspect.FIRE));
+            () -> new AspectBlockCrystal(Aspect.FIRE));
     public static final RegistryObject<Block> CRYSTAL_WATER = registerBlock("crystal_water",
-            () -> new BlockCrystalTC(Aspect.WATER));
+            () -> new AspectBlockCrystal(Aspect.WATER));
     public static final RegistryObject<Block> CRYSTAL_EARTH = registerBlock("crystal_earth",
-            () -> new BlockCrystalTC(Aspect.EARTH));
+            () -> new AspectBlockCrystal(Aspect.EARTH));
     public static final RegistryObject<Block> CRYSTAL_ORDER = registerBlock("crystal_order",
-            () -> new BlockCrystalTC(Aspect.ORDER));
+            () -> new AspectBlockCrystal(Aspect.ORDER));
     public static final RegistryObject<Block> CRYSTAL_ENTROPY = registerBlock("crystal_entropy",
-            () -> new BlockCrystalTC(Aspect.ENTROPY));
+            () -> new AspectBlockCrystal(Aspect.ENTROPY));
     public static final RegistryObject<Block> CRYSTAL_FLUX = registerBlock("crystal_flux",
-            () -> new BlockCrystalTC(Aspect.FLUX));
+            () -> new AspectBlockCrystal(Aspect.FLUX));
+    public static final RegistryObject<Block> CRYSTAL_NETHER = registerBlock("crystal_nether",
+            () -> new arcaneresearch.common.blocks.world.ore.BlockShardCrystal(
+                    () -> arcaneresearch.common.items.resources.DimensionShards.netherShard(),
+                    0x885271,
+                    net.minecraft.world.level.material.MapColor.COLOR_MAGENTA,
+                    state -> state.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER)));
+    public static final RegistryObject<Block> CRYSTAL_ENDER = registerBlock("crystal_ender",
+            () -> new arcaneresearch.common.blocks.world.ore.BlockShardCrystal(
+                    () -> arcaneresearch.common.items.resources.DimensionShards.enderShard(),
+                    0x678D95,
+                    net.minecraft.world.level.material.MapColor.COLOR_CYAN,
+                    state -> state.is(net.minecraft.world.level.block.Blocks.END_STONE)));
     public static final RegistryObject<Block> GRASS_AMBIENT = registerBlock("grass_ambient",
             BlockGrassAmbient::new);
     public static final RegistryObject<Block> SHIMMERLEAF = registerBlock("shimmerleaf",
@@ -221,10 +286,28 @@ public class ModBlocks {
             BlockWarpwoodLogKnot::createWarpwoodKnot);
     public static final RegistryObject<Block> WARPWOOD_PLANKS = registerBlock("warpwood_planks",
             BlockWarpwoodPlanks::createWarpwood);
+    public static final RegistryObject<Block> WARPWOOD_STAIRS = registerBlock("warpwood_stairs",
+            () -> new BlockStairsTC(() -> WARPWOOD_PLANKS.get().defaultBlockState(),
+                    BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()), false));
+    public static final RegistryObject<Block> WARPWOOD_SLAB = registerBlock("warpwood_slab",
+            () -> new BlockSlabTC(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()), false));
     public static final RegistryObject<Block> WARPWOOD_LEAVES = registerBlock("warpwood_leaves",
             BlockWarpwoodLeaves::createWarpwood);
     public static final RegistryObject<Block> WARPWOOD_SAPLING = registerBlock("warpwood_sapling",
             BlockWarpwoodSapling::createWarpwood);
+    public static final RegistryObject<Block> WARPWOOD_WOOD = registerBlock("warpwood_wood",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.copy(WARPWOOD_LOG.get())));
+    public static final RegistryObject<Block> WARPWOOD_FENCE = registerBlock("warpwood_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get())));
+    public static final RegistryObject<Block> WARPWOOD_FENCE_GATE = registerBlock("warpwood_fence_gate",
+            () -> new net.minecraft.world.level.block.FenceGateBlock(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()), net.minecraft.world.level.block.state.properties.WoodType.OAK));
+    public static final RegistryObject<Block> WARPWOOD_PRESSURE_PLATE = registerBlock("warpwood_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.EVERYTHING,
+                    BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK));
+    public static final RegistryObject<Block> WARPWOOD_BUTTON = registerBlock("warpwood_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.OAK, 30, true));
     public static final RegistryObject<Block> NIGHTSHADE_BUSH = registerBlock("nightshade_bush",
             BlockNightshadeBush::createNightshade);
     public static final RegistryObject<Block> LUMOS = registerBlockNoItem("lumos",
@@ -237,6 +320,10 @@ public class ModBlocks {
             () -> new net.minecraft.world.level.block.FlowerPotBlock(
                     () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,
                     SILVERWOOD_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
+    public static final RegistryObject<Block> POTTED_WARPWOOD_SAPLING = registerBlockNoItem("potted_warpwood_sapling",
+            () -> new net.minecraft.world.level.block.FlowerPotBlock(
+                    () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,
+                    WARPWOOD_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
     public static final RegistryObject<Block> POTTED_SHIMMERLEAF = registerBlockNoItem("potted_shimmerleaf",
             () -> new net.minecraft.world.level.block.FlowerPotBlock(
                     () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,
@@ -249,6 +336,10 @@ public class ModBlocks {
             () -> new net.minecraft.world.level.block.FlowerPotBlock(
                     () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,
                     VISHROOM, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
+    public static final RegistryObject<Block> POTTED_NIGHTSHADE_BUSH = registerBlockNoItem("potted_nightshade_bush",
+            () -> new net.minecraft.world.level.block.FlowerPotBlock(
+                    () -> (net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT,
+                    NIGHTSHADE_BUSH, BlockBehaviour.Properties.of().instabreak().noOcclusion()));
     public static final RegistryObject<Block> PEDESTAL_ARCANE = registerBlock("pedestal_arcane",
             BlockPedestal::createArcane);
     public static final RegistryObject<Block> PEDESTAL_ANCIENT = registerBlock("pedestal_ancient",
@@ -555,12 +646,16 @@ public class ModBlocks {
                     POTTED_GREATWOOD_SAPLING);
             pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "silverwood_sapling"),
                     POTTED_SILVERWOOD_SAPLING);
+            pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "warpwood_sapling"),
+                    POTTED_WARPWOOD_SAPLING);
             pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shimmerleaf"),
                     POTTED_SHIMMERLEAF);
             pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "cinderpearl"),
                     POTTED_CINDERPEARL);
             pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "vishroom"),
                     POTTED_VISHROOM);
+            pot.addPlant(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "nightshade_bush"),
+                    POTTED_NIGHTSHADE_BUSH);
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Failed to register Arcaneresearch flower pot plants", e);
         }

@@ -109,9 +109,12 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
         if (getTarget() != null && isAlliedTo(getTarget())) {
             setTarget(null);
         }
-        if (!level().isClientSide && !validSpawn) {
+        if (!level().isClientSide && !validSpawn && requiresValidSpawn()) {
             discard();
         }
+    }
+    protected boolean requiresValidSpawn() {
+        return true;
     }
     @Override
     protected int decreaseAirSupply(int air) {

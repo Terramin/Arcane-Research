@@ -27,16 +27,15 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * Procedural mound/barrow generator, ported from Thaumcraft 1.7.10
- * {@code thaumcraft.common.lib.world.WorldGenMound}.
- *
- * <p>Structure layout is stored as an NBT template
+ * Procedural mound/barrow generator ported from legacy code.
+ * <p>
+ * Structure layout is stored as an NBT template
  * ({@code data/arcaneresearch/structures/mound.nbt}) and placed through
  * Minecraft's structure template engine. Loot and spawner contents are
  * randomized after placement.
  */
 public class MoundFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation TEMPLATE_ID = new ResourceLocation(Arcaneresearch.MODID, "mound");
+    private static final ResourceLocation TEMPLATE_ID = ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "mound");
 
     public MoundFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);

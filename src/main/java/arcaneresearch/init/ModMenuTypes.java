@@ -58,6 +58,9 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<TurretMenu>> TURRET_ADVANCED =
             MENU_TYPES.register("turret_advanced",
                     () -> IForgeMenuType.create(TurretMenu::new));
+    public static final RegistryObject<MenuType<TurretFocusMenu>> TURRET_FOCUS =
+            MENU_TYPES.register("turret_focus",
+                    () -> IForgeMenuType.create(TurretFocusMenu::new));
     public static final RegistryObject<MenuType<ArcaneBoreMenu>> ARCANE_BORE =
             MENU_TYPES.register("arcane_bore",
                     () -> IForgeMenuType.create(ArcaneBoreMenu::new));

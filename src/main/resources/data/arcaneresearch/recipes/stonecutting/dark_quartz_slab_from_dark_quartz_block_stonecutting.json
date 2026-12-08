@@ -1,0 +1,8 @@
+{
+    "ingredient":  {
+                       "item":  "arcaneresearch:dark_quartz_block"
+                   },
+    "result":  "arcaneresearch:dark_quartz_slab",
+    "count":  2,
+    "type":  "minecraft:stonecutting"
+}

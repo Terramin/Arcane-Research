@@ -2,12 +2,17 @@ package arcaneresearch.common.world.structures;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -15,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -128,6 +134,7 @@ public final class EldritchAltarStructure {
                 }
             }
         }
+        fillFoundation(level, new BlockPos(i - 3, j - 4, k - 3), 7, 7, random);
         return true;
     }
 
@@ -184,6 +191,44 @@ public final class EldritchAltarStructure {
         }
     }
 
+    private static void applyEerieBiome(WorldGenLevel level, BlockPos center, int radius) {
+        if (level == null || center == null) return;
+        try {
+            ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME,
+                    ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "eerie"));
+            Holder<Biome> eerie = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
+            int rSq = radius * radius;
+            int minQY = QuartPos.fromBlock(level.getMinBuildHeight());
+            int maxQY = QuartPos.fromBlock(level.getMaxBuildHeight() - 1);
+            int minX = center.getX() - radius;
+            int maxX = center.getX() + radius;
+            int minZ = center.getZ() - radius;
+            int maxZ = center.getZ() + radius;
+            for (int x = minX; x <= maxX; x++) {
+                int dx = x - center.getX();
+                for (int z = minZ; z <= maxZ; z++) {
+                    int dz = z - center.getZ();
+                    if (dx * dx + dz * dz > rSq) continue;
+                    ChunkAccess chunk = level.getChunk(x >> 4, z >> 4);
+                    int qx = QuartPos.fromBlock(x);
+                    int qz = QuartPos.fromBlock(z);
+                    for (int qy = minQY; qy <= maxQY; qy++) {
+                        int sectionIndex = chunk.getSectionIndex(QuartPos.toBlock(qy));
+                        if (sectionIndex < 0 || sectionIndex >= chunk.getSections().length) continue;
+                        var section = chunk.getSection(sectionIndex);
+                        var biomes = section.getBiomes();
+                        if (biomes instanceof net.minecraft.world.level.chunk.PalettedContainer<Holder<Biome>> paletted) {
+                            paletted.set(qx & 3, qy & 3, qz & 3, eerie);
+                        }
+                    }
+                    chunk.setUnsaved(true);
+                }
+            }
+        } catch (Exception e) {
+            Arcaneresearch.LOGGER.warn("Failed to apply eerie biome around eldritch altar at {}", center, e);
+        }
+    }
+
     private static volatile StructureTemplate templateCache;
 
     public static class Feature extends net.minecraft.world.level.levelgen.feature.Feature<NoneFeatureConfiguration> {
@@ -198,10 +243,11 @@ public final class EldritchAltarStructure {
             int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG,
                     origin.getX(), origin.getZ());
             BlockPos base = new BlockPos(origin.getX(), y, origin.getZ());
-            if (placeFromTemplate(level, base, context.random())) {
-                return true;
+            boolean placed = placeFromTemplate(level, base, context.random()) || generate(level, base, context.random());
+            if (placed) {
+                applyEerieBiome(level, base, 15);
             }
-            return generate(level, base, context.random());
+            return placed;
         }
     }
 
@@ -225,11 +271,36 @@ public final class EldritchAltarStructure {
                     Block.UPDATE_CLIENTS);
             if (placed) {
                 configureGeneratedAltars(level, origin, size, random);
+                fillFoundation(level, origin, size.getX(), size.getZ(), random);
             }
             return placed;
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Failed to place eldritch altar structure template", e);
             return false;
+        }
+    }
+
+    private static void fillFoundation(LevelAccessor level, BlockPos origin, int sizeX, int sizeZ, RandomSource random) {
+        BlockState support = StructureHelper.state("arcaneresearch:eldritch_stone_tile");
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < sizeX; x++) {
+            for (int z = 0; z < sizeZ; z++) {
+                int wx = origin.getX() + x;
+                int wz = origin.getZ() + z;
+                int y = origin.getY() - 1;
+                int depth = 0;
+                while (y > level.getMinBuildHeight() + 2 && depth < 64) {
+                    p.set(wx, y, wz);
+                    BlockState st = level.getBlockState(p);
+                    if (st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty()) {
+                        level.setBlock(p, support, 2);
+                        y--;
+                        depth++;
+                    } else {
+                        break;
+                    }
+                }
+            }
         }
     }
 

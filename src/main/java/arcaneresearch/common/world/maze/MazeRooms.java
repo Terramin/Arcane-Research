@@ -9,7 +9,7 @@ import net.minecraft.world.level.LevelAccessor;
  *
  * <p>Port of the original {@code thaumcraft.common.lib.world.dim.MazeHandler#generateEldritch}
  * feature dispatch: feature 1 = portal, 2-5 = boss room, 6 = key room, 7 = nest room, 8 = library
- * room, default = passage.</p>
+ * room, 9-10 = turret room, 11 = passage room, default = passage.</p>
  */
 public final class MazeRooms {
     private MazeRooms() {
@@ -37,6 +37,13 @@ public final class MazeRooms {
                 break;
             case 8:
                 GenLibraryRoom.generateRoom(level, random, cx, cz, y, cell);
+                break;
+            case 9:
+            case 10:
+                GenTurretRoom.generateRoom(level, random, cx, cz, y, cell);
+                break;
+            case 11:
+                GenPassageRoom.generateRoom(level, random, cx, cz, y, cell);
                 break;
             default:
                 GenPassage.generateDefaultPassage(level, random, cx, cz, y, cell);

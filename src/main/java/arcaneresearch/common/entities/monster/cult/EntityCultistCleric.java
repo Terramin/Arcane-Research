@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import arcaneresearch.client.fx.WandFX;
@@ -254,6 +255,16 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
         BlockPos home = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
         if (home.getX() != 0 || home.getY() != 0 || home.getZ() != 0) {
             setHomePos(home, 8);
+        }
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (isRitualist() && getHomePos() != null) {
+            arcaneresearch.common.lib.network.PacketHandler.sendToPlayer(
+                    new arcaneresearch.common.lib.network.fx.PacketCultistRitual(getId(), getHomePos(), true),
+                    player);
         }
     }
 }

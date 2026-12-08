@@ -343,6 +343,33 @@ public class MazeGenerator {
                 }
             }
         }
+
+        // Turret rooms were far too rare compared to the original, which gave
+        // feature 10 to roughly a tenth of the maze. Roll them separately so the
+        // other special rooms keep their tuned frequency.
+        for (int j = 0; j < this.height; j++) {
+            for (int bb = 0; bb < this.width; bb++) {
+                c = new Cell((short) this.grid[j][bb]);
+                if (c.feature == 0 && (c.north || c.south || c.west || c.east)
+                        && this.rand.nextInt(10) == 0) {
+                    c.feature = 10;
+                    this.grid[j][bb] = c.pack();
+                }
+            }
+        }
+
+        // Passage rooms carry the random centerpieces (portal, guardians, obelisk,
+        // liquids, taint). Give them their own roll so several appear per maze.
+        for (int j = 0; j < this.height; j++) {
+            for (int bb = 0; bb < this.width; bb++) {
+                c = new Cell((short) this.grid[j][bb]);
+                if (c.feature == 0 && (c.north || c.south || c.west || c.east)
+                        && this.rand.nextInt(20) == 0) {
+                    c.feature = 11;
+                    this.grid[j][bb] = c.pack();
+                }
+            }
+        }
         return true;
     }
 

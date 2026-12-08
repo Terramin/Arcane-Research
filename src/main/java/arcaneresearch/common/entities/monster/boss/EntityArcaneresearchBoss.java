@@ -1,4 +1,5 @@
 package arcaneresearch.common.entities.monster.boss;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +23,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import arcaneresearch.api.entities.IEldritchMob;
+
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+
 public abstract class EntityArcaneresearchBoss extends Monster {
     private static final EntityDataAccessor<Integer> DATA_ANGER =
             SynchedEntityData.defineId(EntityArcaneresearchBoss.class, EntityDataSerializers.INT);
@@ -33,49 +36,60 @@ public abstract class EntityArcaneresearchBoss extends Monster {
     protected int spawnTimer = 0;
     private BlockPos homePos;
     private int homeDistance;
+
     public EntityArcaneresearchBoss(EntityType<? extends EntityArcaneresearchBoss> type, Level level) {
         super(type, level);
         this.xpReward = 50;
         this.bossEvent = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
         this.bossEvent.setDarkenScreen(true);
     }
+
     public static AttributeSupplier.Builder createBossAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.95)
                 .add(Attributes.FOLLOW_RANGE, 40.0);
     }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_ANGER, 0);
     }
+
     public int getAnger() {
         return this.entityData.get(DATA_ANGER);
     }
+
     public void setAnger(int anger) {
         this.entityData.set(DATA_ANGER, anger);
     }
+
     public int getSpawnTimer() {
         return spawnTimer;
     }
+
     public void setHomePos(BlockPos pos, int distance) {
         this.homePos = pos;
         this.homeDistance = distance;
         restrictTo(pos, distance);
     }
+
     public boolean hasHome() {
         return homePos != null && homeDistance > 0;
     }
+
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.bossEvent.addPlayer(player);
     }
+
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
         this.bossEvent.removePlayer(player);
     }
+
     @Override
     protected void customServerAiStep() {
         if (spawnTimer == 0) {
@@ -86,6 +100,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
         }
         this.bossEvent.setProgress(getHealth() / getMaxHealth());
     }
+
     @Override
     public void tick() {
         super.tick();
@@ -109,10 +124,12 @@ public abstract class EntityArcaneresearchBoss extends Monster {
             heal(1.0f);
         }
     }
+
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         return super.isInvulnerableTo(source) || spawnTimer > 0;
     }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide) {
@@ -140,6 +157,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
         }
         return super.hurt(source, amount);
     }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
@@ -149,37 +167,46 @@ public abstract class EntityArcaneresearchBoss extends Monster {
         this.bossEvent.setName(getDisplayName());
         return spawnData;
     }
+
     public void generateName() {
     }
+
     @Override
     public boolean canBreatheUnderwater() {
         return true;
     }
+
     @Override
     protected int decreaseAirSupply(int air) {
         return air;
     }
+
     @Override
     public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.phys.Vec3 motion) {
     }
+
     @Override
     public boolean canPickUpLoot() {
         return false;
     }
+
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
         super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
-        spawnAtLocation(new ItemStack(arcaneresearch.init.ModItems.PRIMORDIAL_PEARL.get()));
+        spawnAtLocation(new ItemStack(arcaneresearch.init.ModItems.PRIMORDIAL_PEARL.get(), 3));
         spawnAtLocation(new ItemStack(arcaneresearch.init.ModItems.LOOT_BAG_RARE.get()));
     }
+
     @Override
     public boolean removeWhenFarAway(double distance) {
         return false;
     }
+
     @Override
     public boolean isPushable() {
         return !isInvulnerableTo(damageSources().starve());
     }
+
     @Override
     public boolean isAlliedTo(Entity entity) {
         if (entity instanceof IEldritchMob) {
@@ -187,6 +214,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
         }
         return super.isAlliedTo(entity);
     }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -197,6 +225,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
             tag.putInt("HomeZ", homePos.getZ());
         }
     }
+
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
@@ -211,6 +240,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
             this.bossEvent.setName(getDisplayName());
         }
     }
+
     @Override
     public void setCustomName(@Nullable Component name) {
         super.setCustomName(name);

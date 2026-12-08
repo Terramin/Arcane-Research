@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import arcaneresearch.client.fx.WandFX;
 public class EntityFrostShard extends ThrowableItemProjectile {
     private static final EntityDataAccessor<Float> DATA_DAMAGE = SynchedEntityData.defineId(EntityFrostShard.class, EntityDataSerializers.FLOAT);
@@ -50,6 +51,10 @@ public class EntityFrostShard extends ThrowableItemProjectile {
     @Override
     protected Item getDefaultItem() {
         return Items.SNOWBALL;
+    }
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        return !ProjectileRules.isFriendly(getOwner(), entity) && super.canHitEntity(entity);
     }
     @Override
     public void tick() {
@@ -123,7 +128,13 @@ public class EntityFrostShard extends ThrowableItemProjectile {
         }
         this.setDeltaMovement(this.getDeltaMovement().scale(this.bounce));
         double speed = this.getDeltaMovement().length();
-        if (speed > 1.0E-4D) {
+        if (hit instanceof BlockHitResult blockHit) {
+            Vec3 loc = blockHit.getLocation();
+            net.minecraft.core.Direction face = blockHit.getDirection();
+            this.setPos(loc.x + face.getStepX() * 0.2D,
+                    loc.y + face.getStepY() * 0.2D,
+                    loc.z + face.getStepZ() * 0.2D);
+        } else if (speed > 1.0E-4D) {
             this.setPos(this.getX() - this.getDeltaMovement().x / speed * 0.05D,
                     this.getY() - this.getDeltaMovement().y / speed * 0.05D,
                     this.getZ() - this.getDeltaMovement().z / speed * 0.05D);

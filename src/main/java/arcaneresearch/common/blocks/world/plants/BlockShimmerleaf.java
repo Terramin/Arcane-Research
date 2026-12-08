@@ -17,8 +17,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.PlantType;
 import arcaneresearch.client.fx.FXDispatcher;
+
+/**
+ * Shimmerleaf plant that grows on natural soils and emits ambient wispy motes.
+ */
 public class BlockShimmerleaf extends BushBlock {
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0);
+
     public BlockShimmerleaf() {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
@@ -32,12 +37,20 @@ public class BlockShimmerleaf extends BushBlock {
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
+    /**
+     * Allows placement on dirt-like soils, farmland, and sand.
+     */
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) ||
-                state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) ||
-                state.is(Blocks.SAND) || state.is(BlockTags.DIRT);
+        return state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND) || state.is(BlockTags.SAND);
     }
+
+    @Override
+    public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        BlockPos below = pos.below();
+        return this.mayPlaceOn(level.getBlockState(below), level, below);
+    }
+
     @Override
     public PlantType getPlantType(BlockGetter level, BlockPos pos) {
         return PlantType.PLAINS;

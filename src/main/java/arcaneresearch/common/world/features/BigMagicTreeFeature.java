@@ -66,6 +66,7 @@ public class BigMagicTreeFeature extends Feature<NoneFeatureConfiguration> {
         generateLeaves(ctx);
         generateTrunk(ctx);
         generateLeafNodeBases(ctx);
+        updateLeafDistances(ctx);
         return true;
     }
 
@@ -331,5 +332,51 @@ public class BigMagicTreeFeature extends Feature<NoneFeatureConfiguration> {
             return axis == Direction.Axis.X ? logX
                     : axis == Direction.Axis.Y ? logY : logZ;
         }
+    }
+
+    /**
+     * Recomputes leaf distance after logs are placed so generated leaves do not decay.
+     */
+    private static void updateLeafDistances(GenCtx ctx) {
+        WorldGenLevel level = ctx.level;
+        BlockPos base = ctx.basePos;
+        int x = base.getX();
+        int y = base.getY();
+        int z = base.getZ();
+        int maxY = y + ctx.heightLimit + 8;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int ly = y; ly <= maxY; ly++) {
+            for (int lx = x - 10; lx <= x + 10; lx++) {
+                for (int lz = z - 10; lz <= z + 10; lz++) {
+                    cursor.set(lx, ly, lz);
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE)) {
+                        BlockState updated = updateLeafDistance(state, level, cursor);
+                        if (updated != state) {
+                            level.setBlock(cursor, updated, 2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    private static net.minecraft.world.level.block.state.BlockState updateLeafDistance(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
+        int i = 7;
+        net.minecraft.core.BlockPos.MutableBlockPos mutable = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+            mutable.setWithOffset(pos, dir);
+            i = Math.min(i, getDistanceAt(level.getBlockState(mutable)) + 1);
+            if (i == 1) {
+                break;
+            }
+        }
+        return state.setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, Integer.valueOf(i));
+    }
+
+    private static int getDistanceAt(net.minecraft.world.level.block.state.BlockState state) {
+        if (state.is(net.minecraft.tags.BlockTags.LOGS)) {
+            return 0;
+        }
+        return state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) : 7;
     }
 }

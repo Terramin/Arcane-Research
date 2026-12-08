@@ -325,6 +325,22 @@
         ]
         },
         {
+        "key": "FOCUSTURRET", "name": "research.FOCUSTURRET.title",
+        "icons": [ "arcaneresearch:turret_placer_focus" ], "category": "ARTIFICE", "location": [ -1, -5 ],
+        "parents": [ "MINDBIOTHAUMIC","ARCANEBORE" ],
+        "meta": ["REVERSE"],
+        "stages": [
+            {
+                "text": "research.FOCUSTURRET.stage.1",
+                "required_knowledge":["THEORY;GOLEMANCY;1","OBSERVATION;AUROMANCY;1"]
+            },
+            {
+                "text": "research.FOCUSTURRET.stage.2",
+                "recipes": ["arcaneresearch:infusion/autocaster"]
+            }
+        ]
+        },
+        {
         "key": "ARCANEBORE", "name": "research.ARCANEBORE.title",
         "icons": [ "arcaneresearch:turret_placer_bore" ], "category": "ARTIFICE", "location": [ -3, -6 ], 
         "parents": [ "INFUSION", "BASICTURRET", "FOCUSBREAK" ], 

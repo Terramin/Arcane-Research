@@ -1,4 +1,5 @@
 package arcaneresearch.common.entities.construct;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -50,6 +51,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
+
 public class EntityTurretCrossbow extends EntityOwnedConstruct implements RangedAttackMob {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.ENTITIES);
     public float loadProgressForRender = 0.0f;
@@ -60,19 +62,23 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
     protected boolean attackedLastTick = false;
     protected int attackCount = 0;
     private float baseYaw = 0.0f;
+
     public EntityTurretCrossbow(EntityType<? extends EntityTurretCrossbow> type, Level level) {
         super(type, level);
         this.setMaxUpStep(0.0f);
     }
+
     public EntityTurretCrossbow(EntityType<? extends EntityTurretCrossbow> type, Level level, BlockPos pos) {
         this(type, level);
         this.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
     }
+
     public static AttributeSupplier.Builder createAttributes() {
         return EntityOwnedConstruct.createAttributes()
                 .add(Attributes.MAX_HEALTH, 30.0)
                 .add(Attributes.FOLLOW_RANGE, 24.0);
     }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new RangedAttackGoal(this, 0.0, 20, 60, 24.0f));
@@ -81,10 +87,12 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         this.targetSelector.addGoal(2, new NearestValidTargetGoal<>(this, Mob.class, 5, true, false,
                 entity -> entity instanceof Enemy));
     }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
     }
+
     public void setBaseYaw(float yaw) {
         baseYaw = yaw;
         setYRot(yaw);
@@ -92,6 +100,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         yBodyRot = yaw;
         setYHeadRot(yaw);
     }
+
     private void lookTowards(Vec3 target, float yawSpeed, float pitchSpeed) {
         double dx = target.x - getX();
         double dy = target.y - getEyeY();
@@ -106,6 +115,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         setYRot(getYRot() + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(targetYaw - getYRot()), -yawSpeed, yawSpeed));
         setXRot(getXRot() + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(targetPitch - getXRot()), -pitchSpeed, pitchSpeed));
     }
+
     @Override
     public void performRangedAttack(@NotNull LivingEntity target, float distanceFactor) {
         ItemStack ammo = getMainHandItem();
@@ -147,6 +157,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             LOGGER.once("turret.no.ammo", LogLevel.DEBUG, "Turret {} has no ammo, skipping attack", getId());
         }
     }
+
     @OnlyIn(Dist.CLIENT)
     @Override
     public void handleEntityEvent(byte id) {
@@ -164,6 +175,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             super.handleEntityEvent(id);
         }
     }
+
     @OnlyIn(Dist.CLIENT)
     public float getLoadProgress(float partialTicks) {
         float diff = loadProgress - prevLoadProgress;
@@ -172,6 +184,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         }
         return prevLoadProgress + diff * partialTicks;
     }
+
     protected void updateSwingProgress() {
         if (swinging) {
             swingTime++;
@@ -193,10 +206,12 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         }
         loadProgress = loadProgressInt / 10.0f;
     }
+
     @Override
     public void aiStep() {
         prevLoadProgress = loadProgress;
-        if (!level().isClientSide && (getMainHandItem().isEmpty() || getMainHandItem().getCount() <= 0)) {
+        if (!level().isClientSide && canReloadFromDispenser()
+                && (getMainHandItem().isEmpty() || getMainHandItem().getCount() <= 0)) {
             BlockPos below = blockPosition().below();
             BlockEntity blockEntity = level().getBlockEntity(below);
             if (blockEntity instanceof DispenserBlockEntity dispenser) {
@@ -220,9 +235,22 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         }
         super.aiStep();
     }
+
+    protected boolean canReloadFromDispenser() {
+        return true;
+    }
+
+    protected int getHealInterval() {
+        return 80;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        tickTurret();
+    }
+
+    protected void tickTurret() {
         if (getTarget() != null && (getTarget().isDeadOrDying() || isAlliedTo(getTarget()))) {
             LOGGER.once("turret.target.dropped", LogLevel.DEBUG,
                     "Turret {} dropped target {} (dead={}, allied={})",
@@ -240,7 +268,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
                 setYHeadRot(getYRot());
             }
             setYRot(yHeadRot);
-            if (getHealth() < getMaxHealth() && tickCount % 80 == 0) {
+            if (getHealth() < getMaxHealth() && tickCount % getHealInterval() == 0) {
                 LOGGER.once("turret.heal", LogLevel.DEBUG,
                         "Turret {} self-healed at {}/{} HP", getId(), getHealth(), getMaxHealth());
                 heal(1.0f);
@@ -264,40 +292,66 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             updateSwingProgress();
         }
     }
+
     @Override
     protected float getStandingEyeHeight(net.minecraft.world.entity.@NotNull Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return dimensions.height * 0.66f;
     }
+
     @Override
     public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
         return true;
     }
+
+    @Override
+    public double getMyRidingOffset() {
+        return 0.3;
+    }
+
     @Override
     public boolean isPickable() {
         return true;
     }
+
     @Override
     public int getMaxHeadXRot() {
         return 20;
     }
+
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
         setYRot(getYRot() + (float) (getRandom().nextGaussian() * 45.0));
         setXRot(getXRot() + (float) (getRandom().nextGaussian() * 20.0));
         return super.hurt(source, amount);
     }
+
     @Override
     public void knockback(double strength, double x, double z) {
-        super.knockback(strength, x / 10.0, z / 10.0);
+        super.knockback(strength, x / getKnockbackFactor(), z / getKnockbackFactor());
         Vec3 delta = getDeltaMovement();
         if (delta.y > 0.1) {
             setDeltaMovement(delta.x, 0.1, delta.z);
         }
     }
+
+    protected double getKnockbackFactor() {
+        return 10.0;
+    }
+
     @Override
     public void move(@NotNull MoverType type, Vec3 motion) {
-        super.move(type, new Vec3(motion.x / 20.0, motion.y, motion.z / 20.0));
+        super.move(type, new Vec3(motion.x / getMovementDamping(), motion.y, motion.z / getMovementDamping()));
     }
+
+    protected double getMovementDamping() {
+        return 5.0;
+    }
+
     @Override
     protected @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide && isOwner(player) && !isRemoved()) {
@@ -317,6 +371,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
                         public @NotNull Component getDisplayName() {
                             return Component.translatable("item.arcaneresearch.turret_placer_basic");
                         }
+
                         @Override
                         public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player p) {
                             return new TurretMenu(containerId, playerInventory, EntityTurretCrossbow.this);
@@ -328,10 +383,12 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         }
         return super.mobInteract(player, hand);
     }
+
     @Override
     public ItemStack getPickResult() {
         return new ItemStack(ModItems.TURRET_PLACER_BASIC.get());
     }
+
     @Override
     public void die(DamageSource source) {
         super.die(source);
@@ -339,6 +396,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             dropAmmo();
         }
     }
+
     protected void dropAmmo() {
         ItemStack held = getMainHandItem();
         if (!held.isEmpty()) {
@@ -346,6 +404,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
     }
+
     @Override
     protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
@@ -355,11 +414,13 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         if (random.nextFloat() < 0.5f + bonus) spawnAtLocation(new ItemStack(ModBlocks.GREATWOOD_PLANKS.get()), 0.5f);
         if (random.nextFloat() < 0.5f + bonus) spawnAtLocation(new ItemStack(ModBlocks.GREATWOOD_PLANKS.get()), 0.5f);
     }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("baseYaw", baseYaw);
     }
+
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
@@ -368,11 +429,13 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         yBodyRot = baseYaw;
         setYHeadRot(baseYaw);
     }
+
     protected static class NearestValidTargetGoal<T extends LivingEntity> extends TargetGoal {
         protected final Class<T> targetClass;
         protected final int randomInterval;
         protected final Predicate<LivingEntity> targetPredicate;
         protected LivingEntity target;
+
         public NearestValidTargetGoal(Mob mob, Class<T> targetClass, int interval,
                                       boolean mustSee, boolean mustReach, Predicate<LivingEntity> predicate) {
             super(mob, mustSee, mustReach);
@@ -381,6 +444,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             this.targetPredicate = predicate;
             this.setFlags(EnumSet.of(Goal.Flag.TARGET));
         }
+
         @Override
         public boolean canUse() {
             if (randomInterval > 0 && mob.getRandom().nextInt(randomInterval) != 0) {
@@ -410,26 +474,31 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             target = targets.get(0);
             return true;
         }
+
         @Override
         public void start() {
             LOGGER.debug("Turret {} acquired target {}", mob.getId(), target);
             mob.setTarget(target);
             super.start();
         }
+
         @Override
         public void stop() {
             target = null;
             super.stop();
         }
     }
+
     protected class WatchTargetGoal extends Goal {
         protected final Mob watcher;
         protected Entity target;
         private int lookTime;
+
         public WatchTargetGoal(Mob mob) {
             this.watcher = mob;
             this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         }
+
         @Override
         public boolean canUse() {
             if (watcher.getTarget() != null) {
@@ -437,6 +506,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             }
             return target != null;
         }
+
         @Override
         public boolean canContinueToUse() {
             if (target == null || !target.isAlive()) {
@@ -445,15 +515,18 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             double range = getFollowDistance();
             return watcher.distanceToSqr(target) <= range * range && lookTime > 0;
         }
+
         @Override
         public void start() {
             LOGGER.once("turret.watch", LogLevel.DEBUG, "Turret {} started watching {}", watcher.getId(), target);
             lookTime = 40 + watcher.getRandom().nextInt(40);
         }
+
         @Override
         public void stop() {
             target = null;
         }
+
         @Override
         public void tick() {
             watcher.getLookControl().setLookAt(
@@ -465,6 +538,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
             );
             lookTime--;
         }
+
         protected double getFollowDistance() {
             AttributeInstance attr = watcher.getAttribute(Attributes.FOLLOW_RANGE);
             return attr == null ? 16.0 : attr.getValue();

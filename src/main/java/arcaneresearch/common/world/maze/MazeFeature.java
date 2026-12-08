@@ -21,22 +21,27 @@ public class MazeFeature extends Feature<NoneFeatureConfiguration> {
             Registries.DIMENSION,
             ResourceLocation.fromNamespaceAndPath("arcaneresearch", "outer_lands"));
 
-    public static final int SIZE = 11;
+    public static final int SIZE = 22;
     public static final int FLOOR_Y = 50;
 
     public MazeFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
-    public static void ensureMaze(ServerLevel level) {
+    public static synchronized void ensureMaze(ServerLevel level) {
         ConcurrentHashMap<CellLoc, Short> labyrinth = MazeHandler.labyrinth;
+        int start = SIZE / 2 + 1;
         if (labyrinth != null && !labyrinth.isEmpty()) {
-            return;
+            if (MazeHandler.get(new CellLoc(start, start)) != null) {
+                return;
+            }
+            // Maze saved by an older, smaller world: its arrival cell no longer matches.
+            MazeHandler.clear();
         }
         if (level == null) {
             return;
         }
-        MazeThread.generate(level, SIZE / 2 + 1, SIZE / 2 + 1, SIZE, SIZE);
+        MazeThread.generate(level, start, start, SIZE, SIZE);
     }
 
     @Override

@@ -1,0 +1,16 @@
+{
+    "key":  {
+                "K":  {
+                          "item":  "arcaneresearch:arcane_stone"
+                      }
+            },
+    "pattern":  [
+                    "KKK",
+                    "KKK"
+                ],
+    "result":  {
+                   "count":  6,
+                   "item":  "arcaneresearch:arcane_stone_fence"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

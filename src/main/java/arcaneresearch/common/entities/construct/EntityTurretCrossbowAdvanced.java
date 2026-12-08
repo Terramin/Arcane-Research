@@ -161,12 +161,12 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
         }
     }
     @Override
-    public void move(@NotNull MoverType type, Vec3 motion) {
-        super.move(type, new Vec3(motion.x / 15.0, motion.y, motion.z / 15.0));
+    protected double getMovementDamping() {
+        return 10.0;
     }
     @Override
-    public void knockback(double strength, double x, double z) {
-        super.knockback(strength, x / 10.0, z / 10.0);
+    protected double getKnockbackFactor() {
+        return 30.0;
     }
     @Override
     protected @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -326,6 +326,20 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
                             }
                         }
                         if (entity instanceof Player player) {
+                            double playerRange = getFollowDistance();
+                            if (player.isCrouching()) {
+                                playerRange *= 0.8;
+                            }
+                            if (player.isInvisible()) {
+                                float visibility = player.getArmorCoverPercentage();
+                                if (visibility < 0.1f) {
+                                    visibility = 0.1f;
+                                }
+                                playerRange *= 0.7f * visibility;
+                            }
+                            if (mob.distanceTo(player) > playerRange) {
+                                return false;
+                            }
                             if (player.getAbilities().invulnerable && !turret.getTargetFriendly()) {
                                 return false;
                             }

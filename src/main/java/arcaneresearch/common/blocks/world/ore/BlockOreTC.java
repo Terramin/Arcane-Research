@@ -4,50 +4,72 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+
+/**
+ * Common ore block for Arcane Research stone/deepslate ores that drop experience.
+ */
 public class BlockOreTC extends DropExperienceBlock {
-    public BlockOreTC(Properties properties) {
-        super(properties, UniformInt.of(1, 4));
+    public BlockOreTC(Properties properties, UniformInt xp) {
+        super(properties, xp);
     }
+
+    /** Amber-bearing stone ore. */
     public static BlockOreTC createAmberOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
-                .strength(5.0f, 25.0f)
+                .strength(3.0f, 3.0f)
                 .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(1, 4));
     }
+
+    /** Cinnabar-bearing stone ore. */
     public static BlockOreTC createCinnabarOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
-                .strength(5.0f, 25.0f)
+                .strength(3.0f, 3.0f)
                 .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(1, 4));
     }
+
+    /** Quartz-bearing stone ore. */
     public static BlockOreTC createQuartzOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
-                .strength(5.0f, 25.0f)
+                .strength(3.0f, 3.0f)
                 .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(2, 5));
     }
+
+    /** Amber-bearing deepslate ore. */
     public static BlockOreTC createDeepslateAmberOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.DEEPSLATE)
-                .strength(3.0f, 6.0f)
+                .strength(4.5f, 3.0f)
                 .sound(SoundType.DEEPSLATE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(1, 4));
     }
+
+    /** Cinnabar-bearing deepslate ore. */
     public static BlockOreTC createDeepslateCinnabarOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.DEEPSLATE)
-                .strength(3.5f, 6.0f)
+                .strength(4.5f, 3.0f)
                 .sound(SoundType.DEEPSLATE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(1, 4));
     }
+
+    /** Quartz-bearing deepslate ore. */
     public static BlockOreTC createDeepslateQuartzOre() {
         return new BlockOreTC(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.DEEPSLATE)
-                .strength(4.5f, 6.0f)
+                .strength(4.5f, 3.0f)
                 .sound(SoundType.DEEPSLATE)
-                .requiresCorrectToolForDrops());
+                .requiresCorrectToolForDrops(),
+                UniformInt.of(2, 5));
     }
 }

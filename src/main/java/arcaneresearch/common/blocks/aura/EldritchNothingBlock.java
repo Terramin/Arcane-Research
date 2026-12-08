@@ -99,10 +99,7 @@ public class EldritchNothingBlock extends BaseEntityBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (level.isClientSide) return;
-        boolean exposed = isExposed(level, pos);
-        if (exposed != state.getValue(ACTIVE)) {
-            level.setBlock(pos, state.setValue(ACTIVE, exposed), 3);
-        }
+        updateActive(level, pos, state);
         super.neighborChanged(state, level, pos, block, fromPos, isMoving);
     }
 
@@ -110,15 +107,30 @@ public class EldritchNothingBlock extends BaseEntityBlock {
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, pos, oldState, isMoving);
         if (level.isClientSide || oldState.is(this)) return;
+        updateActive(level, pos, state);
+    }
+
+    private static void updateActive(Level level, BlockPos pos, BlockState state) {
         boolean exposed = isExposed(level, pos);
         if (exposed != state.getValue(ACTIVE)) {
-            level.setBlock(pos, state.setValue(ACTIVE, exposed), 3);
+            // Flag 16 avoids neighbour shape updates; flag 1 would make vanilla read
+            // neighbouring blocks and could force-load chunks during maze generation.
+            level.setBlock(pos, state.setValue(ACTIVE, exposed), 2 | 16);
+            if (!exposed) {
+                // The block is still an EntityBlock, so vanilla keeps the old tile when
+                // the state changes; drop it explicitly to avoid orphaned block entities.
+                level.getChunk(pos.getX() >> 4, pos.getZ() >> 4).removeBlockEntity(pos);
+            }
         }
     }
 
-    private static boolean isExposed(LevelReader level, BlockPos pos) {
+    public static boolean isExposed(LevelReader level, BlockPos pos) {
         for (Direction dir : Direction.values()) {
             BlockPos p = pos.relative(dir);
+            // Never force-load neighbouring chunks just to decide the render state.
+            if (!level.hasChunkAt(p)) {
+                continue;
+            }
             BlockState ns = level.getBlockState(p);
             if (ns.isAir() || !ns.isSolidRender(level, p)) {
                 return true;

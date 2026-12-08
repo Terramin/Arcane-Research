@@ -16,8 +16,15 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.common.PlantType;
 import arcaneresearch.Arcaneresearch;
 import javax.annotation.Nullable;
+
+/**
+ * Sapling for Arcane Research trees (greatwood/silverwood).
+ * <p>
+ * Preserves legacy growth behavior, including the 2x2 greatwood variant and a 25% bonemeal success chance.
+ */
 public class BlockSaplingTC extends SaplingBlock {
     public BlockSaplingTC(AbstractTreeGrower treeGrower, Properties properties) {
         super(treeGrower, properties);
@@ -39,14 +46,16 @@ public class BlockSaplingTC extends SaplingBlock {
                         .instabreak()
                         .sound(SoundType.GRASS));
     }
+    /**
+     * Creates the silverwood sapling using the dedicated sapling-grown tree feature.
+     */
     public static BlockSaplingTC createSilverwood() {
         return new BlockSaplingTC(
                 new AbstractTreeGrower() {
                     @Nullable
                     @Override
                     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
-                        // original silverwood sapling uses WorldGenSilverwoodTrees(true, 7, 4),
-                        // i.e. NOT the natural-worldgen silverwood tree and NOT shimmerleaf-spawning
+                        // Legacy code grows a dedicated silverwood variant from saplings (no shimmerleaf generation).
                         return ResourceKey.create(Registries.CONFIGURED_FEATURE,
                                 ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "silverwood_tree_from_sapling"));
                     }
@@ -64,18 +73,15 @@ public class BlockSaplingTC extends SaplingBlock {
     }
     @Override
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return 60;
+        return 100;
     }
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return 30;
+        return 60;
     }
-    // original func_176473_a canGrow -> always true (keep vanilla behavior; no override needed)
-
     @Override
     public boolean isBonemealSuccess(net.minecraft.world.level.Level level, RandomSource random, BlockPos pos, BlockState state) {
-        // original func_180670_a canUseBonemeal: worldIn.rand.nextFloat() < 0.25 ; uses WORLD random, not passed random
-        // (NOTE: 1.20.1 vanilla SaplingBlock default is < 0.45; original silverwood uses 0.25)
+        // Legacy code uses the world random with a 25% success chance.
         return level.random.nextFloat() < 0.25f;
     }
     @Override
@@ -116,5 +122,10 @@ public class BlockSaplingTC extends SaplingBlock {
                 && level.getBlockState(pos.offset(dx + 1, 0, dz)).is(block)
                 && level.getBlockState(pos.offset(dx, 0, dz + 1)).is(block)
                 && level.getBlockState(pos.offset(dx + 1, 0, dz + 1)).is(block);
+    }
+
+    @Override
+    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
+        return PlantType.PLAINS;
     }
 }

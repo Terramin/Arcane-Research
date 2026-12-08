@@ -1,0 +1,8 @@
+{
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:greatwood_fence_gate",
+                   "arcaneresearch:silverwood_fence_gate",
+                   "arcaneresearch:warpwood_fence_gate"
+               ]
+}
