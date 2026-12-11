@@ -20,7 +20,6 @@ import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.IEssentiaTransport;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.client.models.block.BellowsNozzleModel;
 import arcaneresearch.common.tiles.essentia.TileAlembic;
 
@@ -99,7 +98,7 @@ public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
         float b = (rgb & 0xFF) / 255f;
 
         VertexConsumer iconConsumer = buffer.getBuffer(
-                RenderType.entityTranslucent(UtilsFX.strippedAspectTexture(image)));
+                RenderType.entityTranslucent(image));
         Matrix4f iconMatrix = poseStack.last().pose();
 
         iconConsumer.vertex(iconMatrix, -ICON_SIZE, -ICON_SIZE, 0).color(r, g, b, 1f)

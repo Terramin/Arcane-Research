@@ -1,0 +1,6 @@
+{
+    "variants": {
+        "connected=false": { "model": "arcaneresearch:block/rift_mover_input" },
+        "connected=true": { "model": "arcaneresearch:block/rift_mover_input" }
+    }
+}

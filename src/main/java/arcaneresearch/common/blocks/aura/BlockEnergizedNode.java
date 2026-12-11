@@ -71,7 +71,6 @@ public class BlockEnergizedNode extends BaseEntityBlock {
                 3.0F, Level.ExplosionInteraction.BLOCK);
 
         Block goo = arcaneresearch.init.ModBlocks.FLUX_GOO.get();
-        Block gas = arcaneresearch.init.ModBlocks.FLUX_GAS.get();
 
         for (int a = 0; a < 50; a++) {
             BlockPos scatter = pos.offset(
@@ -81,8 +80,7 @@ public class BlockEnergizedNode extends BaseEntityBlock {
 
             if (!level.isEmptyBlock(scatter)) continue;
 
-            Block target = scatter.getY() < pos.getY() ? goo : gas;
-            level.setBlock(scatter, target.defaultBlockState(), 3);
+            level.setBlock(scatter, goo.defaultBlockState(), 3);
         }
     }
 

@@ -2,7 +2,6 @@ package arcaneresearch.client.renderers;
 
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.client.renderers.item.JarLabelPlacement;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -76,14 +75,9 @@ public final class JarLabelRenderer {
             if (image == null) {
                 return;
             }
-            ResourceLocation stripped = UtilsFX.strippedAspectTexture(image);
-            if (stripped == null) {
-                return;
-            }
-
             poseStack.translate(0.0F, 0.0F, ICON_FORWARD);
             VertexConsumer iconConsumer = buffer.getBuffer(
-                    ICON_TYPES.computeIfAbsent(stripped, RenderType::entityTranslucent));
+                    ICON_TYPES.computeIfAbsent(image, RenderType::entityTranslucent));
             int color = aspect.getColor();
             float r = ((color >> 16) & 0xFF) / 255.0F;
             float g = ((color >> 8) & 0xFF) / 255.0F;

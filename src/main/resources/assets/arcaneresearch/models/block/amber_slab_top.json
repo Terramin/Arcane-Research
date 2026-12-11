@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "arcaneresearch:block/amber_top",
+    "top": "arcaneresearch:block/amber_top",
+    "side": "arcaneresearch:block/amber_side"
+  }
+}

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import arcaneresearch.api.research.ResearchCategory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
@@ -53,7 +54,7 @@ public final class GuiRenderHelper {
         }
     }
     /**
-     * Draws an item exactly like {@link GuiGraphics#renderItem} does (same
+     * Draws an item exactly like {@link GuiGraphics} does (same
      * centering, flip, scale and lighting), but on the depth plane given by
      * {@code z} instead of the hardcoded {@code 150} used by vanilla. Needed
      * when items must stay attached to a transformed sheet (e.g. research
@@ -94,6 +95,32 @@ public final class GuiRenderHelper {
             }
         }
     }
+    /**
+     * Draws a research category icon at the given size. Categories may define
+     * an item icon (e.g. the Thaumonomicon for BASICS) which takes precedence
+     * over the flat texture; both variants share this single render path so
+     * every screen shows the same thing.
+     */
+    public static void renderCategoryIcon(GuiGraphics graphics, ResearchCategory category,
+                                          int x, int y, int size) {
+        if (category == null || !category.hasIcon()) {
+            return;
+        }
+        ItemStack stack = category.getIconItem();
+        if (!stack.isEmpty()) {
+            PoseStack pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(x, y, 0f);
+            if (size != 16) {
+                pose.scale(size / 16f, size / 16f, 1f);
+            }
+            renderItem(graphics, stack, 0, 0);
+            pose.popPose();
+        } else {
+            graphics.blit(category.icon, x, y, size, size, 0, 0, 32, 32, 32, 32);
+        }
+    }
+
     public static void renderItemWithDecorations(GuiGraphics graphics, ItemStack stack, int x, int y) {
         renderItemWithDecorations(graphics, Minecraft.getInstance().font, stack, x, y);
     }

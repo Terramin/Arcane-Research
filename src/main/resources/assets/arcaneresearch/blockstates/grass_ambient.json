@@ -1,6 +1,6 @@
 {
   "variants": {
-    "snowy=false": { "model": "minecraft:block/grass_block" },
-    "snowy=true": { "model": "minecraft:block/grass_block_snow" }
+    "snowy=false": { "model": "arcaneresearch:block/grass_ambient_normal" },
+    "snowy=true": { "model": "arcaneresearch:block/grass_ambient_snowy" }
   }
 }

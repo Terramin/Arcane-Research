@@ -41,11 +41,9 @@ public final class MazeArrival {
             if (!isArrivalRoomReady(level)) {
                 buildNeighborhood(level);
             }
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    GenCommon.settleEldritchNothing(level, arrivalChunkX() + dx, arrivalChunkZ() + dz);
-                }
-            }
+            // Only the arrival room is needed for a safe spawn; neighbours are settled
+            // by MazeChunkRepair on later server ticks instead of blocking the teleport.
+            GenCommon.settleEldritchNothing(level, arrivalChunkX(), arrivalChunkZ());
         }
         LOGGER.info("[Arcaneresearch] arrival neighborhood checked in {}ms",
                 (System.nanoTime() - t0) / 1_000_000L);
@@ -80,11 +78,14 @@ public final class MazeArrival {
         }
         int ax = arrivalChunkX();
         int az = arrivalChunkZ();
+        // Arrival room first so the player can spawn immediately. The four neighbours
+        // go through MazeChunkRepair, which checks readiness on the server tick and never
+        // reads level state from ChunkEvent.Load (that caused a deadlock earlier).
         buildRoom(level, ax, az);
-        buildRoom(level, ax + 1, az);
-        buildRoom(level, ax - 1, az);
-        buildRoom(level, ax, az + 1);
-        buildRoom(level, ax, az - 1);
+        MazeChunkRepair.queue(level, ax + 1, az);
+        MazeChunkRepair.queue(level, ax - 1, az);
+        MazeChunkRepair.queue(level, ax, az + 1);
+        MazeChunkRepair.queue(level, ax, az - 1);
     }
 
     public static void buildRoom(ServerLevel level, int cx, int cz) {

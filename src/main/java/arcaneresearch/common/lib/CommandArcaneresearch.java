@@ -17,6 +17,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import arcaneresearch.api.capabilities.IPlayerKnowledge;
 import arcaneresearch.api.capabilities.IPlayerWarp;
 import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
@@ -27,15 +32,19 @@ import arcaneresearch.api.research.ResearchCategory;
 import arcaneresearch.api.research.ResearchEntry;
 import arcaneresearch.api.research.ResearchStage;
 import arcaneresearch.common.config.ConfigResearch;
+import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.playerdata.PacketWarpMessage;
 import arcaneresearch.common.lib.research.ResearchGraphTraversal;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.world.aura.AuraHandler;
+import arcaneresearch.init.ModBlocks;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class CommandArcaneresearch {
     private static final SuggestionProvider<CommandSourceStack> RESEARCH_SUGGESTIONS = (context, builder) -> {
@@ -113,6 +122,8 @@ public class CommandArcaneresearch {
                                 .executes(context -> spawnAura(context.getSource(),
                                         FloatArgumentType.getFloat(context, "vis"),
                                         FloatArgumentType.getFloat(context, "flux"))))));
+        builder.then(Commands.literal("removerift")
+                .executes(context -> removeRift(context.getSource())));
         builder.then(Commands.literal("research")
                 .then(Commands.literal("list")
                         .executes(context -> listResearch(context.getSource())))
@@ -196,6 +207,8 @@ public class CommandArcaneresearch {
         source.sendSuccess(() -> Component.literal("  /arcaneresearch reload"), false);
         source.sendSuccess(() -> Component.literal("§3Use this to add aura vis/flux to your chunk."), false);
         source.sendSuccess(() -> Component.literal("  /arcaneresearch spawnaura <vis> [flux]"), false);
+        source.sendSuccess(() -> Component.literal("§3Use this to close every flux rift and clean its chunk of flux."), false);
+        source.sendSuccess(() -> Component.literal("  /arcaneresearch removerift"), false);
         source.sendSuccess(() -> Component.literal("§3Use this to control client-side debug logging (works on any server)."), false);
         source.sendSuccess(() -> Component.literal("  /arcaneresearch debug <levels> [type]   (type defaults to ALL)"), false);
         source.sendSuccess(() -> Component.literal("  /arcaneresearch debug status | reset | writefile | stop | help"), false);
@@ -221,6 +234,77 @@ public class CommandArcaneresearch {
                 + AuraHandler.getVis(level, pos) + " vis, "
                 + AuraHandler.getFlux(level, pos) + " flux in this chunk."), true);
         return 1;
+    }
+
+    /** Closes every flux rift in all dimensions and cleans its chunk of flux goo and flux aura. */
+    private static int removeRift(CommandSourceStack source) {
+        int riftsRemoved = 0;
+        int gooRemoved = 0;
+        int chunksCleaned = 0;
+        for (ServerLevel level : source.getServer().getAllLevels()) {
+            List<EntityFluxRift> rifts = new ArrayList<>();
+            for (Entity entity : level.getEntities().getAll()) {
+                if (entity instanceof EntityFluxRift rift) {
+                    rifts.add(rift);
+                }
+            }
+            Set<ChunkPos> chunks = new HashSet<>();
+            for (EntityFluxRift rift : rifts) {
+                ChunkPos riftChunk = new ChunkPos(rift.blockPosition());
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        ChunkPos chunkPos = new ChunkPos(riftChunk.x + dx, riftChunk.z + dz);
+                        if (level.hasChunk(chunkPos.x, chunkPos.z)) {
+                            chunks.add(chunkPos);
+                        }
+                    }
+                }
+                rift.discard();
+                riftsRemoved++;
+            }
+            for (ChunkPos chunkPos : chunks) {
+                gooRemoved += clearFluxGoo(level, chunkPos);
+                BlockPos center = chunkPos.getMiddleBlockPosition(level.getMinBuildHeight());
+                float flux = AuraHandler.getFlux(level, center);
+                if (flux > 0) {
+                    AuraHandler.drainFlux(level, center, flux, false);
+                }
+                chunksCleaned++;
+            }
+        }
+        final int rifts = riftsRemoved;
+        final int goo = gooRemoved;
+        final int chunks = chunksCleaned;
+        source.sendSuccess(() -> Component.literal("§5Removed " + rifts + " flux rift(s), cleared "
+                + goo + " flux goo block(s) and drained flux in " + chunks + " chunk(s)."), true);
+        return riftsRemoved;
+    }
+
+    private static int clearFluxGoo(ServerLevel level, ChunkPos chunkPos) {
+        Block goo = ModBlocks.FLUX_GOO.get();
+        LevelChunk chunk = level.getChunk(chunkPos.x, chunkPos.z);
+        int cleared = 0;
+        LevelChunkSection[] sections = chunk.getSections();
+        for (int index = 0; index < sections.length; index++) {
+            LevelChunkSection section = sections[index];
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> state.is(goo))) {
+                continue;
+            }
+            int baseY = chunk.getSectionYFromSectionIndex(index) << 4;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        BlockPos pos = new BlockPos(chunkPos.getMinBlockX() + x, baseY + y,
+                                chunkPos.getMinBlockZ() + z);
+                        if (level.getBlockState(pos).is(goo)) {
+                            level.removeBlock(pos, false);
+                            cleared++;
+                        }
+                    }
+                }
+            }
+        }
+        return cleared;
     }
 
     private static int listResearch(CommandSourceStack source) {

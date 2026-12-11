@@ -1,0 +1,27 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "RIFT_JAR@2",
+  "vis": 25,
+  "crystals": {
+    "ordo": 1
+  },
+  "pattern": [
+    "S",
+    "J",
+    "P"
+  ],
+  "key": {
+    "S": {
+      "item": "arcaneresearch:jar_brace"
+    },
+    "J": {
+      "item": "arcaneresearch:jar_normal"
+    },
+    "P": {
+      "item": "arcaneresearch:plate_iron"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:rift_jar"
+  }
+}

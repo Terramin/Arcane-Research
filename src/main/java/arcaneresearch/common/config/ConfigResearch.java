@@ -1,4 +1,5 @@
 package arcaneresearch.common.config;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,11 +40,13 @@ import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
+
 public class ConfigResearch {
     public static final String[] TC_CATEGORIES = {
             "BASICS", "ALCHEMY", "AUROMANCY", "ARTIFICE", "INFUSION", "GOLEMANCY", "ELDRITCH", "LEGACY"
     };
     private static final ResourceLocation BACK_OVER = ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/gui/gui_research_back_over.png");
+
     public static void init() {
         Arcaneresearch.LOGGER.info("Initializing Arcaneresearch research system...");
         initCategories();
@@ -56,12 +59,14 @@ public class ConfigResearch {
         ArcaneresearchApi.registerResearchLocation(ResourceLocation.fromNamespaceAndPath("arcaneresearch", "research/scans"));
         Arcaneresearch.LOGGER.info("Research categories and JSON locations registered");
     }
+
     public static void postInit() {
         Arcaneresearch.LOGGER.info("Parsing research JSON files...");
         ResearchManager.parseAllResearch();
         Arcaneresearch.LOGGER.info("Research system initialized with {} categories",
                 ResearchCategories.researchCategories.size());
     }
+
     private static void initCategories() {
         ResearchCategories.registerCategory("BASICS", null,
                 new AspectList()
@@ -69,7 +74,8 @@ public class ConfigResearch {
                         .add(Aspect.AIR, 5).add(Aspect.FIRE, 5).add(Aspect.EARTH, 3).add(Aspect.WATER, 5),
                 ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/item/thaumonomicon_cheat.png"),
                 ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/gui/gui_research_back_1.jpg"),
-                BACK_OVER);
+                BACK_OVER,
+                () -> new ItemStack(ModItems.THAUMONOMICON.get()));
         ResearchCategories.registerCategory("AUROMANCY", "UNLOCKAUROMANCY",
                 new AspectList()
                         .add(Aspect.AURA, 20).add(Aspect.MAGIC, 20).add(Aspect.FLUX, 15)
@@ -122,6 +128,7 @@ public class ConfigResearch {
                 BACK_OVER);
         Arcaneresearch.LOGGER.info("Registered {} research categories", TC_CATEGORIES.length);
     }
+
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
         for (var loc : ForgeRegistries.ENCHANTMENTS.getKeys()) {
@@ -235,14 +242,17 @@ public class ConfigResearch {
                 AuraBlocks.AURA_NODE.get()));
         Arcaneresearch.LOGGER.info("Registered {} scannable objects", ScanningManager.getScannableCount());
     }
+
     private static void initTheorycraft() {
         TheoryRegistry.init();
         Arcaneresearch.LOGGER.info("Registered {} theorycraft cards and {} aids",
                 TheorycraftManager.cards.size(), TheorycraftManager.aids.size());
     }
+
     private static void initWarp() {
         ArcaneresearchApi.addWarpToItem(new ItemStack(ModBlocks.JAR_BRAIN.get()), 1);
     }
+
     public static void checkPeriodicResearch(Player player) {
         if (player.level().isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
             return;
@@ -254,7 +264,7 @@ public class ConfigResearch {
             knowledge.addResearch("m_hellandback");
             knowledge.sync(serverPlayer);
             Component _msg = Component.literal("\u00A75" +
-                                    Component.translatable("got.hellandback").getString());
+                    Component.translatable("got.hellandback").getString());
             StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
                     0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
         }
@@ -262,7 +272,7 @@ public class ConfigResearch {
             knowledge.addResearch("m_endoftheworld");
             knowledge.sync(serverPlayer);
             Component _msg = Component.literal("\u00A75" +
-                                    Component.translatable("got.endoftheworld").getString());
+                    Component.translatable("got.endoftheworld").getString());
             StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
                     0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
         }
@@ -271,18 +281,18 @@ public class ConfigResearch {
                 knowledge.addResearch("m_deepdown");
                 knowledge.sync(serverPlayer);
                 Component _msg = Component.literal("\u00A75" +
-                                        Component.translatable("got.deepdown").getString());
-            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
-                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
+                        Component.translatable("got.deepdown").getString());
+                StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                        0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
             }
             int worldHeight = player.level().getMaxBuildHeight();
             if (player.getY() > worldHeight * 0.4 && !knowledge.isResearchKnown("m_uphigh")) {
                 knowledge.addResearch("m_uphigh");
                 knowledge.sync(serverPlayer);
                 Component _msg = Component.literal("\u00A75" +
-                                        Component.translatable("got.uphigh").getString());
-            StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
-                    0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
+                        Component.translatable("got.uphigh").getString());
+                StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, _msg, StoryMessage.NONE,
+                        0xFFFFFF, 0xFFFFFF, Math.max(300, _msg.getString().length() * 5), 100, false, true), serverPlayer);
             }
         }
         var stats = serverPlayer.getStats();

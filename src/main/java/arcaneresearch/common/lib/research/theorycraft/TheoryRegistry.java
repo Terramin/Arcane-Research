@@ -36,6 +36,8 @@ public class TheoryRegistry {
         TheorycraftManager.registerCard(CardNotation.class);
         TheorycraftManager.registerCard(CardStudy.class);
         TheorycraftManager.registerCard(CardDarkWhispers.class);
+        TheorycraftManager.registerCard(CardRiftMonitor.class);
+        TheorycraftManager.registerCard(CardRiftJar.class);
         TheorycraftManager.registerCard(CardEnchantment.class);
         TheorycraftManager.registerCard(CardGlyphs.class);
         TheorycraftManager.registerCard(CardBeacon.class);
@@ -56,6 +58,8 @@ public class TheoryRegistry {
         TheorycraftManager.registerAid(new AidBasicGolemancy());
         TheorycraftManager.registerAid(new AidBasicInfusion());
         TheorycraftManager.registerAid(new AidBasicEldritch());
+        TheorycraftManager.registerAid(new AidRiftMonitor());
+        TheorycraftManager.registerAid(new AidRiftJar());
         Arcaneresearch.LOGGER.info("Registered {} theorycraft cards and {} aids",
                 TheorycraftManager.cards.size(),
                 TheorycraftManager.aids.size());

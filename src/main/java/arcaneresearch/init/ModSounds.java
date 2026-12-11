@@ -25,6 +25,8 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> INFUSER_START = registerSound("infuserstart");
     public static final RegistryObject<SoundEvent> URN_BREAK = registerSound("urnbreak");
     public static final RegistryObject<SoundEvent> EVIL_PORTAL = registerSound("evilportal");
+    public static final RegistryObject<SoundEvent> RIFT_MOVER_INPUT_LOOP = registerSound("rift_mover_input_loop");
+    public static final RegistryObject<SoundEvent> RIFT_MOVER_OUTPUT_LOOP = registerSound("rift_mover_output_loop");
     public static final RegistryObject<SoundEvent> GRIND = registerSound("grind");
     public static final RegistryObject<SoundEvent> FLY = registerSound("fly");
     public static final RegistryObject<SoundEvent> KEY = registerSound("key");

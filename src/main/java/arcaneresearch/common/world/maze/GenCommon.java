@@ -13,9 +13,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.util.RandomSource;
-import arcaneresearch.common.blocks.aura.AuraBlockEntities;
 import arcaneresearch.common.blocks.aura.EldritchNothingBlock;
-import arcaneresearch.common.tiles.aura.EldritchNothingTile;
 import arcaneresearch.common.world.structures.StructureHelper;
 import arcaneresearch.init.ModBlocks;
 
@@ -315,12 +313,9 @@ public final class GenCommon {
             return;
         }
         BlockPos pos = new BlockPos(x, y, z);
-        if (!state.hasBlockEntity()) {
-            // World generation can leave a pending block entity behind when a block with a
-            // block entity is overwritten later (e.g. a trapped/door block replaced by a
-            // wall). Remove it so chunks do not save orphaned block entity data.
-            world.getChunk(x >> 4, z >> 4).removeBlockEntity(pos);
-        }
+        // Vanilla WorldGenRegion.setBlock / LevelChunk.setBlockState already remove a stale
+        // block entity when the old state had one and the new state does not. The explicit
+        // getChunk().removeBlockEntity() here ran for every block in every maze room.
         int effectiveFlags = flags;
         if (world instanceof net.minecraft.server.level.ServerLevel) {
             // On a live server, flag 1 makes vanilla read neighbouring blocks, which
@@ -330,6 +325,21 @@ public final class GenCommon {
             effectiveFlags = (flags & ~1) | 16;
         }
         world.setBlock(pos, state, effectiveFlags);
+        // Maze rooms carve corridors *after* the surrounding void blocks are written,
+        // and live worlds suppress neighbour updates while a room is built. Refresh the
+        // void neighbours explicitly so an exposed face never relies on a later manual
+        // block update to appear. Only void blocks are touched, and missing chunks are
+        // skipped, so this cannot force-load chunks outside the room being generated.
+        for (Direction dir : Direction.values()) {
+            BlockPos np = pos.relative(dir);
+            if (!world.hasChunkAt(np)) {
+                continue;
+            }
+            BlockState ns = world.getBlockState(np);
+            if (ns.getBlock() instanceof EldritchNothingBlock) {
+                EldritchNothingBlock.updateActive(world, np, ns);
+            }
+        }
     }
 
     public static void genObelisk(LevelAccessor world, int x, int y, int z) {
@@ -358,37 +368,23 @@ public final class GenCommon {
     }
 
     /**
-     * After a room is written to a live level, make sure every exposed eldritch nothing
-     * block has its ACTIVE state and block entity so the void faces render. Neighbour
-     * updates are suppressed while the room is built, so those states can be stale.
+     * Final pass over a finished room: make sure every exposed eldritch nothing block has
+     * its ACTIVE state and block entity so the void faces render. This must also run for
+     * {@code WorldGenLevel}: world generation suppresses neighbour updates, so states set
+     * while the room was carved can be stale. Going through {@code updateActive} (instead
+     * of inserting a block entity straight into the chunk) keeps the server state, the
+     * saved chunk and the client block entity in sync - a manually inserted tile is never
+     * sent to clients that already received the chunk.
      */
     public static void settleEldritchNothing(LevelAccessor world, int cx, int cz) {
-        if (!(world instanceof net.minecraft.server.level.ServerLevel)) {
-            return;
-        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = MazeFeature.FLOOR_Y - 1; y <= MazeFeature.FLOOR_Y + 14; y++) {
+        for (int y = MazeFeature.FLOOR_Y - 2; y <= MazeFeature.FLOOR_Y + 15; y++) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     pos.set(cx * 16 + x, y, cz * 16 + z);
                     BlockState state = world.getBlockState(pos);
-                    if (!(state.getBlock() instanceof EldritchNothingBlock)) {
-                        continue;
-                    }
-                    boolean exposed = EldritchNothingBlock.isExposed(world, pos);
-                    BlockState updated = state;
-                    if (exposed != state.getValue(EldritchNothingBlock.ACTIVE)) {
-                        updated = state.setValue(EldritchNothingBlock.ACTIVE, exposed);
-                        world.setBlock(pos, updated, 2 | 16);
-                    }
-                    if (exposed) {
-                        if (world.getBlockEntity(pos) == null) {
-                            world.getChunk(cx, cz).setBlockEntity(
-                                    new EldritchNothingTile(AuraBlockEntities.ELDRITCH_NOTHING.get(),
-                                            pos.immutable(), updated));
-                        }
-                    } else if (world.getBlockEntity(pos) != null) {
-                        world.getChunk(cx, cz).removeBlockEntity(pos);
+                    if (state.getBlock() instanceof EldritchNothingBlock) {
+                        EldritchNothingBlock.updateActive(world, pos, state);
                     }
                 }
             }

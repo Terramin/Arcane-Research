@@ -1,0 +1,9 @@
+{
+    "loader": "forge:obj",
+    "model": "arcaneresearch:models/block/rift_monitor.obj",
+    "flip_v": true,
+    "textures": {
+        "texture": "arcaneresearch:block/rift_monitor",
+        "particle": "arcaneresearch:block/rift_monitor"
+    }
+}

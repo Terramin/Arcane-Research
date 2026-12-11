@@ -150,7 +150,7 @@ public class EntityFluxRift extends Entity {
         return this.entityData.get(DATA_SIZE);
     }
     public void setRiftSize(int size) {
-        this.entityData.set(DATA_SIZE, Math.max(1, size));
+        this.entityData.set(DATA_SIZE, size);
         recalculateShape();
     }
     public float getRiftStability() {
@@ -205,6 +205,15 @@ public class EntityFluxRift extends Entity {
         setBoundingBox(new AABB(
                 getX() + minX, getY() + minY, getZ() + minZ,
                 getX() + maxX, getY() + maxY, getZ() + maxZ));
+    }
+    @Override
+    public void setPos(double x, double y, double z) {
+        setPosRaw(x, y, z);
+        if (this.points != null) {
+            recalculateShape();
+        } else {
+            setBoundingBox(makeBoundingBox());
+        }
     }
     private void calcSteps(ArrayList<Vec3> pp, ArrayList<Float> ww, Random rr) {
         pp.clear();
@@ -273,6 +282,16 @@ public class EntityFluxRift extends Entity {
                 BlockState state = level().getBlockState(pos);
                 if (!state.isAir() && state.getDestroySpeed(level(), pos) >= 0.0f
                         && !state.getCollisionShape(level(), pos).isEmpty()) {
+                    if (state.getBlock() instanceof arcaneresearch.common.blocks.essentia.BlockRiftJar
+                            && level().getBlockEntity(pos) instanceof arcaneresearch.common.tiles.essentia.TileRiftJar jar
+                            && jar.hasRift()) {
+                        level().destroyBlock(pos, false);
+                        level().explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                                3.0f, Level.ExplosionInteraction.NONE);
+                        EntityRiftJarItem.spawnWisp(level(), Vec3.atCenterOf(pos));
+                        discard();
+                        return;
+                    }
                     level().levelEvent(2001, pos, Block.getId(state));
                     level().destroyBlock(pos, false);
                 }
@@ -285,11 +304,26 @@ public class EntityFluxRift extends Entity {
                     if (e instanceof Player player && player.isCreative()) {
                         continue;
                     }
+                    if (e instanceof ItemEntity item
+                            && item.getItem().getItem() instanceof arcaneresearch.common.blocks.essentia.BlockRiftJarItem
+                            && arcaneresearch.common.blocks.essentia.BlockRiftJarItem.hasRift(item.getItem())) {
+                        if (item instanceof EntityRiftJarItem riftJar) {
+                            riftJar.onRiftCollision();
+                        } else {
+                            EntityRiftJarItem.consumeRiftsAt(level(), item.position(), 1.0);
+                            EntityRiftJarItem.spawnWisp(level(), item.position());
+                        }
+                        item.discard();
+                        continue;
+                    }
                     e.hurt(damageSources().fellOutOfWorld(), 2.0f);
                     if (e instanceof ItemEntity) {
                         e.discard();
                     }
                 }
+            }
+            if (isRemoved()) {
+                return;
             }
         }
         if (points.size() < 3 && !isCollapsing()) {

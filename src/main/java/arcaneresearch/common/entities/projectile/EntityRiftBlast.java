@@ -3,7 +3,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -19,11 +18,16 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.init.ModEntities;
+import arcaneresearch.init.ModSounds;
+import java.util.ArrayList;
+import java.util.List;
 public class EntityRiftBlast extends ThrowableProjectile {
     private static final EntityDataAccessor<Boolean> DATA_RED =
             SynchedEntityData.defineId(EntityRiftBlast.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_TARGET_ID =
             SynchedEntityData.defineId(EntityRiftBlast.class, EntityDataSerializers.INT);
+    private static final int TRAIL_LENGTH = 9;
+    private final List<Vec3> trail = new ArrayList<>();
     private LivingEntity target = null;
     public EntityRiftBlast(EntityType<? extends EntityRiftBlast> type, Level level) {
         super(type, level);
@@ -86,8 +90,18 @@ public class EntityRiftBlast extends ThrowableProjectile {
             }
         }
         if (level().isClientSide) {
+            trail.add(new Vec3(
+                    getX() + random.nextGaussian() * 0.05,
+                    getY() + random.nextGaussian() * 0.05,
+                    getZ() + random.nextGaussian() * 0.05));
+            if (trail.size() > TRAIL_LENGTH) {
+                trail.remove(0);
+            }
             spawnTrailFX();
         }
+    }
+    public List<Vec3> getTrail() {
+        return trail;
     }
     @OnlyIn(Dist.CLIENT)
     private void spawnTrailFX() {
@@ -104,7 +118,7 @@ public class EntityRiftBlast extends ThrowableProjectile {
         if (result.getType() == HitResult.Type.ENTITY) {
             onHitEntity((EntityHitResult) result);
         }
-        playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
+        playSound(ModSounds.SHOCK.get(), 1.0f, 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
         if (level().isClientSide) {
             spawnBurstFX();
         }
@@ -121,7 +135,7 @@ public class EntityRiftBlast extends ThrowableProjectile {
             if (owner instanceof LivingEntity livingOwner) {
                 double attackDamage = livingOwner.getAttributeValue(Attributes.ATTACK_DAMAGE);
                 float damage = (float) (attackDamage * (isRed() ? 1.0 : 0.6));
-                DamageSource source = level().damageSources().indirectMagic(this, owner);
+                DamageSource source = level().damageSources().thrown(this, owner);
                 result.getEntity().hurt(source, damage);
             }
         }
@@ -135,7 +149,7 @@ public class EntityRiftBlast extends ThrowableProjectile {
         if (attacker != null) {
             Vec3 look = attacker.getLookAngle();
             setDeltaMovement(look.scale(0.9));
-            playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
+            playSound(ModSounds.ZAP.get(), 1.0f, 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
             return true;
         }
         return false;

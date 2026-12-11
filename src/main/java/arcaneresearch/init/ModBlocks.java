@@ -216,6 +216,34 @@ public class ModBlocks {
                     .strength(0.5f, 2.5f)
                     .sound(SoundType.STONE)
                     .noOcclusion()));
+    public static final RegistryObject<Block> AMBER_STAIRS = registerBlock("amber_stairs",
+            () -> new StairBlock(() -> AMBER_BLOCK.get().defaultBlockState(),
+                    BlockBehaviour.Properties.copy(AMBER_BLOCK.get())));
+    public static final RegistryObject<Block> AMBER_SLAB = registerBlock("amber_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.copy(AMBER_BLOCK.get())));
+    public static final RegistryObject<Block> AMBER_FENCE = registerBlock("amber_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(AMBER_BLOCK.get())));
+    public static final RegistryObject<Block> AMBER_PRESSURE_PLATE = registerBlock("amber_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.MOBS,
+                    BlockBehaviour.Properties.copy(AMBER_BLOCK.get()).noCollission().strength(0.5F).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE));
+    public static final RegistryObject<Block> AMBER_BUTTON = registerBlock("amber_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(AMBER_BLOCK.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE, 20, false));
+    public static final RegistryObject<Block> AMBER_BRICK_STAIRS = registerBlock("amber_brick_stairs",
+            () -> new StairBlock(() -> AMBER_BRICK.get().defaultBlockState(),
+                    BlockBehaviour.Properties.copy(AMBER_BRICK.get())));
+    public static final RegistryObject<Block> AMBER_BRICK_SLAB = registerBlock("amber_brick_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.copy(AMBER_BRICK.get())));
+    public static final RegistryObject<Block> AMBER_BRICK_FENCE = registerBlock("amber_brick_fence",
+            () -> new net.minecraft.world.level.block.FenceBlock(BlockBehaviour.Properties.copy(AMBER_BRICK.get())));
+    public static final RegistryObject<Block> AMBER_BRICK_PRESSURE_PLATE = registerBlock("amber_brick_pressure_plate",
+            () -> new net.minecraft.world.level.block.PressurePlateBlock(net.minecraft.world.level.block.PressurePlateBlock.Sensitivity.MOBS,
+                    BlockBehaviour.Properties.copy(AMBER_BRICK.get()).noCollission().strength(0.5F).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE));
+    public static final RegistryObject<Block> AMBER_BRICK_BUTTON = registerBlock("amber_brick_button",
+            () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(AMBER_BRICK.get()).noCollission().strength(0.5F),
+                    net.minecraft.world.level.block.state.properties.BlockSetType.STONE, 20, false));
     public static final RegistryObject<Block> MATRIX_SPEED = registerBlock("matrix_speed",
             () -> BlockStoneTC.create(false));
     public static final RegistryObject<Block> MATRIX_COST = registerBlock("matrix_cost",
@@ -308,6 +336,33 @@ public class ModBlocks {
     public static final RegistryObject<Block> WARPWOOD_BUTTON = registerBlock("warpwood_button",
             () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get()).noCollission().strength(0.5F),
                     net.minecraft.world.level.block.state.properties.BlockSetType.OAK, 30, true));
+    public static final RegistryObject<Block> GREATWOOD_SIGN = registerBlockNoItem("greatwood_sign",
+            () -> new BlockSignTC(BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.GREATWOOD));
+    public static final RegistryObject<Block> GREATWOOD_WALL_SIGN = registerBlockNoItem("greatwood_wall_sign",
+            () -> new BlockWallSignTC(BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.GREATWOOD));
+    public static final RegistryObject<Block> SILVERWOOD_SIGN = registerBlockNoItem("silverwood_sign",
+            () -> new BlockSignTC(BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.SILVERWOOD));
+    public static final RegistryObject<Block> SILVERWOOD_WALL_SIGN = registerBlockNoItem("silverwood_wall_sign",
+            () -> new BlockWallSignTC(BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.SILVERWOOD));
+    public static final RegistryObject<Block> WARPWOOD_SIGN = registerBlockNoItem("warpwood_sign",
+            () -> new BlockSignTC(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.WARPWOOD));
+    public static final RegistryObject<Block> WARPWOOD_WALL_SIGN = registerBlockNoItem("warpwood_wall_sign",
+            () -> new BlockWallSignTC(BlockBehaviour.Properties.copy(WARPWOOD_PLANKS.get())
+                    .forceSolidOn().noCollission().strength(1.0F), ModWoodTypes.WARPWOOD));
+    public static final RegistryObject<Item> GREATWOOD_SIGN_ITEM = BLOCK_ITEMS.register("greatwood_sign",
+            () -> new net.minecraft.world.item.SignItem(new Item.Properties().stacksTo(16),
+                    GREATWOOD_SIGN.get(), GREATWOOD_WALL_SIGN.get()));
+    public static final RegistryObject<Item> SILVERWOOD_SIGN_ITEM = BLOCK_ITEMS.register("silverwood_sign",
+            () -> new net.minecraft.world.item.SignItem(new Item.Properties().stacksTo(16),
+                    SILVERWOOD_SIGN.get(), SILVERWOOD_WALL_SIGN.get()));
+    public static final RegistryObject<Item> WARPWOOD_SIGN_ITEM = BLOCK_ITEMS.register("warpwood_sign",
+            () -> new net.minecraft.world.item.SignItem(new Item.Properties().stacksTo(16),
+                    WARPWOOD_SIGN.get(), WARPWOOD_WALL_SIGN.get()));
     public static final RegistryObject<Block> NIGHTSHADE_BUSH = registerBlock("nightshade_bush",
             BlockNightshadeBush::createNightshade);
     public static final RegistryObject<Block> LUMOS = registerBlockNoItem("lumos",
@@ -420,6 +475,12 @@ public class ModBlocks {
             BlockJar::createVoid, BlockJarItem::new);
     public static final RegistryObject<Block> JAR_BRAIN = registerBlock("jar_brain",
             BlockJar::createBrain, BlockJarBrainItem::new);
+    public static final RegistryObject<Block> RIFT_JAR = registerBlock("rift_jar",
+            BlockRiftJar::new, BlockRiftJarItem::new);
+    public static final RegistryObject<Block> RIFT_MOVER_INPUT = registerBlock("rift_mover_input",
+            BlockRiftMoverInput::new, block -> new RiftMoverBlockItem(block, RiftMoverBlockItem.Kind.INPUT));
+    public static final RegistryObject<Block> RIFT_MOVER_OUTPUT = registerBlock("rift_mover_output",
+            BlockRiftMoverOutput::new, block -> new RiftMoverBlockItem(block, RiftMoverBlockItem.Kind.OUTPUT));
     public static final RegistryObject<Block> TUBE_NORMAL = registerBlock("tube_normal",
             BlockTube::createNormal);
     public static final RegistryObject<Block> TUBE_RESTRICTED = registerBlock("tube_restricted",
@@ -515,8 +576,6 @@ public class ModBlocks {
             BlockFlesh::new);
     public static final RegistryObject<Block> FLUX_GOO = registerBlockNoItem("flux_goo",
             BlockFluxGoo::new);
-    public static final RegistryObject<Block> FLUX_GAS = registerBlockNoItem("flux_gas",
-            () -> new arcaneresearch.common.blocks.misc.BlockFluxGas(ModFluids.FLUX_GAS));
     public static final RegistryObject<Block> TAINT_FIBRE = registerBlock("taint_fibre",
             BlockTaintFibre::new);
     public static final RegistryObject<Block> TAINT_SOIL = registerBlock("taint_soil",
@@ -541,6 +600,8 @@ public class ModBlocks {
             BlockRechargePedestal::new);
     public static final RegistryObject<Block> DIOPTRA = registerBlock("dioptra",
             BlockDioptra::new);
+    public static final RegistryObject<Block> RIFT_MONITOR = registerBlock("rift_monitor",
+            BlockRiftMonitor::new, RiftMonitorItem::new);
     public static final RegistryObject<Block> VOID_SIPHON = registerBlock("void_siphon",
             BlockVoidSiphon::new);
     public static final RegistryObject<Block> POTION_SPRAYER = registerBlock("potion_sprayer",

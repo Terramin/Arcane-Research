@@ -9,26 +9,41 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 public final class StructureHelper {
+    private static final Map<String, BlockState> STATE_CACHE = new ConcurrentHashMap<>();
+    private static final BlockState AIR_STATE = Blocks.AIR.defaultBlockState();
+
     private StructureHelper() {
     }
 
+    /**
+     * Resolves a block id to its default state. Maze generation calls this for every
+     * stair, urn and crystal, so the immutable result is cached instead of parsing the
+     * id and querying the registry on each placement.
+     */
     public static BlockState state(String id) {
         if (id == null || id.isEmpty()) {
-            return Blocks.AIR.defaultBlockState();
+            return AIR_STATE;
         }
+        return STATE_CACHE.computeIfAbsent(id, StructureHelper::resolveState);
+    }
+
+    private static BlockState resolveState(String id) {
         ResourceLocation loc;
         try {
             loc = ResourceLocation.tryParse(id);
         } catch (Exception ignored) {
-            return Blocks.AIR.defaultBlockState();
+            return AIR_STATE;
         }
         if (loc == null) {
-            return Blocks.AIR.defaultBlockState();
+            return AIR_STATE;
         }
         Block block = ForgeRegistries.BLOCKS.getValue(loc);
         if (block == null || block == Blocks.AIR) {
-            return Blocks.AIR.defaultBlockState();
+            return AIR_STATE;
         }
         return block.defaultBlockState();
     }

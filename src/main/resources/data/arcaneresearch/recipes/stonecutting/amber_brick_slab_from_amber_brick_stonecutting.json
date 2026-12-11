@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "arcaneresearch:amber_brick" },
+  "result": "arcaneresearch:amber_brick_slab",
+  "count": 2
+}

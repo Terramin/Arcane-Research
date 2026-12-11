@@ -1,5 +1,7 @@
 package arcaneresearch.client.renderers.block;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 import org.joml.Vector3f;
@@ -24,12 +27,14 @@ import arcaneresearch.client.lib.obj.MeshLoader;
 import arcaneresearch.client.lib.obj.MeshModel;
 import arcaneresearch.client.lib.obj.MeshPart;
 import arcaneresearch.common.blocks.world.ore.BlockCrystalBase;
+
 import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
 @OnlyIn(Dist.CLIENT)
 public class CrystalModel implements BakedModel {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
@@ -46,6 +51,7 @@ public class CrystalModel implements BakedModel {
     ResourceLocation model;
     MeshModel sourceMesh;
     TextureAtlasSprite tex;
+
     public CrystalModel(TextureAtlasSprite tex2) {
         model = OBJ_LOCATION;
         tex = tex2;
@@ -59,17 +65,21 @@ public class CrystalModel implements BakedModel {
             LOGGER.error("Failed to load crystal model {}", model, e);
         }
     }
+
     public static CrystalModel create() {
         return new CrystalModel(null);
     }
+
     private static boolean isRockOn(BlockCrystalBase crystal, BlockAndTintGetter level, BlockPos neighborPos, Direction side) {
         BlockState neighbor = level.getBlockState(neighborPos);
         return crystal.mayAttachTo(neighbor, level, neighborPos, side.getOpposite());
     }
+
     private static boolean getFlag(ModelData data, ModelProperty<Boolean> property) {
         Boolean value = data.get(property);
         return value != null && value;
     }
+
     protected TextureAtlasSprite resolveSprite() {
         TextureAtlasSprite result = tex;
         if (result == null) {
@@ -84,6 +94,7 @@ public class CrystalModel implements BakedModel {
         }
         return result;
     }
+
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         if (level == null || pos == null || !(state.getBlock() instanceof BlockCrystalBase)) {
@@ -98,6 +109,7 @@ public class CrystalModel implements BakedModel {
                 .with(WEST, isRockOn((BlockCrystalBase) state.getBlock(), level, pos.west(), Direction.WEST))
                 .build();
     }
+
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                     RandomSource rand, ModelData data,
@@ -198,41 +210,59 @@ public class CrystalModel implements BakedModel {
         }
         return List.of();
     }
+
     @Override
     public boolean useAmbientOcclusion() {
         return true;
     }
+
+    /**
+     * Crystals use a cutout texture (transparent gaps between the shards).
+     */
+    @Override
+    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+        return ChunkRenderTypeSet.of(RenderType.cutout());
+    }
+
     @Override
     public boolean isGui3d() {
         return false;
     }
+
     @Override
     public boolean usesBlockLight() {
         return false;
     }
+
     @Override
     public boolean isCustomRenderer() {
         return false;
     }
+
     @Override
     public TextureAtlasSprite getParticleIcon() {
         return resolveSprite();
     }
+
     @Override
     public TextureAtlasSprite getParticleIcon(ModelData data) {
         return resolveSprite();
     }
+
     public TextureAtlasSprite getParticleTexture() {
         return resolveSprite();
     }
+
     @Override
     public ItemTransforms getTransforms() {
         return ItemTransforms.NO_TRANSFORMS;
     }
+
     @Override
     public ItemOverrides getOverrides() {
         return ItemOverrides.EMPTY;
     }
+
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction,
                                     RandomSource randomSource) {

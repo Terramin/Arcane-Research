@@ -722,7 +722,7 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CURIO_RITES.get()), new AspectList().add(Aspect.DEATH, 10).add(Aspect.MAGIC, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.TAINT_SLIME.get()), new AspectList().add(Aspect.FLUX, 5).add(Aspect.LIFE, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.TAINT_TENDRIL.get()), new AspectList().add(Aspect.FLUX, 5).add(Aspect.PLANT, 5));
-        ArcaneresearchApi.registerObjectTag(new ItemStack(ModFluids.PURIFYING_FLUID_BUCKET.get()), new AspectList().add(Aspect.WATER, 10).add(Aspect.LIFE, 5).add(Aspect.ORDER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModFluids.PURIFYING_FLUID_BUCKET.get()), new AspectList(new ItemStack(Items.BUCKET)).add(Aspect.MIND, 15).add(Aspect.ORDER, 15));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.PECH_WAND.get()), new AspectList().add(Aspect.MAN, 5).add(Aspect.MAGIC, 10).add(Aspect.TOOL, 5));
         // Original registers one wildcard celestialNotes stack with MIND 5,
         // DARKNESS 5, LIGHT 5; the duplicate later in this method was a copy/paste.
@@ -861,6 +861,13 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_NORMAL.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_VOID.get()), new AspectList().add(Aspect.VOID, 20).add(Aspect.CRYSTAL, 5).add(Aspect.DARKNESS, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_BRAIN.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.MIND, 20));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_JAR.get()), new AspectList());
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_MOVER_INPUT.get()),
+                new AspectList().add(Aspect.ELDRITCH, 20).add(Aspect.MECHANISM, 20)
+                        .add(Aspect.METAL, 10).add(Aspect.VOID, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_MOVER_OUTPUT.get()),
+                new AspectList().add(Aspect.ELDRITCH, 20).add(Aspect.MECHANISM, 20)
+                        .add(Aspect.ENERGY, 10).add(Aspect.VOID, 10));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.ALEMBIC.get()), new AspectList().add(Aspect.METAL, 15).add(Aspect.ALCHEMY, 10).add(Aspect.VOID, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.CENTRIFUGE.get()), new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.ALCHEMY, 10).add(Aspect.MOTION, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.TUBE_NORMAL.get()), new AspectList().add(Aspect.METAL, 5).add(Aspect.VOID, 3));

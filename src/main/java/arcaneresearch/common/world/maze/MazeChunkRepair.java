@@ -1,6 +1,7 @@
 package arcaneresearch.common.world.maze;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.event.TickEvent;
@@ -34,27 +35,33 @@ public final class MazeChunkRepair {
     private MazeChunkRepair() {
     }
 
+    /** Queues one room for a later server tick. Never read level state from here: this
+     *  is also called from ChunkEvent.Load, where the chunk may not be registered yet. */
+    public static void queue(ServerLevel level, int cx, int cz) {
+        if (level == null || !MazeFeature.DIMENSION.equals(level.dimension())) {
+            return;
+        }
+        if (MazeHandler.get(new CellLoc(cx, cz)) == null) {
+            return;
+        }
+        synchronized (QUEUE) {
+            CellLoc loc = new CellLoc(cx, cz);
+            if (QUEUED.add(loc)) {
+                QUEUE.add(new Room(level, cx, cz));
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
-        if (!MazeFeature.DIMENSION.equals(level.dimension())) {
             return;
         }
         if (!(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
         ChunkPos pos = chunk.getPos();
-        if (MazeHandler.get(new CellLoc(pos.x, pos.z)) == null) {
-            return;
-        }
-        synchronized (QUEUE) {
-            CellLoc loc = new CellLoc(pos.x, pos.z);
-            if (QUEUED.add(loc)) {
-                QUEUE.add(new Room(level, pos.x, pos.z));
-            }
-        }
+        queue(level, pos.x, pos.z);
     }
 
     @SubscribeEvent
@@ -84,7 +91,11 @@ public final class MazeChunkRepair {
             return;
         }
         try {
-            MazeHandler.generateEldritch(room.level, room.level.random, room.cx, room.cz);
+            // level.random is shared by the whole server tick; give each repair a stable
+            // per-chunk stream so it cannot perturb unrelated random consumers.
+            RandomSource random = RandomSource.create(
+                    room.level.getSeed() ^ (room.cx * 374761393L) ^ (room.cz * 668265263L));
+            MazeHandler.generateEldritch(room.level, random, room.cx, room.cz);
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Maze room repair failed at {},{}", room.cx, room.cz, e);
         }

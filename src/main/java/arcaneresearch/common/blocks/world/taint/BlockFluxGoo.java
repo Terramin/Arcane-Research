@@ -1,7 +1,6 @@
 package arcaneresearch.common.blocks.world.taint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -10,40 +9,53 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import arcaneresearch.api.aura.AuraHelper;
+import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.entities.monster.EntityThaumicSlime;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModEffects;
 import arcaneresearch.init.ModEntities;
+import arcaneresearch.init.ModFluids;
 import arcaneresearch.init.ModSounds;
 public class BlockFluxGoo extends Block implements ITaintBlock {
-    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 7);
-    protected static final VoxelShape[] SHAPES = new VoxelShape[]{
-            Block.box(0, 0, 0, 16, 2, 16),
-            Block.box(0, 0, 0, 16, 4, 16),
-            Block.box(0, 0, 0, 16, 6, 16),
-            Block.box(0, 0, 0, 16, 8, 16),
-            Block.box(0, 0, 0, 16, 10, 16),
-            Block.box(0, 0, 0, 16, 12, 16),
-            Block.box(0, 0, 0, 16, 14, 16),
-            Block.box(0, 0, 0, 16, 16, 16)
+    /** Number of quanta in a full goo block, matching the original finite fluid. */
+    public static final int QUANTA = 8;
+    private static final int TICK_RATE = 20;
+    private static final Direction[] HORIZONTALS = {
+            Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH
     };
+    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 7);
+    /**
+     * Selection height of each goo level. The goo itself is rendered by the
+     * fluid renderer at {@code quanta / 9} of a block (8/9 for a source), so
+     * the outline uses the same height instead of a separate one.
+     */
+    protected static final VoxelShape[] SHAPES = new VoxelShape[8];
+    static {
+        for (int level = 0; level < SHAPES.length; level++) {
+            SHAPES[level] = Block.box(0, 0, 0, 16, (level + 1) * 16.0 / 9.0, 16);
+        }
+    }
     public BlockFluxGoo() {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_PURPLE)
-                .strength(-1.0f, 100.0f)
+                // The original BlockFluidFinite kept the default hardness (0),
+                // so flux goo could be broken. Only the explosion resistance is
+                // kept high here.
+                .strength(0.0f, 100.0f)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY)
                 .randomTicks()
@@ -63,8 +75,28 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
         return SHAPES[state.getValue(LEVEL)];
     }
     @Override
+    public FluidState getFluidState(BlockState state) {
+        // LEVEL uses the finite-fluid convention: level + 1 = quanta, so
+        // level 7 is a full block and level 0 is a single quantum.
+        int amount = state.getValue(LEVEL) + 1;
+        FlowingFluid fluid = ModFluids.FLUX_GOO.get();
+        return amount >= QUANTA ? fluid.getSource(false) : fluid.getFlowing(amount, false);
+    }
+    @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
+    }
+    @Override
+    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
+    }
+    @Override
+    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
+    }
+    @Override
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
+        return adjacentState.is(this) || super.skipRendering(state, adjacentState, side);
     }
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
@@ -80,7 +112,7 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
             }
             return;
         }
-        float slowFactor = 1.0f - (gooLevel / 8.0f);
+        float slowFactor = 1.0f - (gooLevel + 1) / (float) QUANTA;
         Vec3 motion = entity.getDeltaMovement();
         entity.setDeltaMovement(motion.x * slowFactor, motion.y, motion.z * slowFactor);
         if (entity instanceof LivingEntity living) {
@@ -94,6 +126,34 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
             effect.getCurativeItems().clear();
             living.addEffect(effect);
         }
+    }
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            level.scheduleTick(pos, this, TICK_RATE);
+        }
+    }
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
+                                boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, fromPos, movedByPiston);
+        level.scheduleTick(pos, this, TICK_RATE);
+    }
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        // Every lost quantum evaporates into the aura, whether the level just
+        // dropped or the block was destroyed completely (then all remaining
+        // quanta are released).
+        if (!level.isClientSide) {
+            int oldQuanta = state.getValue(LEVEL) + 1;
+            int newQuanta = newState.getBlock() == this ? newState.getValue(LEVEL) + 1 : 0;
+            int lost = oldQuanta - newQuanta;
+            if (lost > 0) {
+                AuraHelper.polluteAura(level, pos, lost, true);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
@@ -116,61 +176,149 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
             level.playSound(null, pos, ModSounds.GORE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             return;
         }
-        if (gooLevel > 0 && random.nextInt(3) == 0) {
-            Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-            BlockPos side = pos.relative(dir);
-            BlockState sideState = level.getBlockState(side);
-            if ((sideState.isAir() || sideState.canBeReplaced())
-                    && !(sideState.is(this))) {
-                level.setBlock(side, state.setValue(LEVEL, gooLevel - 1), 3);
-            }
-        }
         if (random.nextInt(4) == 0) {
             if (gooLevel == 0) {
                 if (random.nextBoolean()) {
-                    AuraHelper.polluteAura(level, pos, 1.0f, true);
+                    // onRemove releases the flux into the aura.
                     level.removeBlock(pos, false);
                 } else {
                     level.setBlock(pos, ModBlocks.TAINT_FIBRE.get().defaultBlockState(), 3);
                 }
             } else {
+                // onRemove releases the lost quantum into the aura.
                 level.setBlock(pos, state.setValue(LEVEL, gooLevel - 1), 2);
-                AuraHelper.polluteAura(level, pos, 1.0f, true);
             }
+            return;
         }
-    }
-    @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                  LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (direction == Direction.DOWN && neighborState.isAir()) {
-            level.scheduleTick(pos, this, 5);
-        }
-        return state;
+        flowTick(state, level, pos, random);
     }
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BlockPos below = pos.below();
-        BlockState belowState = level.getBlockState(below);
-        if (belowState.isAir()) {
-            level.setBlock(below, state, 3);
-            level.removeBlock(pos, false);
-        } else if (belowState.is(this)) {
-            int currentLevel = state.getValue(LEVEL);
-            int belowLevel = belowState.getValue(LEVEL);
-            int totalLevel = currentLevel + belowLevel + 2;
-            if (totalLevel <= 7) {
-                level.setBlock(below, belowState.setValue(LEVEL, totalLevel), 3);
-                level.removeBlock(pos, false);
-            } else {
-                level.setBlock(below, belowState.setValue(LEVEL, 7), 3);
-                int remaining = Math.min(7, totalLevel - 8);
-                if (remaining > 0) {
-                    level.setBlock(pos, state.setValue(LEVEL, remaining), 3);
-                } else {
-                    level.removeBlock(pos, false);
-                }
+        flowTick(state, level, pos, random);
+    }
+    /** Port of {@code BlockFluidFinite#updateTick}: a finite cellular-automata fluid. */
+    private void flowTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        boolean changed = false;
+        int quantaRemaining = state.getValue(LEVEL) + 1;
+        int prevRemaining = quantaRemaining;
+        quantaRemaining = tryToFlowVerticallyInto(level, pos, state, quantaRemaining);
+        if (quantaRemaining < 1) {
+            return;
+        }
+        if (quantaRemaining != prevRemaining) {
+            changed = true;
+            if (quantaRemaining == 1) {
+                level.setBlock(pos, state.setValue(LEVEL, 0), 2);
+                return;
+            }
+        } else if (quantaRemaining == 1) {
+            return;
+        }
+        int lowerThan = quantaRemaining - 1;
+        int total = quantaRemaining;
+        int count = 1;
+        for (Direction side : HORIZONTALS) {
+            BlockPos off = pos.relative(side);
+            if (canDisplace(level, off) && !level.getBlockState(off).isAir()) {
+                level.destroyBlock(off, true);
+            }
+            int quanta = getQuantaValueBelow(level, off, lowerThan);
+            if (quanta >= 0) {
+                count++;
+                total += quanta;
             }
         }
+        if (count == 1) {
+            if (changed) {
+                level.setBlock(pos, state.setValue(LEVEL, quantaRemaining - 1), 2);
+            }
+            return;
+        }
+        int each = total / count;
+        int rem = total % count;
+        for (Direction side : HORIZONTALS) {
+            BlockPos off = pos.relative(side);
+            int quanta = getQuantaValueBelow(level, off, lowerThan);
+            if (quanta >= 0) {
+                int newQuanta = each;
+                if (rem == count || (rem > 1 && random.nextInt(count - rem) != 0)) {
+                    ++newQuanta;
+                    --rem;
+                }
+                if (newQuanta != quanta) {
+                    if (newQuanta == 0) {
+                        level.removeBlock(off, false);
+                    } else {
+                        level.setBlock(off, defaultBlockState().setValue(LEVEL, newQuanta - 1), 2);
+                    }
+                    level.scheduleTick(off, this, TICK_RATE);
+                }
+                --count;
+            }
+        }
+        if (rem > 0) {
+            ++each;
+        }
+        level.setBlock(pos, state.setValue(LEVEL, each - 1), 2);
+    }
+    private int tryToFlowVerticallyInto(ServerLevel level, BlockPos pos, BlockState state, int amtToInput) {
+        BlockPos other = pos.below();
+        if (other.getY() < level.getMinBuildHeight()) {
+            level.removeBlock(pos, false);
+            return 0;
+        }
+        int amt = getQuantaValueBelow(level, other, QUANTA);
+        if (amt >= 0) {
+            amt += amtToInput;
+            if (amt > QUANTA) {
+                level.setBlock(other, state.setValue(LEVEL, QUANTA - 1), 2);
+                level.scheduleTick(other, this, TICK_RATE);
+                return amt - QUANTA;
+            } else if (amt > 0) {
+                level.setBlock(other, state.setValue(LEVEL, amt - 1), 2);
+                level.scheduleTick(other, this, TICK_RATE);
+                level.removeBlock(pos, false);
+                return 0;
+            }
+            return amtToInput;
+        }
+        if (canDisplace(level, other)) {
+            if (!level.getBlockState(other).isAir()) {
+                level.destroyBlock(other, true);
+            }
+            level.setBlock(other, state.setValue(LEVEL, amtToInput - 1), 2);
+            level.scheduleTick(other, this, TICK_RATE);
+            level.removeBlock(pos, false);
+            return 0;
+        }
+        return amtToInput;
+    }
+    private int getQuantaValue(BlockGetter level, BlockPos pos) {
+        BlockState neighbor = level.getBlockState(pos);
+        if (neighbor.isAir()) {
+            return 0;
+        }
+        if (neighbor.getBlock() != this) {
+            return -1;
+        }
+        return neighbor.getValue(LEVEL) + 1;
+    }
+    private int getQuantaValueBelow(BlockGetter level, BlockPos pos, int belowThis) {
+        int quantaRemaining = getQuantaValue(level, pos);
+        return quantaRemaining >= belowThis ? -1 : quantaRemaining;
+    }
+    private boolean canDisplace(BlockGetter level, BlockPos pos) {
+        BlockState target = level.getBlockState(pos);
+        if (target.isAir()) {
+            return true;
+        }
+        if (target.is(this)) {
+            return false;
+        }
+        if (target.is(ModBlocks.TAINT_FIBRE.get())) {
+            return true;
+        }
+        return target.canBeReplaced();
     }
     @Override
     public boolean canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context) {
@@ -184,11 +332,10 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int meta = state.getValue(LEVEL);
         if (random.nextInt(44) <= meta) {
-            level.addParticle(ParticleTypes.CRIMSON_SPORE,
+            FXDispatcher.INSTANCE.fluxGooFX(
                     pos.getX() + random.nextFloat(),
-                    pos.getY() + 0.125 * meta,
-                    pos.getZ() + random.nextFloat(),
-                    0.0, 0.01, 0.0);
+                    pos.getY() + (meta + 1) / 9.0,
+                    pos.getZ() + random.nextFloat());
         }
     }
 }

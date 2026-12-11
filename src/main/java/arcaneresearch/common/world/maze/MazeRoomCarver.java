@@ -97,10 +97,11 @@ public final class MazeRoomCarver {
         int yMax = Math.max(y1, y2);
         int zMin = Math.min(z1, z2);
         int zMax = Math.max(z1, z2);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = xMin; x <= xMax; x++) {
             for (int y = yMin; y <= yMax; y++) {
                 for (int z = zMin; z <= zMax; z++) {
-                    StructureHelper.set(level, new BlockPos(x, y, z), state);
+                    StructureHelper.set(level, pos.set(x, y, z), state);
                 }
             }
         }

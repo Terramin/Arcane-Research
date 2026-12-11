@@ -1,0 +1,28 @@
+{
+  "type": "arcaneresearch:infusion",
+  "group": "arcaneresearch:rift_moving",
+  "research": "RIFT_MOVER@2",
+  "instability": 6,
+  "center": {
+    "item": "arcaneresearch:alumentum"
+  },
+  "ingredients": [
+    { "item": "arcaneresearch:mechanism_simple" },
+    { "item": "arcaneresearch:plate_void" },
+    { "item": "arcaneresearch:eldritch_stone_tile" },
+    { "item": "arcaneresearch:plate_brass" },
+    { "item": "arcaneresearch:plate_void" },
+    { "item": "arcaneresearch:void_seed" }
+  ],
+  "aspects": {
+    "vitium": 25,
+    "alienis": 20,
+    "perditio": 50,
+    "permutatio": 10,
+    "machina": 30,
+    "vacuos": 30
+  },
+  "result": {
+    "item": "arcaneresearch:rift_mover_output"
+  }
+}

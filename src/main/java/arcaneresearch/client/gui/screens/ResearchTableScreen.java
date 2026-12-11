@@ -318,12 +318,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         TheorycraftCard card = cardChoice.card;
         if (card.getResearchCategory() != null) {
             ResearchCategory rc = ResearchCategories.getResearchCategory(card.getResearchCategory());
-            if (rc != null && rc.icon != null) {
+            if (rc != null && rc.hasIcon()) {
                 RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f / 6.0f);
                 pose.pushPose();
                 pose.scale(0.5f, 0.5f, 1.0f);
-                drawTexturedQuadFull(graphics, rc.icon, -8, -8);
+                arcaneresearch.client.gui.GuiRenderHelper.renderCategoryIcon(graphics, rc, -8, -8, 16);
                 pose.popPose();
+                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             }
         }
         pose.pushPose();
@@ -451,8 +452,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             pose.translate(xx + 253, yy + 16 + i * 18 + (i > 0 ? 4 : 0), 0);
             ResearchCategory rc = ResearchCategories.getResearchCategory(cat);
-            if (rc != null && rc.icon != null) {
-                drawTexturedQuadFull(graphics, rc.icon, 0, 0);
+            if (rc != null && rc.hasIcon()) {
+                arcaneresearch.client.gui.GuiRenderHelper.renderCategoryIcon(graphics, rc, 0, 0, 16);
             }
             pose.popPose();
             String s = total + "%";

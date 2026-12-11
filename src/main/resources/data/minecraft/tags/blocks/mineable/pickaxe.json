@@ -69,6 +69,9 @@
     "arcaneresearch:jar_normal",
     "arcaneresearch:jar_void",
     "arcaneresearch:jar_brain",
+    "arcaneresearch:rift_jar",
+    "arcaneresearch:rift_mover_input",
+    "arcaneresearch:rift_mover_output",
     "arcaneresearch:bellows",
     "arcaneresearch:condenser",
     "arcaneresearch:vis_generator",
@@ -94,6 +97,7 @@
     "arcaneresearch:levitator",
     "arcaneresearch:recharge_pedestal",
     "arcaneresearch:dioptra",
+    "arcaneresearch:rift_monitor",
     "arcaneresearch:void_siphon",
     "arcaneresearch:potion_sprayer",
     "arcaneresearch:everfull_urn",
@@ -115,6 +119,16 @@
     "arcaneresearch:dark_quartz_fence",
     "arcaneresearch:dark_quartz_pressure_plate",
     "arcaneresearch:dark_quartz_button",
-    "arcaneresearch:taint_rock"
+    "arcaneresearch:taint_rock",
+    "arcaneresearch:amber_stairs",
+    "arcaneresearch:amber_slab",
+    "arcaneresearch:amber_fence",
+    "arcaneresearch:amber_pressure_plate",
+    "arcaneresearch:amber_button",
+    "arcaneresearch:amber_brick_stairs",
+    "arcaneresearch:amber_brick_slab",
+    "arcaneresearch:amber_brick_fence",
+    "arcaneresearch:amber_brick_pressure_plate",
+    "arcaneresearch:amber_brick_button"
   ]
 }

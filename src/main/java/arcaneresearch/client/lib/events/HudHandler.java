@@ -1,5 +1,7 @@
 package arcaneresearch.client.lib.events;
 import arcaneresearch.api.wands.FocusItem;
+import arcaneresearch.client.gui.GuiRenderHelper;
+import arcaneresearch.init.ModItems;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,8 +51,7 @@ public class HudHandler {
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/gui/thaumometer_flask.png");
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#######.#");
     private static final float MAX_VIS = 525.0f;
-    private static final ResourceLocation BOOK =
-            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/item/thaumonomicon.png");
+
     private static final ResourceLocation[] KNOW_TYPE = {
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/research/knowledge_theory.png"),
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/research/knowledge_observation.png")
@@ -183,6 +184,15 @@ public class HudHandler {
         event.registerAboveAll("arcaneresearch_notifications", NOTIFICATIONS);
         Arcaneresearch.LOGGER.info("Registered Arcaneresearch HUD overlay");
     }
+    private static ItemStack thaumonomiconIcon;
+
+    private static ItemStack getThaumonomiconIcon() {
+        if (thaumonomiconIcon == null || thaumonomiconIcon.isEmpty()) {
+            thaumonomiconIcon = new ItemStack(ModItems.THAUMONOMICON.get());
+        }
+        return thaumonomiconIcon;
+    }
+
     private static void renderKnowledgeGains(GuiGraphics graphics, Minecraft mc, float partialTick) {
         int ww = mc.getWindow().getGuiScaledWidth();
         int hh = mc.getWindow().getGuiScaledHeight();
@@ -190,8 +200,10 @@ public class HudHandler {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1f, 1f, 1f, kgFade / 40f);
-        graphics.blit(BOOK, ww - 17, hh - 17, 16, 16, 0f, 0f, 32, 32, 32, 32);
+        graphics.renderFakeItem(getThaumonomiconIcon(), ww - 17, hh - 17);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         int depth = 0;
         for (KnowledgeGainTracker current : knowledgeGainTrackers.toArray(new KnowledgeGainTracker[0])) {
             Random rand = new Random(current.seed);
@@ -234,10 +246,12 @@ public class HudHandler {
             float half = s / 2f;
             graphics.blit(KNOW_TYPE[current.type.ordinal()], (int) -half, (int) -half,
                     (int) s, (int) s, 0, 0, 16, 16, 16, 16);
-            if (current.categoryIcon != null) {
+            if (current.category != null && current.category.hasIcon()) {
                 int cs = (int) (s * 0.75f);
-                graphics.blit(current.categoryIcon, -cs / 2, -cs / 2,
-                        cs, cs, 0, 0, 32, 32, 32, 32);
+                GuiRenderHelper.renderCategoryIcon(graphics,
+                        current.category, -cs / 2, -cs / 2, cs);
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
             }
             float flash = 0f;
             if (current.progress > current.max * 0.9f) {
@@ -441,7 +455,7 @@ public class HudHandler {
     }
     public static class KnowledgeGainTracker {
         final IPlayerKnowledge.EnumKnowledgeType type;
-        final ResourceLocation categoryIcon;
+        final ResearchCategory category;
         final int max;
         final long seed;
         int progress;
@@ -450,7 +464,7 @@ public class HudHandler {
                                     int progress, long seed) {
             this.sparks = false;
             this.type = type;
-            this.categoryIcon = category != null ? category.icon : null;
+            this.category = category;
             if (type == IPlayerKnowledge.EnumKnowledgeType.THEORY) {
                 progress += 10;
             }

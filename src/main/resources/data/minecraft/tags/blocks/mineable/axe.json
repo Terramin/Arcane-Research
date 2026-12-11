@@ -39,6 +39,12 @@
                    "arcaneresearch:warpwood_fence",
                    "arcaneresearch:warpwood_fence_gate",
                    "arcaneresearch:warpwood_pressure_plate",
-                   "arcaneresearch:warpwood_button"
-               ]
+                   "arcaneresearch:warpwood_button",
+    "arcaneresearch:greatwood_sign",
+    "arcaneresearch:silverwood_sign",
+    "arcaneresearch:warpwood_sign",
+    "arcaneresearch:greatwood_wall_sign",
+    "arcaneresearch:silverwood_wall_sign",
+    "arcaneresearch:warpwood_wall_sign"
+  ]
 }

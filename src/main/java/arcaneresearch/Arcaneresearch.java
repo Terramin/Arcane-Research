@@ -4,8 +4,6 @@ import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.helper.TintHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -302,7 +300,6 @@ public class Arcaneresearch {
             LOGGER.info("Arcaneresearch client setup");
             LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
             event.enqueueWork(() -> {
-                ItemBlockRenderTypes.setRenderLayer(ModBlocks.GRASS_AMBIENT.get(), RenderType.cutoutMipped());
                 ItemProperties.register(ModBlocks.JAR_NORMAL.get().asItem(),
                         ResourceLocation.fromNamespaceAndPath(MODID, "fill"),
                         (stack, level, entity, seed) ->
@@ -348,6 +345,10 @@ public class Arcaneresearch {
                         ResourceLocation.fromNamespaceAndPath(MODID, "linked"),
                         (stack, level, entity, seed) ->
                                 (stack.hasTag() && Objects.requireNonNull(stack.getTag()).contains("linkX")) ? 1.0F : 0.0F);
+                ItemProperties.register(ModItems.THAUMONOMICON_WRITTEN.get(),
+                        ResourceLocation.fromNamespaceAndPath(MODID, "stored"),
+                        (stack, level, entity, seed) ->
+                                arcaneresearch.common.items.misc.ThaumonomiconWrittenItem.hasStored(stack) ? 1.0F : 0.0F);
                 ItemProperties.register(ModItems.BONE_BOW.get(),
                         ResourceLocation.parse("pulling"),
                         (stack, level, entity, seed) ->
@@ -570,6 +571,10 @@ public class Arcaneresearch {
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.SPECIAL_ITEM.get(),
                     arcaneresearch.client.renderers.entity.SpecialItemRenderer::new
+                );
+                net.minecraft.client.renderer.entity.EntityRenderers.register(
+                    ModEntities.RIFT_JAR_ITEM.get(),
+                    arcaneresearch.client.renderers.entity.RiftJarItemEntityRenderer::new
                 );
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.FOLLOWING_ITEM.get(),
@@ -825,10 +830,16 @@ public class Arcaneresearch {
                 arcaneresearch.client.models.entity.PortalModel.LAYER_LOCATION,
                 arcaneresearch.client.models.entity.PortalModel::createBodyLayer
             );
+            // Sign model layers are created by vanilla LayerDefinitions for every WoodType.values()
+            // entry, so custom wood types registered in ModWoodTypes need no extra registration here.
             LOGGER.info("Registered Arcaneresearch model layers");
         }
         @SubscribeEvent
         public static void onRegisterRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.SIGN.get(),
+                net.minecraft.client.renderer.blockentity.SignRenderer::new
+            );
             event.registerBlockEntityRenderer(
                 ModBlockEntities.JAR.get(),
                 arcaneresearch.client.renderers.tile.JarRenderer::new
@@ -860,6 +871,18 @@ public class Arcaneresearch {
             event.registerBlockEntityRenderer(
                 ModBlockEntities.JAR_VOID.get(),
                 arcaneresearch.client.renderers.tile.JarRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.RIFT_JAR.get(),
+                arcaneresearch.client.renderers.tile.RiftJarRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.RIFT_MOVER_INPUT.get(),
+                arcaneresearch.client.renderers.tile.RiftMoverRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.RIFT_MOVER_OUTPUT.get(),
+                arcaneresearch.client.renderers.tile.RiftMoverOutputRenderer::new
             );
             event.registerBlockEntityRenderer(
                 ModBlockEntities.PEDESTAL.get(),
@@ -936,6 +959,10 @@ public class Arcaneresearch {
             event.registerBlockEntityRenderer(
                 ModBlockEntities.DIOPTRA.get(),
                 arcaneresearch.client.renderers.tile.DioptraRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.RIFT_MONITOR.get(),
+                arcaneresearch.client.renderers.tile.RiftMonitorRenderer::new
             );
             event.registerBlockEntityRenderer(
                 ModBlockEntities.FUNNEL.get(),

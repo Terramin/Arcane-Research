@@ -31,7 +31,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BlockCandle extends Block implements IInfusionStabiliserExt, SimpleWaterloggedBlock {
@@ -129,7 +128,7 @@ public class BlockCandle extends Block implements IInfusionStabiliserExt, Simple
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.empty();
+        return SHAPE;
     }
 
     @Override

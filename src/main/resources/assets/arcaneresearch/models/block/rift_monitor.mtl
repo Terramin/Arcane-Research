@@ -1,0 +1,8 @@
+# Blender MTL File: 'monitor.blend'
+# Material Count: 1
+
+newmtl Material
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+map_Ka #texture
+map_Kd #texture

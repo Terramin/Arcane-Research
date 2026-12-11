@@ -1,6 +1,7 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "arcaneresearch:item/void_robe_helm"
+        "layer0": "arcaneresearch:item/void_robe_helm_over",
+        "layer1": "arcaneresearch:item/void_robe_helm"
     }
 }

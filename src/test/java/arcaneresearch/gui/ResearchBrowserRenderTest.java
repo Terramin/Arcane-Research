@@ -50,7 +50,7 @@ class ResearchBrowserRenderTest {
         int body = SOURCE.indexOf("private class CategoryButton");
         String widget = SOURCE.substring(body, SOURCE.indexOf("private boolean[] getCategoryFlags", body));
         int frame = widget.indexOf("graphics.blit(TEXTURE, getX() - 3");
-        int icon = widget.indexOf("drawFullTexture(graphics, category.icon");
+        int icon = widget.indexOf("renderCategoryIcon(graphics, category");
 
         assertTrue(frame >= 0 && icon > frame,
                 "the 16x16 icon must be drawn over the opaque 22x22 plaque, "

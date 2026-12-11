@@ -55,7 +55,7 @@ public class EntityCausalityCollapser extends ThrowableProjectile {
     @Override
     protected void onHit(HitResult result) {
         if (!level().isClientSide) {
-            level().explode(this, getX(), getY(), getZ(), 2.0f, Level.ExplosionInteraction.TNT);
+            level().explode(this, getX(), getY(), getZ(), 2.0f, true, Level.ExplosionInteraction.TNT);
             List<EntityFluxRift> rifts = level().getEntitiesOfClass(EntityFluxRift.class,
                     getBoundingBox().inflate(3.0));
             for (EntityFluxRift rift : rifts) {

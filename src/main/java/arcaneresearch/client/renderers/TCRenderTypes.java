@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -24,8 +25,11 @@ public final class TCRenderTypes extends RenderStateShard {
     private static final Map<ResourceLocation, RenderType> OBJ_TRANSLUCENT = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> GOLEM_GHOST = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> ADDITIVE_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, RenderType> TRANSLUCENT_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, RenderType> TRANSLUCENT_NO_CULL_DEPTH = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> CUTOUT = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> CUTOUT_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<String, RenderType> ITEM_TRANSLUCENT_NO_DEPTH = new ConcurrentHashMap<>();
     private static volatile RenderType ORB_TENDRILS = null;
 
     private TCRenderTypes() {
@@ -66,6 +70,60 @@ public final class TCRenderTypes extends RenderStateShard {
                         .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
                         .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                         .setCullState(RenderStateShard.NO_CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .createCompositeState(true)));
+    }
+
+    public static RenderType translucentTexturedNoCull(ResourceLocation texture) {
+        return TRANSLUCENT_NO_CULL.computeIfAbsent(texture, tex -> RenderType.create(
+                "arcaneresearch_translucent_nocull", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 256, true, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .createCompositeState(true)));
+    }
+
+    public static RenderType translucentTexturedNoCullDepth(ResourceLocation texture) {
+        return TRANSLUCENT_NO_CULL_DEPTH.computeIfAbsent(texture, tex -> RenderType.create(
+                "arcaneresearch_translucent_nocull_depth", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 256, true, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(tex, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                        .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .createCompositeState(true)));
+    }
+
+    /**
+     * Item render type for the block atlas that tests depth but does not write
+     * it. Used for models which must not occlude geometry drawn afterwards
+     * (the rift monitor meter under its hologram).
+     */
+    public static RenderType itemTranslucentNoDepthWrite() {
+        return ITEM_TRANSLUCENT_NO_DEPTH.computeIfAbsent("item_translucent_no_depth", key -> RenderType.create(
+                "arcaneresearch_item_translucent_no_depth", DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS, 256, true, true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(
+                                TextureAtlas.LOCATION_BLOCKS, false, false))
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(RenderStateShard.CULL)
                         .setLightmapState(RenderStateShard.LIGHTMAP)
                         .setOverlayState(RenderStateShard.OVERLAY)
                         .setWriteMaskState(RenderStateShard.COLOR_WRITE)

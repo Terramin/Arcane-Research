@@ -23,10 +23,10 @@ import arcaneresearch.api.crafting.IArcaneRecipe;
 import arcaneresearch.api.crafting.InfusionRecipe;
 import arcaneresearch.api.internal.CommonInternals;
 import arcaneresearch.api.research.*;
+import arcaneresearch.client.gui.GuiRenderHelper;
 import arcaneresearch.client.gui.RecipeGroups;
 import arcaneresearch.client.gui.RecipeRenderer;
 import arcaneresearch.client.lib.AspectRenderer;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.common.lib.crafting.CrucibleRecipeType;
 import arcaneresearch.common.lib.crafting.InfusionRecipeType;
@@ -856,12 +856,6 @@ public class ResearchPageScreen extends Screen {
             allowWithPagePopup = false;
             if (tooltip == null) tooltip = bmTip;
         }
-        if (!history.isEmpty()) {
-            drawScaledBlit(graphics, sw + 118, sh + 190, 38, 202, 20, 12, bob);
-            if (mouseX >= sw + 118 && mouseY >= sh + 190 && mouseX < sw + 138 && mouseY < sh + 202) {
-                tooltip = List.of(Component.translatable("recipe.return"));
-            }
-        }
         if (page > 0 && shownRecipe == null) {
             drawScaledBlit(graphics, sw - 16, sh + 190, 0, 184, 12, 8, bob);
         }
@@ -907,6 +901,14 @@ public class ResearchPageScreen extends Screen {
             List<net.minecraft.network.chat.Component> recipeTip =
                     drawRecipeModal(graphics, mouseX, mouseY);
             if (tooltip == null) tooltip = recipeTip;
+        }
+        // The original draws the page/return arrows after the page body, so the
+        // recipe overlay never hides the return arrow. Keep that order here.
+        if (!history.isEmpty()) {
+            drawScaledBlit(graphics, sw + 118, sh + 190, 38, 202, 20, 12, bob);
+            if (mouseX >= sw + 118 && mouseY >= sh + 190 && mouseX < sw + 138 && mouseY < sh + 202) {
+                tooltip = List.of(Component.translatable("recipe.return"));
+            }
         }
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.flush();
@@ -1305,8 +1307,8 @@ public class ResearchPageScreen extends Screen {
                     RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                     graphics.blit(arcaneresearch.client.lib.events.HudHandler.getKnowledgeTypeIcon(kn.type.ordinal()),
                             ix, y, 16, 16, 0, 0, 16, 16, 16, 16);
-                    if (kn.type.hasFields() && kn.category != null && kn.category.icon != null) {
-                        graphics.blit(kn.category.icon, ix + 3, y + 3, 10, 10, 0, 0, 32, 32, 32, 32);
+                    if (kn.type.hasFields() && kn.category != null && kn.category.hasIcon()) {
+                        GuiRenderHelper.renderCategoryIcon(graphics, kn.category, ix + 3, y + 3, 10);
                     }
                     RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                     String am = (i < hasKnow.length && hasKnow[i] ? "" : "§c") + kn.amount;
@@ -1376,11 +1378,11 @@ public class ResearchPageScreen extends Screen {
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(r, g, (float) 1.0, 1f);
         if (loc instanceof Aspect aspect) {
-            ResourceLocation stripped = UtilsFX.strippedAspectTexture(aspect.getImage());
-            RenderSystem.setShaderTexture(0, stripped);
+            ResourceLocation icon = aspect.getImage();
+            RenderSystem.setShaderTexture(0, icon);
             java.awt.Color cc = new java.awt.Color(aspect.getColor());
             RenderSystem.setShaderColor(cc.getRed() / 255f, cc.getGreen() / 255f, cc.getBlue() / 255f, 1f);
-            graphics.blit(stripped, ix, iy, 0, 0, 16, 16, 16, 16);
+            graphics.blit(icon, ix, iy, 0, 0, 16, 16, 16, 16);
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         } else if (loc instanceof ResourceLocation rl) {
             RenderSystem.setShaderTexture(0, rl);
@@ -1773,11 +1775,11 @@ public class ResearchPageScreen extends Screen {
                 ResourceLocation knowIcon = arcaneresearch.client.lib.events.HudHandler
                         .getKnowledgeTypeIcon(type.ordinal());
                 graphics.blit(knowIcon, ix, iy, 16, 16, 0, 0, 16, 16, 16, 16);
-                if (type.hasFields() && category != null && category.icon != null) {
+                if (type.hasFields() && category != null && category.hasIcon()) {
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-                    graphics.blit(category.icon, ix + 3, iy + 3, 10, 10, 0, 0, 32, 32, 32, 32);
+                    GuiRenderHelper.renderCategoryIcon(graphics, category, ix + 3, iy + 3, 10);
                 }
                 RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                 String s = "" + amt;

@@ -58,12 +58,9 @@ public class AspectRenderer {
             }
         }
     }
-    public static ResourceLocation strippedTexture(ResourceLocation texture) {
-        return UtilsFX.strippedAspectTexture(texture);
-    }
     private static void renderColoredTexture(GuiGraphics graphics, ResourceLocation texture,
                                              int x, int y, int width, int height, float r, float g, float b, float a) {
-        RenderSystem.setShaderTexture(0, strippedTexture(texture));
+        RenderSystem.setShaderTexture(0, texture);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

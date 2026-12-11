@@ -46,6 +46,7 @@ class NitorRulesTest {
         assertEquals(5, NitorRules.FLAME_AGE_JITTER);
         assertEquals(10, NitorRules.CORE_AGE);
         assertEquals(0.66f, NitorRules.FLAME_ALPHA);
+        assertEquals(15, NitorRules.LIGHT);
         assertEquals(0.33000001311302185, NitorRules.SHAPE_MIN);
         assertEquals(0.6600000262260437, NitorRules.SHAPE_MAX);
     }
@@ -80,6 +81,7 @@ class NitorRulesTest {
         assertTrue(tile.contains("NitorRules.flameOffset("));
         assertTrue(tile.contains("NitorRules.flameVelocity("));
         assertTrue(tile.contains("NitorRules.shouldDrawCore("));
+        assertTrue(tile.contains("NitorRules.isLit("));
         assertFalse(tile.contains("count++%10"));
 
         String block = java("arcaneresearch/common/blocks/misc/BlockNitor.java");
@@ -89,45 +91,41 @@ class NitorRulesTest {
                 "a replaceable nitor is silently destroyed by a misplaced block");
         assertTrue(block.contains(".noCollission()"));
         assertTrue(block.contains("canBeReplaced(BlockStatestate,Fluidfluid)"),
-                "flowing water/lava must not wash the nitor away");
+                "water must be able to waterlog the nitor");
+        assertTrue(block.contains("fluid==Fluids.WATER&&!state.getValue(WATERLOGGED)"),
+                "only water may enter a dry nitor; lava must not wash it away");
         assertTrue(block.contains("implementsEntityBlock,SimpleWaterloggedBlock"));
         assertTrue(block.contains("publicstaticfinalBooleanPropertyWATERLOGGED=BlockStateProperties.WATERLOGGED"));
         assertTrue(block.contains("getStateForPlacement(BlockPlaceContextcontext)"));
         assertTrue(block.contains("getFluidState(BlockStatestate)"));
         assertTrue(block.contains("Fluids.WATER.getSource(false)"));
+        assertTrue(block.contains("NitorRules.lightLevel(state.getValue(WATERLOGGED))"));
+        assertTrue(block.contains("updateShape("));
     }
 
     @Test
-    @DisplayName("render type switches to no-depth only for submerged fluid-visible particles")
+    @DisplayName("water extinguishes the nitor: no light, no particles")
+    void waterExtinguishes() {
+        assertTrue(NitorRules.isLit(false));
+        assertFalse(NitorRules.isLit(true));
+        assertEquals(15, NitorRules.lightLevel(false));
+        assertEquals(0, NitorRules.lightLevel(true));
+    }
+
+    @Test
+    @DisplayName("render type depends only on the particle layer")
     void renderKind() {
-        assertEquals(NitorRules.RenderKind.ADDITIVE, NitorRules.renderKind(0, false, false));
-        assertEquals(NitorRules.RenderKind.NORMAL, NitorRules.renderKind(1, false, false));
-        assertEquals(NitorRules.RenderKind.ADDITIVE_NO_DEPTH, NitorRules.renderKind(2, false, false));
-        assertEquals(NitorRules.RenderKind.NORMAL_NO_DEPTH, NitorRules.renderKind(3, false, false));
-
-        assertEquals(NitorRules.RenderKind.ADDITIVE_NO_DEPTH, NitorRules.renderKind(0, true, true));
-        assertEquals(NitorRules.RenderKind.NORMAL_NO_DEPTH, NitorRules.renderKind(1, true, true));
-        assertEquals(NitorRules.RenderKind.ADDITIVE, NitorRules.renderKind(0, true, false));
-        assertEquals(NitorRules.RenderKind.NORMAL, NitorRules.renderKind(1, true, false));
-        assertEquals(NitorRules.RenderKind.ADDITIVE, NitorRules.renderKind(0, false, true));
-    }
-
-    @Test
-    @DisplayName("nitor particles render through water so they are visible from above")
-    void particlesVisibleInFluid() {
-        String dispatcher = java("arcaneresearch/client/fx/FXDispatcher.java");
-        int count = 0;
-        int index = 0;
-        while ((index = dispatcher.indexOf("setVisibleInFluid(true)", index)) >= 0) {
-            count++;
-            index += "setVisibleInFluid(true)".length();
-        }
-        assertEquals(2, count, "both core and flame particles need the fluid-visible flag");
+        assertEquals(NitorRules.RenderKind.ADDITIVE, NitorRules.renderKind(0));
+        assertEquals(NitorRules.RenderKind.NORMAL, NitorRules.renderKind(1));
+        assertEquals(NitorRules.RenderKind.ADDITIVE_NO_DEPTH, NitorRules.renderKind(2));
+        assertEquals(NitorRules.RenderKind.NORMAL_NO_DEPTH, NitorRules.renderKind(3));
+        assertEquals(NitorRules.RenderKind.ADDITIVE, NitorRules.renderKind(4));
 
         String particle = java("arcaneresearch/client/fx/particles/FXGeneric.java");
-        assertTrue(particle.contains("visibleInFluid"));
-        assertTrue(particle.contains("getFluidState(fluidPos).isEmpty()"));
-        assertTrue(particle.contains("TC_ADDITIVE_NO_DEPTH"));
+        assertFalse(particle.contains("visibleInFluid"),
+                "nitor particles must keep the depth test so they cannot show through blocks");
+        String dispatcher = java("arcaneresearch/client/fx/FXDispatcher.java");
+        assertFalse(dispatcher.contains("setVisibleInFluid(true)"));
     }
 
     @Test

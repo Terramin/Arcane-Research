@@ -1,6 +1,7 @@
 package arcaneresearch.common.tiles.misc;
 
 import arcaneresearch.client.fx.FXDispatcher;
+import arcaneresearch.common.blocks.misc.BlockNitor;
 import arcaneresearch.common.tiles.TileArcaneresearch;
 import arcaneresearch.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,9 @@ public class TileNitor extends TileArcaneresearch {
 
     @OnlyIn(Dist.CLIENT)
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileNitor tile) {
+        if (!NitorRules.isLit(state.getValue(BlockNitor.WATERLOGGED))) {
+            return;
+        }
         RandomSource random = level.random;
         MapColor mapColor = state.getMapColor(level, pos);
         int color = mapColor.col;

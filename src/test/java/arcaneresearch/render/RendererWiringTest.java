@@ -122,7 +122,7 @@ class RendererWiringTest {
     }
 
     private static void checkRendererClass(String renderer, Set<String> missing) {
-        if (renderer.equals("ThrownItemRenderer")) {
+        if (renderer.equals("ThrownItemRenderer") || renderer.equals("SignRenderer")) {
             return; // vanilla
         }
         if (RenderSources.rendererSource(renderer) == null) {

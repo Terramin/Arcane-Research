@@ -33,7 +33,13 @@ public class BlockFluidPure extends LiquidBlock {
                 .noLootTable()
                 .liquid()
                 .sound(SoundType.EMPTY)
-                .lightLevel(state -> 5)
+                .lightLevel(state -> {
+                    int level = state.getValue(LEVEL);
+                    if (level >= 8) {
+                        return 1;
+                    }
+                    return Math.max(1, (int) ((8 - level) / 8.0f * 5.0f));
+                })
                 .randomTicks());
     }
     private static float getQuantaPercentage(Level level, BlockPos pos) {
@@ -42,7 +48,7 @@ public class BlockFluidPure extends LiquidBlock {
             return 0.0f;
         }
         int lvl = state.getValue(LiquidBlock.LEVEL);
-        return lvl >= 8 ? 0.25f : (8 - lvl) / 8.0f;
+        return lvl >= 8 ? 0.75f : (8 - lvl) / 8.0f;
     }
     private static boolean isSourceBlock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
@@ -78,11 +84,10 @@ public class BlockFluidPure extends LiquidBlock {
         if (random.nextInt(10) == 0) {
             int meta = state.getValue(LEVEL);
             float height = 0.125f * (8 - Math.min(8, meta));
-            FXDispatcher.INSTANCE.sparkle(
+            FXDispatcher.INSTANCE.purifyingFluidFX(
                     (float) (pos.getX() + random.nextFloat()),
                     (float) (pos.getY() + height),
-                    (float) (pos.getZ() + random.nextFloat()),
-                    1.0f, 1.0f, 1.0f);
+                    (float) (pos.getZ() + random.nextFloat()));
         }
         if (random.nextInt(50) == 0) {
             double x = pos.getX() + random.nextFloat();

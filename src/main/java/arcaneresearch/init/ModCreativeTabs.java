@@ -92,6 +92,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.GREATWOOD_FENCE_GATE.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_PRESSURE_PLATE.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_BUTTON.get());
+                        output.accept(ModBlocks.GREATWOOD_SIGN_ITEM.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LOG.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LOG_KNOT.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_WOOD.get());
@@ -102,6 +103,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.SILVERWOOD_FENCE_GATE.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_PRESSURE_PLATE.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_BUTTON.get());
+                        output.accept(ModBlocks.SILVERWOOD_SIGN_ITEM.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_LOG.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_LOG_KNOT.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_WOOD.get());
@@ -112,6 +114,7 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.WARPWOOD_FENCE_GATE.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_PRESSURE_PLATE.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_BUTTON.get());
+                        output.accept(ModBlocks.WARPWOOD_SIGN_ITEM.get());
                         acceptBlock(output, ModBlocks.GREATWOOD_LEAVES.get());
                         acceptBlock(output, ModBlocks.SILVERWOOD_LEAVES.get());
                         acceptBlock(output, ModBlocks.WARPWOOD_LEAVES.get());
@@ -123,7 +126,17 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.VISHROOM.get());
                         acceptBlock(output, ModBlocks.NIGHTSHADE_BUSH.get());
                         acceptBlock(output, ModBlocks.AMBER_BLOCK.get());
+                        acceptBlock(output, ModBlocks.AMBER_STAIRS.get());
+                        acceptBlock(output, ModBlocks.AMBER_SLAB.get());
+                        acceptBlock(output, ModBlocks.AMBER_FENCE.get());
+                        acceptBlock(output, ModBlocks.AMBER_PRESSURE_PLATE.get());
+                        acceptBlock(output, ModBlocks.AMBER_BUTTON.get());
                         acceptBlock(output, ModBlocks.AMBER_BRICK.get());
+                        acceptBlock(output, ModBlocks.AMBER_BRICK_STAIRS.get());
+                        acceptBlock(output, ModBlocks.AMBER_BRICK_SLAB.get());
+                        acceptBlock(output, ModBlocks.AMBER_BRICK_FENCE.get());
+                        acceptBlock(output, ModBlocks.AMBER_BRICK_PRESSURE_PLATE.get());
+                        acceptBlock(output, ModBlocks.AMBER_BRICK_BUTTON.get());
                         acceptBlock(output, ModBlocks.FLESH_BLOCK.get());
                         acceptBlock(output, ModBlocks.LOOT_CRATE_COMMON.get());
                         acceptBlock(output, ModBlocks.LOOT_CRATE_UNCOMMON.get());
@@ -216,6 +229,9 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.ARCANE_WORKBENCH.get());
                         acceptBlock(output, ModBlocks.ARCANE_WORKBENCH_CHARGER.get());
                         acceptBlock(output, ModBlocks.DIOPTRA.get());
+                        acceptBlock(output, ModBlocks.RIFT_MONITOR.get());
+                        acceptBlock(output, ModBlocks.RIFT_MOVER_INPUT.get());
+                        acceptBlock(output, ModBlocks.RIFT_MOVER_OUTPUT.get());
                         acceptBlock(output, ModBlocks.RESEARCH_TABLE.get());
                         acceptBlock(output, ModBlocks.DECONSTRUCTION_TABLE.get());
                         acceptBlockId(output, arcaneresearch.common.necromancy.Souls.TABLET);
@@ -246,7 +262,11 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.TUBE_BUFFER.get());
                         acceptBlock(output, ModBlocks.JAR_NORMAL.get());
                         acceptBlock(output, ModBlocks.JAR_VOID.get());
+                        acceptBlock(output, ModBlocks.RIFT_JAR.get());
                         acceptBlock(output, ModBlocks.JAR_BRAIN.get());
+                        ItemStack riftJar = new ItemStack(ModBlocks.RIFT_JAR.get());
+                        arcaneresearch.common.blocks.essentia.BlockRiftJarItem.setRift(riftJar, 1337, 100);
+                        output.accept(riftJar);
                         for (Aspect aspect : Aspect.aspects.values()) {
                             ItemStack jar = new ItemStack(ModBlocks.JAR_NORMAL.get());
                             BlockJarItem.setAspectsStatic(jar, new AspectList().add(aspect, 250));

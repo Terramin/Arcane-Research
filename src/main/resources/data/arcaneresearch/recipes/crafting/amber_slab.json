@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "KKK"
+  ],
+  "key": {
+    "K": { "item": "arcaneresearch:amber_block" }
+  },
+  "result": {
+    "item": "arcaneresearch:amber_slab",
+    "count": 6
+  }
+}

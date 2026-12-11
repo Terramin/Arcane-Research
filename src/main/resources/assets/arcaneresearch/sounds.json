@@ -534,6 +534,26 @@
             }
         ]
     },
+    "rift_mover_input_loop": {
+        "category": "block",
+        "subtitle": "subtitles.arcaneresearch.rift_mover_input_loop",
+        "sounds": [
+            {
+                "name": "arcaneresearch:rift_mover_input_loop",
+                "stream": false
+            }
+        ]
+    },
+    "rift_mover_output_loop": {
+        "category": "block",
+        "subtitle": "subtitles.arcaneresearch.rift_mover_output_loop",
+        "sounds": [
+            {
+                "name": "arcaneresearch:rift_mover_output_loop",
+                "stream": false
+            }
+        ]
+    },
     "grind": {
         "category": "block",
         "sounds": [

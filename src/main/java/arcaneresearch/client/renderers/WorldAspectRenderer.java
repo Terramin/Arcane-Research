@@ -152,11 +152,9 @@ public class WorldAspectRenderer {
 
     private static void drawAspectQuad(Matrix4f matrix, ResourceLocation texture, int color) {
         if (matrix == null || texture == null) return;
-        ResourceLocation stripped = arcaneresearch.client.lib.UtilsFX.strippedAspectTexture(texture);
-        if (stripped == null) return;
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, stripped);
+        RenderSystem.setShaderTexture(0, texture);
         float r = ((color >> 16) & 0xFF) / 255f;
         float g = ((color >> 8) & 0xFF) / 255f;
         float b = (color & 0xFF) / 255f;

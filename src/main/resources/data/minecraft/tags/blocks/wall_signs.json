@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:greatwood_wall_sign",
+    "arcaneresearch:silverwood_wall_sign",
+    "arcaneresearch:warpwood_wall_sign"
+  ]
+}

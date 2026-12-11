@@ -1,6 +1,6 @@
 {
   "type": "forge:add_features",
-  "biomes": "arcaneresearch:magical_forest",
+  "biomes": "arcaneresearch:eerie",
   "features": "arcaneresearch:warpwood_tree",
   "step": "vegetal_decoration"
 }

@@ -1,5 +1,6 @@
 package arcaneresearch.init;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -17,6 +18,18 @@ public class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<arcaneresearch.common.blocks.misc.Funnel.FunnelBlockEntity>> FUNNEL =
             BLOCK_ENTITIES.register("essentia_funnel",
                     arcaneresearch.common.blocks.misc.Funnel::createBlockEntityType);
+    public static final RegistryObject<BlockEntityType<SignBlockEntity>> SIGN =
+            BLOCK_ENTITIES.register("sign", () -> BlockEntityType.Builder.of(
+                    // The two-arg SignBlockEntity constructor hardcodes BlockEntityType.SIGN, which
+                    // breaks type identity after chunk reloads (client drops text update packets).
+                    (pos, state) -> new SignBlockEntity(ModBlockEntities.SIGN.get(), pos, state),
+                    ModBlocks.GREATWOOD_SIGN.get(),
+                    ModBlocks.GREATWOOD_WALL_SIGN.get(),
+                    ModBlocks.SILVERWOOD_SIGN.get(),
+                    ModBlocks.SILVERWOOD_WALL_SIGN.get(),
+                    ModBlocks.WARPWOOD_SIGN.get(),
+                    ModBlocks.WARPWOOD_WALL_SIGN.get()
+            ).build(null));
     public static final RegistryObject<BlockEntityType<arcaneresearch.common.crops.InfusedFarmlandBlockEntity>> INFUSED_FARMLAND =
             BLOCK_ENTITIES.register("infused_farmland", () -> BlockEntityType.Builder.of(
                     arcaneresearch.common.crops.InfusedFarmlandBlockEntity::new,
@@ -44,6 +57,21 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("jar_brain",
                     () -> BlockEntityType.Builder.of(TileJarBrain::new,
                             ModBlocks.JAR_BRAIN.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileRiftJar>> RIFT_JAR =
+            BLOCK_ENTITIES.register("rift_jar",
+                    () -> BlockEntityType.Builder.of(TileRiftJar::new,
+                            ModBlocks.RIFT_JAR.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileRiftMoverInput>> RIFT_MOVER_INPUT =
+            BLOCK_ENTITIES.register("rift_mover_input",
+                    () -> BlockEntityType.Builder.of(TileRiftMoverInput::new,
+                            ModBlocks.RIFT_MOVER_INPUT.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileRiftMoverOutput>> RIFT_MOVER_OUTPUT =
+            BLOCK_ENTITIES.register("rift_mover_output",
+                    () -> BlockEntityType.Builder.of(TileRiftMoverOutput::new,
+                            ModBlocks.RIFT_MOVER_OUTPUT.get()
                     ).build(null));
     public static final RegistryObject<BlockEntityType<TileAlembic>> ALEMBIC =
             BLOCK_ENTITIES.register("alembic",
@@ -278,6 +306,11 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("dioptra",
                     () -> BlockEntityType.Builder.of(TileDioptra::new,
                             ModBlocks.DIOPTRA.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileRiftMonitor>> RIFT_MONITOR =
+            BLOCK_ENTITIES.register("rift_monitor",
+                    () -> BlockEntityType.Builder.of(TileRiftMonitor::new,
+                            ModBlocks.RIFT_MONITOR.get()
                     ).build(null));
     public static final RegistryObject<BlockEntityType<TileVoidSiphon>> VOID_SIPHON =
             BLOCK_ENTITIES.register("void_siphon",

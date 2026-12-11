@@ -1,6 +1,7 @@
 package arcaneresearch.common.world.maze;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -43,6 +44,17 @@ class OuterLandsGenerationTest {
         MazeHandler.clear();
         new MazeThread(START, START, MazeFeature.SIZE, MazeFeature.SIZE, 4242L).run();
         assertEquals(first, snapshot());
+    }
+
+    @Test
+    void mazeReadyFlagTracksGenerationAndClear() {
+        MazeHandler.clear();
+        assertFalse(MazeHandler.isGenerated());
+        new MazeThread(START, START, MazeFeature.SIZE, MazeFeature.SIZE, 4242L).run();
+        MazeHandler.markGenerated();
+        assertTrue(MazeHandler.isGenerated());
+        MazeHandler.clear();
+        assertFalse(MazeHandler.isGenerated());
     }
 
     private static Set<CellLoc> snapshot() {

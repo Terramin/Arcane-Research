@@ -24,64 +24,6 @@ import java.util.List;
 public class UtilsFX {
     public static final ResourceLocation NODE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/misc/auranodes.png");
-    private static final java.util.Map<ResourceLocation, ResourceLocation> STRIPPED_ASPECT_CACHE =
-            new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<ResourceLocation, ResourceLocation> CUTOUT_ASPECT_CACHE =
-            new java.util.concurrent.ConcurrentHashMap<>();
-    public static ResourceLocation strippedAspectTexture(ResourceLocation texture) {
-        return processedAspectTexture(texture, STRIPPED_ASPECT_CACHE, "stripped", false);
-    }
-    public static ResourceLocation cutoutAspectTexture(ResourceLocation texture) {
-        return processedAspectTexture(texture, CUTOUT_ASPECT_CACHE, "cutout", true);
-    }
-    private static ResourceLocation processedAspectTexture(ResourceLocation texture,
-                                                           java.util.Map<ResourceLocation, ResourceLocation> cache,
-                                                           String prefix, boolean fullCutout) {
-        ResourceLocation cached = cache.get(texture);
-        if (cached != null) {
-            return cached;
-        }
-        try {
-            var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
-            if (resource.isPresent()) {
-                try (var in = resource.get().open()) {
-                    com.mojang.blaze3d.platform.NativeImage image =
-                            com.mojang.blaze3d.platform.NativeImage.read(in);
-                    boolean touched = false;
-                    for (int y = 0; y < image.getHeight(); y++) {
-                        for (int x = 0; x < image.getWidth(); x++) {
-                            int pixel = image.getPixelRGBA(x, y);
-                            int lum = ((pixel & 0xFF) + ((pixel >> 8) & 0xFF)
-                                    + ((pixel >> 16) & 0xFF)) / 3;
-                            if (lum < 16) {
-                                int a = fullCutout ? 0 : (pixel >>> 24) / 10;
-                                image.setPixelRGBA(x, y, (pixel & 0x00FFFFFF) | (a << 24));
-                                touched = true;
-                            } else if (lum < 48) {
-                                float k = (float) (lum - 16) / 32;
-                                float fade = fullCutout ? k : 0.1f + 0.9f * k;
-                                int a = (int) ((pixel >>> 24) * fade);
-                                image.setPixelRGBA(x, y, (pixel & 0x00FFFFFF) | (a << 24));
-                                touched = true;
-                            }
-                        }
-                    }
-                    if (touched) {
-                        ResourceLocation processed = ResourceLocation.fromNamespaceAndPath(texture.getNamespace(),
-                                prefix + "/" + texture.getPath());
-                        Minecraft.getInstance().getTextureManager().register(processed,
-                                new net.minecraft.client.renderer.texture.DynamicTexture(image));
-                        cache.put(texture, processed);
-                        return processed;
-                    }
-                    image.close();
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        cache.put(texture, texture);
-        return texture;
-    }
     public static final String[] colorNames = {
             "White", "Orange", "Magenta", "Light Blue", "Yellow", "Lime", "Pink", "Gray",
             "Light Gray", "Cyan", "Purple", "Blue", "Brown", "Green", "Red", "Black"

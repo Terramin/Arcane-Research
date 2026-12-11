@@ -38,7 +38,7 @@ public class AspectBlockCrystal extends BlockCrystalBase {
                 .mapColor(getColorForAspect(aspect))
                 .strength(0.25f)
                 .sound(ModSounds.CRYSTAL_TYPE)
-                .lightLevel(state -> 1)
+                .lightLevel(state -> 7)
                 .noOcclusion()
                 .noCollission()
                 .randomTicks());

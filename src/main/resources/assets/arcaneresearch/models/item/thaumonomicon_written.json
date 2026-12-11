@@ -1,3 +1,6 @@
 {
-  "parent": "arcaneresearch:item/thaumonomicon"
+  "parent": "arcaneresearch:item/thaumonomicon_linking",
+  "overrides": [
+    { "predicate": { "arcaneresearch:stored": 1 }, "model": "arcaneresearch:item/thaumonomicon_written_filled" }
+  ]
 }

@@ -22,7 +22,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.client.renderers.DeconstructionTablePlacement;
 import arcaneresearch.client.lib.GhostItem;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.common.tiles.crafting.DeconstructTile;
 import arcaneresearch.init.ModItems;
 import org.jetbrains.annotations.NotNull;
@@ -98,7 +97,7 @@ public class DeconstructTileRenderer implements BlockEntityRenderer<DeconstructT
         poseStack.scale(TAG_SCALE, TAG_SCALE, TAG_SCALE);
 
         VertexConsumer consumer = buffer.getBuffer(
-                RenderType.entityTranslucent(UtilsFX.strippedAspectTexture(image)));
+                RenderType.entityTranslucent(image));
         Matrix4f matrix = poseStack.last().pose();
 
         consumer.vertex(matrix, -8.0F, -8.0F, 0.0F).color(r, g, b, 0.8F).uv(0.0F, 0.0F)

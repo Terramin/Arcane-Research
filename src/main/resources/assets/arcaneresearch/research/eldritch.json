@@ -66,6 +66,92 @@
             ]
         },
         {
+        "key": "RIFT_MONITOR",
+        "name": "research.RIFT_MONITOR.title",
+        "icons": [ "arcaneresearch:rift_monitor" ],
+        "category": "ELDRITCH", "location": [ 5,-3 ],
+        "parents": [ "RIFT_MANAGEMENT", "RIFTCLOSER", "DIOPTRA" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MONITOR.stage.1",
+                    "required_knowledge":["OBSERVATION;ARTIFICE;1","OBSERVATION;ELDRITCH;1","THEORY;ARTIFICE;1","THEORY;ELDRITCH;1"],
+                    "required_item":["arcaneresearch:goggles","arcaneresearch:thaumometer"]
+                },
+                {
+                    "text": "research.RIFT_MONITOR.stage.2",
+                    "recipes": ["arcaneresearch:arcane_workbench/rift_monitor"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_JAR",
+        "name": "research.RIFT_JAR.title",
+        "icons": [ "arcaneresearch:rift_jar" ],
+        "category": "ELDRITCH", "location": [ 7,-1 ],
+        "parents": [ "RIFT_MONITOR" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_JAR.stage.1",
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 1
+                },
+                {
+                    "text": "research.RIFT_JAR.stage.2",
+                    "recipes": ["arcaneresearch:arcane_workbench/rift_jar"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_MOVER",
+        "name": "research.RIFT_MOVER.title",
+        "icons": [ "arcaneresearch:rift_mover_input" ],
+        "category": "ELDRITCH", "location": [ 10,-1 ],
+        "parents": [ "RIFT_JAR" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MOVER.stage.1",
+                    "required_knowledge":["OBSERVATION;ELDRITCH;2","THEORY;ELDRITCH;2"],
+                    "warp": 1,
+                    "recipes": ["arcaneresearch:infusion/rift_mover_input"]
+                },
+                {
+                    "text": "research.RIFT_MOVER.stage.2",
+                    "recipes": ["arcaneresearch:infusion/rift_mover_output"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_STUDIES",
+        "name": "research.RIFT_STUDIES.title",
+        "icons": [ "arcaneresearch:textures/research/r_fluxrift.png" ],
+        "category": "ELDRITCH", "location": [ 2,-2 ],
+        "parents": [ "BASEELDRITCH", "~UNLOCKELDRITCH", "~INFUSION" ],
+        "meta": [ "ROUND", "HIDDEN" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_STUDIES.stage.1",
+                    "required_item": ["arcaneresearch:void_seed"],
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"]
+                },
+                {
+                    "text": "research.RIFT_STUDIES.stage.2"
+                }
+            ]
+        },
+        {
+        "key": "RIFT_MANAGEMENT",
+        "name": "research.RIFT_MANAGEMENT.title",
+        "icons": [ "arcaneresearch:textures/research/r_fluxrift.png" ],
+        "category": "ELDRITCH", "location": [ 3,-4 ],
+        "parents": [ "RIFT_STUDIES", "~INFUSIONSTABLE" ],
+        "meta": [ "ROUND", "HIDDEN" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MANAGEMENT.stage.1"
+                }
+            ]
+        },
+        {
         "key": "VOIDSEERPEARL",    
         "name": "research.VOIDSEERPEARL.title",
         "icons": [ "arcaneresearch:voidseer_charm" ],

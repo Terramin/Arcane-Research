@@ -179,6 +179,40 @@ public class FXDispatcher {
             addParticle(bubble);
         }
     }
+    /** Flux goo surface bubbles, matching the original {@code BlockFluxGoo} particle. */
+    public void fluxGooFX(double x, double y, double z) {
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        FXGeneric fb = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(2 + rand.nextInt(3));
+        fb.setScale((rand.nextFloat() * 0.3f + 0.2f) * 0.1f);
+        fb.setColor(1.0f, 0.0f, 0.5f);
+        fb.setRandomMovementScale(0.001f, 0.001f, 0.001f);
+        fb.setGravity(-0.01f);
+        fb.setAlphaF(0.25f);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66);
+        addParticle(fb);
+    }
+    /** Purifying fluid wisps, matching the original {@code BlockFluidPure} particle. */
+    public void purifyingFluidFX(double x, double y, double z) {
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        FXGeneric fb = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(10 + rand.nextInt(10));
+        fb.setScale((rand.nextFloat() * 0.3f + 0.3f) * 0.1f);
+        fb.setColor(1.0f, 1.0f, 1.0f);
+        fb.setRandomMovementScale(0.001f, 0.001f, 0.001f);
+        fb.setGravity(-0.01f);
+        fb.setAlphaF(0.25f);
+        fb.setParticle(64);
+        fb.setFinalFrames(65, 66);
+        addParticle(fb);
+    }
     public void drawGenericParticles(double x, double y, double z, double mx, double my, double mz,
                                      float r, float g, float b, float alpha, boolean loop, int start, int num, int inc,
                                      int age, int delay, float scale, float rot, int layer) {
@@ -1319,7 +1353,6 @@ public class FXDispatcher {
             particle.setScaleKeyframes(0.1f, 0.1f + (float) rand.nextGaussian() * 0.01f, 0.1f);
             particle.setLayer(0);
             particle.setRandomMovementScale(0.0002f, 0.0002f, 0.0002f);
-            particle.setVisibleInFluid(true);
             addParticle(particle);
         }
     }
@@ -1342,7 +1375,6 @@ public class FXDispatcher {
             particle.setParticles(264, 8, 1);
             particle.setScaleKeyframes(0.3f + rand.nextFloat() * 0.1f, 0.005f);
             particle.setRandomMovementScale(0.0025f, 0.0f, 0.0025f);
-            particle.setVisibleInFluid(true);
             addParticleDelayed(particle, delay);
         }
     }

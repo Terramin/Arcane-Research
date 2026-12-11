@@ -5,6 +5,8 @@
                    "arcaneresearch:dark_quartz_pressure_plate",
                    "arcaneresearch:greatwood_pressure_plate",
                    "arcaneresearch:silverwood_pressure_plate",
-                   "arcaneresearch:warpwood_pressure_plate"
-               ]
+                   "arcaneresearch:warpwood_pressure_plate",
+    "arcaneresearch:amber_pressure_plate",
+    "arcaneresearch:amber_brick_pressure_plate"
+  ]
 }

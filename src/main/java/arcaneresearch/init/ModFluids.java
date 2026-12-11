@@ -1,4 +1,6 @@
 package arcaneresearch.init;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
@@ -17,6 +19,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import arcaneresearch.Arcaneresearch;
+import arcaneresearch.common.fluids.FluxGooFluid;
+import org.joml.Vector3f;
 import java.util.function.Consumer;
 public class ModFluids {
     public static final DeferredRegister<FluidType> FLUID_TYPES =
@@ -27,7 +31,11 @@ public class ModFluids {
             () -> new FluidType(FluidType.Properties.create()
                     .density(1000)
                     .viscosity(1500)
+                    .temperature(295)
                     .rarity(Rarity.RARE)
+                    .canSwim(false)
+                    .canDrown(false)
+                    .fallDistanceModifier(1.0F)
                     .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                     .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)) {
@@ -49,6 +57,12 @@ public class ModFluids {
                         public int getTintColor() {
                             return -263978855;
                         }
+                        @Override
+                        public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level,
+                                                      int renderDistance, float darkenWorldAmount,
+                                                      Vector3f fluidFogColor) {
+                            return fluidColor(-263978855);
+                        }
                     });
                 }
             });
@@ -64,15 +78,19 @@ public class ModFluids {
                     ModFluids.LIQUID_DEATH, ModFluids.LIQUID_DEATH_FLOWING)
                     .block(() -> (LiquidBlock) ModBlocks.LIQUID_DEATH.get())
                     .bucket(() -> (BucketItem) ModFluids.LIQUID_DEATH_BUCKET.get())
-                    .slopeFindDistance(4)
-                    .levelDecreasePerBlock(1)
-                    .tickRate(10);
+                    .slopeFindDistance(2)
+                    .levelDecreasePerBlock(2)
+                    .tickRate(7);
     public static final RegistryObject<FluidType> PURIFYING_FLUID_TYPE = FLUID_TYPES.register("purifying_fluid",
             () -> new FluidType(FluidType.Properties.create()
                     .density(1000)
                     .viscosity(1000)
+                    .temperature(295)
                     .rarity(Rarity.RARE)
                     .lightLevel(5)
+                    .canSwim(false)
+                    .canDrown(false)
+                    .fallDistanceModifier(1.0F)
                     .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                     .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)) {
@@ -96,6 +114,12 @@ public class ModFluids {
                         public int getTintColor() {
                             return 2013252778;
                         }
+                        @Override
+                        public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level,
+                                                      int renderDistance, float darkenWorldAmount,
+                                                      Vector3f fluidFogColor) {
+                            return fluidColor(2013252778);
+                        }
                     });
                 }
             });
@@ -113,17 +137,18 @@ public class ModFluids {
                     .bucket(() -> (BucketItem) ModFluids.PURIFYING_FLUID_BUCKET.get())
                     .slopeFindDistance(4)
                     .levelDecreasePerBlock(1)
-                    .tickRate(10);
-    public static final RegistryObject<FluidType> FLUX_GAS_TYPE = FLUID_TYPES.register("flux_gas",
+                    .tickRate(5);
+    public static final RegistryObject<FluidType> FLUX_GOO_TYPE = FLUID_TYPES.register("flux_goo",
             () -> new FluidType(FluidType.Properties.create()
-                    .density(-1000)
-                    .viscosity(500)
-                    .rarity(Rarity.UNCOMMON)
-                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
-                    .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)) {
+                    .density(8)
+                    .viscosity(6000)
+                    .temperature(295)
+                    .canSwim(false)
+                    .canDrown(false)
+                    .canPushEntity(false)
+                    .fallDistanceModifier(1.0F)) {
                 private static final ResourceLocation STILL =
-                        ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "block/fluxgas");
+                        ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "block/flux_goo");
                 @Override
                 @OnlyIn(Dist.CLIENT)
                 public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
@@ -136,22 +161,18 @@ public class ModFluids {
                         public ResourceLocation getFlowingTexture() {
                             return STILL;
                         }
-                        @Override
-                        public int getTintColor() {
-                            return -1;
-                        }
                     });
                 }
             });
-    public static final RegistryObject<FlowingFluid> FLUX_GAS = FLUIDS.register("flux_gas",
-            () -> new ForgeFlowingFluid.Source(ModFluids.FLUX_GAS_PROPERTIES));
-    public static final RegistryObject<FlowingFluid> FLUX_GAS_FLOWING = FLUIDS.register("flux_gas_flowing",
-            () -> new ForgeFlowingFluid.Flowing(ModFluids.FLUX_GAS_PROPERTIES));
-    public static final ForgeFlowingFluid.Properties FLUX_GAS_PROPERTIES =
-            new ForgeFlowingFluid.Properties(ModFluids.FLUX_GAS_TYPE,
-                    ModFluids.FLUX_GAS, ModFluids.FLUX_GAS_FLOWING)
-                    .block(() -> (LiquidBlock) ModBlocks.FLUX_GAS.get())
-                    .slopeFindDistance(2)
-                    .levelDecreasePerBlock(2)
-                    .tickRate(20);
+    public static final RegistryObject<FlowingFluid> FLUX_GOO = FLUIDS.register("flux_goo",
+            FluxGooFluid.Source::new);
+    public static final RegistryObject<FlowingFluid> FLUX_GOO_FLOWING = FLUIDS.register("flux_goo_flowing",
+            FluxGooFluid.Flowing::new);
+    @OnlyIn(Dist.CLIENT)
+    private static Vector3f fluidColor(int tint) {
+        return new Vector3f(
+                (tint >> 16 & 0xFF) / 255.0f,
+                (tint >> 8 & 0xFF) / 255.0f,
+                (tint & 0xFF) / 255.0f);
+    }
 }

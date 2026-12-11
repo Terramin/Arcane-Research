@@ -22,7 +22,7 @@ public final class JarItemModelEvents {
     @SubscribeEvent
     public static void bakeJarItemModels(ModelEvent.ModifyBakingResult event) {
         Map<ResourceLocation, BakedModel> models = event.getModels();
-        for (String path : new String[]{"jar_normal", "jar_void"}) {
+        for (String path : new String[]{"jar_normal", "jar_void", "rift_jar"}) {
             ModelResourceLocation key = new ModelResourceLocation(
                     ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, path), "inventory");
             BakedModel base = models.get(key);

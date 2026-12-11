@@ -70,15 +70,16 @@ public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear, Dyeabl
         return repair.is(ModItems.ENCHANTED_FABRIC.get()) || super.isValidRepairItem(toRepair, repair);
     }
 
+    /**
+     * HD robe texture ported from Thaumic Model. The base layer is tintable (dye
+     * colour) and the overlay carries the untinted trim details. The single texture
+     * contains the UV regions of both the outer and the inner (legs) model.
+     */
     @Nullable
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        if (slot == EquipmentSlot.LEGS) {
-            return type == null ? "arcaneresearch:textures/entity/armor/robes_2.png"
-                    : "arcaneresearch:textures/entity/armor/robes_2_overlay.png";
-        }
-        return type == null ? "arcaneresearch:textures/entity/armor/robes_1.png"
-                : "arcaneresearch:textures/entity/armor/robes_1_overlay.png";
+        return type == null ? "arcaneresearch:textures/entity/armor/robes_hd.png"
+                : "arcaneresearch:textures/entity/armor/robes_hd_overlay.png";
     }
 
     @Override
@@ -106,6 +107,15 @@ public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear, Dyeabl
                     }
                     robeModel = robeModelOuter;
                 }
+                // Inherit the wearer's (or armor stand's) pose, then re-apply the
+                // per-slot visibility: ModelPart.copyFrom also copies visibility.
+                robeModel.head.copyFrom(original.head);
+                robeModel.hat.copyFrom(original.hat);
+                robeModel.body.copyFrom(original.body);
+                robeModel.rightArm.copyFrom(original.rightArm);
+                robeModel.leftArm.copyFrom(original.leftArm);
+                robeModel.rightLeg.copyFrom(original.rightLeg);
+                robeModel.leftLeg.copyFrom(original.leftLeg);
                 robeModel.crouching = original.crouching;
                 robeModel.riding = original.riding;
                 robeModel.young = original.young;

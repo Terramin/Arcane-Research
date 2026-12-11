@@ -26,7 +26,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.discovered.note.ItemDiscoveredResearchNote;
 import arcaneresearch.api.research.notes.NoteData;
 import arcaneresearch.discovered.note.DiscoveredNotes;
@@ -201,7 +200,7 @@ public class DiscoveredNoteHandRenderer {
                 ResourceLocation icon;
                 if (known) {
                     ResourceLocation image = tag.getImage();
-                    icon = image == null ? UNKNOWN_TAG : UtilsFX.strippedAspectTexture(image);
+                    icon = image == null ? UNKNOWN_TAG : image;
                     if (icon == null) {
                         icon = UNKNOWN_TAG;
                     }

@@ -14,6 +14,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.registries.ForgeRegistries;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.ArcaneresearchApi;
+import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.capabilities.IPlayerKnowledge;
 import arcaneresearch.api.capabilities.IPlayerWarp;
@@ -32,6 +33,7 @@ public class ResearchManager {
 
     private static final Set<String> warnedItems = new HashSet<>();
     private static final Map<String, String> LEGACY_ITEM_MAPPINGS = new HashMap<>();
+    private static final Map<String, Aspect> LEGACY_CRYSTAL_ASPECTS = new HashMap<>();
 
     public static ConcurrentHashMap<String, Boolean> syncList = new ConcurrentHashMap<>();
     public static boolean noFlags = false;
@@ -52,6 +54,14 @@ public class ResearchManager {
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:crystal_terra", "arcaneresearch:crystal_essence");
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:crystal_ordo", "arcaneresearch:crystal_essence");
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:crystal_perditio", "arcaneresearch:crystal_essence");
+        // The original registered a separate crystal item per aspect; the port has a
+        // single aspect-tagged crystal essence, so the icon needs the aspect restored.
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_aer", Aspect.AIR);
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_aqua", Aspect.WATER);
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_ignis", Aspect.FIRE);
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_terra", Aspect.EARTH);
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_ordo", Aspect.ORDER);
+        LEGACY_CRYSTAL_ASPECTS.put("arcaneresearch:crystal_perditio", Aspect.ENTROPY);
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:vis_crystal", "arcaneresearch:crystal_essence");
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:amulet_vis", "arcaneresearch:amulet_vis_crafted");
         LEGACY_ITEM_MAPPINGS.put("arcaneresearch:seal", "arcaneresearch:blank_seal");
@@ -785,6 +795,16 @@ public class ResearchManager {
         try {
             ResourceLocation itemId = ResourceLocation.tryParse(name);
             if (itemId == null) return ItemStack.EMPTY;
+
+            if (nbt == null || nbt.isEmpty()) {
+                Aspect legacyCrystal = LEGACY_CRYSTAL_ASPECTS.get(name);
+                if (legacyCrystal != null) {
+                    ItemStack crystal = ArcaneresearchApiHelper.makeCrystal(legacyCrystal, count);
+                    if (!crystal.isEmpty()) {
+                        return crystal;
+                    }
+                }
+            }
 
             Item item = ForgeRegistries.ITEMS.getValue(itemId);
             if (item == null || item == net.minecraft.world.item.Items.AIR) {

@@ -1,0 +1,32 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "RIFT_MONITOR",
+  "vis": 50,
+  "crystals": {
+    "aer": 1,
+    "terra": 1,
+    "perditio": 1,
+    "ignis": 1,
+    "ordo": 1,
+    "aqua": 1
+  },
+  "pattern": [
+    " S ",
+    "STS",
+    "EEE"
+  ],
+  "key": {
+    "S": {
+      "item": "arcaneresearch:eldritch_stone_slab"
+    },
+    "T": {
+      "item": "arcaneresearch:thaumometer"
+    },
+    "E": {
+      "item": "arcaneresearch:eldritch_stone_tile"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:rift_monitor"
+  }
+}

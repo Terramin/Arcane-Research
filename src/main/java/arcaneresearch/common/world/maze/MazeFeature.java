@@ -28,20 +28,33 @@ public class MazeFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public static synchronized void ensureMaze(ServerLevel level) {
-        ConcurrentHashMap<CellLoc, Short> labyrinth = MazeHandler.labyrinth;
+    public static void ensureMaze(ServerLevel level) {
         int start = SIZE / 2 + 1;
-        if (labyrinth != null && !labyrinth.isEmpty()) {
-            if (MazeHandler.get(new CellLoc(start, start)) != null) {
-                return;
-            }
-            // Maze saved by an older, smaller world: its arrival cell no longer matches.
-            MazeHandler.clear();
+        // Fast path for the common case: every maze chunk used to enter a synchronized
+        // method and serialize all worldgen workers on this single monitor.
+        if (MazeHandler.isGenerated()) {
+            return;
         }
         if (level == null) {
             return;
         }
-        MazeThread.generate(level, start, start, SIZE, SIZE);
+        synchronized (MazeFeature.class) {
+            if (MazeHandler.isGenerated()) {
+                return;
+            }
+            ConcurrentHashMap<CellLoc, Short> labyrinth = MazeHandler.labyrinth;
+            if (labyrinth != null && !labyrinth.isEmpty()) {
+                if (MazeHandler.get(new CellLoc(start, start)) != null) {
+                    // Maze was loaded from disk; nothing to generate.
+                    MazeHandler.markGenerated();
+                    return;
+                }
+                // Maze saved by an older, smaller world: its arrival cell no longer matches.
+                MazeHandler.clear();
+            }
+            MazeThread.generate(level, start, start, SIZE, SIZE);
+            MazeHandler.markGenerated();
+        }
     }
 
     @Override

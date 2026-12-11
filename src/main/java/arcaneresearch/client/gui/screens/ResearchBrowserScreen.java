@@ -1182,19 +1182,14 @@ public class ResearchBrowserScreen extends Screen {
             float frameColor = selectedCategory != null && selectedCategory.equals(catKey) ? 0.6f : 1.0f;
             RenderSystem.setShaderColor(frameColor, 1.0f, 1.0f, 1.0f);
             graphics.blit(TEXTURE, getX() - 3, getY() - 3 + addonShift, 13, 13, 22, 22);
-            if (category.icon != null) {
+            if (category.hasIcon()) {
                 // Original: plaque at z = 0, icon at z = -80 (GuiCategoryButton,
                 // lines 1578/1590). The 16x16 icon sits fully inside the 22x22
                 // plaque, so drawing it after the plaque gives the same result.
                 float iconBrightness = (selectedCategory != null && selectedCategory.equals(catKey)) || isHovered ? 1.0f : 0.66f;
                 RenderSystem.setShaderColor(iconBrightness, iconBrightness, iconBrightness, isHovered ? 1.0f : 0.8f);
-                if ("BASICS".equals(catKey)) {
-                    arcaneresearch.client.gui.GuiRenderHelper.renderItem(graphics,
-                            new ItemStack(arcaneresearch.init.ModItems.THAUMONOMICON.get()),
-                            getX(), getY() + addonShift);
-                } else {
-                    drawFullTexture(graphics, category.icon, getX(), getY() + addonShift, 16, 16);
-                }
+                arcaneresearch.client.gui.GuiRenderHelper.renderCategoryIcon(graphics, category,
+                        getX(), getY() + addonShift, 16);
             }
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             boolean catNewResearch = false;

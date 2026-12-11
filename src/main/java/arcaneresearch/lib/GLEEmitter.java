@@ -18,7 +18,9 @@ public class GLEEmitter {
     private final PoseStack poseStack;
     private final VertexConsumer builder;
     private final int packedLight;
+    private final boolean positionOnly;
     private final Deque<double[]> matrixStack = new ArrayDeque<>();
+    private final Deque<double[]> freeMatrices = new ArrayDeque<>();
     private float colorR = 1.0F;
     private float colorG = 1.0F;
     private float colorB = 1.0F;
@@ -29,14 +31,23 @@ public class GLEEmitter {
     private double texU;
     private double texV;
     private int beginMode = -1;
-    private final List<double[]> stripVerts = new ArrayList<>();
+    private final List<double[]> stripVertPool = new ArrayList<>();
+    private int stripVertCount;
+    private final Vector4f scratchPos = new Vector4f();
+    private final Vector3f scratchNormal = new Vector3f();
+    private final double[] scratchVertex = new double[12];
     private static final ThreadLocal<GLEEmitter> ACTIVE = new ThreadLocal<>();
     private static final ThreadLocal<Deque<GLEEmitter>> ACTIVE_STACK =
             ThreadLocal.withInitial(ArrayDeque::new);
     public GLEEmitter(PoseStack poseStack, VertexConsumer builder, int packedLight) {
+        this(poseStack, builder, packedLight, false);
+    }
+    public GLEEmitter(PoseStack poseStack, VertexConsumer builder, int packedLight,
+                      boolean positionOnly) {
         this.poseStack = poseStack;
         this.builder = builder;
         this.packedLight = packedLight;
+        this.positionOnly = positionOnly;
         this.normalX = 0.0D;
         this.normalY = 0.0D;
         this.normalZ = 1.0D;
@@ -76,18 +87,18 @@ public class GLEEmitter {
     }
     public void glPushMatrix() {
         double[] top = matrixStack.peek();
-        double[] copy = new double[16];
+        double[] copy = freeMatrices.isEmpty() ? new double[16] : freeMatrices.pop();
         System.arraycopy(top, 0, copy, 0, 16);
         matrixStack.push(copy);
     }
     public void glPopMatrix() {
         if (matrixStack.size() > 1) {
-            matrixStack.pop();
+            freeMatrices.push(matrixStack.pop());
         }
     }
     public void glMultMatrix(double[][] rowMajor) {
         double[] top = matrixStack.peek();
-        double[] result = new double[16];
+        double[] result = freeMatrices.isEmpty() ? new double[16] : freeMatrices.pop();
         for (int r = 0; r < 4; r++) {
             for (int c = 0; c < 4; c++) {
                 double sum = 0.0D;
@@ -98,29 +109,30 @@ public class GLEEmitter {
             }
         }
         matrixStack.pop();
+        freeMatrices.push(top);
         matrixStack.push(result);
     }
     public void glBegin(int mode) {
         beginMode = mode;
-        stripVerts.clear();
+        stripVertCount = 0;
     }
     public void glEnd() {
+        int n = stripVertCount;
         if (beginMode == GL_QUAD_STRIP) {
-            int n = stripVerts.size();
             for (int i = 0; i + 3 < n; i += 2) {
-                emit(stripVerts.get(i));
-                emit(stripVerts.get(i + 1));
-                emit(stripVerts.get(i + 3));
-                emit(stripVerts.get(i + 2));
+                emit(stripVertPool.get(i));
+                emit(stripVertPool.get(i + 1));
+                emit(stripVertPool.get(i + 3));
+                emit(stripVertPool.get(i + 2));
             }
         } else {
-            for (int i = 0; i + 2 < stripVerts.size(); i += 3) {
-                emit(stripVerts.get(i));
-                emit(stripVerts.get(i + 1));
-                emit(stripVerts.get(i + 2));
+            for (int i = 0; i + 2 < n; i += 3) {
+                emit(stripVertPool.get(i));
+                emit(stripVertPool.get(i + 1));
+                emit(stripVertPool.get(i + 2));
             }
         }
-        stripVerts.clear();
+        stripVertCount = 0;
         beginMode = -1;
     }
     public void glColor4f(float r, float g, float b, float a) {
@@ -145,8 +157,26 @@ public class GLEEmitter {
         texV = v;
     }
     public void glVertex3d(double x, double y, double z) {
-        stripVerts.add(new double[]{x, y, z, normalX, normalY, normalZ,
-                colorR, colorG, colorB, colorA, texU, texV});
+        double[] v;
+        if (stripVertCount < stripVertPool.size()) {
+            v = stripVertPool.get(stripVertCount);
+        } else {
+            v = new double[12];
+            stripVertPool.add(v);
+        }
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        v[3] = normalX;
+        v[4] = normalY;
+        v[5] = normalZ;
+        v[6] = colorR;
+        v[7] = colorG;
+        v[8] = colorB;
+        v[9] = colorA;
+        v[10] = texU;
+        v[11] = texV;
+        stripVertCount++;
     }
     public void glCapFan(double[][] loop, int count) {
         if (count < 3) {
@@ -171,8 +201,19 @@ public class GLEEmitter {
         }
     }
     private void emitDirect(double x, double y, double z) {
-        emit(new double[]{x, y, z, normalX, normalY, normalZ,
-                colorR, colorG, colorB, colorA, texU, texV});
+        scratchVertex[0] = x;
+        scratchVertex[1] = y;
+        scratchVertex[2] = z;
+        scratchVertex[3] = normalX;
+        scratchVertex[4] = normalY;
+        scratchVertex[5] = normalZ;
+        scratchVertex[6] = colorR;
+        scratchVertex[7] = colorG;
+        scratchVertex[8] = colorB;
+        scratchVertex[9] = colorA;
+        scratchVertex[10] = texU;
+        scratchVertex[11] = texV;
+        emit(scratchVertex);
     }
     private void emit(double[] v) {
         double[] top = matrixStack.peek();
@@ -191,17 +232,21 @@ public class GLEEmitter {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
         Matrix3f normalMatrix = pose.normal();
-        Vector4f pos = new Vector4f((float) x, (float) y, (float) z, 1.0F);
-        matrix.transform(pos);
-        Vector3f nrm = new Vector3f((float) nx, (float) ny, (float) nz);
-        normalMatrix.transform(nrm);
-        nrm.normalize();
-        builder.vertex(pos.x(), pos.y(), pos.z())
+        scratchPos.set((float) x, (float) y, (float) z, 1.0F);
+        matrix.transform(scratchPos);
+        if (positionOnly) {
+            builder.vertex(scratchPos.x(), scratchPos.y(), scratchPos.z()).endVertex();
+            return;
+        }
+        scratchNormal.set((float) nx, (float) ny, (float) nz);
+        normalMatrix.transform(scratchNormal);
+        scratchNormal.normalize();
+        builder.vertex(scratchPos.x(), scratchPos.y(), scratchPos.z())
                 .color((float) v[6], (float) v[7], (float) v[8], (float) v[9])
                 .uv((float) v[10], (float) v[11])
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
-                .normal(nrm.x(), nrm.y(), nrm.z())
+                .normal(scratchNormal.x(), scratchNormal.y(), scratchNormal.z())
                 .endVertex();
     }
     private static double[] identity() {

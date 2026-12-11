@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.lib.UtilsFX;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +61,7 @@ public class HoverButton extends AbstractWidget {
                         0.9f
                 );
             }
-            graphics.blit(UtilsFX.strippedAspectTexture(aspect.getImage()), drawX, drawY, 0, 0, 16, 16, 16, 16);
+            graphics.blit(aspect.getImage(), drawX, drawY, 0, 0, 16, 16, 16, 16);
         } else if (content instanceof ResourceLocation texture) {
             RenderSystem.setShaderColor(
                     brightness * (c.getRed() / 255.0f),

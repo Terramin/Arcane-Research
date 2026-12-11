@@ -20,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.client.models.block.BannerModel;
 import arcaneresearch.common.tiles.misc.TileBanner;
 
@@ -128,8 +127,7 @@ public class BannerRenderer implements BlockEntityRenderer<TileBanner> {
         ResourceLocation image = aspect.getImage();
         if (image == null) return;
 
-        ResourceLocation texture = UtilsFX.strippedAspectTexture(image);
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(texture));
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(image));
 
         int color = aspect.getColor();
         float r = ((color >> 16) & 0xFF) / 255.0f;

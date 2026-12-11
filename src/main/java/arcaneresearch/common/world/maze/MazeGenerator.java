@@ -1,10 +1,7 @@
 package arcaneresearch.common.world.maze;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
 
 import net.minecraft.util.RandomSource;
 
@@ -129,10 +126,10 @@ public class MazeGenerator {
             }
         }
 
-        List<Integer> directions = Arrays.asList(1, 2, 4, 8);
+        int[] directions = {1, 2, 4, 8};
         shuffle(directions);
 
-        int dir0 = directions.get(0);
+        int dir0 = directions[0];
         int xx = px + getDX(dir0);
         int yy = py + getDY(dir0);
         if (xx < 1 || xx >= this.width - 1 || yy < 1 || yy >= this.height - 1) {
@@ -152,7 +149,7 @@ public class MazeGenerator {
             int y = cells.get(index).y;
             shuffle(directions);
             boolean carved = false;
-            for (Integer direction : directions) {
+            for (int direction : directions) {
                 int dir = direction;
                 int nx = x + getDX(dir);
                 int ny = y + getDY(dir);
@@ -186,7 +183,7 @@ public class MazeGenerator {
         }
 
         shuffle(directions);
-        for (Integer direction : directions) {
+        for (int direction : directions) {
             int dir = direction;
             int nx = px + getDX(dir);
             int ny = py + getDY(dir);
@@ -203,7 +200,7 @@ public class MazeGenerator {
         outer:
         for (ax = 0; ax < 2; ax++) {
             for (int ay = 0; ay < 2; ay++) {
-                for (Integer direction : directions) {
+                for (int direction : directions) {
                     int dir = direction;
                     int nx = bx + ax + getDX(dir);
                     int ny = by + ay + getDY(dir);
@@ -220,14 +217,13 @@ public class MazeGenerator {
         }
 
         if (!connected) {
-            List<Integer> directions2 = Arrays.asList(1, 2, 4, 8);
+            int[] directions2 = {1, 2, 4, 8};
             shuffle(directions2);
             success = false;
             outer2:
             for (int m = 0; m < 2; m++) {
                 for (int ay = 0; ay < 2; ay++) {
-                    for (Integer integer : directions2) {
-                        int dir2 = integer;
+                    for (int dir2 : directions2) {
                         int qx = bx + m + getDX(dir2);
                         int qy = by + ay + getDY(dir2);
                         if (0 < qx && qx < this.width - 1 && 0 < qy && qy < this.height - 1
@@ -239,7 +235,7 @@ public class MazeGenerator {
                                 int y = cells.get(index).y;
                                 shuffle(directions);
                                 boolean carved = false;
-                                for (Integer direction : directions) {
+                                for (int direction : directions) {
                                     int dir = direction;
                                     int nx = x + getDX(dir);
                                     int ny = y + getDY(dir);
@@ -373,9 +369,18 @@ public class MazeGenerator {
         return true;
     }
 
-    private void shuffle(List<Integer> list) {
+    /**
+     * Same Fisher-Yates sequence as Collections.shuffle(List, Random), but on an int[]
+     * so the up-to-1000 generation attempts do not allocate boxed Integer lists.
+     */
+    private void shuffle(int[] array) {
         this.shuffleRand.setSeed(this.rand.nextLong());
-        Collections.shuffle(list, this.shuffleRand);
+        for (int i = array.length; i > 1; i--) {
+            int j = this.shuffleRand.nextInt(i);
+            int tmp = array[i - 1];
+            array[i - 1] = array[j];
+            array[j] = tmp;
+        }
     }
 
     private int getNextIndex(int ceil) {

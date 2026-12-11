@@ -26,6 +26,8 @@ public final class NitorRules {
     public static final int CORE_AGE = 10;
     /** Flame particle alpha. */
     public static final float FLAME_ALPHA = 0.66f;
+    /** Light emitted by a burning nitor. */
+    public static final int LIGHT = 15;
     /** Collision box corners, matching the original AxisAlignedBB. */
     public static final double SHAPE_MIN = 0.33000001311302185;
     public static final double SHAPE_MAX = 0.6600000262260437;
@@ -42,24 +44,33 @@ public final class NitorRules {
     }
 
     /**
-     * Selects a particle render type. Submerged particles marked as fluid-visible skip
-     * the depth test so they remain visible when the viewer is in air above water.
+     * Selects a particle render type for a particle layer.
      *
      * @param layer particle layer from {@code FXGeneric}
-     * @param submerged whether the particle is currently inside a fluid
-     * @param visibleInFluid whether this particle opted into fluid visibility
      * @return the render category to use
      */
-    public static RenderKind renderKind(int layer, boolean submerged, boolean visibleInFluid) {
-        if (visibleInFluid && submerged) {
-            return layer == 1 ? RenderKind.NORMAL_NO_DEPTH : RenderKind.ADDITIVE_NO_DEPTH;
-        }
+    public static RenderKind renderKind(int layer) {
         return switch (layer) {
             case 0, 4 -> RenderKind.ADDITIVE;
             case 2 -> RenderKind.ADDITIVE_NO_DEPTH;
             case 3 -> RenderKind.NORMAL_NO_DEPTH;
             default -> RenderKind.NORMAL;
         };
+    }
+
+    /**
+     * Water extinguishes the nitor like a candle.
+     *
+     * @param waterlogged whether the nitor block is filled with water
+     * @return whether the nitor still burns
+     */
+    public static boolean isLit(boolean waterlogged) {
+        return !waterlogged;
+    }
+
+    /** @return light emitted by a nitor in the given waterlogged state */
+    public static int lightLevel(boolean waterlogged) {
+        return isLit(waterlogged) ? LIGHT : 0;
     }
 
     /** @return whether the core particle should be drawn on this tick counter */

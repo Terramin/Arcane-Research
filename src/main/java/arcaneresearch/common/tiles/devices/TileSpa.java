@@ -11,10 +11,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
@@ -95,13 +95,13 @@ public class TileSpa extends TileArcaneresearch implements Container {
 
     @Nullable
     private static BlockState fluidSourceState(Fluid fluid) {
-        if (fluid == Fluids.WATER) {
-            return Blocks.WATER.defaultBlockState();
+        Fluid source = fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
+        FluidState sourceState = source.defaultFluidState();
+        if (sourceState.isEmpty()) {
+            return null;
         }
-        if (fluid == Fluids.LAVA) {
-            return Blocks.LAVA.defaultBlockState();
-        }
-        return null;
+        BlockState legacy = sourceState.createLegacyBlock();
+        return legacy.isAir() ? null : legacy;
     }
 
     @Override

@@ -259,17 +259,21 @@ public final class GenPassage {
         }
 
         if (cell.feature == 14) {
+            BlockPos center = new BlockPos(x + 8, y + 4, z + 8);
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             for (w = -3; w <= 3; w++) {
                 for (int h = -3; h <= 3; h++) {
                     for (int j = -3; j <= 3; j++) {
-                        if (world.getBlockState(new BlockPos(x + 8 + w, y + 4 + h, z + 8 + j)).isAir()
+                        cursor.set(x + 8 + w, y + 4 + h, z + 8 + j);
+                        if (world.getBlockState(cursor).isAir()
                                 && random.nextFloat() < 0.35F) {
-                            world.setBlock(new BlockPos(x + 8 + w, y + 4 + h, z + 8 + j),
+                            world.setBlock(cursor,
                                     net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState(), 3);
                         }
-                        world.setBlock(new BlockPos(x + 8, y + 4, z + 8),
+                        // Keep the original per-iteration RNG consumption for seed parity.
+                        world.setBlock(center,
                                 net.minecraft.world.level.block.Blocks.SPAWNER.defaultBlockState(), 3);
-                        var tile = world.getBlockEntity(new BlockPos(x + 8, y + 4, z + 8));
+                        var tile = world.getBlockEntity(center);
                         if (tile instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner) {
                             spawner.setEntityId(arcaneresearch.init.ModEntities.MIND_SPIDER.get(), random);
                         }

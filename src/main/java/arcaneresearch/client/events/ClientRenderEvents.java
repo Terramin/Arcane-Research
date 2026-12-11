@@ -1,10 +1,12 @@
 package arcaneresearch.client.events;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RenderHighlightEvent;
@@ -53,6 +55,12 @@ public class ClientRenderEvents {
                     event.getPartialTick());
         }
         WorldAspectRenderer.tick();
+        // Aspect tags are a goggles overlay. They must be drawn after the
+        // translucent block layer: a jar's translucent lid is rendered there,
+        // after the block highlight, and would otherwise cover the icons.
+        if (EntityUtils.hasGoggles(player) && mc.hitResult instanceof BlockHitResult hit) {
+            renderContainerTags(player, event.getPoseStack(), hit, event.getPartialTick());
+        }
     }
     @SubscribeEvent
     public static void onBlockHighlight(RenderHighlightEvent.Block event) {
@@ -90,20 +98,6 @@ public class ClientRenderEvents {
                     }
                 }
             }
-            if (te instanceof IAspectContainer container) {
-                AspectList aspects = container.getAspects();
-                if (aspects != null && aspects.size() > 0) {
-                    boolean spaceAbove = player.level().isEmptyBlock(pos.above());
-                    Direction face = spaceAbove ? Direction.UP : event.getTarget().getDirection();
-                    double yOff = spaceAbove ? 0.4 : 0.0;
-                    if (te instanceof TileRechargePedestal) {
-                        yOff = 1.1;
-                    }
-                    WorldAspectRenderer.drawTagsOnContainer(event.getPoseStack(),
-                            pos.getX(), pos.getY() + yOff, pos.getZ(),
-                            aspects, face, event.getPartialTick());
-                }
-            }
             if (te instanceof TileArcaneEar ear) {
                 WorldAspectRenderer.drawTextInAir(event.getPoseStack(), pos.getX(), pos.getY() + 1,
                         pos.getZ(), event.getPartialTick(), "Note: " + ear.getNote());
@@ -132,6 +126,28 @@ public class ClientRenderEvents {
             }
         }
     }
+    private static void renderContainerTags(Player player, PoseStack poseStack, BlockHitResult hit,
+                                            float partialTick) {
+        BlockPos pos = hit.getBlockPos();
+        BlockEntity te = player.level().getBlockEntity(pos);
+        if (!(te instanceof IAspectContainer container)) {
+            return;
+        }
+        AspectList aspects = container.getAspects();
+        if (aspects == null || aspects.size() == 0) {
+            return;
+        }
+        boolean spaceAbove = player.level().isEmptyBlock(pos.above());
+        Direction face = spaceAbove ? Direction.UP : hit.getDirection();
+        double yOff = spaceAbove ? 0.4 : 0.0;
+        if (te instanceof TileRechargePedestal) {
+            yOff = 1.1;
+        }
+        WorldAspectRenderer.drawTagsOnContainer(poseStack,
+                pos.getX(), pos.getY() + yOff, pos.getZ(),
+                aspects, face, partialTick);
+    }
+
     private static boolean isHoldingSealDisplayer(Player player) {
         ItemStack mainHand = player.getMainHandItem();
         if (!mainHand.isEmpty() && mainHand.getItem() instanceof ISealDisplayer) {

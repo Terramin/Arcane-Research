@@ -30,6 +30,8 @@ public final class ModLore {
         LoreAPI.register(ModItems.RUNIC_RING.get(), "lore.arcaneresearch.runic_ring");
         LoreAPI.register(ModItems.CRIMSON_CULT_BLADE.get(), "lore.arcaneresearch.crimson_cult_blade");
         LoreAPI.register(ModBlocks.DIOPTRA.get(), "lore.arcaneresearch.dioptra");
+        LoreAPI.register(ModBlocks.RIFT_MONITOR.get(), "lore.arcaneresearch.rift_monitor");
+        LoreAPI.register(ModBlocks.RIFT_JAR.get(), "lore.arcaneresearch.rift_jar");
         LoreAPI.register(ModBlocks.CRUCIBLE.get(), "lore.arcaneresearch.crucible");
 
         registerNitor();

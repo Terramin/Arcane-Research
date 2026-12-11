@@ -36,7 +36,6 @@ import arcaneresearch.api.aspects.AspectHelper;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.research.ScanningManager;
 import arcaneresearch.client.lib.AspectRenderer;
-import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.client.fx.ScanRippleFx;
 import arcaneresearch.client.renderers.ScanPopupRenderer;
 import arcaneresearch.common.items.tools.ItemThaumometer;
@@ -145,20 +144,6 @@ public class ThaumometerHandRenderer {
         if (target == null) {
             return;
         }
-        if (target.node != null) {
-            String t = "nodetype." + target.node.getNodeType();
-            if (target.node.getNodeModifier() != null) {
-                t = t + ", " + target.node.getNodeModifier();
-            }
-            pose.pushPose();
-            pose.translate(0.0F, 0.0F, -0.01F);
-            pose.scale(0.006F, 0.006F, 0.006F);
-            Font font = mc.font;
-            int sw = font.width(t);
-            font.drawInBatch(t, -sw / 2.0F, -40.0F, 15642134, false,
-                    pose.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, flick);
-            pose.popPose();
-        }
         AspectList aspects = target.aspects;
         if (aspects != null && aspects.size() > 0) {
             int posX = 0;
@@ -177,7 +162,7 @@ public class ThaumometerHandRenderer {
                 boolean known = ArcaneresearchCapabilities.isResearchKnown(player,
                         "!" + aspect.getTag().toLowerCase());
                 ResourceLocation icon = known
-                        ? UtilsFX.strippedAspectTexture(aspect.getImage())
+                        ? aspect.getImage()
                         : UNKNOWN_TAG;
                 int color = known ? aspect.getColor() : 0xFFFFFF;
                 int r = (color >> 16) & 0xFF;
@@ -247,7 +232,7 @@ public class ThaumometerHandRenderer {
             if (aspects != null && ScanningManager.isThingStillScannable(player, pointed)) {
                 aspects = null;
             }
-            return new Target(name, aspects, null);
+            return new Target(name, aspects);
         }
         BlockHitResult mop = null;
         try {
@@ -294,7 +279,7 @@ public class ThaumometerHandRenderer {
                         aspects = null;
                     }
                 }
-                return new Target(name, aspects, node);
+                return new Target(name, aspects);
             }
         }
         Object cur = ScanPopupRenderer.getCurrentTarget(player);
@@ -319,9 +304,9 @@ public class ThaumometerHandRenderer {
             }
         } catch (Exception ignored) {
         }
-        return new Target(name, aspects, null);
+        return new Target(name, aspects);
     }
-    private record Target(String name, AspectList aspects, INode node) {
+    private record Target(String name, AspectList aspects) {
     }
     private static boolean isThaumometer(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.getItem() instanceof ItemThaumometer;

@@ -2,6 +2,8 @@
     "replace":  false,
     "values":  [
                    "arcaneresearch:arcane_stone_pressure_plate",
-                   "arcaneresearch:dark_quartz_pressure_plate"
-               ]
+                   "arcaneresearch:dark_quartz_pressure_plate",
+    "arcaneresearch:amber_pressure_plate",
+    "arcaneresearch:amber_brick_pressure_plate"
+  ]
 }

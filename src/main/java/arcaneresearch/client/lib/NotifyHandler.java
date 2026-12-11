@@ -84,7 +84,7 @@ public class NotifyHandler {
                 pose.scale(0.03125F, 0.03125F, 0.03125F);
                 Color c = new Color(li.color);
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderTexture(0, UtilsFX.strippedAspectTexture(li.image));
+                RenderSystem.setShaderTexture(0, li.image);
                 RenderSystem.setShaderColor(c.getRed() / 255.0F, c.getGreen() / 255.0F, c.getBlue() / 255.0F, alpha / 511.0F);
                 UtilsFX.drawTexturedQuad(graphics, 0, 0, 0, 0, 256, 256, -90.0F);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -163,7 +163,7 @@ public class NotifyHandler {
                 pose.translate(x, y, 0.0D);
                 pose.scale((0.075F * alpha), (0.075F * alpha), (0.075F * alpha));
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderTexture(0, UtilsFX.strippedAspectTexture(li.aspect.getImage()));
+                RenderSystem.setShaderTexture(0, li.aspect.getImage());
                 Color c = new Color(li.aspect.getColor());
                 RenderSystem.setShaderColor(c.getRed() / 255.0F, c.getGreen() / 255.0F, c.getBlue() / 255.0F, alpha * 0.66F);
                 UtilsFX.drawTexturedQuad(graphics, 0, 0, 0, 0, 256, 256, -90.0F);
@@ -174,15 +174,13 @@ public class NotifyHandler {
 
         if (mainAlpha > 0.0F) {
             try {
-                pose.pushPose();
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/item/thaumonomicon.png"));
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, mainAlpha);
-                pose.translate((sw - 16), 0.0D, 0.0D);
-                pose.scale(0.0625F, 0.0625F, 0.0625F);
-                UtilsFX.drawTexturedQuad(graphics, 0, 0, 0, 0, 256, 256, -90.0F);
+                graphics.renderFakeItem(new net.minecraft.world.item.ItemStack(arcaneresearch.init.ModItems.THAUMONOMICON.get()), sw - 16, 0);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                pose.popPose();
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
             } catch (Exception ignored) {
             }
         }

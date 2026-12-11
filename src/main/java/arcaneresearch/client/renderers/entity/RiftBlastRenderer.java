@@ -13,13 +13,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityRiftBlast;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 @OnlyIn(Dist.CLIENT)
 public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.parse("textures/entity/end_portal.png");
-    private static final int TRAIL_LENGTH = 9;
-    private static final Map<Integer, Deque<Vec3>> TRAILS = new ConcurrentHashMap<>();
     private final arcaneresearch.lib.CoreGLE gle =
             new arcaneresearch.lib.CoreGLE();
     public RiftBlastRenderer(EntityRendererProvider.Context context) {
@@ -33,33 +30,18 @@ public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
     @Override
     public void render(EntityRiftBlast entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        Vec3 current = new Vec3(
-                Mth.lerp(partialTicks, entity.xo, entity.getX()),
-                Mth.lerp(partialTicks, entity.yo, entity.getY()),
-                Mth.lerp(partialTicks, entity.zo, entity.getZ()));
-        Deque<Vec3> trail = TRAILS.computeIfAbsent(entity.getId(), id -> new ArrayDeque<>());
-        if (!entity.isAlive()) {
-            TRAILS.remove(entity.getId());
-            return;
-        }
-        if (!trail.isEmpty() && trail.getLast().distanceToSqr(current) > 256.0D) {
-            trail.clear();
-        }
-        Vec3 sample = current.add(
-                entity.level().random.nextGaussian() * 0.05,
-                entity.level().random.nextGaussian() * 0.05,
-                entity.level().random.nextGaussian() * 0.05);
-        trail.addLast(sample);
-        while (trail.size() > TRAIL_LENGTH) {
-            trail.removeFirst();
-        }
+        List<Vec3> trail = entity.getTrail();
         if (trail.size() > 2) {
-            renderBeam(entity, current, new ArrayList<>(trail), partialTicks, poseStack, buffer);
+            Vec3 current = new Vec3(
+                    Mth.lerp(partialTicks, entity.xo, entity.getX()),
+                    Mth.lerp(partialTicks, entity.yo, entity.getY()),
+                    Mth.lerp(partialTicks, entity.zo, entity.getZ()));
+            renderBeam(entity, current, new ArrayList<>(trail), poseStack, buffer);
         }
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
     private void renderBeam(EntityRiftBlast entity, Vec3 current, List<Vec3> trail,
-                            float partialTicks, PoseStack poseStack, MultiBufferSource buffer) {
+                            PoseStack poseStack, MultiBufferSource buffer) {
         int size = trail.size();
         float vv = (float) (Math.PI / (size - 1));
         double[][] pp = new double[size][3];

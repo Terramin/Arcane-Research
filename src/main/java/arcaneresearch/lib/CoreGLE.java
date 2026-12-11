@@ -14,6 +14,11 @@ public class CoreGLE implements GLE
     private float SLICE;
     private float SLICE_PROGRESS;
     private GLEEmitter emitter;
+    private double[][] polyConeCircle = new double[0][2];
+    private double[][] polyConeNorm = new double[0][2];
+    private double[] polyConeV21 = new double[3];
+    private double[] polyConeUp = new double[3];
+    private double[][][] polyConeXforms = new double[0][2][3];
     public void set_POLYCYL_TESS(int _POLYCYL_TESS) {
         this._POLYCYL_TESS = _POLYCYL_TESS;
     }
@@ -47,11 +52,15 @@ public class CoreGLE implements GLE
     private void gen_polycone(int npoints, double[][] pointArray, float[][] colourArray, double radius, double[][][] xformArray, float texSlice, float start) {
         SLICE = texSlice;
         SLICE_PROGRESS = start;
-        double[][] circle = new double[_POLYCYL_TESS][2];
-        double[][] norm = new double[_POLYCYL_TESS][2];
-        double[] v21 = new double[3];
+        if (polyConeCircle.length != _POLYCYL_TESS) {
+            polyConeCircle = new double[_POLYCYL_TESS][2];
+            polyConeNorm = new double[_POLYCYL_TESS][2];
+        }
+        double[][] circle = polyConeCircle;
+        double[][] norm = polyConeNorm;
+        double[] v21 = polyConeV21;
         double len = 0.0;
-        double[] up = new double[3];
+        double[] up = polyConeUp;
         if (xformArray != null) {
             radius = 1.0;
         }
@@ -104,7 +113,10 @@ public class CoreGLE implements GLE
     }
     @Override
     public void glePolyCone(int npoints, double[][] pointArray, float[][] colourArray, double[] radiusArray, float texSlice, float start) throws GLEException {
-        double[][][] xforms = new double[npoints][2][3];
+        if (polyConeXforms.length < npoints) {
+            polyConeXforms = new double[npoints][2][3];
+        }
+        double[][][] xforms = polyConeXforms;
         for (int i = 0; i < npoints; ++i) {
             xforms[i][0][0] = radiusArray[i];
             xforms[i][0][1] = 0.0;

@@ -20,7 +20,22 @@ public final class MazeHandler {
 
     public static ConcurrentHashMap<CellLoc, Short> labyrinth = new ConcurrentHashMap<>();
 
+    /**
+     * Set only after the maze is fully generated (or loaded). Vanilla generates chunks on
+     * several worker threads, so a volatile flag lets the common case skip the lock that
+     * used to serialize every maze chunk.
+     */
+    private static volatile boolean GENERATED = false;
+
     private MazeHandler() {
+    }
+
+    public static boolean isGenerated() {
+        return GENERATED;
+    }
+
+    public static void markGenerated() {
+        GENERATED = true;
     }
 
     private static ConcurrentHashMap<CellLoc, Short> map() {
@@ -32,21 +47,21 @@ public final class MazeHandler {
         return m;
     }
 
-    public static synchronized void put(CellLoc key, Cell cell) {
+    public static void put(CellLoc key, Cell cell) {
         if (key == null || cell == null) {
             return;
         }
         map().put(key, cell.pack());
     }
 
-    public static synchronized void putRaw(CellLoc key, short cell) {
+    public static void putRaw(CellLoc key, short cell) {
         if (key == null) {
             return;
         }
         map().put(key, cell);
     }
 
-    public static synchronized Cell get(CellLoc key) {
+    public static Cell get(CellLoc key) {
         if (key == null) {
             return null;
         }
@@ -54,7 +69,7 @@ public final class MazeHandler {
         return value == null ? null : new Cell(value);
     }
 
-    public static synchronized short getRaw(CellLoc key) {
+    public static short getRaw(CellLoc key) {
         if (key == null) {
             return 0;
         }
@@ -62,15 +77,16 @@ public final class MazeHandler {
         return value == null ? 0 : value;
     }
 
-    public static synchronized void remove(CellLoc key) {
+    public static void remove(CellLoc key) {
         if (key == null) {
             return;
         }
         map().remove(key);
     }
 
-    public static synchronized void clear() {
+    public static void clear() {
         map().clear();
+        GENERATED = false;
     }
 
     private static void readNBT(CompoundTag nbt) {

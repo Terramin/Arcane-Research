@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -110,11 +111,18 @@ public class EldritchNothingBlock extends BaseEntityBlock {
         updateActive(level, pos, state);
     }
 
-    private static void updateActive(Level level, BlockPos pos, BlockState state) {
+    /**
+     * Recomputes the render state. Called from {@link #onPlace}, {@link #neighborChanged}
+     * and directly from maze generation (which suppresses neighbour updates on live worlds).
+     * Going through {@code setBlock} is important: it is what creates/removes the block
+     * entity on both sides and sends the client the state it needs to render the faces.
+     */
+    public static void updateActive(LevelAccessor level, BlockPos pos, BlockState state) {
         boolean exposed = isExposed(level, pos);
         if (exposed != state.getValue(ACTIVE)) {
             // Flag 16 avoids neighbour shape updates; flag 1 would make vanilla read
             // neighbouring blocks and could force-load chunks during maze generation.
+            // Flag 2 syncs the new state (and therefore the block entity) to the client.
             level.setBlock(pos, state.setValue(ACTIVE, exposed), 2 | 16);
             if (!exposed) {
                 // The block is still an EntityBlock, so vanilla keeps the old tile when
@@ -128,8 +136,12 @@ public class EldritchNothingBlock extends BaseEntityBlock {
         for (Direction dir : Direction.values()) {
             BlockPos p = pos.relative(dir);
             // Never force-load neighbouring chunks just to decide the render state.
+            // Assume "exposed" while a neighbour is unknown: a block entity created now
+            // is harmless (the client still checks the real neighbour before drawing a
+            // face), while assuming "enclosed" leaves a face permanently missing when
+            // that neighbour chunk is generated later without a neighbour update.
             if (!level.hasChunkAt(p)) {
-                continue;
+                return true;
             }
             BlockState ns = level.getBlockState(p);
             if (ns.isAir() || !ns.isSolidRender(level, p)) {

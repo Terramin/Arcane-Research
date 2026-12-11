@@ -10,6 +10,7 @@ import arcaneresearch.common.entities.EntityFallingTaint;
 import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.entities.EntityFollowingItem;
 import arcaneresearch.common.entities.EntityPortal;
+import arcaneresearch.common.entities.EntityRiftJarItem;
 import arcaneresearch.common.entities.EntitySpecialItem;
 import arcaneresearch.common.entities.construct.EntityArcaneBore;
 import arcaneresearch.common.entities.construct.EntityTurretCrossbow;
@@ -362,6 +363,13 @@ public class ModEntities {
                             .clientTrackingRange(6)
                             .updateInterval(20)
                             .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "following_item").toString()));
+    public static final RegistryObject<EntityType<EntityRiftJarItem>> RIFT_JAR_ITEM =
+            ENTITY_TYPES.register("rift_jar_item", () ->
+                    EntityType.Builder.<EntityRiftJarItem>of(EntityRiftJarItem::new, MobCategory.MISC)
+                            .sized(0.25f, 0.25f)
+                            .clientTrackingRange(6)
+                            .updateInterval(20)
+                            .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "rift_jar_item").toString()));
     public static final RegistryObject<EntityType<EntityFluxRift>> FLUX_RIFT =
             ENTITY_TYPES.register("flux_rift", () ->
                     EntityType.Builder.<EntityFluxRift>of(EntityFluxRift::new, MobCategory.MISC)

@@ -1,9 +1,11 @@
 package arcaneresearch.common.blocks.misc;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import arcaneresearch.common.tiles.misc.NitorRules;
 import arcaneresearch.common.tiles.misc.TileNitor;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
@@ -43,7 +46,7 @@ public class BlockNitor extends Block implements EntityBlock, SimpleWaterloggedB
                 .mapColor(getMapColorForDye(color))
                 .strength(0.1f)
                 .sound(SoundType.WOOL)
-                .lightLevel(state -> 15)
+                .lightLevel(state -> NitorRules.lightLevel(state.getValue(WATERLOGGED)))
                 .noOcclusion()
                 .noCollission());
         this.color = color;
@@ -61,6 +64,14 @@ public class BlockNitor extends Block implements EntityBlock, SimpleWaterloggedB
     @Override
     public net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+    @Override
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+            LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
     private static MapColor getMapColorForDye(DyeColor dye) {
         return switch (dye) {
@@ -92,12 +103,13 @@ public class BlockNitor extends Block implements EntityBlock, SimpleWaterloggedB
         return getMapColorForDye(color).col;
     }
     /**
-     * Flowing water and lava must not wash the nitor away. Placement *into* water
-     * is unaffected because that check is made against the water block's state.
+     * Water may flow into the nitor so that becoming submerged waterlogs it and
+     * puts the flame out. {@code LiquidBlockContainer#placeLiquid} keeps the
+     * nitor itself intact; lava and other fluids still cannot wash it away.
      */
     @Override
     public boolean canBeReplaced(BlockState state, Fluid fluid) {
-        return false;
+        return fluid == Fluids.WATER && !state.getValue(WATERLOGGED);
     }
 
     @Override

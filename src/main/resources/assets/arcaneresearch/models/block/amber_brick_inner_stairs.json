@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "arcaneresearch:block/amber_brick",
+    "top": "arcaneresearch:block/amber_brick",
+    "side": "arcaneresearch:block/amber_brick"
+  }
+}

@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.capabilities.IPlayerKnowledge;
 import arcaneresearch.api.capabilities.IPlayerWarp;
+import arcaneresearch.api.capabilities.IRiftJar;
 import arcaneresearch.common.golems.seals.SealHandler;
 import arcaneresearch.discovered.scan.ScanWallet;
 
@@ -25,6 +26,8 @@ public class ArcaneresearchCapabilities {
     public static final Capability<IPlayerKnowledge> KNOWLEDGE = CapabilityManager.get(new CapabilityToken<>() {
     });
     public static final Capability<IPlayerWarp> WARP = CapabilityManager.get(new CapabilityToken<>() {
+    });
+    public static final Capability<IRiftJar> RIFT_JAR = CapabilityManager.get(new CapabilityToken<>() {
     });
     public static final ResourceLocation KNOWLEDGE_ID = ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "knowledge");
     public static final ResourceLocation WARP_ID = ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "warp");
