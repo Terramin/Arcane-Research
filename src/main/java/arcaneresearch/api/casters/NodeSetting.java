@@ -27,6 +27,8 @@ public class NodeSetting {
     }
 
     public void setValue(int trueValue) {
+        // TODO: silently settles on the closest reachable value when trueValue
+        // is not representable; report the failure instead.
         int lastValue = -1;
         value = 0;
         while (getValue() != trueValue && lastValue != value) {
@@ -84,6 +86,8 @@ public class NodeSetting {
         String[] descriptions;
 
         public NodeSettingIntList(int[] values, String[] descriptions) {
+            // TODO: validate that values is non-empty and matches
+            // descriptions.length; clamp() otherwise produces -1 and AIOOBE.
             this.values = values;
             this.descriptions = descriptions;
         }

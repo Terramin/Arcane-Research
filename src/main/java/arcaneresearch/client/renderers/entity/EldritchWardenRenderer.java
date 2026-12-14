@@ -33,7 +33,8 @@ public class EldritchWardenRenderer extends MobRenderer<EntityEldritchWarden, El
     @Override
     public void render(EntityEldritchWarden entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        this.model.renderAlpha = EldritchGuardianRenderer.ghostAlpha(entity, true);
+        this.model.renderAlpha = arcaneresearch.common.world.maze.MazeFeature.DIMENSION.equals(entity.level().dimension())
+                ? 1.0f : EldritchGuardianRenderer.ghostAlpha(entity);
         if (entity.getSpawnTimer() > 0) {
             poseStack.translate(0.0F, -entity.getBbHeight() * (entity.getSpawnTimer() / 150.0F), 0.0F);
         }

@@ -1,5 +1,7 @@
 package arcaneresearch.common.blocks.aura;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.common.tiles.aura.EldritchNothingTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -154,7 +156,7 @@ public class EldritchNothingBlock extends BaseEntityBlock {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         // TC 1.7.10: damage non-creative entities that linger in void
-        if (entity.tickCount > 20 && (!(entity instanceof Player p) || !p.getAbilities().instabuild)) {
+        if (entity.tickCount > 20 && (!(entity instanceof Player p) || !CreativeHelper.isCreative(p))) {
             entity.hurt(level.damageSources().fellOutOfWorld(), 8.0F);
         }
     }

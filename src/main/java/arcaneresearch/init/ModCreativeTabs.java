@@ -18,7 +18,9 @@ import arcaneresearch.api.golems.IGolemProperties;
 import arcaneresearch.api.golems.parts.*;
 import arcaneresearch.common.blocks.aura.AuraBlocks;
 import arcaneresearch.common.blocks.essentia.BlockJarItem;import arcaneresearch.common.golems.GolemProperties;
+import arcaneresearch.common.blocks.world.taint.BlockFluxGoo;
 import arcaneresearch.common.golems.ItemGolemPlacer;
+import arcaneresearch.common.items.ItemFluxGooBucket;
 import arcaneresearch.common.items.consumables.ItemLabel;
 import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 public class ModCreativeTabs {
@@ -137,6 +139,11 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.AMBER_BRICK_FENCE.get());
                         acceptBlock(output, ModBlocks.AMBER_BRICK_PRESSURE_PLATE.get());
                         acceptBlock(output, ModBlocks.AMBER_BRICK_BUTTON.get());
+                        acceptBlock(output, ModBlocks.FORTIFIED_GLASS.get());
+                        acceptBlock(output, ModBlocks.FORTIFIED_GLASS_PANE.get());
+                        acceptBlock(output, ModBlocks.STARFIELD_GLASS_RIFT.get());
+                        acceptBlock(output, ModBlocks.STARFIELD_GLASS_FRACTURE.get());
+                        acceptBlock(output, ModBlocks.STARFIELD_GLASS_MIRROR.get());
                         acceptBlock(output, ModBlocks.FLESH_BLOCK.get());
                         acceptBlock(output, ModBlocks.LOOT_CRATE_COMMON.get());
                         acceptBlock(output, ModBlocks.LOOT_CRATE_UNCOMMON.get());
@@ -261,21 +268,24 @@ public class ModCreativeTabs {
                         acceptBlock(output, ModBlocks.TUBE_FILTER.get());
                         acceptBlock(output, ModBlocks.TUBE_BUFFER.get());
                         acceptBlock(output, ModBlocks.JAR_NORMAL.get());
+                        acceptBlock(output, ModBlocks.JAR_GOLD.get());
+                        acceptBlock(output, ModBlocks.JAR_BRASS.get());
+                        acceptBlock(output, ModBlocks.JAR_THAUMIUM.get());
                         acceptBlock(output, ModBlocks.JAR_VOID.get());
                         acceptBlock(output, ModBlocks.RIFT_JAR.get());
                         acceptBlock(output, ModBlocks.JAR_BRAIN.get());
                         ItemStack riftJar = new ItemStack(ModBlocks.RIFT_JAR.get());
                         arcaneresearch.common.blocks.essentia.BlockRiftJarItem.setRift(riftJar, 1337, 100);
                         output.accept(riftJar);
-                        for (Aspect aspect : Aspect.aspects.values()) {
-                            ItemStack jar = new ItemStack(ModBlocks.JAR_NORMAL.get());
-                            BlockJarItem.setAspectsStatic(jar, new AspectList().add(aspect, 250));
-                            output.accept(jar);
-                        }
-                        for (Aspect aspect : Aspect.aspects.values()) {
-                            ItemStack jar = new ItemStack(ModBlocks.JAR_VOID.get());
-                            BlockJarItem.setAspectsStatic(jar, new AspectList().add(aspect, 250));
-                            output.accept(jar);
+                        for (Block jarBlock : new Block[]{
+                                ModBlocks.JAR_NORMAL.get(), ModBlocks.JAR_GOLD.get(),
+                                ModBlocks.JAR_BRASS.get(), ModBlocks.JAR_THAUMIUM.get(),
+                                ModBlocks.JAR_VOID.get()}) {
+                            for (Aspect aspect : Aspect.aspects.values()) {
+                                ItemStack jar = new ItemStack(jarBlock);
+                                BlockJarItem.setAspectsStatic(jar, new AspectList().add(aspect, BlockJarItem.getCapacity(jar)));
+                                output.accept(jar);
+                            }
                         }
                         java.util.List<ItemStack> auraJars = new java.util.ArrayList<>();
                         java.util.List<ItemStack> auraNodes = new java.util.ArrayList<>();
@@ -499,6 +509,12 @@ public class ModCreativeTabs {
                         output.accept(arcaneresearch.common.items.tainted.TaintedItems.VOID_BLOOD.get());
                         output.accept(ModFluids.LIQUID_DEATH_BUCKET.get());
                         output.accept(ModFluids.PURIFYING_FLUID_BUCKET.get());
+                        output.accept(ModFluids.FLUX_GOO_BUCKET.get());
+                        output.accept(ItemFluxGooBucket.createStack(BlockFluxGoo.QUANTA));
+                        for (Aspect aspect : Aspect.aspects.values()) {
+                            output.accept(arcaneresearch.common.items.ItemLiquidAspectBucket.createStack(
+                                    aspect, arcaneresearch.common.lib.liquid.LiquidAspectRules.BUCKET_CAPACITY));
+                        }
                         output.accept(ModItems.SANITY_SOAP.get());
                         output.accept(ModItems.BATH_SALTS.get());
                         output.accept(ModItems.TURRET_PLACER_BASIC.get());

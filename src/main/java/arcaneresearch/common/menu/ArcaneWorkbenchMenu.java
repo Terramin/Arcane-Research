@@ -1,5 +1,7 @@
 package arcaneresearch.common.menu;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
@@ -153,7 +155,7 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
                     LOGGER.once("workbench.missing.crystals", LogLevel.DEBUG,
                             "Workbench {} lacks required crystals for {}", tile.getBlockPos(), arcaneRecipe);
                 }
-                if ((hasVis && hasCrystals) || player.getAbilities().instabuild) {
+                if ((hasVis && hasCrystals) || CreativeHelper.isCreative(player)) {
                     craftResult.setRecipeUsed(arcaneRecipe);
                     result = arcaneRecipe.assemble(craftMatrix, level.registryAccess());
                 }

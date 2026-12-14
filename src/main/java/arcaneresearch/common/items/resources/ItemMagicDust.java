@@ -1,4 +1,6 @@
 package arcaneresearch.common.items.resources;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -69,9 +71,7 @@ public class ItemMagicDust extends ItemTCBase {
             IDustTrigger.Placement place = trigger.getValidFace(level, player, pos, face);
             if (place != null) {
                 if (!level.isClientSide) {
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                    }
+                    CreativeHelper.consumeOne(player, stack);
                     trigger.execute(level, player, pos, place, face);
                     List<BlockPos> sparkles = trigger.sparkle(level, player, pos, place);
                     PacketHandler.sendToNear(

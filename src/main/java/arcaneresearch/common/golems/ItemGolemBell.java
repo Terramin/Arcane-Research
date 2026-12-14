@@ -139,10 +139,16 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             return InteractionResult.PASS;
         }
         player.swing(context.getHand());
-        if (!context.getLevel().isClientSide()) {
-            handleSealClick(player, context.getLevel(), context.getClickedPos(), context.getClickedFace());
+        if (context.getLevel().isClientSide()) {
+            // Mirror the server decision so the block's own client-side use does not
+            // run while the bell is handling a seal.
+            boolean handled = SealHandler.getSealEntity(context.getLevel().dimension(),
+                    new SealPos(context.getClickedPos(), context.getClickedFace())) != null
+                    || (player.isShiftKeyDown()
+                    && findLoneSealOnBlock(context.getLevel(), context.getClickedPos(), context.getClickedFace()) != null);
+            return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
-        return InteractionResult.SUCCESS;
+        return handleSealClick(player, context.getLevel(), context.getClickedPos(), context.getClickedFace());
     }
 
     @Override

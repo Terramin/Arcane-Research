@@ -6,6 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.util.INBTSerializable;
 
+/**
+ * TODO: reduce() returns void while add() returns int; document the counter
+ * and the warp type semantics.
+ */
 public interface IPlayerWarp extends INBTSerializable<CompoundTag> {
     void clear();
 

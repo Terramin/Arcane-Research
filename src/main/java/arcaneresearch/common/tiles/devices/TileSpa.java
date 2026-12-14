@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,15 +29,30 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileSpa extends TileArcaneresearch implements Container {
+public class TileSpa extends TileArcaneresearch implements WorldlyContainer {
 
+    /** Ёмкость бака, мБ. */
     public static final int TANK_CAPACITY = 5000;
+    /** Период работы спа, тиков. */
+    public static final int CYCLE_TICKS = 40;
+    /** Сколько жидкости тратится за одну операцию, мБ. */
+    public static final int FLUID_PER_OPERATION = 1000;
+    /** Радиус, в котором жидкость растекается вокруг спа. */
+    public static final int SPREAD_RADIUS = 2;
 
     private static final int[] SLOTS_UP = new int[0];
     private static final int[] SLOTS_OTHER = {0};
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    public final FluidTank tank = new FluidTank(TANK_CAPACITY);
+    // как в оригинальном TileSpa.fill/drain: любое изменение бака помечает
+    // тайл грязным и синхронизирует его с клиентом (GUI/трубы)
+    public final FluidTank tank = new FluidTank(TANK_CAPACITY) {
+        @Override
+        protected void onContentsChanged() {
+            setChanged();
+            syncTile(false);
+        }
+    };
     private final LazyOptional<IFluidHandler> fluidHandler = LazyOptional.of(() -> tank);
 
     public boolean mixMode = true;
@@ -51,46 +67,70 @@ public class TileSpa extends TileArcaneresearch implements Container {
         this(ModBlockEntities.SPA.get(), pos, state);
     }
 
+    /**
+     * Серверный тик: раз в {@link #CYCLE_TICKS} тиков (и без редстоун-сигнала)
+     * пытается вылить жидкость из бака в мир.
+     *
+     * @param level мир
+     * @param pos   позиция спа
+     * @param state состояние блока
+     * @param tile  тайл спа
+     */
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileSpa tile) {
-        tile.counter++;
-        if (tile.counter % 40 != 0 || level.hasNeighborSignal(pos)) {
+        tile.tick();
+    }
+
+    private void tick() {
+        counter++;
+        if (counter % CYCLE_TICKS != 0 || level == null || level.hasNeighborSignal(worldPosition)) {
             return;
         }
-
-        FluidStack stored = tile.tank.getFluid();
-        if (tile.mixMode) {
-            if (tile.tank.getFluidAmount() >= 1000
-                    && stored.getFluid() == Fluids.WATER
-                    && !tile.bathSalts.isEmpty()
-                    && tile.bathSalts.getItem() instanceof ItemBathSalts) {
-                BlockState target = ModBlocks.PURIFYING_FLUID.get().defaultBlockState();
-                BlockPos placePos = tile.findPlacePos(target, true);
-                if (placePos == null) {
-                    placePos = tile.findPlacePos(target, false);
-                }
-                if (placePos != null) {
-                    tile.bathSalts.shrink(1);
-                    tile.tank.drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                    level.setBlock(placePos, target, 3);
-                    tile.markDirtyAndSync();
-                }
-            }
+        if (mixMode) {
+            tryMixAndPlace();
         } else {
-            if (!stored.isEmpty() && stored.getAmount() >= 1000) {
-                BlockState target = fluidSourceState(stored.getFluid());
-                if (target != null) {
-                    BlockPos placePos = tile.findPlacePos(target, true);
-                    if (placePos == null) {
-                        placePos = tile.findPlacePos(target, false);
-                    }
-                    if (placePos != null) {
-                        tile.tank.drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                        level.setBlock(placePos, target, 3);
-                        tile.markDirtyAndSync();
-                    }
-                }
-            }
+            tryPlaceStoredFluid();
         }
+    }
+
+    /** Режим смешивания: вода + соль превращаются в очищающую жидкость. */
+    private void tryMixAndPlace() {
+        FluidStack stored = tank.getFluid();
+        if (tank.getFluidAmount() < FLUID_PER_OPERATION
+                || stored.getFluid() != Fluids.WATER
+                || bathSalts.isEmpty()
+                || !(bathSalts.getItem() instanceof ItemBathSalts)) {
+            return;
+        }
+        if (placeFluid(ModBlocks.PURIFYING_FLUID.get().defaultBlockState())) {
+            bathSalts.shrink(1);
+            tank.drain(FLUID_PER_OPERATION, IFluidHandler.FluidAction.EXECUTE);
+            markDirtyAndSync();
+        }
+    }
+
+    /** Обычный режим: выливает то, что залито в бак. */
+    private void tryPlaceStoredFluid() {
+        FluidStack stored = tank.getFluid();
+        if (stored.isEmpty() || stored.getAmount() < FLUID_PER_OPERATION) {
+            return;
+        }
+        BlockState target = fluidSourceState(stored.getFluid());
+        if (target == null) {
+            return;
+        }
+        if (placeFluid(target)) {
+            tank.drain(FLUID_PER_OPERATION, IFluidHandler.FluidAction.EXECUTE);
+            markDirtyAndSync();
+        }
+    }
+
+    private boolean placeFluid(BlockState target) {
+        BlockPos placePos = findPlacePos(target);
+        if (placePos == null) {
+            return false;
+        }
+        level.setBlock(placePos, target, 3);
+        return true;
     }
 
     @Nullable
@@ -123,6 +163,23 @@ public class TileSpa extends TileArcaneresearch implements Container {
         bathSalts = tag.contains("BathSalts") ? ItemStack.of(tag.getCompound("BathSalts")) : ItemStack.EMPTY;
     }
 
+    /**
+     * Куда ставить жидкость, как в оригинале: если над спа уже стоит такая же
+     * жидкость — распространяем её на соседнюю клетку, иначе занимаем клетку
+     * сверху (приоритет не переставляем).
+     */
+    @Nullable
+    private BlockPos findPlacePos(BlockState target) {
+        if (level == null) {
+            return null;
+        }
+        BlockPos above = worldPosition.above();
+        if (level.getBlockState(above).getBlock() == target.getBlock()) {
+            return findPlacePos(target, true);
+        }
+        return isValidLocation(above, false, target) ? above : null;
+    }
+
     @Nullable
     private BlockPos findPlacePos(BlockState target, boolean mustBeAdjacent) {
         if (level == null) {
@@ -135,8 +192,8 @@ public class TileSpa extends TileArcaneresearch implements Container {
             }
             return null;
         }
-        for (int xx = -2; xx <= 2; xx++) {
-            for (int zz = -2; zz <= 2; zz++) {
+        for (int xx = -SPREAD_RADIUS; xx <= SPREAD_RADIUS; xx++) {
+            for (int zz = -SPREAD_RADIUS; zz <= SPREAD_RADIUS; zz++) {
                 BlockPos candidate = worldPosition.offset(xx, 1, zz);
                 if (isValidLocation(candidate, true, target)) {
                     return candidate;
@@ -239,15 +296,18 @@ public class TileSpa extends TileArcaneresearch implements Container {
         setChanged();
     }
 
-    public int[] getSlotsForFace(Direction face) {
+    @Override
+    public int[] getSlotsForFace(@NotNull Direction face) {
         return face == Direction.UP ? SLOTS_UP : SLOTS_OTHER;
     }
 
-    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction face) {
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, @NotNull ItemStack stack, @Nullable Direction face) {
         return face != Direction.UP && slot == 0 && stack.getItem() instanceof ItemBathSalts;
     }
 
-    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
+    @Override
+    public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull Direction face) {
         return face != Direction.UP;
     }
 

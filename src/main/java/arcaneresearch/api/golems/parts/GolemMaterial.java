@@ -5,10 +5,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import arcaneresearch.api.golems.EnumGolemTrait;
 
+import java.util.Locale;
+
 public class GolemMaterial {
-    protected static GolemMaterial[] materials = new GolemMaterial[1];
-    private static byte lastID = 0;
-    public byte id;
+    private static final GolemPartRegistry<GolemMaterial> REGISTRY =
+            new GolemPartRegistry<>((material, id) -> material.id = id);
+    public int id;
     public String key;
     public String[] research;
     public ResourceLocation texture;
@@ -36,32 +38,22 @@ public class GolemMaterial {
     }
 
     public static void register(GolemMaterial material) {
-        material.id = lastID;
-        lastID++;
-        if (material.id >= materials.length) {
-            GolemMaterial[] temp = new GolemMaterial[material.id + 1];
-            System.arraycopy(materials, 0, temp, 0, materials.length);
-            materials = temp;
-        }
-        materials[material.id] = material;
+        REGISTRY.register(material);
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.material." + key.toLowerCase());
+        return Component.translatable("golem.material." + key.toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.material.text." + key.toLowerCase());
+        return Component.translatable("golem.material.text." + key.toLowerCase(Locale.ROOT));
     }
 
     public static GolemMaterial[] getMaterials() {
-        return materials;
+        return REGISTRY.toArray(new GolemMaterial[0]);
     }
 
     public static GolemMaterial getById(int id) {
-        if (id >= 0 && id < materials.length) {
-            return materials[id];
-        }
-        return materials[0];
+        return REGISTRY.get(id);
     }
 }

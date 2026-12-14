@@ -1,19 +1,12 @@
 package arcaneresearch.common.tiles.devices;
 
-import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.client.fx.FXDispatcher;
-import arcaneresearch.common.blocks.devices.BlockMirror;
-import arcaneresearch.common.tiles.TileArcaneresearch;
 import arcaneresearch.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -31,117 +24,55 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TileMirror extends TileArcaneresearch implements Container {
+/**
+ * Зеркало переноса предметов. Принимает предметы (в т.ч. воронками) и
+ * перебрасывает их в парное зеркало, а входящие предметы выбрасывает перед
+ * собой. Наведённое на блок зеркало-предмет получает его координаты.
+ */
+public class TileMirror extends TileMirrorBase implements Container {
 
     private static final int INSTABILITY_THRESHOLD = 128;
 
-    public boolean linked = false;
-    public int linkX = 0;
-    public int linkY = 0;
-    public int linkZ = 0;
-    public ResourceKey<Level> linkDimension = Level.OVERWORLD;
-    public int instability = 0;
-
-    private int count = 0;
-    private int linkCheckInterval = 40;
     private final List<ItemStack> outputStacks = new ArrayList<>();
 
-    @Nullable
-    private BlockPos cachedLinkedPos;
-    private int cachedLinkX = Integer.MIN_VALUE;
-    private int cachedLinkY = Integer.MIN_VALUE;
-    private int cachedLinkZ = Integer.MIN_VALUE;
-
+    /**
+     * @param type  тип блок-энтити
+     * @param pos   позиция
+     * @param state состояние блока
+     */
     public TileMirror(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 
+    /**
+     * @param pos   позиция
+     * @param state состояние блока
+     */
     public TileMirror(BlockPos pos, BlockState state) {
         this(ModBlockEntities.MIRROR_ITEM.get(), pos, state);
     }
 
+    /**
+     * Серверный тик: выброс накопленных предметов и общая логика зеркала.
+     *
+     * @param level мир
+     * @param pos   позиция
+     * @param state состояние блока
+     * @param tile  тайл зеркала
+     */
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileMirror tile) {
-        tile.count++;
         tile.ejectItems();
-        tile.checkInstability();
-        if (tile.count % tile.linkCheckInterval == 0) {
-            if (!tile.isLinkValidSimple()) {
-                if (tile.linkCheckInterval < 600) {
-                    tile.linkCheckInterval += 20;
-                }
-                tile.restoreLink();
-            } else {
-                tile.linkCheckInterval = 40;
-            }
-        }
-    }
-
-    private BlockPos getLinkedPos() {
-        BlockPos pos = cachedLinkedPos;
-        if (pos != null && cachedLinkX == linkX && cachedLinkY == linkY && cachedLinkZ == linkZ) {
-            return pos;
-        }
-        pos = new BlockPos(linkX, linkY, linkZ);
-        cachedLinkedPos = pos;
-        cachedLinkX = linkX;
-        cachedLinkY = linkY;
-        cachedLinkZ = linkZ;
-        return pos;
-    }
-
-    static void updateLinkedState(Level world, BlockPos pos, boolean value) {
-        if (world == null || world.isClientSide) {
-            return;
-        }
-        try {
-            BlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof BlockMirror
-                    && state.hasProperty(BlockMirror.LINKED)
-                    && state.getValue(BlockMirror.LINKED) != value) {
-                world.setBlock(pos, state.setValue(BlockMirror.LINKED, value), 3);
-            }
-        } catch (Exception ignored) {
-        }
+        tile.baseTick();
     }
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
-        tag.putBoolean("Linked", linked);
-        tag.putInt("LinkX", linkX);
-        tag.putInt("LinkY", linkY);
-        tag.putInt("LinkZ", linkZ);
-        tag.putString("LinkDim", linkDimension.location().toString());
-        tag.putInt("Instability", instability);
+    protected boolean isSameMirror(@Nullable BlockEntity be) {
+        return be instanceof TileMirror;
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
-        linked = tag.contains("Linked") ? tag.getBoolean("Linked") : tag.getBoolean("linked");
-        linkX = tag.contains("LinkX") ? tag.getInt("LinkX") : tag.getInt("linkX");
-        linkY = tag.contains("LinkY") ? tag.getInt("LinkY") : tag.getInt("linkY");
-        linkZ = tag.contains("LinkZ") ? tag.getInt("LinkZ") : tag.getInt("linkZ");
-        if (tag.contains("LinkDim")) {
-            ResourceLocation dimLoc = ResourceLocation.tryParse(tag.getString("LinkDim"));
-            if (dimLoc != null) {
-                linkDimension = ResourceKey.create(Registries.DIMENSION, dimLoc);
-            }
-        } else if (tag.contains("linkDim")) {
-            readLegacyLinkDim(tag);
-        }
-        instability = tag.contains("Instability") ? tag.getInt("Instability") : tag.getInt("instability");
-    }
-
-    private void readLegacyLinkDim(CompoundTag tag) {
-        int dim = tag.getInt("linkDim");
-        if (dim == -1) {
-            linkDimension = Level.NETHER;
-        } else if (dim == 1) {
-            linkDimension = Level.END;
-        } else {
-            linkDimension = Level.OVERWORLD;
-        }
+    protected int instabilityThreshold() {
+        return INSTABILITY_THRESHOLD;
     }
 
     @Override
@@ -169,94 +100,12 @@ public class TileMirror extends TileArcaneresearch implements Container {
         }
     }
 
-    public void restoreLink() {
-        if (!isDestinationValid()) return;
-        ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return;
-        BlockEntity te = targetWorld.getBlockEntity(getLinkedPos());
-        if (te instanceof TileMirror target) {
-            target.linked = true;
-            target.linkX = worldPosition.getX();
-            target.linkY = worldPosition.getY();
-            target.linkZ = worldPosition.getZ();
-            assert level != null;
-            target.linkDimension = level.dimension();
-            target.syncTile(false);
-            linked = true;
-            syncTile(false);
-            updateLinkedState(targetWorld, getLinkedPos(), true);
-            updateLinkedState(level, worldPosition, true);
-        }
-    }
-
-    public void invalidateLink() {
-        ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return;
-        if (!isChunkLoaded(targetWorld, linkX, linkZ)) return;
-        BlockEntity te = targetWorld.getBlockEntity(getLinkedPos());
-        if (te instanceof TileMirror target) {
-            target.linked = false;
-            target.syncTile(false);
-            updateLinkedState(targetWorld, getLinkedPos(), false);
-        }
-    }
-
-    public boolean isLinkValid() {
-        if (!linked) return false;
-        ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return false;
-        BlockEntity te = targetWorld.getBlockEntity(getLinkedPos());
-        if (!(te instanceof TileMirror target)) {
-            setLinked();
-            return false;
-        }
-        if (!target.linked) {
-            setLinked();
-            return false;
-        }
-        if (target.linkX != worldPosition.getX()
-                || target.linkY != worldPosition.getY()
-                || target.linkZ != worldPosition.getZ()
-                || !target.linkDimension.equals(level != null ? level.dimension() : null)) {
-            setLinked();
-            return false;
-        }
-        return true;
-    }
-
-    private void setLinked() {
-        linked = false;
-        syncTile(false);
-        if (level != null && !level.isClientSide) {
-            updateLinkedState(level, worldPosition, false);
-        }
-    }
-
-    public boolean isLinkValidSimple() {
-        if (!linked) return false;
-        ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return false;
-        BlockEntity te = targetWorld.getBlockEntity(getLinkedPos());
-        if (!(te instanceof TileMirror target)) return false;
-        if (!target.linked
-                || target.linkX != worldPosition.getX()
-                || target.linkY != worldPosition.getY()
-                || target.linkZ != worldPosition.getZ()) return false;
-        assert level != null;
-        return target.linkDimension.equals(level.dimension());
-    }
-
-    public boolean isDestinationValid() {
-        ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return false;
-        BlockEntity te = targetWorld.getBlockEntity(getLinkedPos());
-        if (!(te instanceof TileMirror target)) {
-            setLinked();
-            return false;
-        }
-        return !target.isLinkValid();
-    }
-
+    /**
+     * Переносит предмет-сущность, коснувшуюся зеркала, в парное зеркало.
+     *
+     * @param itemEntity предмет, попавший в зеркало
+     * @return {@code true}, если перенос удался
+     */
     public boolean transport(ItemEntity itemEntity) {
         if (!linked || !isLinkValid()) return false;
         ServerLevel targetWorld = getTargetWorld();
@@ -275,17 +124,29 @@ public class TileMirror extends TileArcaneresearch implements Container {
         return false;
     }
 
+    /**
+     * Кладёт предмет в очередь на выброс (используется ручным зеркалом).
+     *
+     * @param items предмет
+     * @return {@code true}, если предмет принят
+     */
     public boolean transportDirect(ItemStack items) {
         if (items.isEmpty()) return false;
         addStack(items.copy());
         return true;
     }
 
+    /**
+     * Добавляет предмет в очередь выходящих.
+     *
+     * @param stack предмет
+     */
     public void addStack(ItemStack stack) {
         outputStacks.add(stack.copy());
         setChanged();
     }
 
+    /** Раз в тик выбрасывает по одному предмету из очереди перед зеркалом. */
     private void ejectItems() {
         if (outputStacks.isEmpty() || count <= 20) return;
         assert level != null;
@@ -310,24 +171,19 @@ public class TileMirror extends TileArcaneresearch implements Container {
         }
     }
 
+    /** Создаёт предмет-сущность перед зеркалом по направлению его грани. */
     private boolean spawnItem(ItemStack stack) {
         if (level == null || stack.isEmpty()) return false;
         try {
+            // как в оригинале: предмет появляется в центре зеркала и вылетает
+            // по направлению его грани с небольшим импульсом
             Direction facing = getFacing();
-            double x = worldPosition.getX() + 0.5 + facing.getStepX() * 0.6;
-            double y = worldPosition.getY() + 0.25 + facing.getStepY() * 0.6;
-            double z = worldPosition.getZ() + 0.5 + facing.getStepZ() * 0.6;
-            if (!level.getBlockState(BlockPos.containing(x, y, z)).isAir()) {
-                x = worldPosition.getX() + 0.5;
-                y = worldPosition.getY() + 0.25;
-                z = worldPosition.getZ() + 0.5;
-            }
-            ItemEntity itemEntity = new ItemEntity(level, x, y, z, stack);
-            itemEntity.setDeltaMovement(
-                    facing.getStepX() * 0.35 + (level.random.nextFloat() - 0.5f) * 0.12f,
-                    facing.getStepY() * 0.35 + level.random.nextFloat() * 0.06f,
-                    facing.getStepZ() * 0.35 + (level.random.nextFloat() - 0.5f) * 0.12f);
-            itemEntity.setPortalCooldown(40);
+            ItemEntity itemEntity = new ItemEntity(level,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.25, worldPosition.getZ() + 0.5,
+                    stack);
+            itemEntity.setDeltaMovement(facing.getStepX() * 0.15F,
+                    facing.getStepY() * 0.15F, facing.getStepZ() * 0.15F);
+            itemEntity.setPortalCooldown(20);
             level.addFreshEntity(itemEntity);
             return true;
         } catch (Exception e) {
@@ -335,42 +191,14 @@ public class TileMirror extends TileArcaneresearch implements Container {
         }
     }
 
-    protected void addInstability(int amount) {
-        instability += amount;
-        setChanged();
+    private void addInstability(int amount) {
+        addInstability(null, amount);
     }
 
-    private void checkInstability() {
-        if (instability > INSTABILITY_THRESHOLD) {
-            AuraHelper.polluteAura(level, worldPosition, 1.0f, true);
-            instability -= INSTABILITY_THRESHOLD;
-            setChanged();
-        }
-        if (instability > 0 && count % 100 == 0) {
-            instability--;
-            setChanged();
-        }
-    }
-
-    private Direction getFacing() {
-        BlockState state = getBlockState();
-        if (state.hasProperty(BlockMirror.FACING)) {
-            return state.getValue(BlockMirror.FACING);
-        }
-        return Direction.NORTH;
-    }
-
-    private ServerLevel getTargetWorld() {
-        if (level == null || level.isClientSide()) return null;
-        MinecraftServer server = level.getServer();
-        if (server == null) return null;
-        return server.getLevel(linkDimension);
-    }
-
-    private boolean isChunkLoaded(ServerLevel world, int x, int z) {
-        return world.hasChunkAt(new BlockPos(x, 0, z));
-    }
-
+    /**
+     * Обрабатывает события блока: {@code id == 1} рисует частицы переноса
+     * на клиенте.
+     */
     @Override
     public boolean triggerEvent(int id, int data) {
         if (id == 1) {
@@ -398,11 +226,13 @@ public class TileMirror extends TileArcaneresearch implements Container {
                 (float) (level.random.nextGaussian() * 0.01));
     }
 
+    /** Один виртуальный слот для приёма предметов. */
     @Override
     public int getContainerSize() {
         return 1;
     }
 
+    /** Как и в оригинале, контейнер не считается пустым. */
     @Override
     public boolean isEmpty() {
         return false;
@@ -423,6 +253,10 @@ public class TileMirror extends TileArcaneresearch implements Container {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * Принимает предмет из воронки/трубы: если есть валидная связь, кладёт
+     * его в очередь парного зеркала, иначе выбрасывает перед собой.
+     */
     @Override
     public void setItem(int slot, @NotNull ItemStack stack) {
         if (!linked || !isLinkValid()) {
@@ -446,6 +280,17 @@ public class TileMirror extends TileArcaneresearch implements Container {
         }
     }
 
+    /**
+     * Как {@code isItemValidForSlot} в оригинале: принимать предметы можно
+     * только когда зеркало-приёмник существует.
+     */
+    @Override
+    public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
+        ServerLevel targetWorld = getTargetWorld();
+        return targetWorld != null && targetWorld.getBlockEntity(getLinkedPos()) instanceof TileMirror;
+    }
+
+    /** У зеркала нет игрового интерфейса-контейнера, как и в оригинале. */
     @Override
     public boolean stillValid(@NotNull Player player) {
         return false;

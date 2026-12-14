@@ -97,6 +97,8 @@ class WandContractTest {
     @DisplayName("Pech-жезл расходуется только на сервере")
     void pechWandIsConsumedOnServerOnly() {
         String src = source("arcaneresearch/common/items/wands/PechWandItem.java");
-        assertTrue(src.contains("if (!clientSide && !player.getAbilities().instabuild)"));
+        assertTrue(src.contains("if (!clientSide)"));
+        assertTrue(src.contains("CreativeHelper.consumeOne(player, stack);"));
+        assertFalse(src.contains("stack.shrink(1)"));
     }
 }

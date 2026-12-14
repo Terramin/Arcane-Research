@@ -1,4 +1,6 @@
 package arcaneresearch.common.blocks.crafting;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import arcaneresearch.api.wands.IFocusHost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -13,13 +15,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,6 +34,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import arcaneresearch.common.blocks.BlockTCDevice;
 import arcaneresearch.common.tiles.crafting.TileCrucible;
 import arcaneresearch.init.ModBlockEntities;
@@ -36,7 +43,7 @@ import javax.annotation.Nullable;
  * Alchemy crucible block. Accepts water from buckets and fluid handlers, smelts a
  * single item per right click, and spills its contents when broken.
  */
-public class BlockCrucible extends BlockTCDevice {
+public class BlockCrucible extends BlockTCDevice implements LiquidBlockContainer {
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(0.0, 3.0, 0.0, 2.0, 16.0, 16.0),
             Block.box(14.0, 3.0, 0.0, 16.0, 16.0, 16.0),
@@ -120,6 +127,7 @@ public class BlockCrucible extends BlockTCDevice {
             return InteractionResult.PASS;
         }
         FluidStack heldFluid = FluidUtil.getFluidContained(heldItem).orElse(FluidStack.EMPTY);
+        // A water bucket never falls through to smelting, even when the tank is full.
         if (!heldFluid.isEmpty() && heldFluid.getFluid() == Fluids.WATER) {
             if (crucible.getTank().getFluidAmount() < crucible.getTank().getCapacity()) {
                 if (FluidUtil.interactWithFluidHandler(player, hand, crucible.getTank())) {
@@ -128,8 +136,8 @@ public class BlockCrucible extends BlockTCDevice {
                     level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.33f,
                             1.0f + (level.random.nextFloat() - level.random.nextFloat()) * 0.3f);
                 }
-                return InteractionResult.SUCCESS;
             }
+            return InteractionResult.SUCCESS;
         }
         if (!heldItem.isEmpty() && !player.isShiftKeyDown()
                 && !(heldItem.getItem() instanceof IFocusHost)
@@ -141,13 +149,40 @@ public class BlockCrucible extends BlockTCDevice {
             single.setCount(1);
             ItemStack result = crucible.attemptSmelt(single, player.getName().getString());
             if (result == null || result.isEmpty()) {
-                if (!player.getAbilities().instabuild) {
-                    heldItem.shrink(1);
-                }
+                CreativeHelper.consumeOne(player, heldItem);
                 return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Lets dispensers (and vanilla bucket logic) pour a water bucket into the
+     * crucible through {@link LiquidBlockContainer}. The tank holds exactly one
+     * bucket, so water is only accepted while the tank is empty - the same
+     * effective rule the player bucket follows through {@code FluidUtil}.
+     */
+    @Override
+    public boolean canPlaceLiquid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+        if (fluid != Fluids.WATER) {
+            return false;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof TileCrucible crucible
+                && crucible.getTank().getFluidAmount() == 0;
+    }
+
+    @Override
+    public boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
+        if (fluidState.getType() != Fluids.WATER) {
+            return false;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!(blockEntity instanceof TileCrucible crucible) || crucible.getTank().getFluidAmount() > 0) {
+            return false;
+        }
+        return crucible.getTank().fill(new FluidStack(Fluids.WATER, TileCrucible.TANK_CAPACITY),
+                IFluidHandler.FluidAction.EXECUTE) > 0;
     }
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {

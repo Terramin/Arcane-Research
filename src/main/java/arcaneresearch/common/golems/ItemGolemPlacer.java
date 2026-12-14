@@ -1,5 +1,7 @@
 package arcaneresearch.common.golems;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -98,12 +100,10 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
 
         golem.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos),
                 MobSpawnType.SPAWN_EGG, null, null);
-        golem.restrictTo(spawnPos, 32);
+        golem.restrictTo(spawnPos, GolemStats.homeRadius(golem.getProperties()));
 
         if (serverLevel.addFreshEntity(golem)) {
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, stack);
             return InteractionResult.CONSUME;
         }
         return InteractionResult.FAIL;

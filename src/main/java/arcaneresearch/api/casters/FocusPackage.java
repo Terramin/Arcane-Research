@@ -99,6 +99,8 @@ public class FocusPackage implements IFocusElement {
                     }
                 }
                 if (caster == null && getCasterUUID() != null) {
+                    // TODO: this scans every living entity of the level with a
+                    // huge AABB - very expensive, and the catch swallows errors.
                     for (LivingEntity e : world.getEntitiesOfClass(LivingEntity.class,
                             new net.minecraft.world.phys.AABB(-30000000, -64, -30000000, 30000000, 320, 30000000),
                             LivingEntity::isAlive)) {
@@ -170,6 +172,8 @@ public class FocusPackage implements IFocusElement {
             setCasterUUID(new UUID(nbt.getLong("casterUUIDMost"), nbt.getLong("casterUUIDLeast")));
         }
         power = nbt.getFloat("power");
+        // TODO: missing keys default to 0 (power 0 disables effects); use
+        // contains() and keep the field defaults for legacy tags.
         complexity = nbt.getInt("complexity");
         ListTag nodelist = nbt.getList("nodes", Tag.TAG_COMPOUND);
         nodes.clear();
@@ -225,6 +229,7 @@ public class FocusPackage implements IFocusElement {
         nbt.putFloat("power", power);
         nbt.putInt("complexity", complexity);
         if (world != null) {
+            // TODO: "dim" is written but never read back in deserialize().
             nbt.putString("dim", world.dimension().location().toString());
         }
         ListTag nodelist = new ListTag();
@@ -235,6 +240,8 @@ public class FocusPackage implements IFocusElement {
                 nodenbt.putString("type", node.getType().name());
                 nodenbt.putString("key", node.getKey());
                 if (node.getType() == EnumUnitType.PACKAGE) {
+                    // A PACKAGE node is terminal: deserialize() stops at the first one
+                    // as well, so nodes after it are intentionally not saved.
                     nodenbt.put("package", ((FocusPackage) node).serialize());
                     nodelist.add(nodenbt);
                     break;

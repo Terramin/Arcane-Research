@@ -1,13 +1,14 @@
 package arcaneresearch.api.capabilities;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraftforge.common.util.INBTSerializable;
 import arcaneresearch.api.util.FluxRiftReconstructor;
 
 /**
  * Default {@link IRiftJar} implementation: just a rift plus the NBT format
  * used by both the block entity and the dropped item ({@code seed}/{@code size}).
  */
-public class RiftJar implements IRiftJar {
+public class RiftJar implements IRiftJar, INBTSerializable<CompoundTag> {
     protected FluxRiftReconstructor rift;
 
     public RiftJar() {
@@ -33,6 +34,7 @@ public class RiftJar implements IRiftJar {
         this.rift = newRift;
     }
 
+    @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         if (rift != null) {
@@ -42,7 +44,11 @@ public class RiftJar implements IRiftJar {
         return tag;
     }
 
+    @Override
     public void deserializeNBT(CompoundTag nbt) {
+        if (nbt == null) {
+            return;
+        }
         this.rift = new FluxRiftReconstructor(nbt.getInt("seed"), nbt.getInt("size"));
     }
 }

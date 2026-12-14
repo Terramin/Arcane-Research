@@ -30,7 +30,7 @@ class ShaderResourcesTest {
     @Test
     void coreShadersHaveVertexAndFragmentSources() {
         List<Path> configs = RenderSources.jsonFiles(CORE);
-        assertEquals(3, configs.size());
+        assertEquals(4, configs.size());
 
         for (Path config : configs) {
             String name = config.getFileName().toString().replace(".json", "");

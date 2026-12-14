@@ -44,7 +44,8 @@ public class RecipeRenderer {
     private static long lastCycleTime = 0;
     private static int cycleIndex = 0;
     private static boolean dumpedManagerIds = false;
-    private static boolean cycleMultiblockLines = true;
+    // как в оригинале: при открытии чертёж показан целиком, срезы включаются кнопкой
+    private static boolean cycleMultiblockLines = false;
     private static BlueprintBlockAccess blueprintAccess = null;
     private static String blueprintAccessKey = null;
     private static long blueprintLastSlice = 0L;
@@ -530,6 +531,8 @@ public class RecipeRenderer {
     }
     public static void toggleBlueprintSlices() {
         cycleMultiblockLines = !cycleMultiblockLines;
+        // отсчёт заново, чтобы первый срез появился через секунду, а не сразу
+        blueprintLastSlice = System.currentTimeMillis();
     }
     private static List<net.minecraft.network.chat.Component> renderBlueprintRecipe(
             GuiGraphics graphics, ArcaneresearchApi.BluePrint blueprint, int x, int y,
@@ -556,11 +559,13 @@ public class RecipeRenderer {
         graphics.drawCenteredString(font,
                 net.minecraft.network.chat.Component.translatable("recipe.type.construct").getString(),
                 x, y - 104, 0x505050);
-        float scale = Math.max(8f, 38 - Math.max(ySize, Math.max(xSize, zSize)) * 2);
+        // как в оригинале: без нижнего ограничения масштаба
+        float scale = 38 - Math.max(ySize, Math.max(xSize, zSize)) * 2f;
         var blockRenderer = Minecraft.getInstance().getBlockRenderer();
         var buffer = graphics.bufferSource();
         graphics.pose().pushPose();
-        graphics.pose().translate(x, y - 10, 200);
+        graphics.pose().translate(x,
+                y - (float) Math.sqrt(ySize * ySize + xSize * xSize + zSize * zSize) / 2f, 200);
         graphics.pose().scale(scale, -scale, scale);
         graphics.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(BLUEPRINT_ROT_X));
         graphics.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(BLUEPRINT_ROT_Y));
@@ -626,9 +631,10 @@ public class RecipeRenderer {
             ba = new BlueprintBlockAccess(parts, true);
             blueprintIconAccess.put(key, ba);
         }
-        int ySize = parts.length;
-        int xSize = parts[0].length;
-        int zSize = parts[0][0].length;
+        // размеры берём у access: в target-режиме слой повёрнут и X/Z swapped
+        int ySize = ba.getHeight();
+        int xSize = ba.getXSize();
+        int zSize = ba.getZSize();
         var blockRenderer = Minecraft.getInstance().getBlockRenderer();
         var buffer = graphics.bufferSource();
         float transX = x - xSize / 2f;
@@ -638,7 +644,8 @@ public class RecipeRenderer {
         graphics.pose().scale(4f, -4f, 1f);
         graphics.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(BLUEPRINT_ROT_X));
         graphics.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(BLUEPRINT_ROT_Y));
-        graphics.pose().translate(-zSize / 2f, -ySize / 2f, -xSize / 2f);
+        // центрирование по осям структуры (в оригинале x/z были перепутаны)
+        graphics.pose().translate(-xSize / 2f, -ySize / 2f, -zSize / 2f);
         for (int h = 0; h < ySize; ++h) {
             for (int l = 0; l < xSize; ++l) {
                 for (int w = 0; w < zSize; ++w) {

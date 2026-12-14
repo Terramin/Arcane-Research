@@ -10,10 +10,12 @@ import arcaneresearch.api.golems.parts.GolemMaterial;
 import java.util.Set;
 
 public interface IGolemProperties {
+    /** @return the live trait cache; callers must not modify it. */
     Set<EnumGolemTrait> getTraits();
 
     boolean hasTrait(EnumGolemTrait trait);
 
+    // TODO: no fromLong counterpart here; deserialization requires the internal GolemProperties class - add a factory to the interface.
     long toLong();
 
     ItemStack[] generateComponents();
@@ -38,6 +40,7 @@ public interface IGolemProperties {
 
     GolemAddon getAddon();
 
+    /** @param rank 0..255; the value is stored in a single byte, larger values wrap. */
     void setRank(int rank);
 
     int getRank();

@@ -25,10 +25,10 @@ import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.client.renderers.JarLabelRenderer;
 import arcaneresearch.common.blocks.essentia.JarFacing;
 import arcaneresearch.common.config.ModConfig;
-import arcaneresearch.common.tiles.essentia.TileJar;
+import arcaneresearch.common.tiles.essentia.TileJarFillable;
 
 @OnlyIn(Dist.CLIENT)
-public class JarRenderer implements BlockEntityRenderer<TileJar> {
+public class JarRenderer implements BlockEntityRenderer<TileJarFillable> {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
     private static final ResourceLocation LIQUID_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/block/animatedglow.png");
@@ -58,7 +58,7 @@ public class JarRenderer implements BlockEntityRenderer<TileJar> {
     }
 
     @Override
-    public void render(@NotNull TileJar tile, float partialTicks, @NotNull PoseStack poseStack,
+    public void render(@NotNull TileJarFillable tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = tile.getLevel();
 
@@ -97,14 +97,14 @@ public class JarRenderer implements BlockEntityRenderer<TileJar> {
         }
     }
 
-    private static void renderLiquid(TileJar tile, Level level, PoseStack poseStack,
+    private static void renderLiquid(TileJarFillable tile, Level level, PoseStack poseStack,
                                      MultiBufferSource buffer, int packedLight) {
         Aspect aspect = tile.getAspect();
         if (aspect == null) return;
         int amount = tile.getAmount();
         LOGGER.once("render.jar.liquid", LogLevel.DEBUG,
                 "Rendering jar liquid at {}: {} units of {}", tile.getBlockPos(), amount, aspect.getTag());
-        float fillLevel = amount / 250.0f;
+        float fillLevel = amount / (float) tile.getCapacity();
         float liquidHeight = 0.0625f + fillLevel * 0.625f;
 
         int colorInt = aspect.getColor();
@@ -171,13 +171,13 @@ public class JarRenderer implements BlockEntityRenderer<TileJar> {
         }
     }
 
-    private static void renderLabel(TileJar tile, Aspect aspect, PoseStack poseStack,
+    private static void renderLabel(TileJarFillable tile, Aspect aspect, PoseStack poseStack,
                                     MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         try {
             poseStack.translate(0.5, 0.5, 0.5);
             int facing = tile.getFacing();
-            // TileJar.facing uses the legacy Direction.ordinal() convention:
+            // TileJarFillable.facing uses the legacy Direction.ordinal() convention:
             // 2=NORTH, 3=SOUTH, 4=WEST, 5=EAST. JarFacing maps that to the yaw
             // of the +Z label quad, which is what the item renderer reuses too.
             Float crooked = null;

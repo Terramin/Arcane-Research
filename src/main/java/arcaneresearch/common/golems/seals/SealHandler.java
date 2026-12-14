@@ -247,6 +247,8 @@ public class SealHandler {
             }
             ISeal logic = sealEntity.getSeal();
             if (logic == null) {
+                // Invalid entry (e.g. unknown seal type after loading): drop it like the 1.12 handler did.
+                removeSealEntity(level, sealEntity.sealPos, false);
                 continue;
             }
             try {

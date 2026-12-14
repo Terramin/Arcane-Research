@@ -25,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.List;
 
 import static arcaneresearch.api.items.RechargeHelper.*;
 
@@ -79,7 +80,7 @@ public class TileRechargePedestal extends TileArcaneresearchInventory implements
             return;
         }
         tile.markDirtyAndSync();
-        ArrayList<Aspect> primals = Aspect.getPrimalAspects();
+        List<Aspect> primals = Aspect.getPrimalAspects();
         if (primals.isEmpty()) return;
         int color = primals.get(level.random.nextInt(primals.size())).getColor();
         level.blockEvent(pos, state.getBlock(), 5, color);

@@ -7,6 +7,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class WorldCoordinates implements Comparable<WorldCoordinates> {
+    // TODO: Mutable public fields, yet instances are keys in ConcurrentHashMap (EssentiaHandler);
+    //  mutating a key after insertion breaks lookups. Make them final/private or drop the setters.
     public BlockPos pos;
     public String dim;
 
@@ -55,6 +57,8 @@ public class WorldCoordinates implements Comparable<WorldCoordinates> {
         return pos.hashCode() ^ dim.hashCode();
     }
 
+    // TODO: Public duplicate of compareTo (which only delegates here) and unused outside the class;
+    //  implement compareTo directly or make this private.
     public int compareWorldCoordinate(WorldCoordinates other) {
         if (!dim.equals(other.dim)) {
             return dim.compareTo(other.dim);
@@ -76,6 +80,8 @@ public class WorldCoordinates implements Comparable<WorldCoordinates> {
         return pos.distSqr(other);
     }
 
+    // TODO: Ignores other.dim, so cross-dimension distance is computed as if both were in one world;
+    //  check dimension equality or rename. The method is also unused in the repo.
     public double getDistanceSquaredToWorldCoordinates(WorldCoordinates other) {
         return getDistanceSquared(other.pos);
     }

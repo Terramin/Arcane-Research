@@ -24,8 +24,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * вызовы GuiGraphics#renderItem(ItemStack,III) (флаг fakeItem — вызовы
  * GuiGraphics#renderFakeItem — внутри renderSlot нет, там есть только
  * renderFloatingItem для перетаскиваемого стека).
- * Поэтому вместо двух @Inject (как в референсе на renderSlotContents) здесь один
- * @Redirect, который поворачивает матрицу и вызывает оригинальный renderItem.
+ * Поэтому вместо двух {@code @Inject} (как в референсе на renderSlotContents) здесь один
+ * {@code @Redirect}, который поворачивает матрицу и вызывает оригинальный renderItem.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class InventoryScanHighlightMixin {

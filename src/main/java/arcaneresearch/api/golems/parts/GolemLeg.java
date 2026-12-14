@@ -4,10 +4,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import arcaneresearch.api.golems.EnumGolemTrait;
 
+import java.util.Locale;
+
 public class GolemLeg {
-    protected static GolemLeg[] legs = new GolemLeg[1];
-    private static byte lastID = 0;
-    public byte id;
+    private static final GolemPartRegistry<GolemLeg> REGISTRY =
+            new GolemPartRegistry<>((leg, id) -> leg.id = id);
+    public int id;
     public String key;
     public String[] research;
     public ResourceLocation icon;
@@ -34,33 +36,23 @@ public class GolemLeg {
     }
 
     public static void register(GolemLeg leg) {
-        leg.id = lastID;
-        lastID++;
-        if (leg.id >= legs.length) {
-            GolemLeg[] temp = new GolemLeg[leg.id + 1];
-            System.arraycopy(legs, 0, temp, 0, legs.length);
-            legs = temp;
-        }
-        legs[leg.id] = leg;
+        REGISTRY.register(leg);
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.leg." + key.toLowerCase());
+        return Component.translatable("golem.leg." + key.toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.leg.text." + key.toLowerCase());
+        return Component.translatable("golem.leg.text." + key.toLowerCase(Locale.ROOT));
     }
 
     public static GolemLeg[] getLegs() {
-        return legs;
+        return REGISTRY.toArray(new GolemLeg[0]);
     }
 
     public static GolemLeg getById(int id) {
-        if (id >= 0 && id < legs.length) {
-            return legs[id];
-        }
-        return legs[0];
+        return REGISTRY.get(id);
     }
 
     public interface ILegFunction extends IGenericFunction {

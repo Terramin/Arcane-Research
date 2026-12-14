@@ -108,12 +108,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 25;
+            return DURABILITY[armorSlotIndex(type)] * 25;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -152,12 +152,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 25;
+            return DURABILITY[armorSlotIndex(type)] * 25;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -196,12 +196,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 10;
+            return DURABILITY[armorSlotIndex(type)] * 10;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -240,12 +240,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 18;
+            return DURABILITY[armorSlotIndex(type)] * 18;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -284,12 +284,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 40;
+            return DURABILITY[armorSlotIndex(type)] * 40;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -328,12 +328,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 18;
+            return DURABILITY[armorSlotIndex(type)] * 18;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -372,12 +372,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 17;
+            return DURABILITY[armorSlotIndex(type)] * 17;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -416,12 +416,12 @@ public class ArcaneresearchMaterials {
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return DURABILITY[type.ordinal()] * 30;
+            return DURABILITY[armorSlotIndex(type)] * 30;
         }
 
         @Override
         public int getDefenseForType(ArmorItem.Type type) {
-            return PROTECTION[type.ordinal()];
+            return PROTECTION[armorSlotIndex(type)];
         }
 
         @Override
@@ -454,4 +454,18 @@ public class ArcaneresearchMaterials {
             return 0.0F;
         }
     };
+
+    /**
+     * Maps an armor type to the legacy boots..helmet index used by the
+     * durability/protection tables ({@link ArmorItem.Type} ordinal order is
+     * helmet..boots, i.e. the reverse).
+     */
+    private static int armorSlotIndex(ArmorItem.Type type) {
+        return switch (type) {
+            case HELMET -> 3;
+            case CHESTPLATE -> 2;
+            case LEGGINGS -> 1;
+            case BOOTS -> 0;
+        };
+    }
 }

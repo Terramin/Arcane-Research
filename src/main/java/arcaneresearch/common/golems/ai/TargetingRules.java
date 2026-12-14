@@ -39,9 +39,10 @@ public final class TargetingRules {
             if (f.targetOwned() && !f.sameOwner() && f.friendly()) {
                 return false;
             }
-            return !(f.targetIsPlayer() && f.targetIsOwner() && !f.friendly());
-        }
-        if (f.targetIsPlayer() && !f.excludeCreative() && f.invulnerablePlayer() && !f.friendly()) {
+            if (f.targetIsPlayer() && f.targetIsOwner() && !f.friendly()) {
+                return false;
+            }
+        } else if (f.targetIsPlayer() && !f.excludeCreative() && f.invulnerablePlayer() && !f.friendly()) {
             return false;
         }
         if (f.spectator()) {

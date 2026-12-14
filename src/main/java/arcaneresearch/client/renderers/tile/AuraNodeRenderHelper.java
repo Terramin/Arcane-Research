@@ -27,6 +27,7 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.items.IRevealer;
+import org.jetbrains.annotations.Nullable;
 import arcaneresearch.client.lib.events.WandTipHelper;
 import arcaneresearch.common.items.tools.ItemThaumometer;
 import arcaneresearch.common.lib.aura.INode;
@@ -124,18 +125,8 @@ public class AuraNodeRenderHelper extends RenderStateShard {
 
         if (player != null) {
             try {
-                ItemStack head = player.getInventory().getArmor(3);
-
-                if (!head.isEmpty() && head.getItem() instanceof IRevealer revealer
-                        && revealer.showNodes(head, player)) {
+                if (hasRevealer(player)) {
                     return new Visibility(true, true, 64.0D);
-                }
-
-                for (ItemStack curio : arcaneresearch.common.lib.compat.CuriosCompat.findHeadSlotItems(player,
-                        s -> !s.isEmpty() && s.getItem() instanceof IRevealer)) {
-                    if (((IRevealer) curio.getItem()).showNodes(curio, player)) {
-                        return new Visibility(true, true, 64.0D);
-                    }
                 }
 
                 if (player.getMainHandItem().getItem() instanceof ItemThaumometer
@@ -147,6 +138,34 @@ public class AuraNodeRenderHelper extends RenderStateShard {
         }
 
         return new Visibility(false, false, 64.0D);
+    }
+
+    /**
+     * Checks whether the player wears something that reveals aura nodes: a
+     * head armor piece or a head curio implementing {@link IRevealer}.
+     *
+     * @param player player to check, may be null
+     * @return true when a revealing item is equipped
+     */
+    public static boolean hasRevealer(@Nullable Player player) {
+        if (player == null) {
+            return false;
+        }
+        try {
+            ItemStack head = player.getInventory().getArmor(3);
+            if (!head.isEmpty() && head.getItem() instanceof IRevealer revealer
+                    && revealer.showNodes(head, player)) {
+                return true;
+            }
+            for (ItemStack curio : arcaneresearch.common.lib.compat.CuriosCompat.findHeadSlotItems(player,
+                    s -> !s.isEmpty() && s.getItem() instanceof IRevealer)) {
+                if (((IRevealer) curio.getItem()).showNodes(curio, player)) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     public static void renderNode(PoseStack poseStack, MultiBufferSource buffer, INode node,

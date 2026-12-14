@@ -17,6 +17,8 @@ public class ArcaneresearchCapabilities {
         return player.getCapability(KNOWLEDGE).orElse(null);
     }
 
+    // TODO: honor && precedence over || (or reuse ResearchKeyRules);
+    // malformed expressions such as "&&" currently match everything.
     public static boolean knowsResearch(@Nonnull Player player, @Nonnull String... research) {
         IPlayerKnowledge knowledge = getKnowledge(player);
         if (knowledge == null) return false;
@@ -35,7 +37,7 @@ public class ArcaneresearchCapabilities {
                 }
                 if (!anyTrue) return false;
             } else {
-                if (!knowledge.isResearchKnown(r)) return false;
+                if (!knowledge.isResearchKnown(r.trim())) return false;
             }
         }
         return true;

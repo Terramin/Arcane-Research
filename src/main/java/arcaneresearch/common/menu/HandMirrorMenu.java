@@ -1,12 +1,13 @@
 package arcaneresearch.common.menu;
 
+import arcaneresearch.common.container.InventoryHandMirror;
 import arcaneresearch.common.items.tools.ItemHandMirror;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.init.ModMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -15,25 +16,46 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Меню ручного зеркала: один слот переноса, куда кладут предмет, чтобы
+ * отправить его в связанное зеркало. Предметы переносятся сразу при
+ * помещении в слот.
+ */
 public class HandMirrorMenu extends AbstractContainerMenu implements ContainerListener {
 
+    /** Игрок, открывший меню. */
     private final Player player;
+    /** Ручное зеркало, которым открыто меню (снимок стека). */
     private final ItemStack mirror;
+    /** Рука, в которой держали зеркало. */
     private final InteractionHand hand;
-    private final SimpleContainer transportSlot;
+    /** Слот переноса. */
+    private final InventoryHandMirror transportSlot;
+    /** Защита от рекурсии, пока переносим предмет из слота. */
     private boolean transporting = false;
 
+    /**
+     * Клиентский конструктор из сетевого пакета.
+     *
+     * @param containerId   id контейнера
+     * @param playerInventory инвентарь игрока
+     * @param extraData     пакет с рукой, в которой было зеркало
+     */
     public HandMirrorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
         this(containerId, playerInventory, extraData.readEnum(InteractionHand.class));
     }
 
+    /**
+     * @param containerId     id контейнера
+     * @param playerInventory инвентарь игрока
+     * @param hand            рука с ручным зеркалом
+     */
     public HandMirrorMenu(int containerId, Inventory playerInventory, InteractionHand hand) {
         super(ModMenuTypes.HAND_MIRROR.get(), containerId);
         this.player = playerInventory.player;
         this.hand = hand;
         this.mirror = player.getItemInHand(hand);
-        this.transportSlot = new SimpleContainer(1);
-        transportSlot.addListener(this);
+        this.transportSlot = new InventoryHandMirror(this);
 
         addSlot(new Slot(transportSlot, 0, 80, 24));
         for (int row = 0; row < 3; row++) {
@@ -46,6 +68,10 @@ public class HandMirrorMenu extends AbstractContainerMenu implements ContainerLi
         }
     }
 
+    /**
+     * Реакция на изменение слота: пытается перенести предмет в связанное
+     * зеркало и возвращает его обратно при неудаче.
+     */
     @Override
     public void containerChanged(@NotNull Container container) {
         if (transporting) return;
@@ -74,6 +100,7 @@ public class HandMirrorMenu extends AbstractContainerMenu implements ContainerLi
         if (broadcast) broadcastChanges();
     }
 
+    /** Запрещает взять само ручное зеркало из слотов. */
     @Override
     public void clicked(int slotId, int button, @NotNull ClickType clickType, @NotNull Player player) {
         if (slotId >= 0 && slotId < this.slots.size()) {
@@ -120,18 +147,18 @@ public class HandMirrorMenu extends AbstractContainerMenu implements ContainerLi
         return player.getItemInHand(hand).getItem() instanceof ItemHandMirror;
     }
 
+    /** @return рука, в которой находится ручное зеркало */
     public InteractionHand getHand() {
         return hand;
     }
 
+    /** Выбрасывает предмет, оставшийся в слоте переноса, при закрытии. */
     @Override
     public void removed(@NotNull Player player) {
         super.removed(player);
         if (player.level().isClientSide) return;
 
         ItemStack remaining = transportSlot.removeItemNoUpdate(0);
-        if (!remaining.isEmpty()) {
-            player.drop(remaining, false);
-        }
+        PlayerItemHelper.give(player, remaining);
     }
 }

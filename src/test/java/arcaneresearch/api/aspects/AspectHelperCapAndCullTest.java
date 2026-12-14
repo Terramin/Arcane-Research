@@ -35,7 +35,7 @@ class AspectHelperCapAndCullTest {
         for (Aspect a : legacy.getAspects()) {
             assertEquals(legacy.getAmount(a), optimized.getAmount(a));
         }
-        assertFalse(optimized.aspects.containsKey(null));
+        assertFalse(optimized.containsKey(null));
     }
 
     @Test

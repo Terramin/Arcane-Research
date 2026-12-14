@@ -10,5 +10,10 @@ public interface IPortalShape {
 
     Vec3 getFacingNormal(float partialTicks);
 
+    /**
+     * Vertical contour of the portal opening.
+     *
+     * @return a three-element array: {@code {topY, bottomY, halfWidth}}
+     */
     double[] getContourBounds(float partialTicks);
 }

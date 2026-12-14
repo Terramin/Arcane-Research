@@ -1,0 +1,17 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "pane": "arcaneresearch:block/fortified_glass",
+    "particle": "arcaneresearch:block/fortified_glass"
+  },
+  "elements": [
+    {
+      "from": [ 7, 0, 7 ],
+      "to": [ 9, 16, 9 ],
+      "faces": {
+        "north": { "uv": [ 7, 0, 9, 16 ], "texture": "#pane" }
+      }
+    }
+  ]
+}

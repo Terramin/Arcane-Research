@@ -6,6 +6,9 @@
     "minecraft:dark_forest",
     { "id": "minecraft:pale_garden", "required": false },
     "minecraft:mushroom_fields",
-    "minecraft:deep_dark"
+    "minecraft:deep_dark",
+    "arcaneresearch:eerie",
+    "arcaneresearch:eldritch",
+    "arcaneresearch:taint"
   ]
 }

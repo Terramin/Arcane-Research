@@ -1,20 +1,13 @@
 package arcaneresearch.common.blocks.devices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -31,8 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
-import arcaneresearch.api.ArcaneresearchInvHelper;
-import arcaneresearch.common.menu.HungryChestMenu;
 import arcaneresearch.common.tiles.devices.TileHungryChest;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
@@ -79,53 +70,25 @@ public class BlockHungryChest extends Block implements EntityBlock {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof TileHungryChest chest) {
-            NetworkHooks.openScreen((ServerPlayer) player, new MenuProvider() {
-                @Override
-                public Component getDisplayName() {
-                    return Component.translatable("container.arcaneresearch.hungry_chest");
-                }
-                @Override
-                public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-                    return new HungryChestMenu(containerId, playerInventory, chest);
-                }
-            }, pos);
+        if (level.getBlockEntity(pos) instanceof TileHungryChest chest
+                && player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, chest, pos);
+            return InteractionResult.CONSUME;
         }
-        return InteractionResult.CONSUME;
+        return InteractionResult.PASS;
     }
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !(entity instanceof ItemEntity itemEntity)) {
-            return;
+        if (!level.isClientSide && entity instanceof ItemEntity itemEntity
+                && level.getBlockEntity(pos) instanceof TileHungryChest chest) {
+            chest.absorb(itemEntity);
         }
-        if (itemEntity.isRemoved()) {
-            return;
-        }
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (!(blockEntity instanceof TileHungryChest chest)) {
-            return;
-        }
-        ItemStack before = itemEntity.getItem().copy();
-        ItemStack leftovers = ArcaneresearchInvHelper.insertStackAt(level, pos, Direction.UP, itemEntity.getItem(), false);
-        if (leftovers == null || leftovers.isEmpty() || leftovers.getCount() != before.getCount()) {
-            level.playSound(null, pos, SoundEvents.GENERIC_EAT, SoundSource.BLOCKS, 0.25f,
-                    (level.random.nextFloat() - level.random.nextFloat()) * 0.2f + 1.0f);
-            level.blockEvent(pos, state.getBlock(), 2, 2);
-        }
-        if (leftovers != null && !leftovers.isEmpty()) {
-            itemEntity.setItem(leftovers);
-        } else {
-            itemEntity.discard();
-        }
-        chest.setChanged();
     }
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileHungryChest chest) {
-                Containers.dropContents(level, pos, chest);
+            if (level.getBlockEntity(pos) instanceof TileHungryChest chest) {
+                chest.dropContents();
                 level.updateNeighbourForOutputSignal(pos, this);
             }
             super.onRemove(state, level, pos, newState, isMoving);
@@ -151,16 +114,19 @@ public class BlockHungryChest extends Block implements EntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (type == ModBlockEntities.HUNGRY_CHEST.get()) {
-            return (lvl, pos, blockState, tile) -> {
-                if (lvl.isClientSide) {
-                    TileHungryChest.clientTick(lvl, pos, blockState, (TileHungryChest) tile);
-                } else {
-                    TileHungryChest.serverTick(lvl, pos, blockState, (TileHungryChest) tile);
-                }
-            };
+        if (type != ModBlockEntities.HUNGRY_CHEST.get()) {
+            return null;
         }
-        return null;
+        return (lvl, pos, blockState, tile) -> {
+            if (!(tile instanceof TileHungryChest chest)) {
+                return;
+            }
+            if (lvl.isClientSide) {
+                TileHungryChest.clientTick(lvl, pos, blockState, chest);
+            } else {
+                TileHungryChest.serverTick(lvl, pos, blockState, chest);
+            }
+        };
     }
     @Override
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {

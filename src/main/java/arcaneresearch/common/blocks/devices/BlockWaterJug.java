@@ -29,6 +29,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import arcaneresearch.common.lib.utils.CreativeHelper;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.tiles.devices.TileWaterJug;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
@@ -69,13 +71,11 @@ public class BlockWaterJug extends Block implements EntityBlock {
         }
         if (heldItem.is(Items.GLASS_BOTTLE) && tile.tank.getFluidAmount() >= 333) {
             ItemStack waterBottle = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-            if (!player.getAbilities().instabuild) {
-                heldItem.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, heldItem);
             if (heldItem.isEmpty()) {
                 player.setItemInHand(hand, waterBottle);
-            } else if (!player.getInventory().add(waterBottle)) {
-                player.drop(waterBottle, false);
+            } else {
+                PlayerItemHelper.give(player, waterBottle);
             }
             tile.tank.drain(333, IFluidHandler.FluidAction.EXECUTE);
             tile.setChanged();

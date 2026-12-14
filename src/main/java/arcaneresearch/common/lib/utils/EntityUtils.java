@@ -364,11 +364,11 @@ public class EntityUtils {
     }
 
     public static boolean isCreative(Player player) {
-        return player.getAbilities().instabuild;
+        return CreativeHelper.isCreative(player);
     }
 
     public static boolean isSurvival(Player player) {
-        return !player.getAbilities().instabuild;
+        return CreativeHelper.consumesItems(player);
     }
 
     public static boolean isServerPlayer(Entity entity) {

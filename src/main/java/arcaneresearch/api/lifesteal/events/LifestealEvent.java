@@ -47,6 +47,9 @@ public class LifestealEvent extends Event {
 
     /** EN: Replaces the lifesteal stats. RU: Заменяет статы вампиризма. */
     public void setStats(LifestealStats stats) {
+        // TODO: LifestealManager computes chance and heal before posting the event and never reads
+        //       getStats() afterwards, so this setter cannot affect the applied heal. Recompute the
+        //       heal from the new stats in the manager, or remove the setter.
         this.stats = stats;
     }
 

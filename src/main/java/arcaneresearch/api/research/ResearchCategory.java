@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class ResearchCategory {
+    // TODO: these bounds are only ever written (ResearchManager.addResearchToCategory),
+    // never read, and the 0 defaults make min tracking wrong for positive coordinates;
+    // remove them or compute the bounds on demand.
     public int minDisplayColumn;
     public int minDisplayRow;
     public int maxDisplayColumn;
@@ -27,6 +30,8 @@ public class ResearchCategory {
     public String researchKey;
     public String key;
     public AspectList formula;
+    // TODO: HashMap iteration order is unspecified, yet values() drives UI lists and
+    // tie-breaking in DiscoveredTableResearch.findMatchingResearch; use LinkedHashMap.
     public Map<String, ResearchEntry> research = new HashMap<>();
 
     public ResearchCategory(String key, String researchKey, AspectList formula,
@@ -53,11 +58,12 @@ public class ResearchCategory {
     }
 
     public boolean hasIcon() {
-        return iconItem != null || icon != null;
+        return !getIconItem().isEmpty() || icon != null;
     }
 
     public ItemStack getIconItem() {
-        return iconItem != null ? iconItem.get() : ItemStack.EMPTY;
+        ItemStack stack = iconItem != null ? iconItem.get() : ItemStack.EMPTY;
+        return stack == null ? ItemStack.EMPTY : stack;
     }
 
     public int applyFormula(AspectList aspects) {

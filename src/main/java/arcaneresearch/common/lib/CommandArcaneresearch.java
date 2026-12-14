@@ -33,8 +33,7 @@ import arcaneresearch.api.research.ResearchEntry;
 import arcaneresearch.api.research.ResearchStage;
 import arcaneresearch.common.config.ConfigResearch;
 import arcaneresearch.common.entities.EntityFluxRift;
-import arcaneresearch.common.lib.network.PacketHandler;
-import arcaneresearch.common.lib.network.playerdata.PacketWarpMessage;
+import arcaneresearch.common.lib.events.WarpEvents;
 import arcaneresearch.common.lib.research.ResearchGraphTraversal;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.world.aura.AuraHandler;
@@ -185,6 +184,11 @@ public class CommandArcaneresearch {
                                                 .executes(context -> setWarp(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgumentType.getInteger(context, "amount"), "TEMP")))
                                 )
                         )
+                        .then(Commands.literal("event")
+                                .then(Commands.argument("strength", IntegerArgumentType.integer(1))
+                                        .executes(context -> forceWarpEvent(context.getSource(),
+                                                EntityArgument.getPlayer(context, "player"),
+                                                IntegerArgumentType.getInteger(context, "strength")))))
                 )
         );
         dispatcher.register(builder);
@@ -203,6 +207,7 @@ public class CommandArcaneresearch {
         source.sendSuccess(() -> Component.literal("§3Use this to set a player's warp level."), false);
         source.sendSuccess(() -> Component.literal("  /arcaneresearch warp <player> <add|set> <amount> [PERM|TEMP]"), false);
         source.sendSuccess(() -> Component.literal("  not specifying perm or temp will just add normal warp"), false);
+        source.sendSuccess(() -> Component.literal("  /arcaneresearch warp <player> event <strength>   (forces one warp effect)"), false);
         source.sendSuccess(() -> Component.literal("§3Use this to reload json research data"), false);
         source.sendSuccess(() -> Component.literal("  /arcaneresearch reload"), false);
         source.sendSuccess(() -> Component.literal("§3Use this to add aura vis/flux to your chunk."), false);
@@ -535,14 +540,9 @@ public class CommandArcaneresearch {
         if (type.equalsIgnoreCase("PERM")) warpType = IPlayerWarp.EnumWarpType.PERMANENT;
         else if (type.equalsIgnoreCase("TEMP")) warpType = IPlayerWarp.EnumWarpType.TEMPORARY;
         final IPlayerWarp.EnumWarpType finalWarpType = warpType;
-        IPlayerWarp warp = ArcaneresearchCapabilities.getWarp(player);
-        if (warp != null) {
-            warp.add(finalWarpType, amount);
-            warp.sync(player);
-        }
-        if (type.isEmpty()) {
-            PacketHandler.sendToPlayer(new PacketWarpMessage(player, (byte) 0, amount), player);
-        }
+        // Route through the API so the warp counter is refreshed too; otherwise
+        // warp events (spiders, guardians, ...) never trigger after a command.
+        ArcaneresearchApi.internalMethods.addWarpToPlayer(player, amount, finalWarpType);
         source.sendSuccess(() -> Component.literal("§5Added " + amount + " " + finalWarpType.name() + " warp to " + player.getName().getString()), true);
         return 1;
     }
@@ -555,9 +555,17 @@ public class CommandArcaneresearch {
         IPlayerWarp warp = ArcaneresearchCapabilities.getWarp(player);
         if (warp != null) {
             warp.set(finalWarpType, amount);
+            // Keep the event counter in sync with the new total, as addWarpToPlayer does.
+            warp.setCounter(warp.getTotalWarp());
             warp.sync(player);
         }
         source.sendSuccess(() -> Component.literal("§5Set " + finalWarpType.name() + " warp to " + amount + " for " + player.getName().getString()), true);
+        return 1;
+    }
+
+    private static int forceWarpEvent(CommandSourceStack source, ServerPlayer player, int strength) {
+        WarpEvents.forceWarpEffect(player, strength);
+        source.sendSuccess(() -> Component.literal("§5Forced warp effect " + strength + " for " + player.getName().getString()), true);
         return 1;
     }
 }

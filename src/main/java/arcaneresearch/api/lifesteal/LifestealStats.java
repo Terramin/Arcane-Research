@@ -11,6 +11,8 @@ public final class LifestealStats {
      * EN: Chance in percent indexed by enchantment level (index 0 is unused).
      * RU: Шанс в процентах по индексу уровня зачарования (индекс 0 не используется).
      */
+    // TODO: Public mutable array: any caller can rewrite the global level table. Make it private
+    //       and expose a read-only copy or accessor instead.
     public static final double[] CHANCE_BY_LEVEL = {0.0D, 75.0D, 60.0D, 60.0D, 60.0D, 60.0D};
     /** EN: Health points healed per level (half a heart = 1 HP). RU: Очки здоровья за уровень (пол сердца = 1 HP). */
     public static final double HEAL_PER_LEVEL = 1.0D;

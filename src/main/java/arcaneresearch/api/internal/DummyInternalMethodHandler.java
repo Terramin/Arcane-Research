@@ -50,7 +50,7 @@ public class DummyInternalMethodHandler implements IInternalMethodHandler {
 
     @Override
     public AspectList generateTags(ItemStack is) {
-        return null;
+        return new AspectList();
     }
 
     @Override

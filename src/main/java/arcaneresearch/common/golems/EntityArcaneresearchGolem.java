@@ -4,71 +4,60 @@ import arcaneresearch.api.golems.EnumGolemTrait;
 import arcaneresearch.api.golems.IGolemAPI;
 import arcaneresearch.api.golems.IGolemProperties;
 import arcaneresearch.api.golems.tasks.Task;
-import arcaneresearch.client.fx.FXDispatcher;
-import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.entities.construct.EntityOwnedConstruct;
-import arcaneresearch.common.golems.ai.*;
+import arcaneresearch.common.golems.ai.FlightMoveHelper;
 import arcaneresearch.common.golems.tasks.TaskHandler;
-import arcaneresearch.init.ModItems;
-import arcaneresearch.init.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * Thaumcraft-style golem. This class only coordinates; the actual work lives in small helpers:
+ * <ul>
+ *   <li>{@link GolemData} - synced properties, color, flags and climbing state</li>
+ *   <li>{@link GolemStats} - balance numbers</li>
+ *   <li>{@link GolemNavigator} - movement traits to navigator</li>
+ *   <li>{@link GolemGoals} - AI goal setup</li>
+ *   <li>{@link GolemCarrying} - item storage</li>
+ *   <li>{@link GolemRank} - smart-golem XP</li>
+ *   <li>{@link GolemCombat} - melee attack</li>
+ *   <li>{@link GolemHoming} - returning to the home restriction</li>
+ *   <li>{@link GolemEmotes} - emote ids and broadcasting</li>
+ *   <li>{@link GolemInteractions} - player interactions</li>
+ * </ul>
+ */
 public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements IGolemAPI, RangedAttackMob {
 
-    public static final int XP_MULTIPLIER = 1000;
-
-    private static final EntityDataAccessor<Integer> DATA_PROPS1 =
-            SynchedEntityData.defineId(EntityArcaneresearchGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_PROPS2 =
-            SynchedEntityData.defineId(EntityArcaneresearchGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_PROPS3 =
-            SynchedEntityData.defineId(EntityArcaneresearchGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Byte> DATA_CLIMBING =
-            SynchedEntityData.defineId(EntityArcaneresearchGolem.class, EntityDataSerializers.BYTE);
-
-    private static final byte FLAG_FOLLOWING = 0x02;
-    private static final byte FLAG_COMBAT = 0x08;
-
-    private static final EquipmentSlot[] STORAGE_SLOTS = { EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND };
+    public static final int XP_MULTIPLIER = GolemRank.XP_MULTIPLIER;
 
     public boolean redrawParts = false;
     protected Task task = null;
@@ -92,10 +81,7 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(DATA_PROPS1, 0);
-        this.entityData.define(DATA_PROPS2, 0);
-        this.entityData.define(DATA_PROPS3, 0);
-        this.entityData.define(DATA_CLIMBING, (byte) 0);
+        GolemData.define(this.entityData);
     }
 
     @Override
@@ -103,227 +89,193 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
         rebuildAI();
     }
 
+    // ------------------------------------------------------------------ properties
+
     @Override
     public IGolemProperties getProperties() {
-        int p1 = this.entityData.get(DATA_PROPS1);
-        int p2 = this.entityData.get(DATA_PROPS2);
-        long bits = ((long) p1 << 32) | (p2 & 0xFFFFFFFFL);
-        if (bits == 0L) return new GolemProperties();
-        IGolemProperties props = GolemProperties.fromLong(bits);
-        return props != null ? props : new GolemProperties();
+        return GolemData.properties(this.entityData);
     }
 
     @Override
-    public void setProperties(IGolemProperties prop) {
-        if (prop == null) return;
-        long bits = prop.toLong();
-        this.entityData.set(DATA_PROPS1, (int) (bits >>> 32));
-        this.entityData.set(DATA_PROPS2, (int) bits);
+    public void setProperties(IGolemProperties properties) {
+        GolemData.properties(this.entityData, properties);
     }
 
     @Override
     public byte getGolemColor() {
-        return (byte) (this.entityData.get(DATA_PROPS3) & 0xFF);
+        return GolemData.color(this.entityData);
     }
 
     public void setGolemColor(byte color) {
-        int props3 = this.entityData.get(DATA_PROPS3);
-        this.entityData.set(DATA_PROPS3, (props3 & 0xFFFFFF00) | (color & 0xFF));
+        GolemData.color(this.entityData, color);
     }
 
     public byte getFlags() {
-        return (byte) ((this.entityData.get(DATA_PROPS3) >> 8) & 0xFF);
+        return GolemData.flags(this.entityData);
     }
 
     public void setFlags(byte flags) {
-        int props3 = this.entityData.get(DATA_PROPS3);
-        this.entityData.set(DATA_PROPS3, (props3 & 0xFFFF00FF) | ((flags & 0xFF) << 8));
+        GolemData.flags(this.entityData, flags);
     }
 
-    private void updateEntityAttributes() {
-        IGolemProperties props = getProperties();
-        var material = props.getMaterial();
-        int maxHealth = 10 + (material != null ? material.healthMod : 0);
-        if (props.hasTrait(EnumGolemTrait.FRAGILE)) {
-            maxHealth = (int) (maxHealth * 0.75);
-        }
-        maxHealth += props.getRank();
-        Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(maxHealth);
+    public boolean isFollowingOwner() {
+        return GolemData.hasFlag(this.entityData, GolemData.FLAG_FOLLOWING);
+    }
 
-        this.setMaxUpStep(props.hasTrait(EnumGolemTrait.WHEELED) ? 0.5f : 0.6f);
-
-        if (hasRestriction()) {
-            int homeRange = props.hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32;
-            restrictTo(getRestrictCenter(), homeRange);
-        }
-
-        double followRange = props.hasTrait(EnumGolemTrait.SCOUT) ? 56.0 : 40.0;
-        Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(followRange);
-
-        boolean needsNewNav;
-        if (props.hasTrait(EnumGolemTrait.FLYER)) {
-            needsNewNav = !(this.navigation instanceof PathNavigateGolemAir);
-        } else if (props.hasTrait(EnumGolemTrait.CLIMBER)) {
-            needsNewNav = !(this.navigation instanceof WallClimberNavigation);
-        } else {
-            needsNewNav = !(this.navigation instanceof PathNavigateGolemGround);
-        }
-        if (needsNewNav) {
-            this.navigation = createGolemNavigation();
-        }
-
-        if (props.hasTrait(EnumGolemTrait.FLYER) && !(this.moveControl instanceof FlightMoveHelper)) {
-            this.moveControl = new FlightMoveHelper(this);
-        }
-
-        if (props.hasTrait(EnumGolemTrait.FIGHTER)) {
-            double damage = material != null ? material.damage : 0.0;
-            if (props.hasTrait(EnumGolemTrait.BRUTAL)) {
-                damage = Math.max(damage * 1.5, damage + 1.0);
+    public void setFollowingOwner(boolean following) {
+        boolean wasFollowing = isFollowingOwner();
+        GolemData.setFlag(this.entityData, GolemData.FLAG_FOLLOWING, following);
+        if (!level().isClientSide && wasFollowing != following) {
+            if (task != null) {
+                task.setReserved(false);
+                task = null;
             }
-            damage += props.getRank() * 0.25;
-            Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(damage);
-        } else {
-            Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(0.0);
+            rebuildAI();
         }
+    }
 
+    @Override
+    public boolean isInCombat() {
+        return GolemData.hasFlag(this.entityData, GolemData.FLAG_COMBAT);
+    }
+
+    public void setInCombat(boolean combat) {
+        GolemData.setFlag(this.entityData, GolemData.FLAG_COMBAT, combat);
+    }
+
+    public boolean isBesideClimbableBlock() {
+        return GolemData.climbing(this.entityData);
+    }
+
+    public void setBesideClimbableBlock(boolean climbing) {
+        GolemData.climbing(this.entityData, climbing);
+    }
+
+    // ------------------------------------------------------------------ attributes
+
+    /** Recalculates attributes, navigator and goals from the current part loadout. */
+    void updateEntityAttributes() {
+        IGolemProperties props = getProperties();
+        setBaseAttribute(Attributes.MAX_HEALTH, GolemStats.maxHealth(props));
+        setBaseAttribute(Attributes.FOLLOW_RANGE, GolemStats.followRange(props));
+        setBaseAttribute(Attributes.ATTACK_DAMAGE, GolemStats.attackDamage(props));
+        setMaxUpStep(GolemStats.stepHeight(props));
+        if (hasRestriction()) {
+            restrictTo(getRestrictCenter(), GolemStats.homeRadius(props));
+        }
+        refreshNavigation(props);
         rebuildAI();
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
+        }
+    }
+
+    private void setBaseAttribute(Attribute attribute, double value) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    private void refreshNavigation(IGolemProperties props) {
+        if (!GolemNavigator.matches(this.navigation, props)) {
+            this.navigation = GolemNavigator.create(props, this, level());
+        }
+        if (props.hasTrait(EnumGolemTrait.FLYER)) {
+            if (!(this.moveControl instanceof FlightMoveHelper)) {
+                this.moveControl = new FlightMoveHelper(this);
+            }
+        } else if (this.moveControl instanceof FlightMoveHelper) {
+            this.moveControl = new MoveControl(this);
+        }
     }
 
     private void rebuildAI() {
-        this.goalSelector.removeAllGoals(g -> true);
-        this.targetSelector.removeAllGoals(g -> true);
-        IGolemProperties props = getProperties();
-
-        if (isFollowingOwner()) {
-            this.goalSelector.addGoal(4, new AIFollowOwner(this, 1.0, 10.0f, 2.0f));
-        } else {
-            this.goalSelector.addGoal(3, new AIGotoEntity(this));
-            this.goalSelector.addGoal(4, new AIGotoBlock(this));
-            this.goalSelector.addGoal(5, new AIGotoHome(this));
-        }
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
-
-        if (props.hasTrait(EnumGolemTrait.FIGHTER)) {
-            if (this.navigation instanceof GroundPathNavigation) {
-                this.goalSelector.addGoal(0, new FloatGoal(this));
-            }
-            if (props.hasTrait(EnumGolemTrait.RANGED)) {
-                var arms = props.getArms();
-                if (arms != null && arms.function != null) {
-                    Goal rangedAI = arms.function.getRangedAttackAI(this);
-                    if (rangedAI != null) {
-                        this.goalSelector.addGoal(1, rangedAI);
-                    }
-                }
-            }
-            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
-            if (isFollowingOwner()) {
-                this.targetSelector.addGoal(1, new AIOwnerHurtByTarget(this));
-                this.targetSelector.addGoal(2, new AIOwnerHurtTarget(this));
-            }
-            this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
-        }
+        GolemGoals.rebuild(this, this.goalSelector, this.targetSelector);
     }
 
-    private PathNavigation createGolemNavigation() {
-        IGolemProperties props = getProperties();
-        if (props.hasTrait(EnumGolemTrait.FLYER)) {
-            return new PathNavigateGolemAir(this, level());
-        } else if (props.hasTrait(EnumGolemTrait.CLIMBER)) {
-            return new WallClimberNavigation(this, level());
-        }
-        return new PathNavigateGolemGround(this, level());
+    public float getGolemMoveSpeed() {
+        return GolemStats.moveSpeed(getProperties());
     }
+
+    @Override
+    public int getArmorValue() {
+        return GolemStats.armor(getProperties());
+    }
+
+    // ------------------------------------------------------------------ ticking
 
     @Override
     public void tick() {
         super.tick();
         IGolemProperties props = getProperties();
-        boolean flyer = props.hasTrait(EnumGolemTrait.FLYER);
-        boolean climber = props.hasTrait(EnumGolemTrait.CLIMBER);
-        boolean ranged = props.hasTrait(EnumGolemTrait.RANGED);
-        boolean repair = props.hasTrait(EnumGolemTrait.REPAIR);
-
-        setNoGravity(flyer);
-
-        if (!level().isClientSide) {
-            if (firstRun) {
-                firstRun = false;
-                if (hasRestriction() && !blockPosition().equals(getRestrictCenter())) {
-                    teleportToHome();
-                }
-            }
-            if (task != null && task.isSuspended()) {
-                task = null;
-            }
-            LivingEntity target = getTarget();
-            if (target != null) {
-                if (target.isDeadOrDying()) {
-                    setTarget(null);
-                } else if (target instanceof Player
-                        && level().getServer() != null
-                        && !Objects.requireNonNull(level().getServer()).isPvpAllowed()) {
-                    setTarget(null);
-                } else if (ranged && distanceToSqr(target) > 1024.0) {
-                    setTarget(null);
-                }
-            }
-            int healInterval = repair ? 40 : 100;
-            if (tickCount % healInterval == 0 && getHealth() < getMaxHealth()) {
-                heal(1.0f);
-            }
-            if (climber) {
-                setBesideClimbableBlock(horizontalCollision);
-            } else if (isBesideClimbableBlock()) {
-                setBesideClimbableBlock(false);
-            }
-        } else {
+        setNoGravity(props.hasTrait(EnumGolemTrait.FLYER));
+        if (level().isClientSide) {
             if (tickCount < 20 || tickCount % 20 == 0) {
                 redrawParts = true;
             }
+        } else {
+            serverTick(props);
         }
-
-        var head = props.getHead();
-        if (head != null && head.function != null) head.function.onUpdateTick(this);
-        var arms = props.getArms();
-        if (arms != null && arms.function != null) arms.function.onUpdateTick(this);
-        var legs = props.getLegs();
-        if (legs != null && legs.function != null) legs.function.onUpdateTick(this);
-        var addon = props.getAddon();
-        if (addon != null && addon.function != null) addon.function.onUpdateTick(this);
+        tickPartFunctions(props);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
+    private void serverTick(IGolemProperties props) {
+        if (firstRun) {
+            firstRun = false;
+            if (hasRestriction() && !blockPosition().equals(getRestrictCenter())) {
+                GolemHoming.teleportToRestriction(this);
+            }
+        }
+        if (task != null && task.isSuspended()) {
+            task = null;
+        }
+        validateTarget(props);
+        int healInterval = props.hasTrait(EnumGolemTrait.REPAIR) ? 40 : 100;
+        if (tickCount % healInterval == 0 && getHealth() < getMaxHealth()) {
+            heal(1.0f);
+        }
+        if (props.hasTrait(EnumGolemTrait.CLIMBER)) {
+            setBesideClimbableBlock(horizontalCollision);
+        } else if (isBesideClimbableBlock()) {
+            setBesideClimbableBlock(false);
+        }
     }
 
-    public float getGolemMoveSpeed() {
-        IGolemProperties props = getProperties();
-        float speed = 1.0f + props.getRank() * 0.025f;
-        if (props.hasTrait(EnumGolemTrait.LIGHT)) speed += 0.2f;
-        if (props.hasTrait(EnumGolemTrait.HEAVY)) speed -= 0.175f;
-        if (props.hasTrait(EnumGolemTrait.FLYER)) speed -= 0.33f;
-        if (props.hasTrait(EnumGolemTrait.WHEELED)) speed += 0.25f;
-        return speed;
+    private void validateTarget(IGolemProperties props) {
+        LivingEntity target = getTarget();
+        if (target == null) {
+            return;
+        }
+        if (target.isDeadOrDying()) {
+            setTarget(null);
+        } else if (target instanceof Player
+                && level().getServer() != null
+                && !Objects.requireNonNull(level().getServer()).isPvpAllowed()) {
+            setTarget(null);
+        } else if (props.hasTrait(EnumGolemTrait.RANGED) && distanceToSqr(target) > 1024.0) {
+            setTarget(null);
+        }
+    }
+
+    private void tickPartFunctions(IGolemProperties props) {
+        if (props.getHead() != null && props.getHead().function != null) {
+            props.getHead().function.onUpdateTick(this);
+        }
+        if (props.getArms() != null && props.getArms().function != null) {
+            props.getArms().function.onUpdateTick(this);
+        }
+        if (props.getLegs() != null && props.getLegs().function != null) {
+            props.getLegs().function.onUpdateTick(this);
+        }
+        if (props.getAddon() != null && props.getAddon().function != null) {
+            props.getAddon().function.onUpdateTick(this);
+        }
     }
 
     @Override
     public boolean onClimbable() {
         return isBesideClimbableBlock();
-    }
-
-    public boolean isBesideClimbableBlock() {
-        return (this.entityData.get(DATA_CLIMBING) & 0x01) != 0;
-    }
-
-    public void setBesideClimbableBlock(boolean climbing) {
-        byte b = this.entityData.get(DATA_CLIMBING);
-        if (climbing) b |= 0x01;
-        else b = (byte) (b & 0xFE);
-        this.entityData.set(DATA_CLIMBING, b);
     }
 
     @Override
@@ -343,39 +295,7 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
         return super.causeFallDamage(distance, multiplier, source);
     }
 
-    private void teleportToHome() {
-        if (!hasRestriction()) return;
-        BlockPos home = getRestrictCenter();
-        double oldX = getX();
-        double oldY = getY();
-        double oldZ = getZ();
-        double newX = home.getX() + 0.5;
-        double newY = home.getY();
-        double newZ = home.getZ() + 0.5;
-        boolean foundCeiling = false;
-        BlockPos checkPos = home;
-        while (!foundCeiling && checkPos.getY() < level().getMaxBuildHeight()) {
-            if (level().getBlockState(checkPos.above()).blocksMotion()) {
-                foundCeiling = true;
-            } else {
-                newY++;
-                checkPos = checkPos.above();
-            }
-        }
-        boolean placed = false;
-        if (foundCeiling) {
-            setPos(newX, newY, newZ);
-            if (level().noCollision(this)) {
-                placed = true;
-            }
-        }
-        if (!placed) {
-            setPos(oldX, oldY, oldZ);
-        } else {
-            getNavigation().stop();
-        }
-        resetFallDistance();
-    }
+    // ------------------------------------------------------------------ damage
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -390,80 +310,14 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
             return false;
         }
         if (hasRestriction() && (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FELL_OUT_OF_WORLD))) {
-            teleportToHome();
+            GolemHoming.teleportToRestriction(this);
         }
         return super.hurt(source, amount);
     }
 
     @Override
-    public int getArmorValue() {
-        IGolemProperties props = getProperties();
-        var material = props.getMaterial();
-        int armor = material != null ? material.armor : 0;
-        if (props.hasTrait(EnumGolemTrait.ARMORED)) {
-            armor = (int) Math.max(armor * 1.5, armor + 1);
-        }
-        if (props.hasTrait(EnumGolemTrait.FRAGILE)) {
-            armor = (int) (armor * 0.75);
-        }
-        return armor;
-    }
-
-    @Override
-    public void setTarget(LivingEntity target) {
-        super.setTarget(target);
-        setInCombat(getTarget() != null);
-    }
-
-    @Override
-    public boolean isInCombat() {
-        return (getFlags() & FLAG_COMBAT) != 0;
-    }
-
-    public void setInCombat(boolean combat) {
-        byte flags = getFlags();
-        if (combat) flags |= FLAG_COMBAT;
-        else flags &= ~FLAG_COMBAT;
-        setFlags(flags);
-    }
-
-    @Override
     public boolean doHurtTarget(@NotNull Entity target) {
-        float damage = (float) Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).getValue();
-        int kb = 0;
-        if (target instanceof LivingEntity livingTarget) {
-            damage += EnchantmentHelper.getDamageBonus(getMainHandItem(), livingTarget.getMobType());
-            kb += EnchantmentHelper.getKnockbackBonus(this);
-        }
-        boolean hit = target.hurt(damageSources().mobAttack(this), damage);
-        if (!hit) return false;
-
-        IGolemProperties props = getProperties();
-        if (target instanceof LivingEntity living && props.hasTrait(EnumGolemTrait.DEFT)) {
-            living.invulnerableTime = 100;
-        }
-        if (kb > 0) {
-            float rad = getYRot() * Mth.DEG_TO_RAD;
-            target.setDeltaMovement(target.getDeltaMovement().add(
-                    -Mth.sin(rad) * kb * 0.5,
-                    0.1,
-                    Mth.cos(rad) * kb * 0.5));
-            Vec3 selfMotion = getDeltaMovement();
-            setDeltaMovement(selfMotion.x * 0.6, selfMotion.y, selfMotion.z * 0.6);
-        }
-        int fire = EnchantmentHelper.getFireAspect(this);
-        if (fire > 0) {
-            target.setSecondsOnFire(fire * 4);
-        }
-        EnchantmentHelper.doPostHurtEffects(this, target);
-        var arms = props.getArms();
-        if (arms != null && arms.function != null) {
-            arms.function.onMeleeAttack(this, target);
-        }
-        if (target instanceof Mob && !target.isAlive()) {
-            addRankXp(8);
-        }
-        return true;
+        return GolemCombat.meleeAttack(this, target);
     }
 
     @Override
@@ -474,185 +328,10 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
         }
     }
 
-    public boolean isFollowingOwner() {
-        return (getFlags() & FLAG_FOLLOWING) != 0;
-    }
-
-    public void setFollowingOwner(boolean following) {
-        byte flags = getFlags();
-        boolean wasFollowing = (flags & FLAG_FOLLOWING) != 0;
-        if (following) flags |= FLAG_FOLLOWING;
-        else flags &= ~FLAG_FOLLOWING;
-        setFlags(flags);
-        if (!level().isClientSide && wasFollowing != following) {
-            if (task != null) {
-                task.setReserved(false);
-                task = null;
-            }
-            rebuildAI();
-        }
-    }
-
-    public Task getTask() {
-        if (task == null && taskID != Integer.MAX_VALUE) {
-            task = TaskHandler.getTask(level().dimension(), taskID);
-            taskID = Integer.MAX_VALUE;
-        }
-        return task;
-    }
-
-    public void setTask(Task task) {
-        this.task = task;
-    }
-
-    public int getRankXp() {
-        return rankXp;
-    }
-
-    public void setRankXp(int xp) {
-        this.rankXp = xp;
-    }
-
     @Override
-    public void addRankXp(int xp) {
-        if (level().isClientSide || xp <= 0) return;
-        IGolemProperties props = getProperties();
-        if (!props.hasTrait(EnumGolemTrait.SMART)) return;
-        int rank = props.getRank();
-        if (rank >= 10) return;
-
-        rankXp += xp;
-        boolean leveled = false;
-        while (rank < 10) {
-            int xpNeeded = (rank + 1) * (rank + 1) * XP_MULTIPLIER;
-            if (rankXp < xpNeeded) break;
-            rankXp -= xpNeeded;
-            rank++;
-            leveled = true;
-        }
-        if (!leveled) return;
-
-        props.setRank(rank);
-        setProperties(props);
-        updateEntityAttributes();
-        if (ModConfig.CONFIG_GRAPHICS.showGolemEmotes) {
-            playSound(SoundEvents.PLAYER_LEVELUP, 0.25f, 1.0f);
-            level().broadcastEntityEvent(this, (byte) 9);
-        }
-    }
-
-    @Override
-    public ItemStack holdItem(ItemStack stack) {
-        if (stack.isEmpty()) return stack;
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            EquipmentSlot slot = STORAGE_SLOTS[i];
-            ItemStack current = getItemBySlot(slot);
-            if (current.isEmpty()) {
-                setItemSlot(slot, stack.copy());
-                return ItemStack.EMPTY;
-            }
-            if (ItemStack.isSameItemSameTags(current, stack) && current.getCount() < current.getMaxStackSize()) {
-                int space = current.getMaxStackSize() - current.getCount();
-                int toAdd = Math.min(stack.getCount(), space);
-                current.grow(toAdd);
-                stack.shrink(toAdd);
-                if (stack.isEmpty()) return ItemStack.EMPTY;
-            }
-        }
-        return stack;
-    }
-
-    @Override
-    public ItemStack dropItem(@Nullable ItemStack stack) {
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        ItemStack result = ItemStack.EMPTY;
-        for (int i = 0; i < slots; i++) {
-            EquipmentSlot slot = STORAGE_SLOTS[i];
-            ItemStack current = getItemBySlot(slot);
-            if (current.isEmpty()) continue;
-            if (stack == null || stack.isEmpty()) {
-                result = current.copy();
-                setItemSlot(slot, ItemStack.EMPTY);
-                break;
-            }
-            if (ItemStack.isSameItemSameTags(current, stack)) {
-                int toDrop = Math.min(stack.getCount(), current.getCount());
-                result = current.copy();
-                result.setCount(toDrop);
-                current.shrink(toDrop);
-                if (current.isEmpty()) {
-                    setItemSlot(slot, ItemStack.EMPTY);
-                }
-                break;
-            }
-        }
-        if (getProperties().hasTrait(EnumGolemTrait.HAULER)) {
-            ItemStack first = getItemBySlot(EquipmentSlot.MAINHAND);
-            ItemStack second = getItemBySlot(EquipmentSlot.OFFHAND);
-            if (first.isEmpty() && !second.isEmpty()) {
-                setItemSlot(EquipmentSlot.MAINHAND, second.copy());
-                setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public int canCarryAmount(ItemStack stack) {
-        int total = 0;
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            ItemStack current = getItemBySlot(STORAGE_SLOTS[i]);
-            if (current.isEmpty()) {
-                total += stack.getMaxStackSize();
-            } else if (ItemStack.isSameItemSameTags(current, stack)) {
-                total += current.getMaxStackSize() - current.getCount();
-            }
-        }
-        return total;
-    }
-
-    @Override
-    public boolean canCarry(ItemStack stack, boolean partial) {
-        int amount = canCarryAmount(stack);
-        if (amount > 0) {
-            return partial || amount >= stack.getCount();
-        }
-        return false;
-    }
-
-    @Override
-    public boolean isCarrying(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            ItemStack current = getItemBySlot(STORAGE_SLOTS[i]);
-            if (!current.isEmpty() && ItemStack.isSameItemSameTags(current, stack)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public NonNullList<ItemStack> getCarrying() {
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        NonNullList<ItemStack> list = NonNullList.withSize(slots, ItemStack.EMPTY);
-        for (int i = 0; i < slots; i++) {
-            list.set(i, getItemBySlot(STORAGE_SLOTS[i]));
-        }
-        return list;
-    }
-
-    @Override
-    public LivingEntity getGolemEntity() {
-        return this;
-    }
-
-    @Override
-    public Level getGolemWorld() {
-        return level();
+    public void setTarget(LivingEntity target) {
+        super.setTarget(target);
+        setInCombat(getTarget() != null);
     }
 
     @Override
@@ -667,118 +346,108 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
         }
     }
 
-    @Override
-    protected @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (isRemoved()) return InteractionResult.PASS;
-        ItemStack heldItem = player.getItemInHand(hand);
-        if (heldItem.getItem() == Items.NAME_TAG) return InteractionResult.PASS;
+    // ------------------------------------------------------------------ rank
 
-        if (!level().isClientSide && isOwner(player)) {
-            if (player.isShiftKeyDown()) {
-                playSound(ModSounds.ZAP.get(), 1.0f, 1.0f);
-                if (task != null) task.setReserved(false);
-                dropCarried();
-                ItemStack placer = new ItemStack(ModItems.GOLEM_PLACER.get());
-                CompoundTag placerTag = placer.getOrCreateTag();
-                placerTag.putLong("props", getProperties().toLong());
-                placerTag.putInt("xp", rankXp);
-                spawnAtLocation(placer, 0.5f);
-                discard();
-                player.swing(hand);
-                return InteractionResult.SUCCESS;
-            }
-            if (heldItem.getItem() instanceof DyeItem dyeItem) {
-                DyeColor color = dyeItem.getDyeColor();
-                setGolemColor((byte) (color.getId() + 1));
-                heldItem.shrink(1);
-                playSound(ModSounds.ZAP.get(), 1.0f, 1.0f);
-                player.swing(hand);
-                return InteractionResult.SUCCESS;
-            }
-            if (heldItem.getItem() == ModItems.GOLEM_BELL.get()
-                    && arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities
-                    .isResearchKnown(player, "GOLEMDIRECT")) {
-                if (task != null) task.setReserved(false);
-                playSound(ModSounds.SCAN.get(), 1.0f, 1.0f);
-                boolean following = !isFollowingOwner();
-                setFollowingOwner(following);
-                IGolemProperties props = getProperties();
-                if (following) {
-                    player.displayClientMessage(Component.translatable("golem.follow"), true);
-                    if (ModConfig.CONFIG_GRAPHICS.showGolemEmotes) {
-                        level().broadcastEntityEvent(this, (byte) 5);
-                    }
-                    clearRestriction();
-                } else {
-                    player.displayClientMessage(Component.translatable("golem.stay"), true);
-                    if (ModConfig.CONFIG_GRAPHICS.showGolemEmotes) {
-                        level().broadcastEntityEvent(this, (byte) 8);
-                    }
-                    restrictTo(blockPosition(), props.hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32);
-                }
-                updateEntityAttributes();
-                player.swing(hand);
-                return InteractionResult.SUCCESS;
-            }
-        }
-        return super.mobInteract(player, hand);
+    public int getRankXp() {
+        return rankXp;
     }
 
-    private void dropCarried() {
-        for (ItemStack stack : getCarrying()) {
-            if (!stack.isEmpty()) {
-                spawnAtLocation(stack, 0.25f);
-            }
+    public void setRankXp(int xp) {
+        this.rankXp = xp;
+    }
+
+    @Override
+    public void addRankXp(int xp) {
+        if (level().isClientSide || xp <= 0) {
+            return;
         }
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            setItemSlot(STORAGE_SLOTS[i], ItemStack.EMPTY);
+        IGolemProperties props = getProperties();
+        if (!props.hasTrait(EnumGolemTrait.SMART)) {
+            return;
         }
+        GolemRank.Result result = GolemRank.apply(props, rankXp, xp);
+        rankXp = result.remainingXp();
+        if (!result.leveled()) {
+            return;
+        }
+        setProperties(props);
+        updateEntityAttributes();
+        GolemEmotes.broadcast(this, GolemEmotes.LEVEL_UP);
+    }
+
+    // ------------------------------------------------------------------ carrying
+
+    @Override
+    public ItemStack holdItem(ItemStack stack) {
+        return GolemCarrying.hold(this, stack);
+    }
+
+    @Override
+    public ItemStack dropItem(@Nullable ItemStack stack) {
+        return GolemCarrying.drop(this, stack);
+    }
+
+    @Override
+    public int canCarryAmount(ItemStack stack) {
+        return GolemCarrying.capacity(this, stack);
+    }
+
+    @Override
+    public boolean canCarry(ItemStack stack, boolean partial) {
+        return GolemCarrying.canCarry(this, stack, partial);
+    }
+
+    @Override
+    public boolean isCarrying(ItemStack stack) {
+        return GolemCarrying.isCarrying(this, stack);
+    }
+
+    @Override
+    public NonNullList<ItemStack> getCarrying() {
+        return GolemCarrying.carried(this);
+    }
+
+    // ------------------------------------------------------------------ tasks
+
+    public Task getTask() {
+        if (task == null && taskID != Integer.MAX_VALUE) {
+            task = TaskHandler.getTask(level().dimension(), taskID);
+            taskID = Integer.MAX_VALUE;
+        }
+        return task;
+    }
+
+    public void setTask(Task task) {
+        this.task = task;
+    }
+
+    // ------------------------------------------------------------------ interaction
+
+    @Override
+    protected @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
+        InteractionResult result = GolemInteractions.interact(this, player, hand);
+        return result == InteractionResult.PASS ? super.mobInteract(player, hand) : result;
     }
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id >= 5 && id <= 9) {
-            spawnGolemFX(id);
+        if (id >= GolemEmotes.FOLLOW && id <= GolemEmotes.LEVEL_UP && level().isClientSide) {
+            arcaneresearch.client.fx.GolemEmoteParticles.spawn(this, id);
         } else {
             super.handleEntityEvent(id);
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
-    private void spawnGolemFX(byte id) {
-        double x = getX();
-        double y = getY() + getBbHeight() + 0.1;
-        double z = getZ();
-        if (id == 5) {
-            FXDispatcher.INSTANCE.drawGenericParticles(x, y, z,
-                    0.0, 0.0, 0.0, 1.0f, 1.0f, 1.0f, 0.5f, false,
-                    704 + (random.nextBoolean() ? 0 : 3), 3, 1, 6, 0, 2.0f, 0.0f, 1);
-        } else if (id == 6) {
-            FXDispatcher.INSTANCE.drawGenericParticles(x, y, z,
-                    0.0, 0.025, 0.0, 0.1f, 1.0f, 1.0f, 0.5f, false, 15, 1, 1, 10, 0, 2.0f, 0.0f, 1);
-        } else if (id == 7) {
-            FXDispatcher.INSTANCE.drawGenericParticles(x, y, z,
-                    0.0, 0.05, 0.0, 1.0f, 1.0f, 1.0f, 0.5f, false, 640, 10, 1, 10, 0, 2.0f, 0.0f, 1);
-        } else if (id == 8) {
-            FXDispatcher.INSTANCE.drawGenericParticles(x, y, z,
-                    0.0, 0.01, 0.0, 1.0f, 1.0f, 0.1f, 0.5f, false, 14, 1, 1, 20, 0, 2.0f, 0.0f, 1);
-        } else {
-            for (int a = 0; a < 5; ++a) {
-                FXDispatcher.INSTANCE.drawGenericParticles(x, y, z,
-                        random.nextGaussian() * 0.01, random.nextFloat() * 0.02, random.nextGaussian() * 0.01,
-                        1.0f, 1.0f, 1.0f, 0.5f, false, 13, 1, 1, 20 + random.nextInt(20), 0,
-                        0.3f + random.nextFloat() * 0.4f, 0.0f, 1);
-            }
-        }
-    }
+    // ------------------------------------------------------------------ lifecycle
 
     @Override
     public void die(DamageSource source) {
-        if (task != null) task.setReserved(false);
+        if (task != null) {
+            task.setReserved(false);
+        }
         super.die(source);
         if (!level().isClientSide) {
-            dropCarried();
+            GolemCarrying.dropAll(this);
         }
     }
 
@@ -787,13 +456,14 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         float bonus = looting * 0.15f;
         for (ItemStack stack : getProperties().generateComponents()) {
-            ItemStack drop = stack.copy();
-            if (random.nextFloat() < 0.3f + bonus) {
-                if (drop.getCount() > 1) {
-                    drop.shrink(random.nextInt(drop.getCount()));
-                }
-                spawnAtLocation(drop, 0.25f);
+            if (random.nextFloat() >= 0.3f + bonus) {
+                continue;
             }
+            ItemStack drop = stack.copy();
+            if (drop.getCount() > 1) {
+                drop.shrink(random.nextInt(drop.getCount()));
+            }
+            spawnAtLocation(drop, 0.25f);
         }
     }
 
@@ -810,30 +480,16 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(
-            net.minecraft.world.level.@NotNull ServerLevelAccessor level,
-            net.minecraft.world.@NotNull DifficultyInstance difficulty,
-            @NotNull MobSpawnType reason,
-            @Nullable SpawnGroupData data,
-            @Nullable CompoundTag tag) {
-        if (!hasRestriction()) {
-            restrictTo(blockPosition(), 32);
-        }
-        updateEntityAttributes();
-        return super.finalizeSpawn(level, difficulty, reason, data, tag);
-    }
-
-    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("props")) {
-            IGolemProperties p = GolemProperties.fromLong(tag.getLong("props"));
-            if (p != null) {
-                setProperties(p);
+            IGolemProperties properties = GolemProperties.fromLong(tag.getLong("props"));
+            if (properties != null) {
+                setProperties(properties);
             }
         }
         if (tag.contains("homepos")) {
-            restrictTo(BlockPos.of(tag.getLong("homepos")), 32);
+            restrictTo(BlockPos.of(tag.getLong("homepos")), GolemStats.homeRadius(getProperties()));
         }
         if (tag.contains("gflags")) {
             setFlags(tag.getByte("gflags"));
@@ -846,7 +502,33 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
     }
 
     @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dimensions) {
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty,
+            @NotNull MobSpawnType reason,
+            @Nullable SpawnGroupData data,
+            @Nullable CompoundTag tag) {
+        if (!hasRestriction()) {
+            restrictTo(blockPosition(), GolemStats.homeRadius(getProperties()));
+        }
+        updateEntityAttributes();
+        return super.finalizeSpawn(level, difficulty, reason, data, tag);
+    }
+
+    // ------------------------------------------------------------------ misc overrides
+
+    @Override
+    public LivingEntity getGolemEntity() {
+        return this;
+    }
+
+    @Override
+    public Level getGolemWorld() {
+        return level();
+    }
+
+    @Override
+    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
         return 0.7f;
     }
 

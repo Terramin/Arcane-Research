@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.wands;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.capabilities.IPlayerKnowledge;
@@ -56,8 +58,8 @@ public class PechWandItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
 
-        if (!clientSide && !player.getAbilities().instabuild) {
-            stack.shrink(1);
+        if (!clientSide) {
+            CreativeHelper.consumeOne(player, stack);
         }
 
         SoundEvent learnSound = ModSounds.LEARN.get();

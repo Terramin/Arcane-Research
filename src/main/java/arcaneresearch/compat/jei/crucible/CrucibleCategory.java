@@ -56,7 +56,7 @@ public class CrucibleCategory implements IRecipeCategory<CrucibleRecipeType> {
 
     private static List<AspectSpot> layoutAspects(AspectList aspects) {
         List<AspectSpot> spots = new ArrayList<>();
-        if (aspects == null || aspects.aspects.isEmpty()) {
+        if (aspects == null || aspects.isEmpty()) {
             return spots;
         }
         Aspect[] sorted = aspects.getAspectsSortedByName();

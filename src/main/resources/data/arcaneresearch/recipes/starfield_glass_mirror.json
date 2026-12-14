@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "",
+  "vis": 30,
+  "pattern": [
+    "GGG",
+    "GEG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "arcaneresearch:fortified_glass"
+    },
+    "E": {
+      "item": "arcaneresearch:mirrored_glass"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:starfield_glass_mirror",
+    "count": 8
+  }
+}

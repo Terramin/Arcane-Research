@@ -30,6 +30,8 @@ public interface IDustTrigger {
         }
     }
 
+    // TODO: Mutable global state in an interface: the list is public, shared and has no unregister;
+    //  getTriggers() exposes it directly and registerDustTrigger() accepts null/duplicates. Use private storage with an unmodifiable view.
     ArrayList<IDustTrigger> triggers = new ArrayList<>();
 
     static void registerDustTrigger(IDustTrigger trigger) {

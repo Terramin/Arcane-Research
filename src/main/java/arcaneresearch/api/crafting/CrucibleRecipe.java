@@ -13,6 +13,8 @@ public class CrucibleRecipe implements IArcaneresearchRecipe {
     private AspectList aspects;
     private final String research;
     private String group = "";
+    // TODO: 32-bit String hash is the recipe identity for Thaumatorium network sync and
+    //  getCrucibleRecipeFromHash; collisions silently resolve to the first recipe. Use a stable id or collision-safe lookup.
     public int hash;
 
     public CrucibleRecipe(String researchKey, ItemStack result, Object catalyst, AspectList aspects) {
@@ -26,6 +28,8 @@ public class CrucibleRecipe implements IArcaneresearchRecipe {
         generateHash();
     }
 
+    // TODO: Hash ignores aspects and goes stale after setCatalyst/setAspects, so recipes differing only
+    //  in aspect cost share a hash. Include all identity fields and recompute when they change.
     private void generateHash() {
         StringBuilder hc = new StringBuilder(research);
         hc.append(recipeOutput.toString());
@@ -57,8 +61,7 @@ public class CrucibleRecipe implements IArcaneresearchRecipe {
     }
 
     public AspectList removeMatching(AspectList crucibleAspects) {
-        AspectList result = new AspectList();
-        result.aspects.putAll(crucibleAspects.aspects);
+        AspectList result = crucibleAspects.copy();
         for (Aspect aspect : aspects.getAspects()) {
             result.remove(aspect, aspects.getAmount(aspect));
         }

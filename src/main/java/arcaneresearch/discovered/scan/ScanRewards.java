@@ -20,7 +20,7 @@ public final class ScanRewards {
         if (ScanWallet.hasScanned(player, key)) {
             return false;
         }
-        if (aspects == null || aspects.aspects.isEmpty()) {
+        if (aspects == null || aspects.isEmpty()) {
             if (!silent) {
                 player.displayClientMessage(Component.literal("Unknown object"), true);
             }
@@ -50,7 +50,7 @@ public final class ScanRewards {
         } catch (Exception ignored) {
         }
 
-        if (granted.aspects.isEmpty()) {
+        if (granted.isEmpty()) {
             if (!silent) {
                 player.displayClientMessage(
                         Component.literal("Unknown object: no aspects gained"), true);

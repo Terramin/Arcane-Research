@@ -13,8 +13,8 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
-import arcaneresearch.common.items.ItemEssentiaContainer;
 import arcaneresearch.common.items.consumables.ItemLabel;
+import arcaneresearch.common.items.consumables.ItemPhial;
 import arcaneresearch.init.ModItems;
 import javax.annotation.Nullable;
 public class RecipeLabelFill extends ShapelessRecipe {
@@ -33,10 +33,8 @@ public class RecipeLabelFill extends ShapelessRecipe {
             if (stack.isEmpty()) continue;
             if (stack.is(ModItems.LABEL_BLANK.get()) && !label) {
                 label = true;
-            } else if (stack.is(ModItems.PHIAL_FILLED.get()) && !phial
-                    && stack.getItem() instanceof ItemEssentiaContainer container) {
-                AspectList aspects = container.getAspects(stack);
-                if (aspects == null || aspects.size() == 0) return false;
+            } else if (!phial && stack.getItem() instanceof ItemPhial phialItem
+                    && !phialItem.isEmpty(stack)) {
                 phial = true;
             } else {
                 return false;
@@ -49,9 +47,8 @@ public class RecipeLabelFill extends ShapelessRecipe {
         Aspect aspect = null;
         for (int i = 0; i < inv.getContainerSize(); ++i) {
             ItemStack stack = inv.getItem(i);
-            if (stack.is(ModItems.PHIAL_FILLED.get())
-                    && stack.getItem() instanceof ItemEssentiaContainer container) {
-                AspectList aspects = container.getAspects(stack);
+            if (stack.getItem() instanceof ItemPhial phial && !phial.isEmpty(stack)) {
+                AspectList aspects = phial.getAspects(stack);
                 if (aspects != null && aspects.size() > 0) {
                     aspect = aspects.getAspects()[0];
                     break;

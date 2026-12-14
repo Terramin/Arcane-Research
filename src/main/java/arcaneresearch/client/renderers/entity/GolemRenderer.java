@@ -76,7 +76,8 @@ public class GolemRenderer extends MobRenderer<EntityArcaneresearchGolem, GolemM
                 entity.yHeadRotO, entity.yHeadRot) - bodyYaw);
         float headPitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
-        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - bodyYaw));
+        arcaneresearch.client.renderers.entity.golem.GolemRenderHelper.applyBodyRotation(
+                poseStack, entity, partialTicks, bodyYaw);
         objLayer.render(poseStack, buffer, packedLight, entity, limbSwing,
                 limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
         poseStack.popPose();

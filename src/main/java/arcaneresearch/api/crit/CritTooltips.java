@@ -46,8 +46,14 @@ public final class CritTooltips {
         // EN: Only items implementing ICriticalGear contribute crit tooltip lines.
         // RU: Только предметы, реализующие ICriticalGear, дают строки про крит.
         if (stack.getItem() instanceof ICriticalGear gear) {
-            tooltip.add(chanceLine(gear.getCritChance(stack)));
-            tooltip.add(damageLine(gear.getCritDamage(stack)));
+            double chance = gear.getCritChance(stack);
+            double damage = gear.getCritDamage(stack);
+            if (chance > 0.0D) {
+                tooltip.add(chanceLine(chance));
+            }
+            if (damage > 0.0D) {
+                tooltip.add(damageLine(damage));
+            }
         }
     }
 }

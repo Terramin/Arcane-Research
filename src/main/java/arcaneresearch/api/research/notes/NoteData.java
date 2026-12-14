@@ -15,6 +15,9 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Mutable implementation of {@link INoteData}; getters return the live fields.
+ */
 public class NoteData implements INoteData {
     public static final String NBT_ROOT = "DiscoveredNote";
 
@@ -127,6 +130,8 @@ public class NoteData implements INoteData {
             }
         }
         data.stage1 = root.getBoolean("stage1");
+        // TODO: legacy "hex" is read but never written or removed, so once present it
+        // permanently forces stage2=true; migrate it in write() or only use it as fallback.
         data.stage2 = root.getBoolean("stage2") || root.getBoolean("hex");
         data.revealed = root.getBoolean("revealed");
         return data;
@@ -181,13 +186,12 @@ public class NoteData implements INoteData {
             }
         }
         root.put("fail", fail);
-        StackNbtHelper.putCompound(stack, NBT_ROOT, root);
     }
 
     public static NoteData create(String key, AspectList required) {
         NoteData data = new NoteData();
         data.key = key;
-        if (required == null || required.aspects.isEmpty()) {
+        if (required == null || required.isEmpty()) {
             return data;
         }
         Aspect[] raw = required.getAspects();
@@ -253,6 +257,8 @@ public class NoteData implements INoteData {
         return !requiresHex(key) || (stage1 && stage2);
     }
 
+    // TODO: called per frame from note tooltip/name rendering, yet it scans the whole
+    // research catalog (and swallows all exceptions); cache the result per key and log errors.
     public static boolean requiresHex(String key) {
         if (key == null || key.isEmpty()) {
             return false;
@@ -333,7 +339,7 @@ public class NoteData implements INoteData {
             if (match) {
                 int want = i < needLen ? need[i] : 0;
                 int got = i < haveLen ? have[i] : 0;
-                return want <= 0 ? 0.0F : (float) got / (float) want;
+                return want <= 0 ? 0.0F : (float) Math.min(got, want) / (float) want;
             }
         }
         return 0.0F;

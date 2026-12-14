@@ -12,15 +12,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class LifestealModifiers {
     // EN: Copy-on-write allows registration while other threads iterate the list.
     // RU: Copy-on-write позволяет регистрировать источники, пока другие потоки перебирают список.
-    private static final List<ILifestealSource> SOURCES = new CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<ILifestealSource> SOURCES = new CopyOnWriteArrayList<>();
 
     private LifestealModifiers() {
     }
 
     /** EN: Registers a source (duplicates ignored). RU: Регистрирует источник (дубликаты игнорируются). */
     public static void register(ILifestealSource source) {
-        if (source != null && !SOURCES.contains(source)) {
-            SOURCES.add(source);
+        if (source != null) {
+            SOURCES.addIfAbsent(source);
         }
     }
 

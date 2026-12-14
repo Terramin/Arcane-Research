@@ -72,6 +72,8 @@ public final class AspectLookupRules {
      * @return {@code id} or {@code id#canonicalTag}
      */
     public static String key(ResourceLocation itemId, @Nullable CompoundTag tag) {
+        // TODO: this deep-copies the whole tag on every lookup; cache the
+        // canonical key per stack or switch to a structural key.
         if (tag == null || tag.isEmpty()) {
             return itemId.toString();
         }

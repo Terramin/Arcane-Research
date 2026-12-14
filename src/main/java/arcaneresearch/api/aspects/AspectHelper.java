@@ -29,6 +29,10 @@ public class AspectHelper {
      * Resolves aspects using the original cascade: exact tag, tag without the
      * damage component, then the bare item id.
      *
+     * <p>The returned list is the shared registry entry: treat it as read-only
+     * and call {@link AspectList#copy()} before mutating it. Registration methods store
+     * copies, so the registry itself is never exposed to writes.</p>
+     *
      * @param stack item to look up
      * @return the matched aspects, or null when the item is not registered
      */
@@ -135,18 +139,18 @@ public class AspectHelper {
             return;
         }
         String key = AspectLookupRules.key(itemId, tag);
-        AspectList existing = objectTags.get(key);
-        if (existing == null) {
-            objectTags.put(key, aspects.copy());
-            return;
-        }
-        AspectList merged = existing.copy();
-        for (Aspect aspect : aspects.getAspects()) {
-            if (aspect != null) {
-                merged.merge(aspect, aspects.getAmount(aspect));
+        objectTags.compute(key, (k, existing) -> {
+            if (existing == null) {
+                return aspects.copy();
             }
-        }
-        objectTags.put(key, merged);
+            AspectList merged = existing.copy();
+            for (Aspect aspect : aspects.getAspects()) {
+                if (aspect != null) {
+                    merged.merge(aspect, aspects.getAmount(aspect));
+                }
+            }
+            return merged;
+        });
     }
 
     /** @return the registry id of the stack, or null for empty stacks */
@@ -186,8 +190,8 @@ public class AspectHelper {
         if (entityId == null || aspects == null) {
             return;
         }
-        java.util.List<EntityVariant> variants = entityVariants.computeIfAbsent(
-                entityId.toString(), key -> java.util.Collections.synchronizedList(new ArrayList<>()));
+        List<EntityVariant> variants = entityVariants.computeIfAbsent(
+                entityId.toString(), key -> new ArrayList<>());
         EntityVariant variant = new EntityVariant(List.copyOf(conditions), aspects.copy());
         synchronized (variants) {
             variants.add(variant);
@@ -257,16 +261,7 @@ public class AspectHelper {
      * @return the combination, or null when the pair cannot be combined
      */
     public static Aspect getCombinationResult(Aspect aspect1, Aspect aspect2) {
-        if (aspect1 == null || aspect2 == null) {
-            return null;
-        }
-        int hash1 = (aspect1.getTag() + aspect2.getTag()).hashCode();
-        int hash2 = (aspect2.getTag() + aspect1.getTag()).hashCode();
-        Aspect result = Aspect.mixList.get(hash1);
-        if (result == null) {
-            result = Aspect.mixList.get(hash2);
-        }
-        return result;
+        return AspectRegistry.combination(aspect1, aspect2);
     }
 
     /**
@@ -338,7 +333,7 @@ public class AspectHelper {
                 }
             }
             if (lowest == null) break;
-            temp2.aspects.remove(lowest);
+            temp2.remove(lowest);
         }
         return temp2;
     }
@@ -398,7 +393,7 @@ public class AspectHelper {
             if (lowest == null) {
                 break;
             }
-            temp2.aspects.remove(lowest);
+            temp2.remove(lowest);
         }
         return temp2;
     }
@@ -411,5 +406,41 @@ public class AspectHelper {
     /** @return number of registered base entity aspect entries */
     public static int getEntityTagCount() {
         return entityTags.size();
+    }
+
+    /**
+     * Разворачивает аспекты до первооснов: составной аспект заменяется своими
+     * компонентами, пока не останутся только первоосновные.
+     *
+     * @param source исходный список (может быть {@code null})
+     * @return новый список только из первоосновных аспектов
+     */
+    public static AspectList reduceToPrimals(@Nullable AspectList source) {
+        AspectList out = new AspectList();
+        if (source == null) {
+            return out;
+        }
+        for (Aspect aspect : source.getAspects()) {
+            if (aspect != null) {
+                reduceToPrimals(aspect, source.getAmount(aspect), out);
+            }
+        }
+        return out;
+    }
+
+    private static void reduceToPrimals(Aspect aspect, int amount, AspectList out) {
+        if (aspect.isPrimal()) {
+            out.add(aspect, amount);
+            return;
+        }
+        Aspect[] components = aspect.getComponents();
+        if (components == null) {
+            return;
+        }
+        for (Aspect component : components) {
+            if (component != null) {
+                reduceToPrimals(component, amount, out);
+            }
+        }
     }
 }

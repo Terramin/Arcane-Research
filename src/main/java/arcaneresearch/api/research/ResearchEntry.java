@@ -4,8 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import arcaneresearch.api.research.ResearchStage.Knowledge;
 
-import java.util.Arrays;
-
 public class ResearchEntry {
     private String key;
     private String category;
@@ -14,6 +12,8 @@ public class ResearchEntry {
     private String[] siblings;
     private int displayColumn;
     private int displayRow;
+    // TODO: Object[] loses the element type - consumers cast to ResourceLocation, ItemStack
+    // or String; a typed wrapper/list would make the allowed variants explicit.
     private Object[] icons;
     private EnumResearchMeta[] meta;
     private ItemStack[] rewardItem;
@@ -126,7 +126,15 @@ public class ResearchEntry {
     }
 
     public boolean hasMeta(EnumResearchMeta me) {
-        return meta != null && Arrays.asList(meta).contains(me);
+        if (meta == null) {
+            return false;
+        }
+        for (EnumResearchMeta m : meta) {
+            if (m == me) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void setMeta(EnumResearchMeta[] meta) {

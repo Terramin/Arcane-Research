@@ -1,6 +1,11 @@
 package arcaneresearch.client.gui;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
@@ -54,7 +59,12 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
         int ySize = data.length;
         int xSize = data[0].length;
         int zSize = data[0][0].length;
-        structure = new BlockState[ySize][xSize][zSize];
+        // target-режим: слой повёрнут на 270°, строки и столбцы меняются местами.
+        // Размеры structure берём уже повёрнутые, иначе для неквадратных слоёв
+        // индексы выходили за границы массива.
+        structure = target
+                ? new BlockState[ySize][zSize][xSize]
+                : new BlockState[ySize][xSize][zSize];
         for (int y = 0; y < ySize; ++y) {
             Part[][] layer = data[y];
             if (target) {
@@ -82,14 +92,11 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
             return block.defaultBlockState();
         }
         if (source instanceof ItemStack stack) {
-            Block b = Block.byItem(stack.getItem());
-            if (b != null && b != Blocks.AIR) {
-                if (isAuraNode(b)) {
-                    return nodeSurrogate(part);
-                }
-                return b.defaultBlockState();
+            BlockState state = stackBlockState(stack);
+            if (isAuraNode(state.getBlock())) {
+                return nodeSurrogate(part);
             }
-            return Blocks.AIR.defaultBlockState();
+            return state;
         }
         if (source instanceof BlockState state) {
             if (isAuraNode(state.getBlock())) {
@@ -138,11 +145,7 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
         }
         Object target = part.getTarget();
         if (target instanceof ItemStack stack) {
-            Block b = Block.byItem(stack.getItem());
-            if (b != null && b != Blocks.AIR) {
-                return b.defaultBlockState();
-            }
-            return Blocks.AIR.defaultBlockState();
+            return stackBlockState(stack);
         }
         if (target instanceof Block block) {
             return block.defaultBlockState();
@@ -151,6 +154,27 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
             return state;
         }
         return Blocks.AIR.defaultBlockState();
+    }
+    /**
+     * Состояние блока из ItemStack. В 1.20 у стека нет metadata; вариантный
+     * BlockState, как и при установке BlockItem, берётся из NBT-тега
+     * {@link BlockItem#BLOCK_STATE_TAG} (оригинал использовал getStateFromMeta).
+     */
+    private static BlockState stackBlockState(ItemStack stack) {
+        Block block = Block.byItem(stack.getItem());
+        if (block == Blocks.AIR) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        BlockState state = block.defaultBlockState();
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(BlockItem.BLOCK_STATE_TAG, Tag.TAG_COMPOUND)) {
+            try {
+                state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(),
+                        tag.getCompound(BlockItem.BLOCK_STATE_TAG));
+            } catch (Exception ignored) {
+            }
+        }
+        return state;
     }
     private static AspectList blueprintNodeAspects = null;
     /**
@@ -236,6 +260,14 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
     }
     public int getHeight() {
         return structure.length;
+    }
+    /** Размер структуры по X после возможного поворота target-режима. */
+    public int getXSize() {
+        return structure.length == 0 ? 0 : structure[0].length;
+    }
+    /** Размер структуры по Z после возможного поворота target-режима. */
+    public int getZSize() {
+        return structure.length == 0 || structure[0].length == 0 ? 0 : structure[0][0].length;
     }
     /**
      * Скрыта ли клетка на уровне y анимацией слоёв (sliceLine) — та же

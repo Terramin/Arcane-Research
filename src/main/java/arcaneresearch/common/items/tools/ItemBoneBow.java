@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.tools;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -45,7 +47,7 @@ public class ItemBoneBow extends BowItem {
         if (!(entity instanceof Player player)) {
             return;
         }
-        boolean infinite = player.getAbilities().instabuild
+        boolean infinite = CreativeHelper.isCreative(player)
                 || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, stack) > 0;
         ItemStack ammo = player.getProjectile(stack);
         int charge = this.getUseDuration(stack) - timeLeft;
@@ -85,8 +87,8 @@ public class ItemBoneBow extends BowItem {
                 arrow.setSecondsOnFire(100);
             }
             stack.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(player.getUsedItemHand()));
-            if (noConsume || player.getAbilities().instabuild
-                    && (ammo.is(Items.SPECTRAL_ARROW) || ammo.is(Items.TIPPED_ARROW))) {
+            if (noConsume || (CreativeHelper.isCreative(player)
+                    && (ammo.is(Items.SPECTRAL_ARROW) || ammo.is(Items.TIPPED_ARROW)))) {
                 arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
             }
             level.addFreshEntity(arrow);
@@ -94,7 +96,7 @@ public class ItemBoneBow extends BowItem {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT,
                 SoundSource.PLAYERS, 1.0F,
                 1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F);
-        if (!noConsume && !player.getAbilities().instabuild) {
+        if (!noConsume && CreativeHelper.consumesItems(player)) {
             ammo.shrink(1);
             if (ammo.isEmpty()) {
                 player.getInventory().removeItem(ammo);

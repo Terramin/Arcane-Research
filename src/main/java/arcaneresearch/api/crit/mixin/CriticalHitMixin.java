@@ -20,6 +20,9 @@ public abstract class CriticalHitMixin {
      */
     @Inject(method = "attack", at = @At("HEAD"))
     private void arcaneresearch$criticalHit(Entity target, CallbackInfo ci) {
+        // TODO: HEAD runs before vanilla checks and attack-strength scaling; the extra hurt() also
+        //  sets i-frames, so the following vanilla hit is reduced by the crit damage or swallowed.
+        //  Apply the crit after the vanilla hit (and skip it when the attack fails).
         // EN: Delegate all logic to the API manager; cast is safe because the mixin targets Player.
         // RU: Вся логика в менеджере API; приведение безопасно, так как миксин применяется к Player.
         CritManager.tryCriticalHit((Player) (Object) this, target);

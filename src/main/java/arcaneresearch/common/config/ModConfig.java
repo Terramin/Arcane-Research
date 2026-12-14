@@ -62,8 +62,6 @@ public class ModConfig {
     public static int shieldRecharge = CONFIG_MISC.shieldRecharge;
     public static int shieldWait = CONFIG_MISC.shieldWait;
     public static int shieldCost = CONFIG_MISC.shieldCost;
-    public static int maxGolemsPerPlayer = 64;
-    public static float golemRangeMultiplier = 1.0f;
     public static int baseVisPerChunk = 500;
     public static float fluxRiftThreshold = 0.75f;
     public static int auraTickRate = 20;

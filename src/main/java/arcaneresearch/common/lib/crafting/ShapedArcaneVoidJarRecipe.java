@@ -10,7 +10,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.crafting.IArcaneWorkbench;
-import arcaneresearch.init.ModBlocks;
+import arcaneresearch.common.blocks.essentia.BlockJar;
 import javax.annotation.Nullable;
 public class ShapedArcaneVoidJarRecipe extends ShapedArcaneRecipe {
     public ShapedArcaneVoidJarRecipe(ResourceLocation id, String group, int width, int height,
@@ -23,7 +23,7 @@ public class ShapedArcaneVoidJarRecipe extends ShapedArcaneRecipe {
         ItemStack res = super.assemble(container, registryAccess);
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack in = container.getItem(i);
-            if (!in.isEmpty() && Block.byItem(in.getItem()) == ModBlocks.JAR_NORMAL.get()) {
+            if (!in.isEmpty() && Block.byItem(in.getItem()) instanceof BlockJar) {
                 if (in.hasTag()) {
                     res.setTag(in.getTag().copy());
                 }

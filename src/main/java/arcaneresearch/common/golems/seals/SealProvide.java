@@ -93,15 +93,13 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         var dimKey = level.dimension();
 
         if (delay % CLEANUP_PERIOD == 0) {
-            List<ProvisionRequest> cleanupList = GolemHelper.provisionRequests.get(dimKey);
-            if (cleanupList != null) {
-                long now = System.currentTimeMillis();
-                cleanupList.removeIf(pr -> pr.isInvalid()
-                        || pr.getLinkedTask() == null
-                        || pr.getLinkedTask().isSuspended()
-                        || pr.getLinkedTask().isCompleted()
-                        || pr.getTimeout() < now);
-            }
+            long now = System.currentTimeMillis();
+            GolemHelper.getProvisionRequests(dimKey).removeIf(pr -> pr.isInvalid()
+                    || pr.getLinkedTask() == null
+                    || pr.getLinkedTask().isSuspended()
+                    || pr.getLinkedTask().isCompleted()
+                    || pr.getTimeout() < now);
+            GolemHelper.cleanupProvisionRequests(dimKey);
         }
 
         if (delay++ % PROCESS_PERIOD != 0) {
@@ -113,10 +111,7 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         if (inv == null) {
             return;
         }
-        List<ProvisionRequest> requests = GolemHelper.provisionRequests.get(dimKey);
-        if (requests == null) {
-            return;
-        }
+        List<ProvisionRequest> requests = GolemHelper.getProvisionRequests(dimKey);
 
         boolean leaveMode = props[TOGGLE_LEAVE].getValue();
         ListIterator<ProvisionRequest> it = requests.listIterator();

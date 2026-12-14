@@ -5,6 +5,7 @@ import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.items.IScribeTools;
 import arcaneresearch.api.research.IScanThing;
 import arcaneresearch.common.lib.utils.InventoryUtils;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.init.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -136,9 +137,7 @@ public class ScanSky implements IScanThing {
             default -> ItemStack.EMPTY;
         };
         if (stack.isEmpty()) return;
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
+        PlayerItemHelper.give(player, stack);
     }
 
     private void cleanResearch(Player player, String dayPrefix) {

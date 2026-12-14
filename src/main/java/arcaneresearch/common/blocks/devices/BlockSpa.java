@@ -46,6 +46,10 @@ public class BlockSpa extends Block implements EntityBlock {
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
+    /**
+     * Правый клик: контейнером с жидкостью — залить/забрать жидкость,
+     * иначе открыть меню спа. Пригибание позволяет ставить блоки на спа.
+     */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
@@ -56,30 +60,43 @@ public class BlockSpa extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof TileSpa spa
-                && net.minecraftforge.fluids.FluidUtil.interactWithFluidHandler(
-                player, hand, spa.tank)) {
-            spa.setChanged();
-            spa.syncTile(false);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BOTTLE_FILL,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.33f,
-                    1.0f + (level.random.nextFloat() - level.random.nextFloat()) * 0.3f);
+        if (!(be instanceof TileSpa spa)) {
+            return InteractionResult.PASS;
+        }
+        if (tryFluidInteraction(level, pos, player, hand, spa)) {
             return InteractionResult.CONSUME;
         }
-        if (be instanceof TileSpa spa && player instanceof ServerPlayer serverPlayer) {
-            net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
-                @Override
-                public Component getDisplayName() {
-                    return Component.translatable("block.arcaneresearch.spa");
-                }
-                @Override
-                public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player p) {
-                    return new SpaMenu(containerId, playerInventory, spa);
-                }
-            }, pos);
-            return InteractionResult.CONSUME;
+        openSpaMenu(player, spa, pos);
+        return InteractionResult.CONSUME;
+    }
+
+    /** Заливает/забирает жидкость контейнером из руки; звук только при успехе. */
+    private static boolean tryFluidInteraction(Level level, BlockPos pos, Player player,
+                                               InteractionHand hand, TileSpa spa) {
+        if (!net.minecraftforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, spa.tank)) {
+            return false;
         }
-        return InteractionResult.PASS;
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BOTTLE_FILL,
+                net.minecraft.sounds.SoundSource.BLOCKS, 0.33f,
+                1.0f + (level.random.nextFloat() - level.random.nextFloat()) * 0.3f);
+        return true;
+    }
+
+    /** Открывает меню спа на сервере. */
+    private static void openSpaMenu(Player player, TileSpa spa, BlockPos pos) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return Component.translatable("block.arcaneresearch.spa");
+            }
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player p) {
+                return new SpaMenu(containerId, playerInventory, spa);
+            }
+        }, pos);
     }
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

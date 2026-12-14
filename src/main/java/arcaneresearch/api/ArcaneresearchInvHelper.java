@@ -17,6 +17,9 @@ import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import javax.annotation.Nullable;
 
 public class ArcaneresearchInvHelper {
+    /** Wildcard damage value for "any damage" matching (legacy ore-dictionary value). */
+    public static final int WILDCARD_DAMAGE = 32767;
+
     public static class InvFilter {
         public boolean igDmg;
         public boolean igNBT;
@@ -183,6 +186,7 @@ public class ArcaneresearchInvHelper {
     }
 
     public static boolean areItemStacksEqualWithFilter(ItemStack stack0, ItemStack stack1, InvFilter filter) {
+        if (filter == null) filter = InvFilter.STRICT;
         if (stack0 == null && stack1 != null) return false;
         if (stack0 != null && stack1 == null) return false;
         if (stack0 == null) return true;
@@ -204,12 +208,11 @@ public class ArcaneresearchInvHelper {
             if (filter.relaxedNBT) {
                 nbtMatch = areItemStackTagsEqualRelaxed(stack0, stack1);
             } else {
-                nbtMatch = ItemStack.isSameItemSameTags(stack0, stack1) ||
-                        (!stack0.hasTag() && !stack1.hasTag());
+                nbtMatch = ItemStack.isSameItemSameTags(stack0, stack1);
             }
         }
         boolean damageMatch = filter.igDmg ||
-                stack0.getDamageValue() == 32767 || stack1.getDamageValue() == 32767 ||
+                stack0.getDamageValue() == WILDCARD_DAMAGE || stack1.getDamageValue() == WILDCARD_DAMAGE ||
                 stack0.getDamageValue() == stack1.getDamageValue() ||
                 !stack0.isDamageableItem();
         return stack0.is(stack1.getItem()) && damageMatch && nbtMatch;

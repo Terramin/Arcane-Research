@@ -7,6 +7,8 @@ public class RecipeMisc {
         SMELTING
     }
 
+    // TODO: ItemStack fields are stored and returned by reference with no null checks, so callers can
+    // mutate recipe data; copy in the constructor/getters or make the class immutable.
     private MiscRecipeType type;
     private ItemStack input;
     private ItemStack output;

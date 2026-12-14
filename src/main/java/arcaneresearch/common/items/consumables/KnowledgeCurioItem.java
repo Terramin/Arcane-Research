@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.consumables;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.capabilities.IPlayerKnowledge;
@@ -166,9 +168,7 @@ public class KnowledgeCurioItem extends Item {
                 );
             }
 
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, stack);
 
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 arcaneresearch.common.lib.network.PacketHandler.sendToPlayer(

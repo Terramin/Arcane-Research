@@ -9,6 +9,8 @@ public class ScanMaterial implements IScanThing {
     private final Fluid[] fluids;
 
     public ScanMaterial(Fluid fluid) {
+        // TODO: Class type name as research key is unstable (obfuscated in production, source and
+        //  flowing fluids use different classes); use the BuiltInRegistries.FLUID id instead.
         this.research = "!" + fluid.getClass().getTypeName();
         this.fluids = new Fluid[]{fluid};
     }

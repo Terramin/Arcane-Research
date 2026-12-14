@@ -19,7 +19,7 @@ public abstract class FocusEffect extends FocusNode {
 
     @Override
     public EnumSupplyType[] willSupply() {
-        return null;
+        return new EnumSupplyType[0];
     }
 
     public abstract boolean execute(HitResult target, @Nullable Trajectory trajectory, float finalPower, int num);

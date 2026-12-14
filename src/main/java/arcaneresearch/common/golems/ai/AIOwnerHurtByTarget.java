@@ -24,7 +24,7 @@ public class AIOwnerHurtByTarget extends TargetGoal {
         ownerAttacker = owner.getLastHurtByMob();
         int lastHurtTime = owner.getLastHurtByMobTimestamp();
         return lastHurtTime != timestamp
-                && AINearestValidTarget.isGoodTarget(mob, ownerAttacker, false, false);
+                && AINearestValidTarget.canTarget(mob, ownerAttacker, false, false);
     }
     @Override
     public void start() {

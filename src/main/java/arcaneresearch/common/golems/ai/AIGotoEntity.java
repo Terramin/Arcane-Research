@@ -5,6 +5,7 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import arcaneresearch.api.golems.tasks.Task;
 import arcaneresearch.common.golems.EntityArcaneresearchGolem;
+import arcaneresearch.common.golems.GolemEmotes;
 import arcaneresearch.common.golems.tasks.TaskHandler;
 import java.util.List;
 public class AIGotoEntity extends AIGoto {
@@ -43,8 +44,7 @@ public class AIGotoEntity extends AIGoto {
                 golem.setTask(task);
                 golem.getTask().setReserved(true);
                 minDist = 3.5 + task.getEntity().getBbWidth() / 2.0f * (task.getEntity().getBbWidth() / 2.0f);
-                if (arcaneresearch.common.config.ModConfig.CONFIG_GRAPHICS.showGolemEmotes)
-                    golem.level().broadcastEntityEvent(golem, (byte) 5);
+                GolemEmotes.broadcast(golem, GolemEmotes.FOLLOW);
                 return true;
             }
         }

@@ -27,6 +27,8 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     private ItemStack result;
     private NonNullList<Ingredient> ingredients;
     private String group = "";
+    // TODO: id is initialized from group, so recipes sharing a group share an id (or all fall back to
+    // "legacy_arcane_shapeless"), and setGroup() never updates id; pass a real recipe id separately.
     private ResourceLocation id;
 
     public ShapelessArcaneRecipe(ResourceLocation group, String res, int vis, AspectList crystals, Block result, Object... recipe) {
@@ -60,6 +62,8 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     private static NonNullList<Ingredient> parseShapeless(Object[] recipe) {
         NonNullList<Ingredient> ingredients = NonNullList.create();
         for (Object in : recipe) {
+            // TODO: Raw NonNullList check and invalid/empty entries inside it are silently skipped,
+            // while a standalone invalid entry throws below; handle List<?> and fail consistently.
             if (in instanceof NonNullList) {
                 for (Object o : (NonNullList<?>) in) {
                     Ingredient ing = ArcaneresearchApiHelper.getIngredient(o);
@@ -80,6 +84,8 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
         return ingredients;
     }
 
+    // TODO: Legacy duplicate of assemble() with no callers in the repo; the instanceof is redundant
+    // because the parameter is already IArcaneWorkbench (it only guards null) - remove or delegate.
     public ItemStack getCraftingResult(IArcaneWorkbench inv) {
         if (!(inv instanceof IArcaneWorkbench)) return ItemStack.EMPTY;
         return result.copy();
@@ -88,6 +94,8 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     @Override
     public boolean matches(IArcaneWorkbench inv, Level level) {
         if (inv.getContainerSize() < 9) return false;
+        // TODO: With 9-14 slots the declared crystal requirement is silently skipped (Shaped returns
+        // false instead); return false when crystals != null and the crystal slots are missing.
         if (crystals != null && inv.getContainerSize() >= 15) {
             for (Aspect aspect : crystals.getAspects()) {
                 ItemStack cs = ArcaneresearchApiHelper.makeCrystal(aspect, crystals.getAmount(aspect));
@@ -103,7 +111,6 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
                 if (!b) return false;
             }
         }
-        if (!(inv instanceof IArcaneWorkbench)) return false;
         List<ItemStack> inputs = new ArrayList<>();
         for (int i = 0; i < 9; i++) {
             ItemStack stack = inv.getItem(i);

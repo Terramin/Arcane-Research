@@ -29,11 +29,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import arcaneresearch.common.tiles.devices.TileMirror;
+import arcaneresearch.common.tiles.devices.TileMirrorBase;
 import arcaneresearch.common.tiles.devices.TileMirrorEssentia;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
+/**
+ * Блок зеркала (перенос предметов или эссенции). Хранит направление установки
+ * и визуальное свойство {@code linked}; конкретный тайл создаётся по
+ * {@link MirrorType}.
+ */
 public class BlockMirror extends Block implements EntityBlock {
+    /** Направление, в которое смотрит зеркало (грань установки). */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    /** Есть ли у зеркала действующая связь (влияет на свет и модель). */
     public static final BooleanProperty LINKED = BooleanProperty.create("linked");
     private static final VoxelShape SHAPE_NORTH = Block.box(0.0, 0.0, 14.0, 16.0, 16.0, 16.0);
     private static final VoxelShape SHAPE_SOUTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 2.0);
@@ -42,6 +50,10 @@ public class BlockMirror extends Block implements EntityBlock {
     private static final VoxelShape SHAPE_UP = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     private static final VoxelShape SHAPE_DOWN = Block.box(0.0, 14.0, 0.0, 16.0, 16.0, 16.0);
     private final MirrorType mirrorType;
+
+    /**
+     * @param type тип зеркала (предметное или эссенции)
+     */
     public BlockMirror(MirrorType type) {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
@@ -54,12 +66,17 @@ public class BlockMirror extends Block implements EntityBlock {
                 .setValue(FACING, Direction.UP)
                 .setValue(LINKED, false));
     }
+    /** Блок зеркала переноса предметов. */
     public static BlockMirror createItem() {
         return new BlockMirror(MirrorType.ITEM);
     }
-    public static BlockMirror createPlayer() {
-        return new BlockMirror(MirrorType.PLAYER);
+
+    /** Блок зеркала переноса эссенции. */
+    public static BlockMirror createEssentia() {
+        return new BlockMirror(MirrorType.ESSENTIA);
     }
+
+    /** @return тип этого зеркала */
     public MirrorType getMirrorType() {
         return mirrorType;
     }
@@ -73,6 +90,7 @@ public class BlockMirror extends Block implements EntityBlock {
                 .setValue(FACING, context.getClickedFace())
                 .setValue(LINKED, false);
     }
+    /** Зеркало держится только на твёрдой грани опоры позади себя. */
     @Override
     public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
@@ -94,11 +112,17 @@ public class BlockMirror extends Block implements EntityBlock {
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
     }
+    /** Клик по зеркалу всегда поглощается, как в оригинале. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         return level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
+
+    /**
+     * Предметы, коснувшиеся зеркала, переносятся в парное зеркало.
+     * Работает только на сервере и только для зеркала предметов.
+     */
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && mirrorType == MirrorType.ITEM
@@ -121,30 +145,24 @@ public class BlockMirror extends Block implements EntityBlock {
             level.destroyBlock(pos, true);
         }
     }
+    /**
+     * При разрушении связанное зеркало выпадает предметом с сохранёнными
+     * координатами цели, а связь у цели снимается.
+     */
     @Override
     public java.util.List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         BlockEntity be = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
         ItemStack drop = new ItemStack(this);
-        if (be instanceof TileMirror mirror && mirror.linked) {
-            drop.getOrCreateTag().putInt("linkX", mirror.linkX);
-            drop.getOrCreateTag().putInt("linkY", mirror.linkY);
-            drop.getOrCreateTag().putInt("linkZ", mirror.linkZ);
-            drop.getOrCreateTag().putString("linkDim", mirror.linkDimension.location().toString());
+        if (be instanceof TileMirrorBase mirror && mirror.linked) {
+            mirror.writeLinkToStack(drop);
             mirror.invalidateLink();
-        }
-        if (be instanceof TileMirrorEssentia mirrorEssentia && mirrorEssentia.linked) {
-            drop.getOrCreateTag().putInt("linkX", mirrorEssentia.linkX);
-            drop.getOrCreateTag().putInt("linkY", mirrorEssentia.linkY);
-            drop.getOrCreateTag().putInt("linkZ", mirrorEssentia.linkZ);
-            drop.getOrCreateTag().putString("linkDim", mirrorEssentia.linkDimension.location().toString());
-            mirrorEssentia.invalidateLink();
         }
         return java.util.Collections.singletonList(drop);
     }
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return mirrorType == MirrorType.PLAYER
+        return mirrorType == MirrorType.ESSENTIA
                 ? new TileMirrorEssentia(pos, state)
                 : new TileMirror(pos, state);
     }
@@ -155,17 +173,17 @@ public class BlockMirror extends Block implements EntityBlock {
         if (level.isClientSide) {
             return null;
         }
-        if (mirrorType == MirrorType.PLAYER && type == ModBlockEntities.MIRROR_ESSENTIA.get()) {
+        if (mirrorType == MirrorType.ESSENTIA && type == ModBlockEntities.MIRROR_ESSENTIA.get()) {
             return (lvl, p, st, be) -> TileMirrorEssentia.serverTick(lvl, p, st, (TileMirrorEssentia) be);
         }
-        if (mirrorType != MirrorType.PLAYER && type == ModBlockEntities.MIRROR_ITEM.get()) {
+        if (mirrorType == MirrorType.ITEM && type == ModBlockEntities.MIRROR_ITEM.get()) {
             return (lvl, p, st, be) -> TileMirror.serverTick(lvl, p, st, (TileMirror) be);
         }
         return null;
     }
+    /** Тип зеркала: перенос предметов или эссенции. */
     public enum MirrorType {
         ITEM,
-        PLAYER,
-        HAND
+        ESSENTIA
     }
 }

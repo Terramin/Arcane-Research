@@ -11,7 +11,9 @@ import arcaneresearch.common.tiles.essentia.*;
 import arcaneresearch.common.tiles.misc.TileBanner;
 import arcaneresearch.common.tiles.misc.TileBarrierStone;
 import arcaneresearch.common.tiles.misc.TileHole;
+import arcaneresearch.common.tiles.misc.TileLiquidAspect;
 import arcaneresearch.common.tiles.misc.TileNitor;
+import arcaneresearch.common.tiles.misc.TileStarfieldGlass;
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Arcaneresearch.MODID);
@@ -38,19 +40,22 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("infused_grain", () -> BlockEntityType.Builder.of(
                     arcaneresearch.common.crops.InfusedGrainBlockEntity::new,
                     ModBlocks.INFUSED_GRAIN.get()).build(null));
-    public static final RegistryObject<BlockEntityType<TileJar>> JAR =
+    public static final RegistryObject<BlockEntityType<TileJarFillable>> JAR =
             BLOCK_ENTITIES.register("jar",
-                    () -> BlockEntityType.Builder.of(TileJar::new,
-                            ModBlocks.JAR_NORMAL.get()
+                    () -> BlockEntityType.Builder.of(TileJarFillable::new,
+                            ModBlocks.JAR_NORMAL.get(),
+                            ModBlocks.JAR_GOLD.get(),
+                            ModBlocks.JAR_BRASS.get(),
+                            ModBlocks.JAR_THAUMIUM.get()
                     ).build(null));
     public static final RegistryObject<BlockEntityType<DeconstructTile>> DECONSTRUCTION_TABLE =
             BLOCK_ENTITIES.register("deconstruction_table",
                     () -> BlockEntityType.Builder.of(DeconstructTile::new,
                             ModBlocks.DECONSTRUCTION_TABLE.get()
                     ).build(null));
-    public static final RegistryObject<BlockEntityType<TileJarVoid>> JAR_VOID =
+    public static final RegistryObject<BlockEntityType<TileJarFillableVoid>> JAR_VOID =
             BLOCK_ENTITIES.register("jar_void",
-                    () -> BlockEntityType.Builder.of(TileJarVoid::new,
+                    () -> BlockEntityType.Builder.of(TileJarFillableVoid::new,
                             ModBlocks.JAR_VOID.get()
                     ).build(null));
     public static final RegistryObject<BlockEntityType<TileJarBrain>> JAR_BRAIN =
@@ -220,6 +225,18 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("mirror_essentia",
                     () -> BlockEntityType.Builder.of(TileMirrorEssentia::new,
                             ModBlocks.MIRROR_ESSENTIA.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileStarfieldGlass>> STARFIELD_GLASS =
+            BLOCK_ENTITIES.register("starfield_glass",
+                    () -> BlockEntityType.Builder.of(TileStarfieldGlass::new,
+                            ModBlocks.STARFIELD_GLASS_RIFT.get(),
+                            ModBlocks.STARFIELD_GLASS_FRACTURE.get(),
+                            ModBlocks.STARFIELD_GLASS_MIRROR.get()
+                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileLiquidAspect>> LIQUID_ASPECT =
+            BLOCK_ENTITIES.register("liquid_aspect",
+                    () -> BlockEntityType.Builder.of(TileLiquidAspect::new,
+                            ModBlocks.LIQUID_ASPECT.get()
                     ).build(null));
     public static final RegistryObject<BlockEntityType<TileVisGenerator>> VIS_GENERATOR =
             BLOCK_ENTITIES.register("vis_generator",

@@ -26,8 +26,8 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.common.items.ItemEssentiaContainer;
 import arcaneresearch.common.items.consumables.ItemPhial;
-import arcaneresearch.common.items.consumables.ItemPhialEmpty;
-import arcaneresearch.common.items.consumables.ItemPhialFilled;
+import arcaneresearch.common.lib.utils.CreativeHelper;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.tiles.essentia.TileEssentiaReservoir;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
@@ -53,26 +53,30 @@ public class BlockEssentiaReservoir extends Block implements EntityBlock {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileEssentiaReservoir reservoir) {
             ItemStack heldStack = player.getItemInHand(hand);
-            if (heldStack.getItem() instanceof ItemPhialEmpty || heldStack.getItem() instanceof ItemPhial || heldStack.getItem() instanceof ItemPhialFilled || heldStack.getItem() instanceof ItemEssentiaContainer) {
+            if (heldStack.getItem() instanceof ItemEssentiaContainer containerItem) {
                 AspectList aspects = reservoir.getAspects();
                 if (aspects != null && aspects.size() > 0) {
                     Aspect aspect = aspects.getAspects()[0];
                     int amount = aspects.getAmount(aspect);
                     if (amount > 0) {
-                        if (heldStack.getItem() instanceof ItemEssentiaContainer containerItem && containerItem.getAspects(heldStack) != null && containerItem.getAspects(heldStack).size() > 0) {
-                            int filled = reservoir.addToContainer(aspect, containerItem.getCapacity());
+                        AspectList heldAspects = containerItem.getAspects(heldStack);
+                        if (heldAspects != null && heldAspects.size() > 0) {
+                            // Never overwrite a different stored aspect.
+                            if (!aspect.equals(heldAspects.getAspects()[0])) {
+                                return InteractionResult.CONSUME;
+                            }
+                            int room = containerItem.getCapacity() - containerItem.getAmount(heldStack);
+                            int filled = reservoir.addToContainer(aspect, room);
                             if (filled > 0) {
-                                containerItem.setAspects(heldStack, new AspectList().add(aspect, Math.min(containerItem.getCapacity(), filled + containerItem.getAmount(heldStack))));
+                                containerItem.setAspects(heldStack, new AspectList().add(aspect,
+                                        containerItem.getAmount(heldStack) + filled));
                                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.25f, 1.0f);
                             }
                         } else {
-                            int drained = Math.min(amount, 10);
+                            int drained = Math.min(amount, containerItem.getCapacity());
                             if (reservoir.takeFromContainer(aspect, drained)) {
-                                ItemStack phialStack = ItemPhial.makeFilledPhial(aspect);
-                                phialStack.setCount(drained);
-                                if (!player.addItem(phialStack)) {
-                                    level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, phialStack));
-                                }
+                                CreativeHelper.consumeOne(player, heldStack);
+                                PlayerItemHelper.give(player, ItemPhial.makePhial(aspect, drained));
                                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.25f, 1.0f);
                             }
                         }

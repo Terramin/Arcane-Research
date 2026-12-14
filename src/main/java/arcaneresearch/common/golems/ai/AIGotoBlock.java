@@ -8,6 +8,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import arcaneresearch.api.golems.tasks.Task;
 import arcaneresearch.common.golems.EntityArcaneresearchGolem;
+import arcaneresearch.common.golems.GolemEmotes;
 import arcaneresearch.common.golems.tasks.TaskHandler;
 import java.util.ArrayList;
 public class AIGotoBlock extends AIGoto {
@@ -64,8 +65,7 @@ public class AIGotoBlock extends AIGoto {
                 targetBlock = getAdjacentSpace(task.getPos());
                 golem.setTask(task);
                 task.setReserved(true);
-                if (arcaneresearch.common.config.ModConfig.CONFIG_GRAPHICS.showGolemEmotes)
-                    golem.level().broadcastEntityEvent(golem, (byte) 5);
+                GolemEmotes.broadcast(golem, GolemEmotes.FOLLOW);
                 return true;
             }
         }

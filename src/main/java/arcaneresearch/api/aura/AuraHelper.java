@@ -10,6 +10,12 @@ import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.fx.PacketFXPollute;
 import arcaneresearch.common.world.aura.AuraHandler;
 
+/**
+ * Façade over AuraHandler.
+ *
+ * <p>TODO: collapse into one layer, document the drainVis/drainFlux return
+ * values and validate negative amounts in polluteAura.</p>
+ */
 public class AuraHelper {
     public static float drainVis(Level level, BlockPos pos, float amount, boolean simulate) {
         return AuraHandler.drainVis(level, pos, amount, simulate);

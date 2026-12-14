@@ -2,6 +2,7 @@ package arcaneresearch.common.items.tools;
 
 import arcaneresearch.common.menu.HandMirrorMenu;
 import arcaneresearch.common.tiles.devices.TileMirror;
+import arcaneresearch.common.tiles.devices.TileMirrorBase;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -95,11 +96,7 @@ public class ItemHandMirror extends Item {
         }
         BlockEntity te = level.getBlockEntity(pos);
         if (te instanceof TileMirror) {
-            CompoundTag tag = stack.getOrCreateTag();
-            tag.putInt("linkX", pos.getX());
-            tag.putInt("linkY", pos.getY());
-            tag.putInt("linkZ", pos.getZ());
-            tag.putString("linkDim", level.dimension().location().toString());
+            TileMirrorBase.writeLinkToStack(stack, pos, level.dimension());
             level.playSound(null, pos, ModSounds.JAR.get(), SoundSource.BLOCKS, 1.0f, 2.0f);
             player.sendSystemMessage(Component.translatable("tc.handmirrorlinked"));
             player.inventoryMenu.broadcastChanges();

@@ -20,7 +20,7 @@ public class PotionFluxTaint extends MobEffect {
             target.heal(1);
             return;
         }
-        if (ChampionModifier.getChampionId(target) == 13) {
+        if (ChampionModifier.getChampionId(target) == ChampionModifier.TAINTED_ID) {
             target.heal(1);
             return;
         }

@@ -110,7 +110,7 @@ public class MsgStudyReward {
                 granted.add(aspect, amount);
             }
         }
-        if (!granted.aspects.isEmpty()) {
+        if (!granted.isEmpty()) {
             ScanClient.notifyReward(granted);
         }
     }

@@ -19,7 +19,6 @@ public class AINearestValidTarget<T extends LivingEntity> extends TargetGoal {
     @Nullable
     protected T targetEntity;
     protected TargetingConditions targetingConditions;
-    private long lastCanUseCheck;
     private int unseenTicks;
     public AINearestValidTarget(Mob mob, Class<T> targetClass, boolean checkSight) {
         this(mob, targetClass, 10, checkSight, false, null);
@@ -107,7 +106,6 @@ public class AINearestValidTarget<T extends LivingEntity> extends TargetGoal {
         }
         list.sort((a, b) -> Double.compare(mob.distanceToSqr(a), mob.distanceToSqr(b)));
         targetEntity = list.get(0);
-        lastCanUseCheck = mob.level().getGameTime();
         return true;
     }
     @Override
@@ -138,10 +136,16 @@ public class AINearestValidTarget<T extends LivingEntity> extends TargetGoal {
         unseenTicks = 0;
         super.start();
     }
+    /**
+     * Full target check: the original mod's ownership/team rules plus the home restriction
+     * that vanilla {@code TargetGoal} applies.
+     */
+    public static boolean canTarget(Mob attacker, LivingEntity target, boolean excludeCreative, boolean checkSight) {
+        return isGoodTarget(attacker, target, excludeCreative, checkSight)
+                && (!attacker.hasRestriction() || attacker.isWithinRestriction(target.blockPosition()));
+    }
+
     protected boolean isSuitableTarget(LivingEntity target, boolean checkSightOnly) {
-        if (!isGoodTarget(mob, target, checkSightOnly, mustSee)) {
-            return false;
-        }
-        return !mob.hasRestriction() || mob.isWithinRestriction(target.blockPosition());
+        return canTarget(mob, target, checkSightOnly, mustSee);
     }
 }

@@ -1,5 +1,7 @@
 package arcaneresearch.common.blocks.aura;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.common.tiles.aura.EldritchLockTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -119,9 +121,7 @@ public class EldritchLockBlock extends BaseEntityBlock {
             lock.setChanged();
             BlockState s = level.getBlockState(pos);
             level.sendBlockUpdated(pos, s, s, 3);
-            if (!player.getAbilities().instabuild) {
-                held.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, held);
             level.playSound(null, pos, ModSounds.RUNIC_SHIELD_CHARGE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

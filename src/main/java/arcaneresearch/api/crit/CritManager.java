@@ -73,6 +73,9 @@ public final class CritManager {
      * EN: True means a critical strike was applied.
      * RU: Истина означает, что критический удар был нанесён.
      */
+    // TODO: Runs at HEAD of Player.attack, bypassing its cooldown/attack checks and applying
+    // TODO: the hit before the vanilla one (invulnerability then absorbs it). Hook a later
+    // TODO: point such as LivingHurtEvent or the end of Player.attack.
     public static boolean tryCriticalHit(Player player, Entity target) {
         // EN: Master switch from config: skip the whole crit mechanic when disabled.
         // RU: Главный переключатель в конфиге: полностью отключаем механику крита.
@@ -93,6 +96,8 @@ public final class CritManager {
 
         // EN: ATTACK_DAMAGE already includes the equipped weapon's modifiers.
         // RU: ATTACK_DAMAGE уже включает модификаторы экипированного оружия.
+        // TODO: Raw ATTACK_DAMAGE ignores cooldown scaling and enchantment/vanilla-crit bonuses,
+        // TODO: so it can over- or under-shoot the damage actually dealt by Player.attack.
         float attackDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         float critDamage = (float) (attackDamage * stats.getDamageMultiplier());
 
@@ -107,10 +112,14 @@ public final class CritManager {
             return false;
         }
 
-        // EN: Sound and particles before the hit, like vanilla critical hits.
-        // RU: Звук и частицы до удара — как у ванильных критических ударов.
+        if (!target.hurt(player.damageSources().playerAttack(player), finalDamage)) {
+            // EN: Dead or invulnerable target: nothing was dealt.
+            // RU: Цель мертва или неуязвима: урон не нанесён.
+            return false;
+        }
+        // EN: Sound and particles only when the hit actually landed, like vanilla critical hits.
+        // RU: Звук и частицы только при фактически нанесённом ударе, как у ванильных критов.
         playFeedback(player, target);
-        target.hurt(player.damageSources().playerAttack(player), finalDamage);
         // EN: Notify listeners that the crit has actually landed.
         // RU: Уведомляем слушателей, что крит действительно нанесён.
         MinecraftForge.EVENT_BUS.post(new CriticalHitAppliedEvent(player, target, finalDamage));

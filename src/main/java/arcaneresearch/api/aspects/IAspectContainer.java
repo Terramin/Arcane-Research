@@ -1,5 +1,12 @@
 package arcaneresearch.api.aspects;
 
+/**
+ * Legacy 1.12-style aspect container contract.
+ *
+ * <p>TODO: document replacements for the deprecated methods, split get/set
+ * from behavior, and define whether {@link #setAspects(AspectList)} takes
+ * ownership of the list.</p>
+ */
 public interface IAspectContainer {
     AspectList getAspects();
 

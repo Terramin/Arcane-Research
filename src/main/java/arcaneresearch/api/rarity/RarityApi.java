@@ -11,20 +11,28 @@ public class RarityApi {
 
 
     public static class CustomRarity {
-        private String TAG;
-        private ChatFormatting Color;
+        private final String tag;
+        private final ChatFormatting color;
+        private Rarity mainRarity;
 
         public CustomRarity(String tag, ChatFormatting color) {
-            this.TAG = tag;
-            this.Color = color;
+            this.tag = tag;
+            this.color = color;
         }
 
         public Rarity getMainRarity() {
-            return Rarity.create(getTAG() + "_item", this.Color);
+            if (mainRarity == null) {
+                mainRarity = Rarity.create(tag + "_item", color);
+            }
+            return mainRarity;
         }
 
         public String getTAG() {
-            return this.TAG;
+            return this.tag;
+        }
+
+        public ChatFormatting getColor() {
+            return this.color;
         }
     }
 }

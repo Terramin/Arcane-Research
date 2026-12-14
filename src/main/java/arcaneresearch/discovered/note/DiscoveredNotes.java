@@ -1,5 +1,7 @@
 package arcaneresearch.discovered.note;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.research.notes.NoteData;
 import arcaneresearch.api.research.notes.Notes;
 import arcaneresearch.helper.StackNbtHelper;
@@ -224,7 +226,7 @@ public final class DiscoveredNotes {
         for (ItemStack stack : inv.items) {
             if (stack != null && stack.getItem() instanceof IScribeTools
                     && stack.getDamageValue() < stack.getMaxDamage()) {
-                if (doIt && !player.getAbilities().instabuild) {
+                if (doIt && CreativeHelper.consumesItems(player)) {
                     stack.setDamageValue(stack.getDamageValue() + 1);
                 }
                 return true;

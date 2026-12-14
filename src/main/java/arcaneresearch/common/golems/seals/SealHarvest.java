@@ -148,6 +148,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
 
         if (isGrownCrop(level, taskPos)) {
             if (CropUtils.isClickableCrop(level, taskPos)) {
+                // golemClick already grants rank XP and swings the arm, like the 1.12 direct onBlockActivated + one XP.
                 GolemInteractionHelper.golemClick(level, golem, taskPos, clickFace,
                         ItemStack.EMPTY, false, true);
             } else {
@@ -208,8 +209,6 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
                 if (!level.isEmptyBlock(taskPos)) {
                     level.levelEvent(2001, taskPos, Block.getId(level.getBlockState(taskPos)));
                     golem.dropItem(seed);
-                    golem.addRankXp(1);
-                    golem.swingArm();
                     replantTasks.remove(taskPosLong);
                 }
             }

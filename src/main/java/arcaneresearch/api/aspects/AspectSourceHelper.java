@@ -9,33 +9,38 @@ import java.lang.reflect.Method;
 
 public class AspectSourceHelper {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.AURA);
-    private static Method drainEssentiaMethod;
-    private static Method findEssentiaMethod;
+    // TODO: replace reflection with an SPI interface.
+    private static volatile Method drainEssentiaMethod;
+    private static volatile Method findEssentiaMethod;
 
     public static boolean drainEssentia(BlockEntity blockEntity, Aspect aspect, Direction direction, int range) {
         try {
-            if (drainEssentiaMethod == null) {
+            Method method = drainEssentiaMethod;
+            if (method == null) {
                 Class<?> handlerClass = Class.forName("arcaneresearch.common.lib.events.EssentiaHandler");
-                drainEssentiaMethod = handlerClass.getMethod("drainEssentia",
-                        BlockEntity.class, Aspect.class, Direction.class, int.class);
+                method = handlerClass.getMethod("drainEssentia",
+                        BlockEntity.class, Aspect.class, Direction.class, int.class, int.class);
+                drainEssentiaMethod = method;
             }
-            return (Boolean) drainEssentiaMethod.invoke(null, blockEntity, aspect, direction, range);
+            return (Boolean) method.invoke(null, blockEntity, aspect, direction, range, 0);
         } catch (Exception ex) {
-            LOGGER.warn("[Arcaneresearch API] Could not invoke arcaneresearch.common.lib.events.EssentiaHandler method drainEssentia");
+            LOGGER.warn("[Arcaneresearch API] Could not invoke arcaneresearch.common.lib.events.EssentiaHandler method drainEssentia: " + ex);
         }
         return false;
     }
 
     public static boolean findEssentia(BlockEntity blockEntity, Aspect aspect, Direction direction, int range) {
         try {
-            if (findEssentiaMethod == null) {
+            Method method = findEssentiaMethod;
+            if (method == null) {
                 Class<?> handlerClass = Class.forName("arcaneresearch.common.lib.events.EssentiaHandler");
-                findEssentiaMethod = handlerClass.getMethod("findEssentia",
-                        BlockEntity.class, Aspect.class, Direction.class, int.class);
+                method = handlerClass.getMethod("findEssentia",
+                        BlockEntity.class, Aspect.class, Direction.class, int.class, boolean.class);
+                findEssentiaMethod = method;
             }
-            return (Boolean) findEssentiaMethod.invoke(null, blockEntity, aspect, direction, range);
+            return (Boolean) method.invoke(null, blockEntity, aspect, direction, range, false);
         } catch (Exception ex) {
-            LOGGER.warn("[Arcaneresearch API] Could not invoke arcaneresearch.common.lib.events.EssentiaHandler method findEssentia");
+            LOGGER.warn("[Arcaneresearch API] Could not invoke arcaneresearch.common.lib.events.EssentiaHandler method findEssentia: " + ex);
         }
         return false;
     }

@@ -8,7 +8,9 @@ public abstract class FocusMedium extends FocusNode {
 
     @Override
     public EnumSupplyType[] mustBeSupplied() {
-        return this instanceof FocusMediumRoot ? null : new EnumSupplyType[]{EnumSupplyType.TRAJECTORY};
+        return this instanceof FocusMediumRoot
+                ? new EnumSupplyType[0]
+                : new EnumSupplyType[]{EnumSupplyType.TRAJECTORY};
     }
 
     @Override
@@ -20,6 +22,7 @@ public abstract class FocusMedium extends FocusNode {
         return false;
     }
 
+    /** @return whether execution succeeded; currently ignored by FocusEngine */
     public boolean execute(Trajectory trajectory) {
         return true;
     }

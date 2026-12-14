@@ -94,6 +94,9 @@ public class BlocksTC {
     public static final RegistryObject<Block> potionSprayer = ModBlocks.POTION_SPRAYER;
     public static final RegistryObject<Block> everfullUrn = ModBlocks.EVERFULL_URN;
     public static final RegistryObject<Block> jarNormal = ModBlocks.JAR_NORMAL;
+    public static final RegistryObject<Block> jarGold = ModBlocks.JAR_GOLD;
+    public static final RegistryObject<Block> jarBrass = ModBlocks.JAR_BRASS;
+    public static final RegistryObject<Block> jarThaumium = ModBlocks.JAR_THAUMIUM;
     public static final RegistryObject<Block> jarVoid = ModBlocks.JAR_VOID;
     public static final RegistryObject<Block> jarBrain = ModBlocks.JAR_BRAIN;
     public static final RegistryObject<Block> tube = ModBlocks.TUBE_NORMAL;
@@ -211,6 +214,8 @@ public class BlocksTC {
         nitor.put(DyeColor.BLACK, ModBlocks.NITOR_BLACK);
     }
 
+    // TODO: these fields are always null (never assigned or read) - initialize
+    // them from ModBlocks or remove them. This class also duplicates ModBlocks.
     public static RegistryObject<Block> empty = null;
     public static RegistryObject<Block> eldritch = null;
     public static RegistryObject<Block> bloom = null;

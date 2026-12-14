@@ -4,10 +4,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import arcaneresearch.api.golems.EnumGolemTrait;
 
+import java.util.Locale;
+
 public class GolemHead {
-    protected static GolemHead[] heads = new GolemHead[1];
-    private static byte lastID = 0;
-    public byte id;
+    private static final GolemPartRegistry<GolemHead> REGISTRY =
+            new GolemPartRegistry<>((head, id) -> head.id = id);
+    public int id;
     public String key;
     public String[] research;
     public ResourceLocation icon;
@@ -34,33 +36,23 @@ public class GolemHead {
     }
 
     public static void register(GolemHead head) {
-        head.id = lastID;
-        lastID++;
-        if (head.id >= heads.length) {
-            GolemHead[] temp = new GolemHead[head.id + 1];
-            System.arraycopy(heads, 0, temp, 0, heads.length);
-            heads = temp;
-        }
-        heads[head.id] = head;
+        REGISTRY.register(head);
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.head." + key.toLowerCase());
+        return Component.translatable("golem.head." + key.toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.head.text." + key.toLowerCase());
+        return Component.translatable("golem.head.text." + key.toLowerCase(Locale.ROOT));
     }
 
     public static GolemHead[] getHeads() {
-        return heads;
+        return REGISTRY.toArray(new GolemHead[0]);
     }
 
     public static GolemHead getById(int id) {
-        if (id >= 0 && id < heads.length) {
-            return heads[id];
-        }
-        return heads[0];
+        return REGISTRY.get(id);
     }
 
     public interface IHeadFunction extends IGenericFunction {

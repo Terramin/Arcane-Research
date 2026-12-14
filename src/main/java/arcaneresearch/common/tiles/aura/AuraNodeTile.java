@@ -34,6 +34,7 @@ import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable {
 
@@ -272,7 +273,7 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
     }
 
     public Aspect takeRandomPrimalFromSource() {
-        ArrayList<Aspect> primals = Aspect.getPrimalAspects();
+        List<Aspect> primals = Aspect.getPrimalAspects();
         if (primals.isEmpty()) return null;
         assert this.level != null;
         Aspect asp = primals.get(this.level.random.nextInt(primals.size()));
@@ -353,7 +354,7 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
             if (d < 4.0D) {
                 eo.hurt(level.damageSources().magic(), 1.0F);
                 if (!eo.isAlive() && !level.isClientSide) {
-                    ArrayList<Aspect> primals = Aspect.getPrimalAspects();
+                    List<Aspect> primals = Aspect.getPrimalAspects();
                     if (!primals.isEmpty()) {
                         Aspect a = primals.get(level.random.nextInt(primals.size()));
                         if (getAspects().getAmount(a) < getNodeVisBase(a)) {

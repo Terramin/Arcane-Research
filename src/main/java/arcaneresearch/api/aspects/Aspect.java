@@ -1,141 +1,198 @@
 package arcaneresearch.api.aspects;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 
-import net.minecraft.resources.ResourceLocation;
+import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
-import org.apache.commons.lang3.text.WordUtils;
+import net.minecraft.resources.ResourceLocation;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.research.ScanningManager;
 import arcaneresearch.api.research.ScanAspect;
 
+/**
+ * One magical aspect.
+ *
+ * <p>Aspects are immutable singletons identified by their tag. Registration
+ * and lookup are handled by {@link AspectRegistry}; this class only holds the
+ * aspect data and the predefined constants.</p>
+ */
 public class Aspect {
-    private String tag;
-    private Aspect[] components;
-    private int color;
-    private String chatcolor;
-    private ResourceLocation image;
-    private int blend;
-    public static HashMap<Integer, Aspect> mixList = new HashMap<>();
-    public static LinkedHashMap<String, Aspect> aspects = new LinkedHashMap<>();
+    private final String tag;
+    private final Aspect[] components;
+    private final int color;
+    private final String chatcolor;
+    private final ResourceLocation image;
+    private final int blend;
 
+    /** Read-only view of every registered aspect, kept for API compatibility. */
+    public static final Map<String, Aspect> aspects = AspectRegistry.view();
+
+    /**
+     * Registers a compound aspect with an explicit texture.
+     *
+     * @param tag unique aspect tag
+     * @param color display color
+     * @param components aspects this one is made of, may be null
+     * @param image texture location
+     * @param blend blend mode
+     * @throws IllegalArgumentException when the tag is already registered
+     */
     public Aspect(String tag, int color, Aspect[] components, ResourceLocation image, int blend) {
-        if (aspects.containsKey(tag)) {
-            throw new IllegalArgumentException(tag + " already registered!");
-        }
-        this.tag = tag;
-        this.components = components;
+        this(tag, color, null, components, image, blend);
+    }
+
+    private Aspect(String tag, int color, @Nullable String chatcolor, Aspect[] components,
+                   ResourceLocation image, int blend) {
+        this.tag = Objects.requireNonNull(tag, "tag");
         this.color = color;
+        this.chatcolor = chatcolor;
+        this.components = components == null ? null : components.clone();
         this.image = image;
         this.blend = blend;
-        aspects.put(tag, this);
+        AspectRegistry.register(this);
         ScanningManager.addScannableThing(new ScanAspect("!" + tag, this));
-        if (components != null && components.length >= 2) {
-            int h = (components[0].getTag() + components[1].getTag()).hashCode();
-            mixList.put(h, this);
-        }
     }
 
+    /**
+     * Registers an aspect with the default texture and blend mode.
+     *
+     * @param tag unique aspect tag
+     * @param color display color
+     * @param components aspects this one is made of, may be null
+     * @throws IllegalArgumentException when the tag is already registered
+     */
     public Aspect(String tag, int color, Aspect[] components) {
-        this(tag, color, components,
-                ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), 1);
+        this(tag, color, components, defaultImage(tag), 1);
     }
 
+    /**
+     * Registers an aspect with the default texture.
+     *
+     * @param tag unique aspect tag
+     * @param color display color
+     * @param components aspects this one is made of, may be null
+     * @param blend blend mode
+     * @throws IllegalArgumentException when the tag is already registered
+     */
     public Aspect(String tag, int color, Aspect[] components, int blend) {
-        this(tag, color, components,
-                ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), blend);
+        this(tag, color, components, defaultImage(tag), blend);
     }
 
+    /**
+     * Registers a primal aspect with a chat color.
+     *
+     * @param tag unique aspect tag
+     * @param color display color
+     * @param chatcolor legacy chat color code
+     * @param blend blend mode
+     * @throws IllegalArgumentException when the tag is already registered
+     */
     public Aspect(String tag, int color, String chatcolor, int blend) {
-        this(tag, color, (Aspect[]) null, blend);
-        setChatcolor(chatcolor);
+        this(tag, color, chatcolor, null, defaultImage(tag), blend);
     }
 
+    private static ResourceLocation defaultImage(String tag) {
+        return ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID,
+                "textures/aspects/" + tag.toLowerCase(Locale.ROOT) + ".png");
+    }
+
+    /** @return display color as ARGB */
     public int getColor() {
         return color;
     }
 
+    /** @return capitalized aspect name for display */
     public String getName() {
-        return WordUtils.capitalizeFully(tag);
+        if (tag.isEmpty()) {
+            return tag;
+        }
+        return tag.substring(0, 1).toUpperCase(Locale.ROOT) + tag.substring(1).toLowerCase(Locale.ROOT);
     }
 
+    /** @return localized description, or the translation key when no translation exists */
     public String getLocalizedDescription() {
         return Component.translatable("tc.aspect." + tag).getString();
     }
 
+    /** @return the unique aspect tag */
     public String getTag() {
         return tag;
     }
 
-    public void setTag(String tag) {
-        this.tag = tag;
-    }
-
+    /**
+     * Returns the aspects this one is made of.
+     *
+     * @return a defensive copy of the components, or null for primal aspects
+     */
+    @Nullable
     public Aspect[] getComponents() {
-        return components;
+        return components == null ? null : components.clone();
     }
 
-    public void setComponents(Aspect[] components) {
-        this.components = components;
-    }
-
+    /** @return texture location */
     public ResourceLocation getImage() {
         return image;
     }
 
-    public static Aspect getAspect(String tag) {
-        return aspects.get(tag);
+    /**
+     * Looks an aspect up by tag.
+     *
+     * @param tag aspect tag, may be null
+     * @return the aspect, or null when unknown
+     */
+    @Nullable
+    public static Aspect getAspect(@Nullable String tag) {
+        return AspectRegistry.byTag(tag);
     }
 
+    /** @return blend mode */
     public int getBlend() {
         return blend;
     }
 
-    public void setBlend(int blend) {
-        this.blend = blend;
-    }
-
+    /**
+     * @return true when this aspect cannot be reduced into two components
+     */
     public boolean isPrimal() {
-        return getComponents() == null || getComponents().length != 2;
+        return components == null || components.length < 2;
     }
 
-    private static ArrayList<Aspect> primals = new ArrayList<>();
-
-    public static ArrayList<Aspect> getPrimalAspects() {
-        if (primals.isEmpty()) {
-            Collection<Aspect> pa = aspects.values();
-            for (Aspect aspect : pa) {
-                if (aspect.isPrimal()) {
-                    primals.add(aspect);
-                }
-            }
-        }
-        return primals;
+    /** @return immutable snapshot of the primal aspects */
+    public static List<Aspect> getPrimalAspects() {
+        return AspectRegistry.primals();
     }
 
-    private static ArrayList<Aspect> compounds = new ArrayList<>();
-
-    public static ArrayList<Aspect> getCompoundAspects() {
-        if (compounds.isEmpty()) {
-            Collection<Aspect> pa = aspects.values();
-            for (Aspect aspect : pa) {
-                if (!aspect.isPrimal()) {
-                    compounds.add(aspect);
-                }
-            }
-        }
-        return compounds;
+    /** @return immutable snapshot of the compound aspects */
+    public static List<Aspect> getCompoundAspects() {
+        return AspectRegistry.compounds();
     }
 
+    /** @return legacy chat color code, or null */
+    @Nullable
     public String getChatcolor() {
         return chatcolor;
     }
 
-    public void setChatcolor(String chatcolor) {
-        this.chatcolor = chatcolor;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof Aspect other && tag.equals(other.tag);
+    }
+
+    @Override
+    public int hashCode() {
+        return tag.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return tag;
     }
 
     public static final Aspect AIR = new Aspect("aer", 0xffff7e, "e", 1);

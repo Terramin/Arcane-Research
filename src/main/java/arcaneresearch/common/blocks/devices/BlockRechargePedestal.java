@@ -22,6 +22,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.tiles.devices.TileRechargePedestal;
 import arcaneresearch.init.ModBlockEntities;
 import javax.annotation.Nullable;
@@ -63,9 +64,7 @@ public class BlockRechargePedestal extends Block implements EntityBlock {
                 return InteractionResult.SUCCESS;
             }
             if (!pedestalItem.isEmpty()) {
-                if (!player.getInventory().add(pedestalItem)) {
-                    player.drop(pedestalItem, false);
-                }
+                PlayerItemHelper.give(player, pedestalItem);
                 pedestal.setItem(0, ItemStack.EMPTY);
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS,
                         0.2f, ((level.random.nextFloat() - level.random.nextFloat()) * 0.7f + 1.0f) * 1.5f);

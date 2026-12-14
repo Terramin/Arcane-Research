@@ -56,7 +56,7 @@ public final class DiscoveredTableResearch {
 
     public static AspectList requiredAspects(String key) {
         AspectList exact = DiscoveredResearchAspects.get(key);
-        if (exact != null && !exact.aspects.isEmpty()) {
+        if (exact != null && !exact.isEmpty()) {
             return exact;
         }
         ResearchEntry entry = ResearchCategories.getResearch(key);
@@ -67,7 +67,7 @@ public final class DiscoveredTableResearch {
             return null;
         }
         ResearchCategory category = ResearchCategories.getResearchCategory(entry.getCategory());
-        if (category == null || category.formula == null || category.formula.aspects.isEmpty()) {
+        if (category == null || category.formula == null || category.formula.isEmpty()) {
             return null;
         }
         return category.formula.copy();

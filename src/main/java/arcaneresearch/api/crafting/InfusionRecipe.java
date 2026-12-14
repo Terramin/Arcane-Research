@@ -14,10 +14,16 @@ import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import java.util.List;
 
 public class InfusionRecipe implements IArcaneresearchRecipe {
+    // TODO: Public mutable recipe state (aspects/research/sourceInput/recipeOutput/instability) while
+    // components/group are protected/private; make these final or private with getters so matches()
+    // can rely on a non-null sourceInput.
     public AspectList aspects;
     public String research;
     protected NonNullList<Ingredient> components = NonNullList.create();
     public Ingredient sourceInput;
+    // TODO: Untyped output (ItemStack, Object[] label/value pair, ...) is decoded by instanceof in
+    // TileInfusionMatrix/LegacyInfusionRecipeAdapter and silently becomes EMPTY on mismatch; consider
+    // a typed result instead of Object.
     public Object recipeOutput;
     public int instability;
     private String group = "";
@@ -50,10 +56,12 @@ public class InfusionRecipe implements IArcaneresearchRecipe {
     public boolean matches(List<ItemStack> pedestalItems, ItemStack centralItem,
                            Level level, Player player) {
         if (getRecipeInput() == null) return false;
+        // TODO: null research never matches (isResearchKnown(null) == false), while InfusionRecipeType
+        // skips the gate for null/empty research; normalize research or skip the check when empty.
         if (!ArcaneresearchCapabilities.isResearchKnown(player, research)) {
             return false;
         }
-        boolean centralMatches = getRecipeInput() == Ingredient.EMPTY ||
+        boolean centralMatches = getRecipeInput().isEmpty() ||
                 getRecipeInput().test(centralItem);
         boolean componentsMatch = RecipeMatcher.findMatches(pedestalItems, getComponents()) != null;
         return centralMatches && componentsMatch;

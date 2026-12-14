@@ -1,49 +1,55 @@
 package arcaneresearch.common.tiles.devices;
 
+import arcaneresearch.common.tiles.TileArcaneresearchInventory;
+import arcaneresearch.common.menu.HungryChestMenu;
+import arcaneresearch.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.InvWrapper;
-import arcaneresearch.common.tiles.TileArcaneresearch;
-import arcaneresearch.init.ModBlockEntities;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.List;
+/**
+ * Голодный сундук: контейнер на 27 слотов, который сам подбирает выпавшие
+ * предметы рядом с собой и «съедает» коснувшиеся его предметы. Анимация
+ * крышки повторяет поведение обычного сундука.
+ */
+public class TileHungryChest extends TileArcaneresearchInventory implements MenuProvider {
 
-public class TileHungryChest extends TileArcaneresearch implements Container {
+    /** Количество слотов сундука. */
     public static final int SIZE = 27;
+    /** Радиус подбора предметов вокруг блока. */
     public static final double PICKUP_RANGE = 2.5;
+    /** Период попытки подбора, тиков. */
+    private static final int PICKUP_INTERVAL = 10;
 
-    private final LazyOptional<net.minecraftforge.items.IItemHandler> itemHandler =
-            LazyOptional.of(() -> new InvWrapper(this));
     private final AABB pickupBox;
+    private final InvWrapper itemHandler = new InvWrapper(this);
 
+    /** Текущий угол открытия крышки (для рендера). */
     public float lidAngle = 0.0f;
+    /** Угол открытия крышки в предыдущем тике (для интерполяции). */
     public float prevLidAngle = 0.0f;
+    /** Сколько игроков сейчас использует сундук. */
     public int numPlayersUsing = 0;
 
-    private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int tickCount = 0;
 
     public TileHungryChest(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
+        super(type, pos, state, SIZE);
         this.pickupBox = new AABB(
                 pos.getX() - PICKUP_RANGE,
                 pos.getY() - PICKUP_RANGE,
@@ -58,12 +64,18 @@ public class TileHungryChest extends TileArcaneresearch implements Container {
         this(ModBlockEntities.HUNGRY_CHEST.get(), pos, state);
     }
 
+    /**
+     * Серверный тик: периодически подбирает предметы поблизости.
+     */
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileHungryChest tile) {
-        if (++tile.tickCount % 10 == 0) {
+        if (++tile.tickCount % PICKUP_INTERVAL == 0) {
             tile.pickupNearbyItems();
         }
     }
 
+    /**
+     * Клиентский тик: плавно открывает и закрывает крышку.
+     */
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileHungryChest tile) {
         tile.prevLidAngle = tile.lidAngle;
 
@@ -79,101 +91,74 @@ public class TileHungryChest extends TileArcaneresearch implements Container {
     }
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
-        ContainerHelper.saveAllItems(tag, items);
+    public @NotNull Component getDisplayName() {
+        return Component.translatable("container.arcaneresearch.hungry_chest");
     }
 
+    @Nullable
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
-        items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items);
+    public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory,
+                                           @NotNull Player player) {
+        return new HungryChestMenu(containerId, playerInventory, this);
     }
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return itemHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        itemHandler.invalidate();
-    }
-
+    /** Подбирает все предметы в радиусе, у которых нет задержки подбора. */
     private void pickupNearbyItems() {
-        if (level == null) return;
-
-        List<ItemEntity> itemEntities = level.getEntitiesOfClass(ItemEntity.class, pickupBox);
-        boolean absorbed = false;
-
-        for (ItemEntity itemEntity : itemEntities) {
-            if (itemEntity.isRemoved() || itemEntity.hasPickUpDelay()) continue;
-
-            ItemStack stack = itemEntity.getItem();
-            if (stack.isEmpty()) continue;
-
-            ItemStack remaining = insertItem(stack);
-
-            if (remaining.isEmpty()) {
-                itemEntity.discard();
-                absorbed = true;
-            } else if (remaining.getCount() < stack.getCount()) {
-                itemEntity.setItem(remaining);
-                absorbed = true;
-            }
+        if (level == null) {
+            return;
         }
-
-        if (absorbed) {
-            playPickupSound();
-            level.blockEvent(worldPosition, getBlockState().getBlock(), 2, 2);
+        for (ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class, pickupBox)) {
+            if (!itemEntity.hasPickUpDelay()) {
+                absorb(itemEntity);
+            }
         }
     }
 
+    /**
+     * Пытается поглотить предмет-сущность: вставляет её содержимое в сундук,
+     * остаток оставляет сущности, а полный успех удаляет её.
+     *
+     * @param itemEntity предмет рядом с сундуком или внутри него
+     */
+    public void absorb(ItemEntity itemEntity) {
+        if (level == null || level.isClientSide || itemEntity.isRemoved()) {
+            return;
+        }
+        ItemStack stack = itemEntity.getItem();
+        if (stack.isEmpty()) {
+            return;
+        }
+
+        int before = stack.getCount();
+        ItemStack leftover = insertItem(stack);
+
+        if (leftover.getCount() == before) {
+            return;
+        }
+
+        playPickupSound();
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 2, 2);
+        if (leftover.isEmpty()) {
+            itemEntity.discard();
+        } else {
+            itemEntity.setItem(leftover);
+        }
+        setChanged();
+        // содержимое изменилось - обновляем компаратор и соседние сигналы
+        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+    }
+
+    /**
+     * Вставляет предмет в сундук, как это делает воронка.
+     *
+     * @param stack предмет
+     * @return остаток, который не поместился
+     */
     public ItemStack insertItem(ItemStack stack) {
-        if (stack.isEmpty()) return ItemStack.EMPTY;
-
-        ItemStack toInsert = stack.copy();
-        boolean changed = false;
-
-        for (int i = 0; i < SIZE; i++) {
-            ItemStack slot = items.get(i);
-
-            if (!slot.isEmpty() && ItemStack.isSameItemSameTags(slot, toInsert)) {
-                int space = slot.getMaxStackSize() - slot.getCount();
-
-                if (space > 0) {
-                    int toAdd = Math.min(space, toInsert.getCount());
-                    slot.grow(toAdd);
-                    toInsert.shrink(toAdd);
-                    changed = true;
-
-                    if (toInsert.isEmpty()) {
-                        setChanged();
-                        return ItemStack.EMPTY;
-                    }
-                }
-            }
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
         }
-
-        for (int i = 0; i < SIZE; i++) {
-            if (items.get(i).isEmpty()) {
-                items.set(i, toInsert);
-                setChanged();
-                return ItemStack.EMPTY;
-            }
-        }
-
-        if (changed) {
-            setChanged();
-        }
-
-        return toInsert;
+        return ItemHandlerHelper.insertItemStacked(itemHandler, stack, false);
     }
 
     private void playPickupSound() {
@@ -184,75 +169,12 @@ public class TileHungryChest extends TileArcaneresearch implements Container {
     }
 
     @Override
-    public int getContainerSize() {
-        return SIZE;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        for (ItemStack stack : items) {
-            if (!stack.isEmpty()) return false;
-        }
-        return true;
-    }
-
-    @Override
-    public @NotNull ItemStack getItem(int slot) {
-        return items.get(slot);
-    }
-
-    @Override
-    public @NotNull ItemStack removeItem(int slot, int amount) {
-        ItemStack result = ContainerHelper.removeItem(items, slot, amount);
-
-        if (!result.isEmpty()) {
-            setChanged();
-        }
-
-        return result;
-    }
-
-    @Override
-    public @NotNull ItemStack removeItemNoUpdate(int slot) {
-        return ContainerHelper.takeItem(items, slot);
-    }
-
-    @Override
-    public void setItem(int slot, ItemStack stack) {
-        if (stack.getCount() > getMaxStackSize()) {
-            stack.setCount(getMaxStackSize());
-        }
-
-        items.set(slot, stack);
-        setChanged();
-    }
-
-    @Override
-    public boolean stillValid(@NotNull Player player) {
-        if (level == null || level.getBlockEntity(worldPosition) != this) {
-            return false;
-        }
-
-        return player.distanceToSqr(
-                worldPosition.getX() + 0.5,
-                worldPosition.getY() + 0.5,
-                worldPosition.getZ() + 0.5
-        ) <= 64.0;
-    }
-
-    @Override
-    public void clearContent() {
-        items.clear();
-        setChanged();
-    }
-
-    @Override
     public void startOpen(Player player) {
-        if (player.isSpectator() || level == null) return;
-
+        if (player.isSpectator() || level == null) {
+            return;
+        }
         if (numPlayersUsing < 0) numPlayersUsing = 0;
         numPlayersUsing++;
-
         level.blockEvent(worldPosition, getBlockState().getBlock(), 1, numPlayersUsing);
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         level.updateNeighborsAt(worldPosition.below(), getBlockState().getBlock());
@@ -260,10 +182,10 @@ public class TileHungryChest extends TileArcaneresearch implements Container {
 
     @Override
     public void stopOpen(Player player) {
-        if (player.isSpectator() || level == null) return;
-
+        if (player.isSpectator() || level == null) {
+            return;
+        }
         if (numPlayersUsing > 0) numPlayersUsing--;
-
         level.blockEvent(worldPosition, getBlockState().getBlock(), 1, numPlayersUsing);
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         level.updateNeighborsAt(worldPosition.below(), getBlockState().getBlock());
@@ -275,32 +197,12 @@ public class TileHungryChest extends TileArcaneresearch implements Container {
             numPlayersUsing = param;
             return true;
         }
-
         if (id == 2) {
             if (lidAngle < param / 10.0f) {
                 lidAngle = param / 10.0f;
             }
             return true;
         }
-
         return super.triggerEvent(id, param);
-    }
-
-    public void dropContents() {
-        if (level != null && !level.isClientSide) {
-            for (ItemStack stack : items) {
-                if (!stack.isEmpty()) {
-                    net.minecraft.world.Containers.dropItemStack(
-                            level,
-                            worldPosition.getX(),
-                            worldPosition.getY(),
-                            worldPosition.getZ(),
-                            stack
-                    );
-                }
-            }
-
-            clearContent();
-        }
     }
 }

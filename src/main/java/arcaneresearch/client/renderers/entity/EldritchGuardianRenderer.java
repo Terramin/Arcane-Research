@@ -13,7 +13,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.models.entity.EldritchGuardianModel;
 import arcaneresearch.common.entities.monster.EntityEldritchGuardian;
-import arcaneresearch.common.world.maze.MazeFeature;
 @OnlyIn(Dist.CLIENT)
 public class EldritchGuardianRenderer extends MobRenderer<EntityEldritchGuardian, EldritchGuardianModel<EntityEldritchGuardian>> {
     private static final ResourceLocation TEXTURE =
@@ -33,16 +32,21 @@ public class EldritchGuardianRenderer extends MobRenderer<EntityEldritchGuardian
     @Override
     public void render(EntityEldritchGuardian entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        this.model.renderAlpha = ghostAlpha(entity, true);
+        this.model.renderAlpha = entity.isTransparent() ? ghostAlpha(entity) : 1.0f;
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
-    static float ghostAlpha(net.minecraft.world.entity.Entity entity, boolean opaqueInOuterLands) {
-        try {
-            if (opaqueInOuterLands && entity.level().dimension().equals(MazeFeature.DIMENSION)) {
-                return 1.0f;
-            }
-        } catch (Exception ignored) {
-        }
+    /**
+     * Computes the render alpha of a ghostly eldritch creature by distance.
+     *
+     * <p>Ghosts stay at 60% alpha up close and fade out towards the
+     * visibility range, which is shorter on hard difficulty. The distance
+     * math intentionally matches the original Thaumic Augmentation
+     * renderer.</p>
+     *
+     * @param entity ghostly entity being rendered
+     * @return alpha between 0 and 1
+     */
+    static float ghostAlpha(net.minecraft.world.entity.Entity entity) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return 1.0f;

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:fortified_glass",
+    "arcaneresearch:starfield_glass_rift",
+    "arcaneresearch:starfield_glass_fracture",
+    "arcaneresearch:starfield_glass_mirror"
+  ]
+}

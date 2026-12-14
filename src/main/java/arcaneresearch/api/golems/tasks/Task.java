@@ -13,6 +13,9 @@ import java.util.UUID;
 public class Task {
     public static final byte TYPE_BLOCK = 0;
     public static final byte TYPE_ENTITY = 1;
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID =
+            new java.util.concurrent.atomic.AtomicInteger();
+
     private UUID golemUUID;
     private int id;
     private byte type;
@@ -24,21 +27,13 @@ public class Task {
     private boolean completed;
     private int data;
     private ProvisionRequest linkedProvision;
-    private short lifespan;
+    private int lifespan;
     private byte priority = 0;
-
-    private Task() {
-    }
 
     public Task(SealPos sealPos, BlockPos pos) {
         this.sealPos = sealPos;
         this.pos = pos;
-        if (sealPos == null) {
-            id = (System.currentTimeMillis() + "/BNPOS/" + pos.toString()).hashCode();
-        } else {
-            id = (System.currentTimeMillis() + "/B/" + sealPos.face.toString() + "/" +
-                    sealPos.pos.toString() + "/" + pos.toString()).hashCode();
-        }
+        id = NEXT_ID.incrementAndGet();
         type = TYPE_BLOCK;
         lifespan = 300;
     }
@@ -46,12 +41,7 @@ public class Task {
     public Task(SealPos sealPos, Entity entity) {
         this.sealPos = sealPos;
         this.entity = entity;
-        if (sealPos == null) {
-            id = (System.currentTimeMillis() + "/ENPOS/" + entity.getId()).hashCode();
-        } else {
-            id = (System.currentTimeMillis() + "/E/" + sealPos.face.toString() + "/" +
-                    sealPos.pos.toString() + "/" + entity.getId()).hashCode();
-        }
+        id = NEXT_ID.incrementAndGet();
         type = TYPE_ENTITY;
         lifespan = 300;
     }
@@ -102,8 +92,13 @@ public class Task {
     }
 
     public void setReserved(boolean reserved) {
+        if (this.reserved == reserved) {
+            return;
+        }
         this.reserved = reserved;
-        lifespan += 120;
+        if (reserved) {
+            lifespan += 120;
+        }
     }
 
     public boolean isSuspended() {
@@ -136,7 +131,7 @@ public class Task {
         return lifespan;
     }
 
-    public void setLifespan(short lifespan) {
+    public void setLifespan(int lifespan) {
         this.lifespan = lifespan;
     }
 

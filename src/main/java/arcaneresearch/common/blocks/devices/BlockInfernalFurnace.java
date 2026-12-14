@@ -1,4 +1,6 @@
 package arcaneresearch.common.blocks.devices;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,9 +43,9 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
     public BlockInfernalFurnace() {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.NETHER)
-                .strength(5.0f, 100.0f)
+                .strength(1.5f, 2.0f)
                 .sound(SoundType.STONE)
-                .lightLevel(state -> 14)
+                .lightLevel(state -> 13)
                 .noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH));
@@ -87,8 +89,10 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
     }
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction facing = context.getPlayer() != null && context.getPlayer().isShiftKeyDown()
+                ? context.getHorizontalDirection()
+                : context.getHorizontalDirection().getOpposite();
+        return this.defaultBlockState().setValue(FACING, facing);
     }
     @Override
     public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rot) {
@@ -118,7 +122,7 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
             if (!heldItem.isEmpty()) {
                 ItemStack remaining = furnace.addItemsToInventory(heldItem.copy());
                 if (remaining.isEmpty() || remaining.getCount() < heldItem.getCount()) {
-                    if (!player.getAbilities().instabuild) {
+                    if (CreativeHelper.consumesItems(player)) {
                         heldItem.setCount(remaining.isEmpty() ? 0 : remaining.getCount());
                     }
                     return InteractionResult.CONSUME;
@@ -132,10 +136,6 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
         return Collections.emptyList();
     }
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return new ItemStack(Blocks.OBSIDIAN);
-    }
-    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -147,7 +147,9 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
                     }
                 }
             }
-            destroyFurnace(level, pos, state, pos);
+            if (newState.isAir()) {
+                destroyFurnace(level, pos, state, pos);
+            }
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }

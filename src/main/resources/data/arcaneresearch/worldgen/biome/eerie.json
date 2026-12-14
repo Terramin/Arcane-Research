@@ -93,14 +93,7 @@
       }
     ],
     "axolotls": [],
-    "creature": [
-      {
-        "type": "minecraft:bat",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 3
-      }
-    ],
+    "creature": [],
     "misc": [],
     "monster": [
       {

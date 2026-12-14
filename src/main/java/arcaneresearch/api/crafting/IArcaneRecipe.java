@@ -13,6 +13,6 @@ public interface IArcaneRecipe extends Recipe<IArcaneWorkbench>, IArcaneresearch
 
     @Override
     default String getGroup() {
-        return IArcaneresearchRecipe.super.getGroup();
+        return "";
     }
 }

@@ -6,10 +6,11 @@
     "perditio": 1
   },
   "pattern": [
-    "J"
+    "JVJ"
   ],
   "key": {
-    "J": {"item": "arcaneresearch:jar_normal"}
+    "J": {"item": "arcaneresearch:jar_thaumium"},
+    "V": {"item": "arcaneresearch:void_metal_ingot"}
   },
   "result": {
     "item": "arcaneresearch:jar_void"

@@ -70,7 +70,7 @@ public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilde
             switch (facing) {
                 case EAST -> poseStack.mulPose(ROT_YP_270);
                 case WEST -> poseStack.mulPose(ROT_YP_90);
-                case NORTH -> poseStack.mulPose(ROT_YP_180);
+                case SOUTH -> poseStack.mulPose(ROT_YP_180);
                 default -> {}
             }
 

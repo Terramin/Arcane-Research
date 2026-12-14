@@ -1,5 +1,7 @@
 package arcaneresearch.common.blocks.basic;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.crafting.IInfusionStabiliserExt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -188,7 +190,7 @@ public class BlockCandle extends Block implements IInfusionStabiliserExt, Simple
             level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
             level.setBlock(pos, state.setValue(LIT, Boolean.TRUE), 11);
             level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, pos);
-            if (!player.getAbilities().instabuild) {
+            if (CreativeHelper.consumesItems(player)) {
                 stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

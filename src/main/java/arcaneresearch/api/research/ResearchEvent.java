@@ -5,6 +5,8 @@ import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 import arcaneresearch.api.capabilities.IPlayerKnowledge.EnumKnowledgeType;
 
+// TODO: @Cancelable is duplicated on the base class and both subclasses, but only the
+// subclasses are ever posted; keep it on the leaves and make the base class abstract.
 @Cancelable
 public class ResearchEvent extends Event {
     private final Player player;

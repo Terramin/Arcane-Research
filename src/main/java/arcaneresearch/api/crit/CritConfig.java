@@ -32,6 +32,9 @@ public final class CritConfig {
      * EN: Current value of the master switch. Forge updates it on config reload.
      * RU: Текущее значение главного переключателя. Forge обновляет его при перезагрузке конфига.
      */
+    // TODO: COMMON config is not synced to clients, yet tooltips read it client-side while
+    // TODO: crits resolve server-side, so the two sides can disagree on 'enabled'.
+    // TODO: Use a SERVER config (synced) or sync the flag explicitly.
     public static boolean isEnabled() {
         return ENABLED.get();
     }

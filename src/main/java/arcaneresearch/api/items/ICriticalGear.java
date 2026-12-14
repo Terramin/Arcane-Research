@@ -25,6 +25,8 @@ public interface ICriticalGear {
     /**
      * EN: Convenience wrapper around the two values above.
      * RU: Удобная обёртка над двумя значениями выше.
+     *
+     * @return only this gear's bonus (no {@link CritStats#BASE}), not the player's full crit stats
      */
     default CritStats getCritStats(ItemStack stack) {
         return CritStats.of(getCritChance(stack), getCritDamage(stack));

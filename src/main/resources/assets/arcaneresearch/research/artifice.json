@@ -1,6 +1,79 @@
 {
     "entries" :[
         {
+            "key": "FORTIFIED_GLASS",
+            "name": "research.FORTIFIED_GLASS.title",
+            "icons": [ "arcaneresearch:fortified_glass" ],
+            "category": "ARTIFICE", "location": [ -2,-2 ],
+            "parents": [ "BASEARTIFICE" ],
+            "stages": [
+                {
+                    "text": "research.FORTIFIED_GLASS.stage.1",
+                    "required_craft": ["arcaneresearch:fortified_glass"],
+                    "recipes": ["arcaneresearch:fortified_glass"]
+                },
+                {
+                    "text": "research.FORTIFIED_GLASS.stage.2",
+                    "required_craft": ["arcaneresearch:fortified_glass_pane"],
+                    "recipes": ["arcaneresearch:fortified_glass","arcaneresearch:fortified_glass_pane"]
+                }
+            ]
+        },
+        {
+            "key": "STARFIELD_GLASS_RIFT",
+            "name": "research.STARFIELD_GLASS_RIFT.title",
+            "icons": [ "arcaneresearch:starfield_glass_rift" ],
+            "category": "ARTIFICE", "location": [ -6,-3 ],
+            "parents": [ "FORTIFIED_GLASS" ],
+            "stages": [
+                {
+                    "text": "research.STARFIELD_GLASS_RIFT.stage.1",
+                    "required_craft": ["arcaneresearch:starfield_glass_rift"],
+                    "recipes": ["arcaneresearch:starfield_glass_rift"]
+                },
+                {
+                    "text": "research.STARFIELD_GLASS_RIFT.stage.2",
+                    "recipes": ["arcaneresearch:starfield_glass_rift"]
+                }
+            ]
+        },
+        {
+            "key": "STARFIELD_GLASS_FRACTURE",
+            "name": "research.STARFIELD_GLASS_FRACTURE.title",
+            "icons": [ "arcaneresearch:starfield_glass_fracture" ],
+            "category": "ARTIFICE", "location": [ -8,-5 ],
+            "parents": [ "STARFIELD_GLASS_RIFT" ],
+            "stages": [
+                {
+                    "text": "research.STARFIELD_GLASS_FRACTURE.stage.1",
+                    "required_craft": ["arcaneresearch:starfield_glass_fracture"],
+                    "recipes": ["arcaneresearch:starfield_glass_fracture"]
+                },
+                {
+                    "text": "research.STARFIELD_GLASS_FRACTURE.stage.2",
+                    "recipes": ["arcaneresearch:starfield_glass_fracture"]
+                }
+            ]
+        },
+        {
+            "key": "STARFIELD_GLASS_MIRROR",
+            "name": "research.STARFIELD_GLASS_MIRROR.title",
+            "icons": [ "arcaneresearch:starfield_glass_mirror" ],
+            "category": "ARTIFICE", "location": [ -6,-6 ],
+            "parents": [ "STARFIELD_GLASS_RIFT" ],
+            "stages": [
+                {
+                    "text": "research.STARFIELD_GLASS_MIRROR.stage.1",
+                    "required_craft": ["arcaneresearch:starfield_glass_mirror"],
+                    "recipes": ["arcaneresearch:starfield_glass_mirror"]
+                },
+                {
+                    "text": "research.STARFIELD_GLASS_MIRROR.stage.2",
+                    "recipes": ["arcaneresearch:starfield_glass_mirror"]
+                }
+            ]
+        },
+        {
         "key": "BASEARTIFICE",    
         "name": "research.BASEARTIFICE.title",
         "icons": [ "arcaneresearch:textures/research/cat_artifice.png" ],

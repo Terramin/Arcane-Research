@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.IPlantable;
@@ -165,17 +166,22 @@ public final class SilverwoodSaplingSimulationTest {
         sapling.advanceTree(level, pos, stage1, level.getRandom());
 
         int leavesBefore = countSilverwoodLeaves(level, pos, 10);
-        LOGGER.info("[SILVERWOOD-SIM] leaves persistence: before={}", leavesBefore);
+        int decayingBefore = countDecayingSilverwoodLeaves(level, pos, 10);
+        LOGGER.info("[SILVERWOOD-SIM] leaves persistence: before={} decaying={}", leavesBefore, decayingBefore);
         if (leavesBefore == 0) {
             helper.fail("no silverwood leaves generated");
+            return;
+        }
+        if (decayingBefore > 0) {
+            helper.fail("silverwood leaves generated at decay distance 7: " + decayingBefore);
             return;
         }
 
         helper.runAfterDelay(15000, () -> {
             int leavesAfter = countSilverwoodLeaves(level, pos, 10);
             LOGGER.info("[SILVERWOOD-SIM] leaves persistence: before={} after={}", leavesBefore, leavesAfter);
-            if (leavesAfter == 0) {
-                helper.fail("silverwood leaves decayed completely. before=" + leavesBefore + " after=" + leavesAfter);
+            if (leavesAfter < leavesBefore) {
+                helper.fail("silverwood leaves decayed. before=" + leavesBefore + " after=" + leavesAfter);
                 return;
             }
             helper.succeed();
@@ -216,6 +222,18 @@ public final class SilverwoodSaplingSimulationTest {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, radius, radius))) {
             if (level.getBlockState(p).getBlock() == ModBlocks.SILVERWOOD_LEAVES.get()) n++;
+        }
+        return n;
+    }
+
+    private static int countDecayingSilverwoodLeaves(ServerLevel level, BlockPos center, int radius) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, radius, radius))) {
+            BlockState state = level.getBlockState(p);
+            if (state.getBlock() == ModBlocks.SILVERWOOD_LEAVES.get()
+                    && state.getValue(LeavesBlock.DISTANCE) == 7) {
+                n++;
+            }
         }
         return n;
     }

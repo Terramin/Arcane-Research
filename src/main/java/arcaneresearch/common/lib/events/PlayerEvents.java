@@ -32,6 +32,8 @@ import arcaneresearch.common.items.armor.ItemBootsTraveller;
 import arcaneresearch.common.items.resources.DimensionShards;
 import arcaneresearch.common.items.resources.ItemCrystalEssence;
 import arcaneresearch.common.lib.research.ResearchManager;
+import arcaneresearch.common.lib.utils.CreativeHelper;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.discovered.scan.ScanWallet;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
@@ -161,7 +163,7 @@ public class PlayerEvents {
                 if (player.tickCount % 200 == 0) {
                     ConfigResearch.checkPeriodicResearch(player);
                 }
-                if (player.tickCount % 2000 == 0) {
+                if (player.tickCount > 0 && player.tickCount % 2000 == 0) {
                     // Lore unlocks are deterministic and must not be skipped by
                     // wuss mode, a warp ward or an unlucky warp-event roll.
                     WarpEvents.checkWarpResearch(player);
@@ -179,7 +181,7 @@ public class PlayerEvents {
 
     private static void handleMisc(Player player) {
         if (player.tickCount % 20 == 0 && !player.isSpectator()
-                && !player.getAbilities().instabuild && player.getAbilities().flying
+                && !CreativeHelper.isCreative(player) && player.getAbilities().flying
                 && player.level().dimension().location().getPath().equals("outer_lands")) {
             player.getAbilities().flying = false;
             if (player instanceof ServerPlayer serverPlayer) {
@@ -335,9 +337,7 @@ public class PlayerEvents {
         book.setTag(contents);
         CompoundTag tag = book.getOrCreateTag();
         tag.putString("author", player.getName().getString());
-        if (!player.getInventory().add(book)) {
-            player.drop(book, false);
-        }
+        PlayerItemHelper.give(player, book);
         Component msg = Component.literal("§5" + Component.translatable("got.dream").getString());
         StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
                 0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), player);

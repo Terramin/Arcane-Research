@@ -16,7 +16,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -142,7 +141,6 @@ public class FXBeamPower extends TextureSheetParticle {
         Minecraft mc = Minecraft.getInstance();
         float slide = mc.player != null ? mc.player.tickCount + partialTicks : 0.0F;
         float uvOffset = -slide * 0.2F - Mth.floor(-slide * 0.1F);
-        float opMod = hasRevealer() ? 1.0F : 0.1F;
 
         RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BEAM);
@@ -166,10 +164,10 @@ public class FXBeamPower extends TextureSheetParticle {
             float v0 = uvOffset + t / 3.0F;
             float v1 = beamLen + v0;
             Matrix4f m = pose.last().pose();
-            emit(builder, m, -halfWidth, beamLen, 1.0F, v1, opacity * opMod);
-            emit(builder, m, -halfWidth, 0.0F, 1.0F, v0, opacity * opMod);
-            emit(builder, m, halfWidth, 0.0F, 0.0F, v0, opacity * opMod);
-            emit(builder, m, halfWidth, beamLen, 0.0F, v1, opacity * opMod);
+            emit(builder, m, -halfWidth, beamLen, 1.0F, v1, opacity);
+            emit(builder, m, -halfWidth, 0.0F, 1.0F, v0, opacity);
+            emit(builder, m, halfWidth, 0.0F, 0.0F, v0, opacity);
+            emit(builder, m, halfWidth, beamLen, 0.0F, v1, opacity);
             pose.mulPose(Axis.YP.rotationDegrees(90.0F));
         }
         tesselator.end();
@@ -183,26 +181,6 @@ public class FXBeamPower extends TextureSheetParticle {
 
     private void emit(VertexConsumer builder, Matrix4f m, float x, float y, float u, float v, float a) {
         builder.vertex(m, x, y, 0.0F).uv(u, v).color(rCol, gCol, bCol, a).endVertex();
-    }
-
-    private static boolean hasRevealer() {
-        Minecraft mc = Minecraft.getInstance();
-        // Use the camera entity so a third-party observer/spectator sees the
-        // brightness of the beam according to *their* equipment.
-        net.minecraft.world.entity.Entity camera = mc.getCameraEntity();
-        net.minecraft.world.entity.player.Player viewer = camera instanceof net.minecraft.world.entity.player.Player p
-                ? p : mc.player;
-        if (viewer == null) return false;
-        ItemStack offhand = viewer.getOffhandItem();
-        if (!offhand.isEmpty() && offhand.getItem() instanceof arcaneresearch.api.items.IRevealer) {
-            return true;
-        }
-        for (ItemStack stack : viewer.getArmorSlots()) {
-            if (!stack.isEmpty() && stack.getItem() instanceof arcaneresearch.api.items.IRevealer) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override

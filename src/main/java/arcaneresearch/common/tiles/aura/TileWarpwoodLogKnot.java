@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -69,7 +70,7 @@ public class TileWarpwoodLogKnot extends AuraNodeTile {
         else setNodeModifier(NodeModifier.FADING);
 
         AspectList aspects = new AspectList();
-        ArrayList<Aspect> primals = Aspect.getPrimalAspects();
+        List<Aspect> primals = Aspect.getPrimalAspects();
         int count = 1 + random.nextInt(4); // 1-4 primal aspects
         for (int i = 0; i < count && !primals.isEmpty(); i++) {
             Aspect a = primals.get(random.nextInt(primals.size()));

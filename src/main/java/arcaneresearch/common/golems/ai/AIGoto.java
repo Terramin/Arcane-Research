@@ -8,6 +8,7 @@ import arcaneresearch.api.golems.EnumGolemTrait;
 import arcaneresearch.api.golems.seals.ISealEntity;
 import arcaneresearch.api.golems.tasks.Task;
 import arcaneresearch.common.golems.EntityArcaneresearchGolem;
+import arcaneresearch.common.golems.GolemEmotes;
 import arcaneresearch.common.golems.seals.SealHandler;
 import arcaneresearch.common.golems.tasks.TaskHandler;
 import java.util.Arrays;
@@ -115,8 +116,7 @@ public abstract class AIGoto extends Goal {
         Task task = golem.getTask();
         if (task != null) {
             if (!task.isCompleted() && task.isReserved()) {
-                if (arcaneresearch.common.config.ModConfig.CONFIG_GRAPHICS.showGolemEmotes)
-                    golem.level().broadcastEntityEvent(golem, (byte) 6);
+                GolemEmotes.broadcast(golem, GolemEmotes.BLOCKED);
             }
             if (task.isCompleted() && !task.isSuspended()) {
                 task.setSuspended(true);

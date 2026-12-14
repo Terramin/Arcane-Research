@@ -13,6 +13,8 @@ public final class CritStats {
      * EN: Vanilla-like baseline: 5% chance, x1.5 damage.
      * RU: Базовые значения: 5% шанса, x1.5 урона.
      */
+    // TODO: Duplicates the attribute defaults in CritAttributes (5 / 150); changing one
+    // TODO: silently desynchronizes BASE. Derive it from the attributes or mark it test-only.
     public static final CritStats BASE = new CritStats(5.0D, 150.0D);
     /**
      * EN: Zero value, useful for early returns.

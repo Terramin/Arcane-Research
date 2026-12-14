@@ -3,6 +3,7 @@ package arcaneresearch.api.portals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -68,7 +69,8 @@ public final class PortalApi {
 
     @Nullable
     public static PortalDestination readDestination(CompoundTag tag) {
-        if (tag == null || !tag.contains(TAG_X) || !tag.contains(TAG_Y) || !tag.contains(TAG_Z)) {
+        if (tag == null || !tag.contains(TAG_X, Tag.TAG_INT) || !tag.contains(TAG_Y, Tag.TAG_INT)
+                || !tag.contains(TAG_Z, Tag.TAG_INT)) {
             return null;
         }
         BlockPos pos = new BlockPos(tag.getInt(TAG_X), tag.getInt(TAG_Y), tag.getInt(TAG_Z));
@@ -90,10 +92,15 @@ public final class PortalApi {
             return null;
         }
         int sep = value.indexOf(':');
-        if (sep >= 0) {
-            return ResourceLocation.fromNamespaceAndPath(value.substring(0, sep), value.substring(sep + 1));
+        try {
+            if (sep >= 0) {
+                return ResourceLocation.fromNamespaceAndPath(value.substring(0, sep), value.substring(sep + 1));
+            }
+            return ResourceLocation.fromNamespaceAndPath("minecraft", value);
+        } catch (RuntimeException e) {
+            // Corrupt NBT can contain characters invalid for a resource location; treat it as absent.
+            return null;
         }
-        return ResourceLocation.fromNamespaceAndPath("minecraft", value);
     }
 
     @Nullable
@@ -109,10 +116,14 @@ public final class PortalApi {
         portal.setSize(destination.width(), destination.height());
         portal.setTeleportTarget(destination.pos());
         portal.setTeleportDimension(destination.dimension());
+        // TODO: Ignores addFreshEntity's result and accepts client levels - return null when the
+        // level is client-side or the entity could not be added.
         level.addFreshEntity(entity);
         return portal;
     }
 
+    // TODO: Unused (no callers) and silently returns an empty list on the client - remove it or
+    // document/implement the client-side lookup it implies.
     public static List<IPortal> getPortals(Level level) {
         List<IPortal> portals = new ArrayList<>();
         if (level instanceof ServerLevel serverLevel) {
@@ -138,6 +149,8 @@ public final class PortalApi {
         return server.getLevel(portal.getTeleportDimension());
     }
 
+    // TODO: Only searches upward and never validates the final result - after 8 blocked steps it
+    // returns a non-air position. Use collision shapes instead of isAir() and verify the fallback.
     public static BlockPos findSafeSpawn(ServerLevel level, BlockPos target) {
         BlockPos safe = target.above();
         for (int i = 0; i < 8; i++) {
@@ -156,6 +169,8 @@ public final class PortalApi {
         }
         ServerLevel targetLevel = resolveTargetLevel(portal);
         if (targetLevel == null) {
+            // TODO: If the target dimension is no longer registered, this silently teleports within
+            // the player's current level to the target coordinates - abort (return false) instead.
             targetLevel = player.serverLevel();
         }
         BlockPos safe = findSafeSpawn(targetLevel, portal.getTeleportTarget());

@@ -63,7 +63,7 @@ class AspectListTest {
 
         AspectList copy = original.copy();
         assertNotSame(original, copy);
-        assertNotSame(original.aspects, copy.aspects);
+        assertEquals(original.asMap(), copy.asMap());
         assertEquals(original.getAmount(Aspect.AIR), copy.getAmount(Aspect.AIR));
         assertEquals(original.getAmount(Aspect.FIRE), copy.getAmount(Aspect.FIRE));
         assertEquals(original.getAmount(Aspect.WATER), copy.getAmount(Aspect.WATER));
@@ -79,19 +79,18 @@ class AspectListTest {
     }
 
     @Test
-    @DisplayName("copy preserves existing values and drops null keys without double-counting")
+    @DisplayName("copy preserves existing values, including zero, and never exposes null keys")
     void copyNullAndValues() {
         AspectList original = new AspectList();
         original.add(Aspect.AIR, 0); // zero amounts are stored, not filtered
-        original.aspects.put(null, 99); // public map; copy must not propagate null key
-        original.aspects.put(Aspect.FIRE, 7);
+        original.add(Aspect.FIRE, 7);
 
         AspectList copy = original.copy();
-        assertTrue(copy.aspects.containsKey(Aspect.AIR));
+        assertTrue(copy.containsKey(Aspect.AIR));
         assertEquals(0, copy.getAmount(Aspect.AIR));
-        assertFalse(copy.aspects.containsKey(null));
+        assertFalse(copy.containsKey(null));
         assertEquals(7, copy.getAmount(Aspect.FIRE));
-        for (Map.Entry<Aspect, Integer> e : copy.aspects.entrySet()) {
+        for (Map.Entry<Aspect, Integer> e : copy.asMap().entrySet()) {
             assertNotNull(e.getKey());
             assertNotNull(e.getValue());
         }
@@ -116,9 +115,9 @@ class AspectListTest {
         assertTrue(a.reduce(Aspect.AIR, 5));
         assertEquals(0, a.getAmount(Aspect.AIR)); // reduce leaves zero; remove(key) removes
         a.remove(Aspect.AIR);
-        assertFalse(a.aspects.containsKey(Aspect.AIR));
+        assertFalse(a.containsKey(Aspect.AIR));
         a.remove(Aspect.FIRE, 99); // amount > stored removes key
-        assertFalse(a.aspects.containsKey(Aspect.FIRE));
+        assertFalse(a.containsKey(Aspect.FIRE));
     }
 
     @Test
@@ -131,7 +130,7 @@ class AspectListTest {
         assertArrayEquals(first, second);
         // mutating returned array does not mutate backing map
         first[0] = Aspect.WATER;
-        assertTrue(list.aspects.containsKey(Aspect.AIR));
+        assertTrue(list.containsKey(Aspect.AIR));
     }
 
     @Test
@@ -150,10 +149,10 @@ class AspectListTest {
     void addListDoesNotMutateSource() {
         AspectList source = new AspectList().add(Aspect.AIR, 4);
         AspectList target = new AspectList();
-        List<Aspect> before = new ArrayList<>(source.aspects.keySet());
+        List<Aspect> before = new ArrayList<>(source.asMap().keySet());
         target.add(source);
         assertEquals(4, target.getAmount(Aspect.AIR));
         assertEquals(4, source.getAmount(Aspect.AIR));
-        assertEquals(before, new ArrayList<>(source.aspects.keySet()));
+        assertEquals(before, new ArrayList<>(source.asMap().keySet()));
     }
 }

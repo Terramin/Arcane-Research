@@ -12,6 +12,8 @@ import arcaneresearch.api.aspects.IEssentiaContainerItem;
 
 public class ItemGenericEssentiaContainer extends Item implements IEssentiaContainerItem {
     protected final int baseAmount;
+    // TODO: base duplicates baseAmount and is never updated after construction
+    //  (addFilledVariants reads base, inventoryTick reads baseAmount); keep a single field.
     protected int base;
 
     public ItemGenericEssentiaContainer(int baseAmount, Properties properties) {
@@ -58,8 +60,7 @@ public class ItemGenericEssentiaContainer extends Item implements IEssentiaConta
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         if (!level.isClientSide && !stack.hasTag()) {
-            Aspect[] displayAspects = Aspect.aspects.values().toArray(new Aspect[0]);
-            setAspects(stack, new AspectList().add(displayAspects[level.random.nextInt(displayAspects.length)], baseAmount));
+            fillRandomAspect(stack, level);
         }
         super.inventoryTick(stack, level, entity, slotId, isSelected);
     }
@@ -67,9 +68,14 @@ public class ItemGenericEssentiaContainer extends Item implements IEssentiaConta
     @Override
     public void onCraftedBy(ItemStack stack, Level level, Player player) {
         if (!level.isClientSide && !stack.hasTag()) {
-            Aspect[] displayAspects = Aspect.aspects.values().toArray(new Aspect[0]);
-            setAspects(stack, new AspectList().add(displayAspects[level.random.nextInt(displayAspects.length)], baseAmount));
+            fillRandomAspect(stack, level);
         }
         super.onCraftedBy(stack, level, player);
+    }
+
+    /** Fills the stack with a random aspect carrying {@link #baseAmount} essentia. */
+    private void fillRandomAspect(ItemStack stack, Level level) {
+        Aspect[] displayAspects = Aspect.aspects.values().toArray(new Aspect[0]);
+        setAspects(stack, new AspectList().add(displayAspects[level.random.nextInt(displayAspects.length)], baseAmount));
     }
 }

@@ -25,6 +25,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.crafting.IInfusionStabiliserExt;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.blocks.BlockTC;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.tiles.crafting.TilePedestal;
 import javax.annotation.Nullable;
 public class BlockPedestal extends BlockTC implements EntityBlock, IInfusionStabiliserExt {
@@ -113,9 +114,7 @@ public class BlockPedestal extends BlockTC implements EntityBlock, IInfusionStab
             } else if (!pedestal.getDisplayedItem().isEmpty()) {
                 ItemStack taken = pedestal.tryTakeItem(player);
                 if (!taken.isEmpty()) {
-                    if (!player.getInventory().add(taken)) {
-                        player.drop(taken, false);
-                    }
+                    PlayerItemHelper.give(player, taken);
                     return InteractionResult.CONSUME;
                 }
             }

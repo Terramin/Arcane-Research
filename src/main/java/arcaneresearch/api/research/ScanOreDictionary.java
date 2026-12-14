@@ -2,22 +2,33 @@ package arcaneresearch.api.research;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ScanOreDictionary implements IScanThing {
     private final String research;
-    private final String[] entries;
-    private final ConcurrentHashMap<Integer, Boolean> cache = new ConcurrentHashMap<>();
+    private final List<TagKey<Item>> tagKeys;
+    private final ConcurrentHashMap<Item, Boolean> cache = new ConcurrentHashMap<>();
 
     public ScanOreDictionary(String research, String... entries) {
         this.research = research;
-        this.entries = entries;
+        List<TagKey<Item>> keys = new ArrayList<>();
+        for (String entry : entries) {
+            ResourceLocation id = ResourceLocation.tryParse(translateEntry(entry));
+            if (id != null) {
+                keys.add(TagKey.create(ForgeRegistries.ITEMS.getRegistryKey(), id));
+            }
+        }
+        this.tagKeys = keys;
     }
 
     @Override
@@ -34,20 +45,20 @@ public class ScanOreDictionary implements IScanThing {
             }
         }
         if (stack != null && !stack.isEmpty()) {
-            int hid = stack.hashCode();
-            if (cache.containsKey(hid)) {
-                return cache.get(hid);
+            // The match depends only on the item (stack.is(tagKey) is item-level),
+            // so an Item key is exact and avoids ItemStack hashCode collisions.
+            Item item = stack.getItem();
+            Boolean cached = cache.get(item);
+            if (cached != null) {
+                return cached;
             }
-            var tags = ForgeRegistries.ITEMS.tags();
-            for (String entry : entries) {
-                var tagKey = net.minecraft.tags.TagKey.create(ForgeRegistries.ITEMS.getRegistryKey(),
-                        ResourceLocation.tryParse(translateEntry(entry)));
+            for (TagKey<Item> tagKey : tagKeys) {
                 if (stack.is(tagKey)) {
-                    cache.put(hid, true);
+                    cache.put(item, true);
                     return true;
                 }
             }
-            cache.put(hid, false);
+            cache.put(item, false);
         }
         return false;
     }

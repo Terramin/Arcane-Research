@@ -2,6 +2,7 @@ package arcaneresearch.common.menu;
 
 import arcaneresearch.common.menu.slot.DeconstructSlot;
 import arcaneresearch.common.tiles.crafting.DeconstructTile;
+import arcaneresearch.common.tiles.crafting.DeconstructionRules;
 import arcaneresearch.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -86,8 +87,7 @@ public class DeconstructMenu extends AbstractContainerMenu {
     }
 
     public int breaktimeScaled(int scale) {
-        int total = DeconstructTile.BREAK_TICKS;
-        return breaktime() * scale / total;
+        return breaktime() * scale / DeconstructionRules.BREAK_TICKS;
     }
 
     @Nullable
@@ -121,7 +121,7 @@ public class DeconstructMenu extends AbstractContainerMenu {
 
         if (slotIndex == 0) {
             if (!moveItemStackTo(inSlot, 1, total, false)) return ItemStack.EMPTY;
-        } else if (DeconstructTile.hasAspects(inSlot)) {
+        } else if (DeconstructionRules.hasAspects(inSlot)) {
             if (!moveItemStackTo(inSlot, 0, 1, false)) return ItemStack.EMPTY;
         } else if (slotIndex < 28) {
             if (!moveItemStackTo(inSlot, 28, total, false)) return ItemStack.EMPTY;

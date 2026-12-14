@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.crops;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.common.crops.InfusedFarmlandBlock;
@@ -123,7 +125,7 @@ public final class InfusedSeedsItem extends BlockItem {
             grain.setup(aspect, getTendencies(context.getItemInHand()));
         }
         level.playSound(null, above, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 1.0F, 1.0F);
-        if (player == null || !player.getAbilities().instabuild) {
+        if (CreativeHelper.consumesItems(player)) {
             context.getItemInHand().shrink(1);
         }
         return InteractionResult.SUCCESS;

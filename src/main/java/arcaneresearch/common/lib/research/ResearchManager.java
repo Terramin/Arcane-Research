@@ -24,6 +24,7 @@ import arcaneresearch.api.research.*;
 import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.misc.PacketKnowledgeGain;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.*;
@@ -240,9 +241,7 @@ public class ResearchManager {
                         for (ItemStack reward : rewards) {
                             if (reward == null || reward.isEmpty()) continue;
                             ItemStack copy = reward.copy();
-                            if (!player.getInventory().add(copy)) {
-                                player.spawnAtLocation(copy, 1.0f);
-                            }
+                            PlayerItemHelper.give(player, copy);
                         }
                     }
 

@@ -17,6 +17,8 @@ public record PortalDestination(BlockPos pos, ResourceKey<Level> dimension, floa
     }
 
     public boolean isValid() {
-        return pos != null;
+        return pos != null
+                && Float.isFinite(width) && width > 0.0F
+                && Float.isFinite(height) && height > 0.0F;
     }
 }

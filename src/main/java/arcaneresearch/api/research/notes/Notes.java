@@ -19,16 +19,21 @@ public final class Notes {
         return Component.translatable("tempnote." + key + ".name");
     }
 
+    /**
+     * @return the popup component for a research key, or null when there is no translation;
+     * note that translation is resolved client-side, so this returns null on the server
+     */
     public static Component researchPopup(String key) {
         if (key == null) {
             return null;
         }
         String langKey = "tempnote." + key + ".popup";
-        String resolved = Component.translatable(langKey).getString();
+        Component popup = Component.translatable(langKey);
+        String resolved = popup.getString();
         if (resolved.isEmpty() || resolved.equals(langKey)) {
             return null;
         }
-        return Component.translatable(langKey);
+        return popup;
     }
 
     public static boolean requiresHex(String key) {

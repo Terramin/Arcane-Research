@@ -18,9 +18,24 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class GolemHelper {
-    public static final HashMap<ResourceKey<Level>, ArrayList<ProvisionRequest>> provisionRequests = new HashMap<>();
+    private static final HashMap<ResourceKey<Level>, ArrayList<ProvisionRequest>> provisionRequests = new HashMap<>();
     private static final int LIST_LIMIT = 1000;
-    static final int LISTLIMIT = 1000;
+
+    /** Per-dimension provisioning queue. Seal code may remove handled requests from it. */
+    public static ArrayList<ProvisionRequest> getProvisionRequests(ResourceKey<Level> dimension) {
+        return provisionRequests.computeIfAbsent(dimension, key -> new ArrayList<>());
+    }
+
+    /** Drops the per-dimension queue when it is empty, so idle dimensions do not leak lists. */
+    public static void cleanupProvisionRequests(ResourceKey<Level> dimension) {
+        provisionRequests.computeIfPresent(dimension, (key, list) -> list.isEmpty() ? null : list);
+    }
+
+    /** @deprecated use {@link #getProvisionRequests(ResourceKey)} instead */
+    @Deprecated
+    public static HashMap<ResourceKey<Level>, ArrayList<ProvisionRequest>> getProvisionRequestMap() {
+        return provisionRequests;
+    }
 
     public static void registerSeal(ISeal seal) {
         ArcaneresearchApi.internalMethods.registerSeal(seal);
@@ -45,55 +60,50 @@ public class GolemHelper {
     }
 
     public static void requestProvisioning(Level level, ISealEntity seal, ItemStack stack) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<ProvisionRequest> list = provisionRequests.computeIfAbsent(dim, k -> new ArrayList<>());
-        ProvisionRequest pr = new ProvisionRequest(seal, stack.copy());
+        ArrayList<ProvisionRequest> list = getProvisionRequests(level.dimension());
+        ProvisionRequest pr = new ProvisionRequest(seal, stack);
         if (!list.contains(pr)) {
             list.add(pr);
+            if (list.size() > LIST_LIMIT) list.remove(0);
         }
-        if (list.size() > LIST_LIMIT) list.remove(0);
     }
 
     public static void requestProvisioning(Level level, BlockPos pos, Direction side, ItemStack stack) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<ProvisionRequest> list = provisionRequests.computeIfAbsent(dim, k -> new ArrayList<>());
-        ProvisionRequest pr = new ProvisionRequest(pos, side, stack.copy());
+        ArrayList<ProvisionRequest> list = getProvisionRequests(level.dimension());
+        ProvisionRequest pr = new ProvisionRequest(pos, side, stack);
         if (!list.contains(pr)) {
             list.add(pr);
+            if (list.size() > LIST_LIMIT) list.remove(0);
         }
-        if (list.size() > LIST_LIMIT) list.remove(0);
     }
 
     public static void requestProvisioning(Level level, Entity entity, ItemStack stack) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<ProvisionRequest> list = provisionRequests.computeIfAbsent(dim, k -> new ArrayList<>());
-        ProvisionRequest pr = new ProvisionRequest(entity, stack.copy());
+        ArrayList<ProvisionRequest> list = getProvisionRequests(level.dimension());
+        ProvisionRequest pr = new ProvisionRequest(entity, stack);
         if (!list.contains(pr)) {
             list.add(pr);
+            if (list.size() > LIST_LIMIT) list.remove(0);
         }
-        if (list.size() > LIST_LIMIT) list.remove(0);
     }
 
     public static void requestProvisioning(Level level, BlockPos pos, Direction side, ItemStack stack, int ui) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<ProvisionRequest> list = provisionRequests.computeIfAbsent(dim, k -> new ArrayList<>());
-        ProvisionRequest pr = new ProvisionRequest(pos, side, stack.copy());
+        ArrayList<ProvisionRequest> list = getProvisionRequests(level.dimension());
+        ProvisionRequest pr = new ProvisionRequest(pos, side, stack);
         pr.setUI(ui);
         if (!list.contains(pr)) {
             list.add(pr);
+            if (list.size() > LIST_LIMIT) list.remove(0);
         }
-        if (list.size() > LIST_LIMIT) list.remove(0);
     }
 
     public static void requestProvisioning(Level level, Entity entity, ItemStack stack, int ui) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<ProvisionRequest> list = provisionRequests.computeIfAbsent(dim, k -> new ArrayList<>());
-        ProvisionRequest pr = new ProvisionRequest(entity, stack.copy());
+        ArrayList<ProvisionRequest> list = getProvisionRequests(level.dimension());
+        ProvisionRequest pr = new ProvisionRequest(entity, stack);
         pr.setUI(ui);
         if (!list.contains(pr)) {
             list.add(pr);
+            if (list.size() > LIST_LIMIT) list.remove(0);
         }
-        if (list.size() > LIST_LIMIT) list.remove(0);
     }
 
     public static BlockPos getPosInArea(ISealEntity seal, int count) {

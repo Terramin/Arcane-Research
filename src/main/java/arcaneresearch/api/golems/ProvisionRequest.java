@@ -56,6 +56,7 @@ public class ProvisionRequest {
     }
 
     public void setId(int id) {
+        // TODO: no callers in the repo; mutating id after construction also breaks equals/hashCode for stored requests - remove it or make id final.
         this.id = id;
     }
 
@@ -97,7 +98,9 @@ public class ProvisionRequest {
 
     public void setLinkedTask(Task linkedTask) {
         this.linkedTask = linkedTask;
-        timeout = System.currentTimeMillis() + 120000;
+        if (linkedTask != null) {
+            timeout = System.currentTimeMillis() + 120000;
+        }
     }
 
     public boolean isInvalid() {
@@ -110,6 +113,7 @@ public class ProvisionRequest {
 
     @Override
     public boolean equals(Object obj) {
+        // TODO: equality relies on the 32-bit String hash in id plus ui, so hash collisions merge distinct requests, and mutable id/ui make it unsafe in hash collections; compare the real fields or an immutable key.
         if (this == obj) {
             return true;
         }
@@ -122,13 +126,5 @@ public class ProvisionRequest {
     @Override
     public int hashCode() {
         return 31 * id + ui;
-    }
-
-    private boolean isItemStackEqual(ItemStack first, ItemStack other) {
-        if (first.getCount() != other.getCount()) return false;
-        if (first.getItem() != other.getItem()) return false;
-        if (first.getDamageValue() != other.getDamageValue()) return false;
-        if (first.getTag() == null && other.getTag() != null) return false;
-        return first.getTag() == null || first.getTag().equals(other.getTag());
     }
 }

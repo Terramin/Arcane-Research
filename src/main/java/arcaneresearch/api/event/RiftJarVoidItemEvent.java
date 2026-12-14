@@ -13,6 +13,7 @@ import arcaneresearch.api.capabilities.IRiftJar;
  */
 @Cancelable
 public class RiftJarVoidItemEvent extends Event {
+    /** The live item-handler input; listeners must treat it as read-only. */
     protected final ItemStack stack;
     protected final IRiftJar jar;
     protected final Level world;

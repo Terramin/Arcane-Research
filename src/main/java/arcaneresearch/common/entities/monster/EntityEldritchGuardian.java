@@ -1,6 +1,9 @@
 package arcaneresearch.common.entities.monster;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,6 +50,8 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     private boolean lastBlast = false;
     private BlockPos homePos;
     private int homeDistance;
+    private static final EntityDataAccessor<Boolean> DATA_TRANSPARENT =
+            SynchedEntityData.defineId(EntityEldritchGuardian.class, EntityDataSerializers.BOOLEAN);
     public EntityEldritchGuardian(EntityType<? extends EntityEldritchGuardian> type, Level level) {
         super(type, level);
         this.xpReward = 20;
@@ -63,6 +68,11 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
                 .add(Attributes.ATTACK_DAMAGE, 7.0)
                 .add(Attributes.ARMOR, 4.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5);
+    }
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_TRANSPARENT, true);
     }
     @Override
     protected void registerGoals() {
@@ -104,6 +114,18 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
             }
             spawnWispTrail();
         } else {
+            // In the Outer Lands the guardian is solid and slowly regenerates
+            // its eldritch shield (absorption up to half of the max health).
+            if (tickCount % 25 == 0) {
+                boolean outerLands = isOuterLands();
+                setTransparent(!outerLands);
+                if (outerLands && this.invulnerableTime <= 0) {
+                    float halfHealth = getMaxHealth() / 2.0f;
+                    if (getAbsorptionAmount() < halfHealth) {
+                        setAbsorptionAmount(getAbsorptionAmount() + 1.0f);
+                    }
+                }
+            }
             if ((tickCount == 0 || tickCount % 100 == 0)
                     && level().getDifficulty() != Difficulty.EASY
                     && !isOuterLands()) {
@@ -117,13 +139,33 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
             }
         }
     }
+    /**
+     * Checks whether the guardian is outside the Outer Lands.
+     *
+     * @return {@code true} when the guardian is not in its home dimension
+     */
     private boolean isOuterLands() {
-        try {
-            return level().dimension().equals(
-                    arcaneresearch.common.world.maze.MazeFeature.DIMENSION);
-        } catch (Exception e) {
-            return false;
-        }
+        return arcaneresearch.common.world.maze.WorldProviderOuter.isOuterLands(level().dimension());
+    }
+    /**
+     * Returns whether the guardian is rendered as a translucent ghost.
+     *
+     * <p>Guardians are solid in the Outer Lands and ghostly everywhere else,
+     * mirroring the synced state of the original Thaumic Augmentation
+     * implementation.</p>
+     *
+     * @return {@code true} when the guardian is semi-transparent
+     */
+    public boolean isTransparent() {
+        return this.entityData.get(DATA_TRANSPARENT);
+    }
+    /**
+     * Updates the synced ghost state. Only the server should change it.
+     *
+     * @param transparent {@code true} for a translucent guardian
+     */
+    public void setTransparent(boolean transparent) {
+        this.entityData.set(DATA_TRANSPARENT, transparent);
     }
     @OnlyIn(Dist.CLIENT)
     private void spawnWispTrail() {
@@ -226,11 +268,24 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
                         getX() + 32, getY() + 16, getZ() + 32));
         return nearby.isEmpty() && super.checkSpawnRules(level, spawnType);
     }
+    /**
+     * Finalizes spawning: guardians outside the Outer Lands become ghosts,
+     * while guardians inside it receive a difficulty-scaled shield (and an
+     * extra bonus in eldritch biomes).
+     */
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        boolean outerLands = isOuterLands();
+        setTransparent(!outerLands);
+        if (outerLands) {
+            float difficultyMod = (float) level.getDifficulty().getId() / 3.0f;
+            if (difficultyMod > 0.0f) {
+                setAbsorptionAmount(getAbsorptionAmount() + getMaxHealth() / 2.0f * difficultyMod);
+            }
+        }
         try {
             boolean eldritch = level.getBiome(blockPosition()).unwrapKey()
                     .map(k -> k.equals(BiomeHandler.ELDRITCH)).orElse(false);
@@ -264,6 +319,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("transparent", isTransparent());
         if (homePos != null && homeDistance > 0) {
             tag.putInt("HomeD", homeDistance);
             tag.putInt("HomeX", homePos.getX());
@@ -274,6 +330,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setTransparent(tag.getBoolean("transparent"));
         if (tag.contains("HomeD")) {
             setHomePos(new BlockPos(
                             tag.getInt("HomeX"),

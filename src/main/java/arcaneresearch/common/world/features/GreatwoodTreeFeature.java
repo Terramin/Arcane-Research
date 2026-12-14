@@ -85,7 +85,8 @@ public class GreatwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         generateLeafNodeBases(ctx);
         generateTrunk(ctx);
 
-        updateLeafDistances(level, pos.getX(), pos.getY(), pos.getZ(), ctx.heightLimit);
+        LeafDistanceHelper.update(level, pos.getX() - 10, pos.getY(), pos.getZ() - 10,
+                pos.getX() + 10, pos.getY() + ctx.heightLimit + 8, pos.getZ() + 10);
         if (spiders) generateSpiderNest(ctx, pos);
         return true;
     }

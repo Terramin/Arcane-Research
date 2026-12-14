@@ -4,7 +4,6 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.blocks.aura.BlockVisRelay;
-import arcaneresearch.common.lib.aura.VisNetHandler;
 import arcaneresearch.common.tiles.aura.VisRelayTile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -45,7 +44,9 @@ public class VisRelayRenderer implements BlockEntityRenderer<VisRelayTile> {
         Direction facing = tile.getBlockState().getValue(BlockVisRelay.FACING);
         Vec3i normal = facing.getNormal();
         int color = VisRelayTile.colorFor(tile.getAttunement());
-        boolean linked = VisNetHandler.isNodeValid(tile.getParent());
+        // The parent reference itself is server-side only; the synced parent
+        // position is what the client knows about.
+        boolean linked = tile.getClientParentPos() != null;
         float ticks = (Minecraft.getInstance().player == null
                 ? level.getGameTime() : Minecraft.getInstance().player.tickCount) + partialTicks;
 

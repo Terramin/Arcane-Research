@@ -17,13 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Jars and phials")
 class JarAndPhialTest {
-    private static TileJar jar() {
-        return new TileJar(null, BlockPos.ZERO, null);
+    private static TileJarFillable jar() {
+        return new TileJarFillable(null, BlockPos.ZERO, null);
     }
 
     @Test
     void jarAcceptsOnlyItsAspectAndClampsToCapacity() {
-        TileJar jar = jar();
+        TileJarFillable jar = jar();
         assertEquals(0, jar.getAmount());
         assertNull(jar.getAspect());
 
@@ -34,17 +34,17 @@ class JarAndPhialTest {
         assertEquals(10, jar.addToContainer(Aspect.WATER, 10));
         assertEquals(10, jar.getAmount());
 
-        assertEquals(60, jar.addToContainer(Aspect.FIRE, 300));
-        assertEquals(TileJar.CAPACITY, jar.getAmount());
+        assertEquals(300 - (jar.getCapacity() - 10), jar.addToContainer(Aspect.FIRE, 300));
+        assertEquals(jar.getCapacity(), jar.getAmount());
 
-        assertTrue(jar.takeFromContainer(Aspect.FIRE, TileJar.CAPACITY));
+        assertTrue(jar.takeFromContainer(Aspect.FIRE, jar.getCapacity()));
         assertEquals(0, jar.getAmount());
         assertNull(jar.getAspect());
     }
 
     @Test
     void jarFilterIsCheckedByCallers() {
-        TileJar jar = jar();
+        TileJarFillable jar = jar();
         jar.setAspectFilter(Aspect.WATER);
 
         assertFalse(jar.doesContainerAccept(Aspect.FIRE));
@@ -58,7 +58,7 @@ class JarAndPhialTest {
 
     @Test
     void jarNbtKeepsFacingAndFills() {
-        TileJar jar = jar();
+        TileJarFillable jar = jar();
         jar.setFacing(5);
         jar.addToContainer(Aspect.ENTROPY, 42);
 
@@ -67,21 +67,21 @@ class JarAndPhialTest {
         assertEquals(42, tag.getInt("Amount"));
         assertEquals(Aspect.ENTROPY.getTag(), tag.getString("Aspect"));
 
-        TileJar copy = jar();
+        TileJarFillable copy = jar();
         tag.putInt("Amount", 9999);
         copy.load(tag);
-        assertEquals(TileJar.CAPACITY, copy.getAmount());
+        assertEquals(copy.getCapacity(), copy.getAmount());
     }
 
     @Test
     void voidJarClampsToCapacity() {
-        TileJarVoid jar = new TileJarVoid(null, BlockPos.ZERO, null);
+        TileJarFillableVoid jar = new TileJarFillableVoid(null, BlockPos.ZERO, null);
         assertEquals(0, jar.addToContainer(Aspect.FIRE, 10_000));
-        assertEquals(TileJar.CAPACITY, jar.getAmount());
+        assertEquals(jar.getCapacity(), jar.getAmount());
         assertSame(Aspect.FIRE, jar.getAspect());
 
         assertEquals(7, jar.addToContainer(Aspect.WATER, 7));
-        assertEquals(TileJar.CAPACITY, jar.getAmount());
+        assertEquals(jar.getCapacity(), jar.getAmount());
     }
 
     @Test
@@ -113,8 +113,17 @@ class JarAndPhialTest {
     }
 
     @Test
+    void jarTiersMatchTheirLidDesign() {
+        assertEquals(64, arcaneresearch.common.blocks.essentia.BlockJar.JarType.NORMAL.getCapacity());
+        assertEquals(96, arcaneresearch.common.blocks.essentia.BlockJar.JarType.GOLD.getCapacity());
+        assertEquals(128, arcaneresearch.common.blocks.essentia.BlockJar.JarType.BRASS.getCapacity());
+        assertEquals(256, arcaneresearch.common.blocks.essentia.BlockJar.JarType.THAUMIUM.getCapacity());
+        assertEquals(320, arcaneresearch.common.blocks.essentia.BlockJar.JarType.VOID.getCapacity());
+    }
+
+    @Test
     void jarFacingUsesLegacyOrdinalSides() {
-        TileJar jar = jar();
+        TileJarFillable jar = jar();
         assertSame(Direction.NORTH, Direction.values()[jar.getFacing()]);
         jar.setFacing(4);
         assertSame(Direction.WEST, Direction.values()[jar.getFacing()]);

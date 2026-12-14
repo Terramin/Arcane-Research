@@ -4,9 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
+
 public interface ISealEntity {
     void tickSealEntity(Level level);
 
+    /** @return the seal logic, or null when this entity has none (e.g. pending removal). */
+    @Nullable
     ISeal getSeal();
 
     SealPos getSealPos();

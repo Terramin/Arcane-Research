@@ -59,9 +59,9 @@ public class ModItems {
     public static final RegistryObject<Item> SCRIBING_TOOLS = ITEMS.register("scribing_tools",
             ItemScribingTools::new);
     public static final RegistryObject<Item> PHIAL_EMPTY = ITEMS.register("phial_empty",
-            ItemPhial::createEmpty);
+            ItemPhial::new);
     public static final RegistryObject<Item> PHIAL_FILLED = ITEMS.register("phial_filled",
-            ItemPhial::createFilled);
+            ItemPhial::new);
     public static final RegistryObject<Item> QUICKSILVER = ITEMS.register("quicksilver",
             ItemMaterial::basic);
     public static final RegistryObject<Item> ALUMENTUM = ITEMS.register("alumentum",

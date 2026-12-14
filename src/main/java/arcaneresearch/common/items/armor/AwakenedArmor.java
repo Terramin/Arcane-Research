@@ -182,8 +182,6 @@ public final class AwakenedArmor {
         public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                    TooltipFlag flag) {
             super.appendHoverText(stack, level, tooltip, flag);
-            tooltip.add(Component.translatable("tc.visdiscount").append(": " + visDiscount + "%")
-                    .withStyle(ChatFormatting.DARK_PURPLE));
             if (isPieceDisabled(stack)) {
                 tooltip.add(Component.translatable("arcaneresearch.misc.awakenedArmor1")
                         .withStyle(ChatFormatting.GRAY));

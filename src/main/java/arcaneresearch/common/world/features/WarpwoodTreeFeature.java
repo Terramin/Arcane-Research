@@ -156,7 +156,8 @@ public class WarpwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        updateLeafDistances(level, origin.getX(), origin.getY(), origin.getZ(), height);
+        LeafDistanceHelper.update(level, origin.getX() - 6, origin.getY(), origin.getZ() - 6,
+                origin.getX() + 6, origin.getY() + height + 6, origin.getZ() + 6);
         return true;
     }
 
@@ -186,43 +187,4 @@ public class WarpwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
         level.setBlock(pos, state, 3);
     }
 
-    /**
-     * Recomputes leaf distance after logs are placed so generated leaves do not decay.
-     */
-    private static void updateLeafDistances(WorldGenLevel level, int x, int y, int z, int height) {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int ly = y + height - 5; ly <= y + height + 6; ly++) {
-            for (int lx = x - 6; lx <= x + 6; lx++) {
-                for (int lz = z - 6; lz <= z + 6; lz++) {
-                    cursor.set(lx, ly, lz);
-                    BlockState state = level.getBlockState(cursor);
-                    if (state.hasProperty(LeavesBlock.DISTANCE)) {
-                        BlockState updated = updateLeafDistance(state, level, cursor);
-                        if (updated != state) {
-                            level.setBlock(cursor, updated, 3);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    private static net.minecraft.world.level.block.state.BlockState updateLeafDistance(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
-        int i = 7;
-        net.minecraft.core.BlockPos.MutableBlockPos mutable = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
-            mutable.setWithOffset(pos, dir);
-            i = Math.min(i, getDistanceAt(level.getBlockState(mutable)) + 1);
-            if (i == 1) {
-                break;
-            }
-        }
-        return state.setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, Integer.valueOf(i));
-    }
-
-    private static int getDistanceAt(net.minecraft.world.level.block.state.BlockState state) {
-        if (state.is(net.minecraft.tags.BlockTags.LOGS)) {
-            return 0;
-        }
-        return state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock ? state.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) : 7;
-    }
 }

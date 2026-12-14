@@ -5,6 +5,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.UUID;
 public class ChampionModifier {
     public static final ChampionModifier[] MODS;
+    /** Id of the tainted modifier; keep in sync with the "tainted" entry of {@link #MODS}. */
+    public static final int TAINTED_ID = 13;
     public static final AttributeModifier ATTRIBUTE_MOD_NONE;
     public static final AttributeModifier ATTRIBUTE_MINUS_ONE;
     static {

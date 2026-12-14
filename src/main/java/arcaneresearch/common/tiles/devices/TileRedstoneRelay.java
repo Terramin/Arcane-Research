@@ -3,34 +3,68 @@ package arcaneresearch.common.tiles.devices;
 import arcaneresearch.common.tiles.TileArcaneresearch;
 import arcaneresearch.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nullable;
-
+/**
+ * Block entity of the redstone relay.
+ *
+ * <p>It stores the two values configured by the relay's dials:</p>
+ * <ul>
+ *   <li>{@link #getInputThreshold() input threshold} - the minimum input signal
+ *       (1..15) required to power the relay;</li>
+ *   <li>{@link #getOutputStrength() output strength} - the signal (1..15) emitted
+ *       on the output side while the relay is powered.</li>
+ * </ul>
+ *
+ * <p>The redstone logic itself lives in
+ * {@link arcaneresearch.common.blocks.devices.BlockRedstoneRelay}, which reads
+ * these values through the block entity. The values are saved with the block
+ * entity and synchronized to the client for the relay's model and overlays.</p>
+ */
 public class TileRedstoneRelay extends TileArcaneresearch {
 
-    private int inputThreshold = 1;
-    private int outputStrength = 15;
+    /** Smallest value a dial can hold. */
+    public static final int MIN_DIAL_VALUE = 1;
 
-    @Nullable
-    private AABB inputDialCache;
-    @Nullable
-    private Direction inputDialCacheFacing;
+    /** Largest value a dial can hold. */
+    public static final int MAX_DIAL_VALUE = 15;
 
-    @Nullable
-    private AABB outputDialCache;
-    @Nullable
-    private Direction outputDialCacheFacing;
+    /** Threshold used when no block entity data is available yet. */
+    public static final int DEFAULT_INPUT_THRESHOLD = 1;
 
+    /** Output strength used by a newly placed relay. */
+    public static final int DEFAULT_OUTPUT_STRENGTH = 15;
+
+    /** NBT keys used by the original 1.12 implementation. */
+    private static final String TAG_INPUT = "in";
+    private static final String TAG_OUTPUT = "out";
+
+    /** Uppercase NBT keys accepted for worlds written by earlier ports. */
+    private static final String LEGACY_TAG_INPUT = "In";
+    private static final String LEGACY_TAG_OUTPUT = "Out";
+
+    private int inputThreshold = DEFAULT_INPUT_THRESHOLD;
+    private int outputStrength = DEFAULT_OUTPUT_STRENGTH;
+
+    /**
+     * Creates the block entity.
+     *
+     * @param type  the registered block entity type
+     * @param pos   the block position
+     * @param state the relay block state
+     */
     public TileRedstoneRelay(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 
+    /**
+     * Creates a block entity for the registered relay type.
+     *
+     * @param pos   the block position
+     * @param state the relay block state
+     */
     public TileRedstoneRelay(BlockPos pos, BlockState state) {
         this(ModBlockEntities.REDSTONE_RELAY.get(), pos, state);
     }
@@ -38,166 +72,102 @@ public class TileRedstoneRelay extends TileArcaneresearch {
     @Override
     protected void writeSyncNBT(CompoundTag tag) {
         super.writeSyncNBT(tag);
-        tag.putByte("in", (byte) inputThreshold);
-        tag.putByte("out", (byte) outputStrength);
+        tag.putByte(TAG_INPUT, (byte) inputThreshold);
+        tag.putByte(TAG_OUTPUT, (byte) outputStrength);
     }
 
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
-        if (tag.contains("In") || tag.contains("Out")) {
-            setInputThreshold(tag.getByte("In"));
-            setOutputStrength(tag.getByte("Out"));
-        } else {
-            if (tag.getByte("in") != 0) setInputThreshold(tag.getByte("in"));
-            if (tag.getByte("out") != 0) setOutputStrength(tag.getByte("out"));
-        }
+        setInputThreshold(readDial(tag, TAG_INPUT, LEGACY_TAG_INPUT, DEFAULT_INPUT_THRESHOLD));
+        setOutputStrength(readDial(tag, TAG_OUTPUT, LEGACY_TAG_OUTPUT, DEFAULT_OUTPUT_STRENGTH));
     }
 
+    /**
+     * Cycles the input threshold up by one, wrapping from 15 back to 1.
+     * Does nothing on the client.
+     */
     public void increaseInput() {
-        if (level == null || level.isClientSide()) return;
-        inputThreshold++;
-        if (inputThreshold > 15) {
-            inputThreshold = 1;
+        if (level == null || level.isClientSide) {
+            return;
         }
+        setInputThreshold(nextDialValue(inputThreshold));
         markDirtyAndSync();
     }
 
+    /**
+     * Cycles the output strength up by one, wrapping from 15 back to 1.
+     * Does nothing on the client.
+     */
     public void increaseOutput() {
-        if (level == null || level.isClientSide()) return;
-        outputStrength++;
-        if (outputStrength > 15) {
-            outputStrength = 1;
+        if (level == null || level.isClientSide) {
+            return;
         }
+        setOutputStrength(nextDialValue(outputStrength));
         markDirtyAndSync();
     }
 
+    /**
+     * Returns the minimum input signal required to power the relay.
+     *
+     * @return a value between {@value #MIN_DIAL_VALUE} and {@value #MAX_DIAL_VALUE}
+     */
     public int getInputThreshold() {
         return inputThreshold;
     }
 
+    /**
+     * Sets the minimum input signal required to power the relay.
+     * The value is clamped to {@value #MIN_DIAL_VALUE}..{@value #MAX_DIAL_VALUE}.
+     *
+     * @param value the new threshold
+     */
     public void setInputThreshold(int value) {
-        int clamped = Math.max(1, Math.min(15, value));
+        int clamped = clampDialValue(value);
         if (inputThreshold != clamped) {
             inputThreshold = clamped;
             setChanged();
         }
     }
 
+    /**
+     * Returns the signal strength emitted while the relay is powered.
+     *
+     * @return a value between {@value #MIN_DIAL_VALUE} and {@value #MAX_DIAL_VALUE}
+     */
     public int getOutputStrength() {
         return outputStrength;
     }
 
+    /**
+     * Sets the signal strength emitted while the relay is powered.
+     * The value is clamped to {@value #MIN_DIAL_VALUE}..{@value #MAX_DIAL_VALUE}.
+     *
+     * @param value the new output strength
+     */
     public void setOutputStrength(int value) {
-        int clamped = Math.max(1, Math.min(15, value));
+        int clamped = clampDialValue(value);
         if (outputStrength != clamped) {
             outputStrength = clamped;
             setChanged();
         }
     }
 
-    public int calculateOutput(int inputSignal) {
-        return inputSignal >= inputThreshold ? outputStrength : 0;
+    private static int nextDialValue(int value) {
+        return value >= MAX_DIAL_VALUE ? MIN_DIAL_VALUE : value + 1;
     }
 
-    public Direction getFacing() {
-        BlockState state = getBlockState();
-        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        }
-        if (state.hasProperty(BlockStateProperties.FACING)) {
-            return state.getValue(BlockStateProperties.FACING);
-        }
-        return Direction.NORTH;
+    private static int clampDialValue(int value) {
+        return Math.max(MIN_DIAL_VALUE, Math.min(MAX_DIAL_VALUE, value));
     }
 
-    public Direction getInputDirection() {
-        return getFacing().getOpposite();
-    }
-
-    public Direction getOutputDirection() {
-        return getFacing();
-    }
-
-    public AABB getInputDialBounds() {
-        Direction facing = getFacing();
-        AABB cached = inputDialCache;
-        if (cached != null && inputDialCacheFacing == facing) {
-            return cached;
+    private static int readDial(CompoundTag tag, String key, String legacyKey, int fallback) {
+        if (tag.contains(key)) {
+            return tag.getByte(key);
         }
-        double minX, minZ, maxX, maxZ;
-        switch (facing) {
-            case WEST -> {
-                minX = worldPosition.getX() + 0.125;
-                maxX = worldPosition.getX() + 0.375;
-                minZ = worldPosition.getZ() + 0.625;
-                maxZ = worldPosition.getZ() + 0.875;
-            }
-            case NORTH -> {
-                minX = worldPosition.getX() + 0.625;
-                maxX = worldPosition.getX() + 0.875;
-                minZ = worldPosition.getZ() + 0.625;
-                maxZ = worldPosition.getZ() + 0.875;
-            }
-            case EAST -> {
-                minX = worldPosition.getX() + 0.625;
-                maxX = worldPosition.getX() + 0.875;
-                minZ = worldPosition.getZ() + 0.125;
-                maxZ = worldPosition.getZ() + 0.375;
-            }
-            default -> {
-                minX = worldPosition.getX() + 0.125;
-                maxX = worldPosition.getX() + 0.375;
-                minZ = worldPosition.getZ() + 0.125;
-                maxZ = worldPosition.getZ() + 0.375;
-            }
+        if (tag.contains(legacyKey)) {
+            return tag.getByte(legacyKey);
         }
-        double minY = worldPosition.getY() + 0.0625;
-        double maxY = worldPosition.getY() + 0.25;
-        AABB result = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-        inputDialCache = result;
-        inputDialCacheFacing = facing;
-        return result;
-    }
-
-    public AABB getOutputDialBounds() {
-        Direction facing = getFacing();
-        AABB cached = outputDialCache;
-        if (cached != null && outputDialCacheFacing == facing) {
-            return cached;
-        }
-        double minX, minZ, maxX, maxZ;
-        switch (facing) {
-            case WEST -> {
-                minX = worldPosition.getX() + 0.125;
-                maxX = worldPosition.getX() + 0.375;
-                minZ = worldPosition.getZ() + 0.375;
-                maxZ = worldPosition.getZ() + 0.625;
-            }
-            case NORTH -> {
-                minX = worldPosition.getX() + 0.375;
-                maxX = worldPosition.getX() + 0.625;
-                minZ = worldPosition.getZ() + 0.125;
-                maxZ = worldPosition.getZ() + 0.375;
-            }
-            case EAST -> {
-                minX = worldPosition.getX() + 0.625;
-                maxX = worldPosition.getX() + 0.875;
-                minZ = worldPosition.getZ() + 0.375;
-                maxZ = worldPosition.getZ() + 0.625;
-            }
-            default -> {
-                minX = worldPosition.getX() + 0.375;
-                maxX = worldPosition.getX() + 0.625;
-                minZ = worldPosition.getZ() + 0.625;
-                maxZ = worldPosition.getZ() + 0.875;
-            }
-        }
-        double minY = worldPosition.getY() + 0.0625;
-        double maxY = worldPosition.getY() + 0.25;
-        AABB result = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-        outputDialCache = result;
-        outputDialCacheFacing = facing;
-        return result;
+        return fallback;
     }
 }

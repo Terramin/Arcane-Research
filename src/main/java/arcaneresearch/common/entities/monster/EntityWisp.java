@@ -54,22 +54,54 @@ public class EntityWisp extends FlyingMob implements Enemy {
                 .add(Attributes.FLYING_SPEED, 0.5)
                 .add(Attributes.MOVEMENT_SPEED, 0.25);
     }
+    /**
+     * Spawn placement predicate for natural wisp spawning.
+     *
+     * @param type      entity type being spawned
+     * @param level     level the spawn happens in
+     * @param spawnType spawn reason
+     * @param pos       spawn position
+     * @param random    random source
+     * @return {@code true} when a wisp may spawn here
+     */
     public static boolean checkWispSpawnRules(EntityType<? extends EntityWisp> type, ServerLevelAccessor level,
                                               MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        return level.getDifficulty() != Difficulty.PEACEFUL
+                && !isCrowded(level, new AABB(pos))
+                && isValidLightLevel(level, pos, random);
+    }
+    /**
+     * Checks the wisp population cap around an area: at most eight wisps may
+     * be within 16 blocks.
+     *
+     * @param level level to search
+     * @param area  area to check
+     * @return {@code true} when the cap is reached
+     */
+    private static boolean isCrowded(net.minecraft.world.level.LevelAccessor level, AABB area) {
+        return level.getEntitiesOfClass(EntityWisp.class, area.inflate(16.0)).size() >= 8;
+    }
+    /**
+     * Reproduces the 1.12.2 light check, including the temporary sky-light
+     * dimming during thunderstorms.
+     *
+     * @param level  level to check
+     * @param pos    position to check
+     * @param random random source
+     * @return {@code true} when the position is dark enough
+     */
+    private static boolean isValidLightLevel(net.minecraft.world.level.LevelAccessor level, BlockPos pos,
+                                             RandomSource random) {
+        if (level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32)) {
             return false;
         }
-        int count = level.getEntitiesOfClass(EntityWisp.class,
-                new AABB(pos).inflate(16.0)).size();
-        if (count >= 8) {
-            return false;
+        int lightLevel = level.getMaxLocalRawBrightness(pos);
+        if (level.getLevelData().isThundering()) {
+            int sky = level.getBrightness(LightLayer.SKY, pos);
+            int block = level.getBrightness(LightLayer.BLOCK, pos);
+            lightLevel = Math.max(sky - 10, block);
         }
-        int skyLight = level.getBrightness(LightLayer.SKY, pos);
-        if (skyLight > random.nextInt(32)) {
-            return false;
-        }
-        int blockLight = level.getMaxLocalRawBrightness(pos);
-        return blockLight <= random.nextInt(8);
+        return lightLevel <= random.nextInt(8);
     }
     @Override
     protected void defineSynchedData() {
@@ -96,8 +128,8 @@ public class EntityWisp extends FlyingMob implements Enemy {
         return true;
     }
     @Override
-    public int getMaxAirSupply() {
-        return Integer.MAX_VALUE;
+    protected int decreaseAirSupply(int airSupply) {
+        return airSupply;
     }
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -140,8 +172,8 @@ public class EntityWisp extends FlyingMob implements Enemy {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (getWispType().isEmpty()) {
-            ArrayList<Aspect> aspects;
+        if (getAspect() == null) {
+            List<Aspect> aspects;
             if (random.nextInt(10) != 0) {
                 aspects = Aspect.getPrimalAspects();
             } else {
@@ -262,24 +294,13 @@ public class EntityWisp extends FlyingMob implements Enemy {
     }
     @Override
     public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType spawnType) {
-        int count = 0;
-        try {
-            List<EntityWisp> nearby = level.getEntitiesOfClass(EntityWisp.class,
-                    getBoundingBox().inflate(16.0));
-            count = nearby.size();
-        } catch (Exception ignored) {
-        }
-        if (count >= 8) return false;
-        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
-        return isValidLightLevel(level) && super.checkSpawnRules(level, spawnType);
-    }
-    private boolean isValidLightLevel(net.minecraft.world.level.LevelAccessor level) {
-        BlockPos pos = new BlockPos((int) getX(), (int) getBoundingBox().minY, (int) getZ());
-        if (level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32)) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL
+                || isCrowded(level, getBoundingBox())
+                || !isValidLightLevel(level,
+                        new BlockPos((int) getX(), (int) getBoundingBox().minY, (int) getZ()), random)) {
             return false;
         }
-        int lightLevel = level.getMaxLocalRawBrightness(pos);
-        return lightLevel <= random.nextInt(8);
+        return super.checkSpawnRules(level, spawnType);
     }
     @Override
     public int getMaxSpawnClusterSize() {
@@ -288,11 +309,12 @@ public class EntityWisp extends FlyingMob implements Enemy {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putString("WispType", getWispType());
+        tag.putString("Type", getWispType());
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setWispType(tag.getString("WispType"));
+        // "WispType" is the legacy key used by earlier builds of this port.
+        setWispType(tag.contains("Type") ? tag.getString("Type") : tag.getString("WispType"));
     }
 }

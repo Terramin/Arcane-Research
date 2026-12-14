@@ -3,6 +3,8 @@ package arcaneresearch.api.golems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.Locale;
+
 public enum EnumGolemTrait {
     SMART(ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/misc/golem/tag_smart.png")),
     DEFT(ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/misc/golem/tag_deft.png")),
@@ -33,7 +35,8 @@ public enum EnumGolemTrait {
         ARMORED.opposite = FRAGILE;
     }
 
-    public ResourceLocation icon;
+    public final ResourceLocation icon;
+    /** Opposite trait (e.g. HEAVY/LIGHT), or null when the trait has no opposite. */
     public EnumGolemTrait opposite;
 
     EnumGolemTrait(ResourceLocation icon) {
@@ -41,10 +44,10 @@ public enum EnumGolemTrait {
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.trait." + name().toLowerCase());
+        return Component.translatable("golem.trait." + name().toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.trait.text." + name().toLowerCase());
+        return Component.translatable("golem.trait.text." + name().toLowerCase(Locale.ROOT));
     }
 }

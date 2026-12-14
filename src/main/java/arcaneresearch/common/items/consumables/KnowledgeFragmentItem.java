@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.consumables;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.discovered.scan.MsgStudyReward;
@@ -51,9 +53,7 @@ public class KnowledgeFragmentItem extends Item {
                 ScanWallet.add(player, aspect, amount);
                 granted.add(aspect, amount);
             }
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, stack);
 
             if (player instanceof ServerPlayer serverPlayer) {
                 MsgWalletRequest.push(serverPlayer);

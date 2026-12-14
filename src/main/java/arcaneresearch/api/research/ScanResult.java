@@ -17,6 +17,9 @@ public class ScanResult {
         this.phenomena = phenomena;
     }
 
+    // TODO: equals returns true for any non-ScanResult object and can return false when comparing an
+    // instance to itself (type 2/3 with null entity/phenomena). Return false for foreign types, handle
+    // nulls, and override hashCode since equals is overridden.
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof ScanResult sr) {

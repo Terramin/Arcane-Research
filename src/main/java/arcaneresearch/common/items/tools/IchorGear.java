@@ -3,8 +3,6 @@ package arcaneresearch.common.items.tools;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.ArcaneresearchMaterials;
 import arcaneresearch.api.items.IVisDiscountGear;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,13 +18,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 
-import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -224,14 +218,6 @@ public final class IchorGear {
         @Override
         public int getVisDiscount(ItemStack stack, Player player) {
             return visDiscount;
-        }
-
-        @Override
-        public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                   TooltipFlag flag) {
-            super.appendHoverText(stack, level, tooltip, flag);
-            tooltip.add(Component.translatable("tc.visdiscount").append(": " + visDiscount + "%")
-                    .withStyle(ChatFormatting.DARK_PURPLE));
         }
     }
 }

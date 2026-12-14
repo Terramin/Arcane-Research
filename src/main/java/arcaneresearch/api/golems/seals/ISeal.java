@@ -35,8 +35,10 @@ public interface ISeal {
 
     void onRemoval(Level level, BlockPos pos, Direction side);
 
+    // TODO: returns Object; the only caller (ProxyGUI) casts to AbstractContainerMenu - declare the concrete type instead.
     Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal);
 
+    // TODO: no callers anywhere (ProxyGUI only uses returnContainer) and @OnlyIn(CLIENT) on a common interface is fragile; remove it or wire it up.
     @OnlyIn(Dist.CLIENT)
     Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal);
 

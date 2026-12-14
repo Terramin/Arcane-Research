@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "arcaneresearch:fortified_glass"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:fortified_glass_pane",
+    "count": 16
+  }
+}

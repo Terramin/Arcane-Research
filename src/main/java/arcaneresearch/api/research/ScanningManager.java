@@ -21,6 +21,8 @@ import java.util.List;
 
 public class ScanningManager {
 
+    // TODO: Static list is never cleared; ConfigResearch.init() runs again on /reload and re-adds
+    //  every scannable, so entries duplicate. Add clear()/dedupe (and thread-safe access).
     private static final List<IScanThing> things = new ArrayList<>();
 
     public static void addScannableThing(IScanThing obj) {
@@ -71,6 +73,8 @@ public class ScanningManager {
             Level level = player.level();
             var blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
+                // TODO: Only the UP side is queried; sided containers expose a partial view there
+                //  (furnace UP = input only). Use side null or iterate all sides for the full inventory.
                 blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP)
                         .ifPresent(handler -> {
                             int scanned = 0;
@@ -80,6 +84,8 @@ public class ScanningManager {
                                     scanTheThing(player, stack, silent);
                                     scanned++;
                                 }
+                                // TODO: Warns after scanning the 100th item even if no items remain;
+                                //  the message also ignores `silent`. Refine the limit check.
                                 if (scanned >= 100) {
                                     player.displayClientMessage(
                                             Component.literal("\u00a75\u00a7o")
@@ -145,6 +151,8 @@ public class ScanningManager {
     private static BlockHitResult rayTrace(Player player) {
         Vec3 eyePos = player.getEyePosition(0);
         Vec3 lookVec = player.getLookAngle();
+        // TODO: Hardcoded 4-block ray is shorter than the 9-block scan range, so hit context is
+        //  lost for farther blocks; use the player's block reach or pass the caller's hit.
         Vec3 endPos = eyePos.add(lookVec.x * 4, lookVec.y * 4, lookVec.z * 4);
 
         return player.level().clip(new ClipContext(
@@ -156,6 +164,8 @@ public class ScanningManager {
     }
 
     private static boolean progressResearch(Player player, String researchKey) {
+        // TODO: internalMethods is always non-null (defaults to the Dummy handler), so the
+        //  fallback below is unreachable; test for DummyInternalMethodHandler instead.
         if (arcaneresearch.api.ArcaneresearchApi.internalMethods != null) {
             return arcaneresearch.api.ArcaneresearchApi.internalMethods.progressResearch(player, researchKey);
         }

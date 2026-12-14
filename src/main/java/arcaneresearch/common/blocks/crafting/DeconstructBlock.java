@@ -22,6 +22,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import arcaneresearch.common.tiles.crafting.DeconstructTile;
+import arcaneresearch.init.ModBlockEntities;
 public class DeconstructBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(0.0, 8.0, 0.0, 16.0, 16.0, 16.0),
@@ -77,7 +78,7 @@ public class DeconstructBlock extends Block implements EntityBlock {
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide || type != ModBlockEntities.DECONSTRUCTION_TABLE.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> {

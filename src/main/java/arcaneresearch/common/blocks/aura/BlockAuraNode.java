@@ -1,4 +1,6 @@
 package arcaneresearch.common.blocks.aura;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,13 +20,14 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.client.extensions.common.IClientBlockExtensions;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.common.items.resources.ItemWispEssence;
 import arcaneresearch.common.tiles.aura.AuraNodeTile;
 import arcaneresearch.init.ModItems;
 import javax.annotation.Nullable;
-public class BlockAuraNode extends BaseEntityBlock {
+public class BlockAuraNode extends BaseEntityBlock implements IClientBlockExtensions {
     private static final VoxelShape TARGET = Block.box(5.0D, 5.0D, 5.0D, 11.0D, 11.0D, 11.0D);
     public BlockAuraNode() {
         super(BlockBehaviour.Properties.of()
@@ -49,6 +52,16 @@ public class BlockAuraNode extends BaseEntityBlock {
     @Override
     public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
+    }
+
+    /**
+     * The node is drawn by its block entity; the default item particles would
+     * come from the small target shape and look wrong.
+     */
+    @Override
+    public boolean addDestroyEffects(BlockState state, Level level, BlockPos pos,
+                                     net.minecraft.client.particle.ParticleEngine manager) {
+        return true;
     }
     @Override
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
@@ -84,7 +97,7 @@ public class BlockAuraNode extends BaseEntityBlock {
     }
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.getAbilities().instabuild) {
+        if (!level.isClientSide && CreativeHelper.isCreative(player)) {
             BlockEntity te = level.getBlockEntity(pos);
             if (te instanceof AuraNodeTile node) {
                 node.setAspects(new AspectList());

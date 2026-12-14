@@ -10,14 +10,17 @@ import arcaneresearch.api.aura.AuraHelper;
 
 public class RechargeHelper {
     public static final String NBT_TAG = "tc.charge";
-    private static final String CHARGE_KEY = NBT_TAG;
 
+    /**
+     * Returns the stored charge of a rechargeable stack, or -1 when the stack is empty
+     * or its item is not {@link IRechargable}. An uncharged rechargeable stack returns 0.
+     */
     public static int getCharge(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRechargable)) {
             return -1;
         }
         CompoundTag tag = stack.getTag();
-        return tag != null ? tag.getInt(CHARGE_KEY) : 0;
+        return tag != null ? tag.getInt(NBT_TAG) : 0;
     }
 
     public static float getChargePercentage(ItemStack stack, LivingEntity entity) {
@@ -26,6 +29,7 @@ public class RechargeHelper {
         }
         float c = getCharge(stack);
         float m = rechargable.getMaxCharge(stack, entity);
+        if (m <= 0) return 0.0f;
         return c / m;
     }
 
@@ -44,13 +48,14 @@ public class RechargeHelper {
         }
         int max = rechargable.getMaxCharge(stack, entity);
         charge = Math.max(0, Math.min(charge, max));
-        stack.getOrCreateTag().putInt(CHARGE_KEY, charge);
+        stack.getOrCreateTag().putInt(NBT_TAG, charge);
     }
 
     public static int addCharge(ItemStack stack, int amount, LivingEntity entity) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRechargable rechargable)) {
             return 0;
         }
+        amount = Math.max(0, amount);
         int current = getCharge(stack);
         int max = rechargable.getMaxCharge(stack, entity);
         int newCharge = Math.min(current + amount, max);
@@ -94,7 +99,7 @@ public class RechargeHelper {
         if (entity instanceof Player player && AuraHelper.shouldPreserveAura(level, player, pos)) {
             return 0.0f;
         }
-        int amt = Math.min(maxAmount, rechargable.getMaxCharge(stack, entity) - getCharge(stack));
+        int amt = Math.max(0, Math.min(maxAmount, rechargable.getMaxCharge(stack, entity) - getCharge(stack)));
         int drained = (int) AuraHelper.drainVis(level, pos, amt, false);
         if (drained > 0) {
             addCharge(stack, drained, entity);
@@ -107,7 +112,7 @@ public class RechargeHelper {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRechargable rechargable)) {
             return 0.0f;
         }
-        int amt = Math.min(maxAmount, rechargable.getMaxCharge(stack, entity) - getCharge(stack));
+        int amt = Math.max(0, Math.min(maxAmount, rechargable.getMaxCharge(stack, entity) - getCharge(stack)));
         if (amt > 0) {
             addCharge(stack, amt, entity);
         }

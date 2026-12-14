@@ -21,6 +21,7 @@ public final class FxWaveShaders {
     public static ShaderInstance portalWave;
     public static ShaderInstance playerGlitch;
     public static ShaderInstance scanRipple;
+    public static ShaderInstance starfield;
     private static RenderType playerGlitchType;
 
     private FxWaveShaders() {
@@ -39,6 +40,10 @@ public final class FxWaveShaders {
                 ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "scan_ripple"),
                 DefaultVertexFormat.POSITION_COLOR_TEX),
                 shader -> scanRipple = shader);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "starfield"),
+                DefaultVertexFormat.POSITION_COLOR),
+                shader -> starfield = shader);
     }
 
     public static RenderType playerGlitchType() {

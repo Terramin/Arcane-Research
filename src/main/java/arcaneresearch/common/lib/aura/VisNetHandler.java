@@ -1,13 +1,24 @@
 package arcaneresearch.common.lib.aura;
 
+import arcaneresearch.common.blocks.aura.BlockAuraNode;
+import arcaneresearch.common.blocks.aura.BlockEnergizedNode;
+import arcaneresearch.common.blocks.aura.BlockStabilizer;
+import arcaneresearch.common.blocks.aura.BlockTransducer;
+import arcaneresearch.common.blocks.aura.BlockVisRelay;
+import arcaneresearch.common.blocks.aura.NodeConverterBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.common.blocks.aura.BlockAiry;
 import arcaneresearch.common.tiles.aura.TileVisNode;
 import arcaneresearch.common.tiles.aura.TileVisNode.AuraPos;
 
@@ -191,15 +202,48 @@ public class VisNetHandler {
         return list;
     }
 
+    /**
+     * Line of sight between two vis nodes.
+     *
+     * <p>The aura node assembly is transparent: the node itself, the energized
+     * node, the transducer, stabilizer, converter, airy staging block and the
+     * relay crystal all surround the node. With their normal outline shapes a
+     * relay placed on or next to the assembly would be unable to see the node
+     * it is meant to draw from.</p>
+     */
     public static boolean canNodeBeSeen(Level level, TileVisNode source, TileVisNode target) {
         if (level == null || source == null || target == null) return false;
         BlockPos sourcePos = source.getBlockPos();
         BlockPos targetPos = target.getBlockPos();
         Vec3 from = new Vec3(sourcePos.getX() + 0.5D, sourcePos.getY() + 0.5D, sourcePos.getZ() + 0.5D);
         Vec3 to = new Vec3(targetPos.getX() + 0.5D, targetPos.getY() + 0.5D, targetPos.getZ() + 0.5D);
-        BlockHitResult mop = level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, null));
+        BlockHitResult mop = level.clip(new SightClipContext(from, to));
         if (mop.getType() == HitResult.Type.MISS) return true;
         return mop.getType() == HitResult.Type.BLOCK
                 && targetPos.equals(mop.getBlockPos());
+    }
+
+    /** @return true when the block belongs to the aura node assembly and must not hide it */
+    private static boolean isVisTransparent(BlockState state) {
+        net.minecraft.world.level.block.Block block = state.getBlock();
+        return block instanceof BlockAuraNode
+                || block instanceof BlockEnergizedNode
+                || block instanceof BlockTransducer
+                || block instanceof BlockStabilizer
+                || block instanceof NodeConverterBlock
+                || block instanceof BlockAiry
+                || block instanceof BlockVisRelay;
+    }
+
+    /** Outline trace that ignores the aura node assembly. */
+    private static final class SightClipContext extends ClipContext {
+        SightClipContext(Vec3 from, Vec3 to) {
+            super(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, null);
+        }
+
+        @Override
+        public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
+            return isVisTransparent(state) ? Shapes.empty() : super.getBlockShape(state, level, pos);
+        }
     }
 }

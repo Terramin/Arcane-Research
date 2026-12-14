@@ -168,6 +168,28 @@ class CrucibleWiringTest {
     }
 
     @Test
+    @DisplayName("dispenser water bucket fills the crucible; full tank never falls through to smelting")
+    void waterBucketHandling() {
+        String block = java(BLOCK);
+        assertTrue(block.contains("implementsLiquidBlockContainer"));
+        assertTrue(block.contains("publicbooleancanPlaceLiquid("));
+        assertTrue(block.contains("publicbooleanplaceLiquid("));
+        assertTrue(block.contains("crucible.getTank().getFluidAmount()==0"));
+        assertTrue(block.contains("TileCrucible.TANK_CAPACITY"));
+
+        int start = block.indexOf("publicInteractionResultuse(BlockState");
+        assertTrue(start >= 0);
+        String method = block.substring(start, start + 2600);
+        int capacity = method.indexOf("getFluidAmount()<crucible.getTank().getCapacity()");
+        int success = method.indexOf("returnInteractionResult.SUCCESS", capacity);
+        int smelt = method.indexOf("hit.getDirection()", capacity);
+        assertTrue(capacity >= 0 && success > capacity && smelt > success,
+                "water bucket must return SUCCESS before the smelting branch");
+        assertTrue(method.contains("}}returnInteractionResult.SUCCESS;}"),
+                "the SUCCESS return must sit outside the capacity check");
+    }
+
+    @Test
     @DisplayName("right click smelts exactly one item from the held stack")
     void oneItemPerClick() {
         String block = java(BLOCK);
@@ -181,7 +203,7 @@ class CrucibleWiringTest {
 
         // shrink must be inside the failure branch, before the early SUCCESS return
         int failure = method.indexOf("if(result==null||result.isEmpty())");
-        int shrink = method.indexOf("heldItem.shrink(1)");
+        int shrink = method.indexOf("CreativeHelper.consumeOne(player,heldItem)");
         int success = method.indexOf("returnInteractionResult.SUCCESS", shrink);
         assertTrue(failure >= 0 && shrink > failure && success > shrink,
                 "stack must shrink only when the single item was consumed");
@@ -300,8 +322,10 @@ class CrucibleWiringTest {
     void warpParity() {
         String events = java("arcaneresearch/common/lib/events/WarpEvents.java");
         assertTrue(events.contains("WarpRules.nextCounter(warpCounter,gearWarp)"));
-        assertEqualsCount(events, "warpEffect(newMobEffectInstance(", 7);
-        assertTrue(events.contains("private static MobEffectInstance warpEffect(".replace(" ", "")));
+
+        String outcomes = java("arcaneresearch/common/lib/warp/WarpOutcomes.java");
+        assertEqualsCount(outcomes, "warpEffect(newMobEffectInstance(", 7);
+        assertTrue(outcomes.contains("private static MobEffectInstance warpEffect(".replace(" ", "")));
 
         String rules = java("arcaneresearch/common/lib/utils/WarpRules.java");
         assertTrue(rules.contains("(int)(counter-Math.max(5.0,"));

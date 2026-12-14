@@ -8,6 +8,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
+// TODO: no in-repo callers; createMagic duplicates DamageSourceArcaneresearch.createMagic.
+//  Consolidate the helpers or remove the class if it is not public API.
 public final class DamageSourceIndirectArcaneresearchEntity {
     private DamageSourceIndirectArcaneresearchEntity() {
     }

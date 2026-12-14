@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.casters.foci;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -120,7 +122,7 @@ public class FocusMediumTouch extends FocusMedium {
 
     protected double getRange(Entity caster) {
         if (caster instanceof Player player) {
-            return player.getAbilities().instabuild ? 5.0 : 4.5;
+            return CreativeHelper.isCreative(player) ? 5.0 : 4.5;
         }
         return 4.5;
     }

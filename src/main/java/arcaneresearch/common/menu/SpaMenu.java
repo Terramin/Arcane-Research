@@ -13,6 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Меню спа: слот для соли для ванны, инвентарь игрока и кнопка переключения
+ * режима смешивания.
+ */
 public class SpaMenu extends AbstractContainerMenu {
 
     private final TileSpa blockEntity;
@@ -71,16 +75,14 @@ public class SpaMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stackInSlot, 0, 1, false)) {
                 if (index < 28) {
                     if (!moveItemStackTo(stackInSlot, 28, total, false)) return ItemStack.EMPTY;
-                } else {
-                    if (!moveItemStackTo(stackInSlot, 1, 28, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stackInSlot, 1, 28, false)) {
+                    return ItemStack.EMPTY;
                 }
             }
-        } else {
-            if (index < 28) {
-                if (!moveItemStackTo(stackInSlot, 28, total, false)) return ItemStack.EMPTY;
-            } else {
-                if (!moveItemStackTo(stackInSlot, 1, 28, false)) return ItemStack.EMPTY;
-            }
+        } else if (index < 28) {
+            if (!moveItemStackTo(stackInSlot, 28, total, false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stackInSlot, 1, 28, false)) {
+            return ItemStack.EMPTY;
         }
 
         if (stackInSlot.isEmpty()) {

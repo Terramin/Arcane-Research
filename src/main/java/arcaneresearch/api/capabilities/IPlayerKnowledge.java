@@ -7,6 +7,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.util.INBTSerializable;
 
+/**
+ * TODO: this interface mixes research, flags, discoveries, knowledge and sync;
+ * consider splitting it. Nullable category parameters are undocumented.
+ */
 public interface IPlayerKnowledge extends INBTSerializable<CompoundTag> {
     void clear();
 

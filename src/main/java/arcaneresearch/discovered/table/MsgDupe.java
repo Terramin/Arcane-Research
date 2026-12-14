@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.discovered.scan.ScanWallet;
 import arcaneresearch.discovered.table.HexResearchNoteData.HexEntry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -118,10 +119,7 @@ public class MsgDupe {
             note.copies++;
             ItemStack copy = source.copy();
             HexResearchNoteData.updateData(copy, note);
-            inv.placeItemBackInInventory(copy);
-            if (!copy.isEmpty()) {
-                player.drop(copy, false);
-            }
+            PlayerItemHelper.give(player, copy);
             HexResearchNoteData.updateData(source, note);
             menu.broadcastChanges();
             HexTableNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),

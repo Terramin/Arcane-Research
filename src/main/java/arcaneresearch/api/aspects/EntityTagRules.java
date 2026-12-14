@@ -94,6 +94,8 @@ public final class EntityTagRules {
         if (expected instanceof String value) {
             return actual instanceof StringTag stringTag && stringTag.getAsString().equals(value);
         }
+        // TODO: unsupported expected types silently fall back to string
+        // comparison, which can produce false matches (e.g. Integer 1 vs "1").
         return String.valueOf(expected).equals(actual.toString());
     }
 }

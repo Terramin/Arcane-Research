@@ -31,8 +31,9 @@ public class ScanEntity implements IScanThing {
                 net.minecraft.nbt.CompoundTag tc = new net.minecraft.nbt.CompoundTag();
                 entity.saveWithoutId(tc);
                 for (ArcaneresearchApi.EntityTagsNBT nbt : nbtData) {
-                    if (!tc.contains(nbt.name) || !arcaneresearch.api.ArcaneresearchApiHelper.getNBTDataFromId(
-                            tc, tc.getTagType(nbt.name), nbt.name).equals(nbt.value)) {
+                    if (!tc.contains(nbt.name) || !java.util.Objects.equals(
+                            arcaneresearch.api.ArcaneresearchApiHelper.getNBTDataFromId(
+                                    tc, tc.getTagType(nbt.name), nbt.name), nbt.value)) {
                         return false;
                     }
                 }

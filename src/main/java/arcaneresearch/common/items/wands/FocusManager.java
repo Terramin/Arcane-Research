@@ -18,6 +18,7 @@ import arcaneresearch.api.wands.FocusUpgradeType;
 import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.api.wands.FocusItem;
 import arcaneresearch.common.items.wands.foci.ItemFocusTrade;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.lib.wands.WandResearchHelper;
 import arcaneresearch.common.lib.wands.WandSounds;
 import arcaneresearch.init.ModEffects;
@@ -155,9 +156,8 @@ public class FocusManager {
         if (focus == null || focus.isEmpty()) {
             return;
         }
-        if (!addFocusToPouch(player, focus.copy(), pouches, curioPouches)
-                && !player.getInventory().add(focus.copy())) {
-            player.drop(focus.copy(), false);
+        if (!addFocusToPouch(player, focus.copy(), pouches, curioPouches)) {
+            PlayerItemHelper.give(player, focus.copy());
         }
     }
 
@@ -293,7 +293,7 @@ public class FocusManager {
             if (wand.getFocus(wandStack) == null) {
                 wand.setFocus(wandStack, item);
             } else if (!addFocusToPouch(player, item, pouches, curioPouches)) {
-                player.getInventory().add(item);
+                PlayerItemHelper.give(player, item);
             }
         }
     }

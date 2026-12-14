@@ -10,7 +10,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import arcaneresearch.Arcaneresearch;
 
-public class DamageSourceArcaneresearch {
+public final class DamageSourceArcaneresearch {
+    private DamageSourceArcaneresearch() {
+    }
+
     public static final ResourceKey<DamageType> TAINT = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "taint"));
     public static final ResourceKey<DamageType> TENTACLE = ResourceKey.create(

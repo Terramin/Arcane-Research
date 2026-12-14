@@ -14,6 +14,8 @@ import net.minecraftforge.eventbus.api.Event;
  */
 @Cancelable
 public class CriticalHitEvent extends Event {
+    // TODO: simple name collides with Forge's net.minecraftforge.event.entity.player.CriticalHitEvent;
+    //  use a mod-specific name to avoid listener confusion.
     // EN: Attacking player.
     // RU: Атакующий игрок.
     private final Player player;
@@ -51,6 +53,8 @@ public class CriticalHitEvent extends Event {
 
     /** EN: Replaces the crit stats. RU: Заменяет статы крита. */
     public void setStats(CritStats stats) {
+        // TODO: no effect on the outcome: CritManager computes crit damage and rolls chance before
+        //  posting this event, then only reads getDamage(). Recompute from stats or drop the setter.
         this.stats = stats;
     }
 

@@ -28,7 +28,7 @@ public class GolemLegWheels implements GolemLeg.ILegFunction {
         double d0 = entity.getX() - entity.xo;
         double d2 = entity.getZ() - entity.zo;
         float dirTravel = (float) (Mth.atan2(d2, d0) * 180.0D / Math.PI) - 90.0F;
-        double dir = 360.0F - (entity.getYRot() - dirTravel);
+        double dir = 360.0F - entity.getYRot() - dirTravel;
         lastRot = (float) (lastRot + dist / 1.571D * dir);
         if (lastRot > 360.0F) lastRot -= 360.0F;
         ani.put(id, lastRot);

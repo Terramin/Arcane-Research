@@ -244,6 +244,27 @@ public class ModBlocks {
     public static final RegistryObject<Block> AMBER_BRICK_BUTTON = registerBlock("amber_brick_button",
             () -> new net.minecraft.world.level.block.ButtonBlock(BlockBehaviour.Properties.copy(AMBER_BRICK.get()).noCollission().strength(0.5F),
                     net.minecraft.world.level.block.state.properties.BlockSetType.STONE, 20, false));
+    /** Ported from Thaumic Augmentation: blast resistant glass, always drops itself. */
+    public static final RegistryObject<Block> FORTIFIED_GLASS = registerBlock("fortified_glass",
+            () -> new BlockFortifiedGlass(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(15.0F, 2000.0F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> FORTIFIED_GLASS_PANE = registerBlock("fortified_glass_pane",
+            () -> new BlockFortifiedGlassPane(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(15.0F, 2000.0F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> STARFIELD_GLASS_RIFT = registerBlock("starfield_glass_rift",
+            () -> new BlockStarfieldGlass(BlockStarfieldGlass.Type.RIFT, starfieldGlassProperties()), StarfieldGlassItem::new);
+    public static final RegistryObject<Block> STARFIELD_GLASS_FRACTURE = registerBlock("starfield_glass_fracture",
+            () -> new BlockStarfieldGlass(BlockStarfieldGlass.Type.FRACTURE, starfieldGlassProperties()), StarfieldGlassItem::new);
+    public static final RegistryObject<Block> STARFIELD_GLASS_MIRROR = registerBlock("starfield_glass_mirror",
+            () -> new BlockStarfieldGlass(BlockStarfieldGlass.Type.MIRROR, starfieldGlassProperties()), StarfieldGlassItem::new);
     public static final RegistryObject<Block> MATRIX_SPEED = registerBlock("matrix_speed",
             () -> BlockStoneTC.create(false));
     public static final RegistryObject<Block> MATRIX_COST = registerBlock("matrix_cost",
@@ -471,6 +492,12 @@ public class ModBlocks {
             () -> BlockNitor.create(DyeColor.BLACK));
     public static final RegistryObject<Block> JAR_NORMAL = registerBlock("jar_normal",
             BlockJar::createNormal, BlockJarItem::new);
+    public static final RegistryObject<Block> JAR_GOLD = registerBlock("jar_gold",
+            BlockJar::createGold, BlockJarItem::new);
+    public static final RegistryObject<Block> JAR_BRASS = registerBlock("jar_brass",
+            BlockJar::createBrass, BlockJarItem::new);
+    public static final RegistryObject<Block> JAR_THAUMIUM = registerBlock("jar_thaumium",
+            BlockJar::createThaumium, BlockJarItem::new);
     public static final RegistryObject<Block> JAR_VOID = registerBlock("jar_void",
             BlockJar::createVoid, BlockJarItem::new);
     public static final RegistryObject<Block> JAR_BRAIN = registerBlock("jar_brain",
@@ -521,7 +548,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> MIRROR_ITEM = registerBlock("mirror_item",
             BlockMirror::createItem, MirrorBlockItem::new);
     public static final RegistryObject<Block> MIRROR_ESSENTIA = registerBlock("mirror_essentia",
-            BlockMirror::createPlayer, MirrorBlockItem::new);
+            BlockMirror::createEssentia, MirrorBlockItem::new);
     public static final RegistryObject<Block> STABILIZER = registerBlock("stabilizer",
             BlockStabilizer::new);
     public static final RegistryObject<Block> VIS_GENERATOR = registerBlock("vis_generator",
@@ -576,6 +603,8 @@ public class ModBlocks {
             BlockFlesh::new);
     public static final RegistryObject<Block> FLUX_GOO = registerBlockNoItem("flux_goo",
             BlockFluxGoo::new);
+    public static final RegistryObject<Block> LIQUID_ASPECT = registerBlockNoItem("liquid_aspect",
+            BlockLiquidAspect::new);
     public static final RegistryObject<Block> TAINT_FIBRE = registerBlock("taint_fibre",
             BlockTaintFibre::new);
     public static final RegistryObject<Block> TAINT_SOIL = registerBlock("taint_soil",
@@ -685,6 +714,14 @@ public class ModBlocks {
     public static final RegistryObject<Block> BANNER_CRIMSON_CULT = registerBlock("banner_crimson_cult",
             BlockBannerTC::createCrimsonCult, BannerBlockItem::new);
     public static final RegistryObject<Block> VISNERITEORE = registerBlock("visnerite_ore", VisneriteOreBlock::createVisneriteOre);
+    private static BlockBehaviour.Properties starfieldGlassProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.NONE)
+                .strength(15.0F, 2000.0F)
+                .sound(SoundType.GLASS)
+                .noOcclusion()
+                .requiresCorrectToolForDrops();
+    }
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> blockObj = BLOCKS.register(name, block);
         registerBlockItem(name, blockObj);

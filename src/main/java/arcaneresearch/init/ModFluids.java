@@ -19,7 +19,15 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import arcaneresearch.Arcaneresearch;
+import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.common.fluids.FluxGooFluid;
+import arcaneresearch.common.fluids.LiquidAspectFluid;
+import arcaneresearch.common.items.ItemFluxGooBucket;
+import arcaneresearch.common.items.ItemLiquidAspectBucket;
+import arcaneresearch.common.lib.liquid.LiquidAspectState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.material.FluidState;
 import org.joml.Vector3f;
 import java.util.function.Consumer;
 public class ModFluids {
@@ -168,6 +176,64 @@ public class ModFluids {
             FluxGooFluid.Source::new);
     public static final RegistryObject<FlowingFluid> FLUX_GOO_FLOWING = FLUIDS.register("flux_goo_flowing",
             FluxGooFluid.Flowing::new);
+    public static final RegistryObject<Item> FLUX_GOO_BUCKET = ModItems.ITEMS.register("bucket_flux_goo",
+            ItemFluxGooBucket::new);
+    public static final RegistryObject<FluidType> LIQUID_ASPECT_TYPE = FLUID_TYPES.register("liquid_aspect",
+            () -> new FluidType(FluidType.Properties.create()
+                    .density(1000)
+                    .viscosity(1000)
+                    .temperature(295)
+                    .rarity(Rarity.RARE)
+                    // Water-like physical properties: swimming, drowning,
+                    // extinguishing fire, boats, farmland hydration and no
+                    // fall damage.
+                    .canSwim(true)
+                    .canDrown(true)
+                    .canExtinguish(true)
+                    .supportsBoating(true)
+                    .canHydrate(true)
+                    .fallDistanceModifier(0.0F)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+                    .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)) {
+                private static final ResourceLocation STILL =
+                        ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "block/liquid_aspect_still");
+                private static final ResourceLocation FLOWING =
+                        ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "block/liquid_aspect_flow");
+                @Override
+                @OnlyIn(Dist.CLIENT)
+                public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+                    consumer.accept(new IClientFluidTypeExtensions() {
+                        @Override
+                        public ResourceLocation getStillTexture() {
+                            return STILL;
+                        }
+                        @Override
+                        public ResourceLocation getFlowingTexture() {
+                            return FLOWING;
+                        }
+                        @Override
+                        public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+                            // 0xCC alpha: translucent, but less transparent
+                            // than water (whose texture alpha is 180/255).
+                            Aspect aspect = LiquidAspectState.getAspect(getter.getBlockState(pos));
+                            return aspect == null ? 0xCCFFFFFF : 0xCC000000 | aspect.getColor();
+                        }
+                        @Override
+                        public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level,
+                                                      int renderDistance, float darkenWorldAmount,
+                                                      Vector3f fluidFogColor) {
+                            return fluidColor(0x3F76E4);
+                        }
+                    });
+                }
+            });
+    public static final RegistryObject<FlowingFluid> LIQUID_ASPECT = FLUIDS.register("liquid_aspect",
+            LiquidAspectFluid.Source::new);
+    public static final RegistryObject<FlowingFluid> LIQUID_ASPECT_FLOWING = FLUIDS.register("liquid_aspect_flowing",
+            LiquidAspectFluid.Flowing::new);
+    public static final RegistryObject<Item> LIQUID_ASPECT_BUCKET = ModItems.ITEMS.register("bucket_liquid_aspect",
+            ItemLiquidAspectBucket::new);
     @OnlyIn(Dist.CLIENT)
     private static Vector3f fluidColor(int tint) {
         return new Vector3f(

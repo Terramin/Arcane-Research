@@ -42,7 +42,7 @@ public class FocusMediumRoot extends FocusMedium {
 
     @Override
     public EnumSupplyType[] mustBeSupplied() {
-        return null;
+        return new EnumSupplyType[0];
     }
 
     @Override
@@ -67,6 +67,8 @@ public class FocusMediumRoot extends FocusMedium {
 
     public void setupFromCasterToTarget(LivingEntity caster, Entity target, double offset) {
         Vec3 sv = generateSourceVector(caster);
+        // TODO: the target only shapes the trajectory; the hit result is always
+        // the caster. Verify that this is intended.
         Vec3 tv = new Vec3(target.getX() - sv.x,
                 target.getBoundingBox().minY + (target.getBbHeight() / 2.0F) - sv.y + offset,
                 target.getZ() - sv.z);

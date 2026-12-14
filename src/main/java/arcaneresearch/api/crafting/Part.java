@@ -3,6 +3,9 @@ package arcaneresearch.api.crafting;
 import arcaneresearch.common.lib.aura.NodeType;
 
 public class Part {
+    // TODO: Untyped mutable state: consumers need instanceof chains for source/target and shared
+    // static blueprints can be mutated through the setters; consider typed immutable fields
+    // (Block/BlockState/ItemStack/String) or a sealed hierarchy.
     private Object source;
     private Object target;
     private boolean opp;

@@ -13,6 +13,8 @@ import arcaneresearch.api.golems.seals.SealPos;
 import arcaneresearch.api.golems.tasks.Task;
 import arcaneresearch.api.research.ResearchCategory;
 
+import javax.annotation.Nullable;
+
 public interface IInternalMethodHandler {
     boolean addKnowledge(Player player, EnumKnowledgeType type, ResearchCategory category, int amount);
 
@@ -48,8 +50,11 @@ public interface IInternalMethodHandler {
 
     void registerSeal(ISeal seal);
 
+    @Nullable
     ISeal getSeal(String key);
 
+    // TODO: Stringly-typed dimension: callers already hold ResourceKey<Level> (GolemHelper converts to string and the impl parses it back). Take ResourceKey<Level> or add an overload; same for addGolemTask.
+    @Nullable
     ISealEntity getSealEntity(String dimension, SealPos pos);
 
     void addGolemTask(String dimension, Task task);

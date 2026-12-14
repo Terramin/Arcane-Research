@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TaskHandler {
 
     private static final int TASK_LIMIT = 10000;
-    private static final int TASK_EVICT_BATCH = TASK_LIMIT / 10;
 
     public static ConcurrentHashMap<String, ConcurrentHashMap<Integer, Task>> tasks = new ConcurrentHashMap<>();
 
@@ -35,17 +34,38 @@ public class TaskHandler {
         }
         ConcurrentHashMap<Integer, Task> dimTasks =
                 tasks.computeIfAbsent(getDimKey(dim), k -> new ConcurrentHashMap<>());
-        int size = dimTasks.size();
-        if (size >= TASK_LIMIT) {
-            int toEvict = Math.min(size - (TASK_LIMIT - TASK_EVICT_BATCH), TASK_EVICT_BATCH);
-            Iterator<Task> iter = dimTasks.values().iterator();
-            while (toEvict > 0 && iter.hasNext()) {
-                iter.next();
-                iter.remove();
-                toEvict--;
-            }
+        if (dimTasks.size() >= TASK_LIMIT) {
+            evictOne(dimTasks);
         }
         dimTasks.put(task.getId(), task);
+    }
+
+    /** Frees one slot, preferring suspended or expired tasks and then unreserved ones. */
+    private static void evictOne(ConcurrentHashMap<Integer, Task> dimTasks) {
+        Task candidate = findEvictionCandidate(dimTasks);
+        if (candidate == null) {
+            return;
+        }
+        // Marks the task suspended, which also detaches any linked provision request.
+        candidate.setSuspended(true);
+        dimTasks.remove(candidate.getId(), candidate);
+    }
+
+    private static Task findEvictionCandidate(ConcurrentHashMap<Integer, Task> dimTasks) {
+        Task unreserved = null;
+        for (Task queued : dimTasks.values()) {
+            if (queued.isSuspended() || queued.getLifespan() <= 0) {
+                return queued;
+            }
+            if (unreserved == null && !queued.isReserved()) {
+                unreserved = queued;
+            }
+        }
+        if (unreserved != null) {
+            return unreserved;
+        }
+        Iterator<Task> iter = dimTasks.values().iterator();
+        return iter.hasNext() ? iter.next() : null;
     }
 
     public static Task getTask(ResourceKey<Level> dim, int id) {
@@ -127,7 +147,7 @@ public class TaskHandler {
 
         for (Task task : dimTasks.values()) {
             if (!task.isSuspended() && task.getLifespan() > 0) {
-                task.setLifespan((short) (task.getLifespan() - 1));
+                task.setLifespan((int) task.getLifespan() - 1);
             } else {
                 toRemove.add(task.getId());
                 toSuspend.add(task);

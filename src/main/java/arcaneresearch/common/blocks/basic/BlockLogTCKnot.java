@@ -1,5 +1,7 @@
 package arcaneresearch.common.blocks.basic;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.common.blocks.aura.AuraBlockEntities;
@@ -83,7 +85,7 @@ public class BlockLogTCKnot extends BlockLogTC implements EntityBlock {
 
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
-        if (!level.isClientSide && player.getAbilities().instabuild) {
+        if (!level.isClientSide && CreativeHelper.isCreative(player)) {
             BlockEntity te = level.getBlockEntity(pos);
             if (te instanceof AuraNodeTile node) {
                 node.setAspects(new AspectList());

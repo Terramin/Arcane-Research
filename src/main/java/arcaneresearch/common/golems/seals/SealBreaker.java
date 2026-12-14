@@ -52,7 +52,6 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
     private static final EnumGolemTrait[] FORBIDDEN_TAGS = new EnumGolemTrait[0];
 
     protected SealToggle[] props;
-    private final SealToggle[] filterToggles;
     private int delay;
     private final Map<Integer, Long> cache = new HashMap<>();
     private final LongSet cachedPositions = new LongOpenHashSet();
@@ -62,7 +61,14 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
         this.props = new SealToggle[]{
                 new SealToggle(true, "pmeta", "golem.prop.meta")
         };
-        this.filterToggles = new SealToggle[]{this.props[0]};
+    }
+
+    /**
+     * Toggles that drive stack matching. Subclasses may extend {@link #props} with their own
+     * toggles, so this is read lazily instead of cached in the constructor.
+     */
+    protected SealToggle[] getFilterToggles() {
+        return props.length > 0 ? new SealToggle[]{props[0]} : new SealToggle[0];
     }
 
     private static FakePlayer getFakePlayer(Level level, IGolemAPI golem) {
@@ -137,7 +143,13 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
         if (fs.isEmpty()) {
             return false;
         }
+        SealToggle[] filterToggles = getFilterToggles();
         ArcaneresearchInvHelper.InvFilter invFil = invFilter(filterToggles);
+        // 1.12 matched the breaker filter with OreDictionary.itemMatches(strict = pmeta):
+        // with pmeta off both damage and NBT were ignored.
+        if (filterToggles.length > 0 && !filterToggles[0].getValue()) {
+            invFil.igNBT = true;
+        }
         boolean blacklist = isBlacklist();
         Iterable<ItemStack> inv = getInv();
         if (inv != null) {

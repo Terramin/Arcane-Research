@@ -5,9 +5,10 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IAspectContainer;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.api.aspects.IEssentiaTransport;
 import arcaneresearch.common.tiles.TileArcaneresearch;
-import arcaneresearch.common.tiles.essentia.TileJar;
+import arcaneresearch.common.tiles.essentia.TileJarFillable;
 import arcaneresearch.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,8 +83,7 @@ public final class Funnel {
     }
 
     private static boolean isJar(ItemStack stack) {
-        Item item = stack.getItem();
-        return item == ModBlocks.JAR_NORMAL.get().asItem() || item == ModBlocks.JAR_VOID.get().asItem();
+        return stack.getItem() instanceof arcaneresearch.common.blocks.essentia.BlockJarItem;
     }
 
     private static AspectList contents(ItemStack stack) {
@@ -142,9 +142,7 @@ public final class Funnel {
 
         private static void take(Level level, Player player, FunnelBlockEntity holder) {
             ItemStack taken = holder.removeTheItem();
-            if (!player.getInventory().add(taken)) {
-                player.drop(taken, false);
-            }
+            PlayerItemHelper.give(player, taken);
         }
 
         @Override
@@ -238,7 +236,7 @@ public final class Funnel {
             }
 
             int inserted;
-            if (target instanceof TileJar jar) {
+            if (target instanceof TileJarFillable jar) {
                 if (!jar.doesContainerAccept(aspect)) {
                     return;
                 }

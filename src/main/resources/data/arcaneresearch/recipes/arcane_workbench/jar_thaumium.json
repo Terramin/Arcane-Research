@@ -1,0 +1,18 @@
+{
+  "type": "arcaneresearch:arcane_workbench_void_jar",
+  "research": "WARDEDJARS",
+  "vis": 50,
+  "crystals": {
+    "praecantatio": 1
+  },
+  "pattern": [
+    "JTJ"
+  ],
+  "key": {
+    "J": {"item": "arcaneresearch:jar_brass"},
+    "T": {"item": "arcaneresearch:thaumium_ingot"}
+  },
+  "result": {
+    "item": "arcaneresearch:jar_thaumium"
+  }
+}

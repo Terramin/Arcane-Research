@@ -1,5 +1,7 @@
 package arcaneresearch.common.lib.events;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -73,7 +75,7 @@ public class PrimalArrowEvents {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT,
                 SoundSource.PLAYERS, 1.0F,
                 1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F);
-        boolean creative = player.getAbilities().instabuild;
+        boolean creative = CreativeHelper.isCreative(player);
         boolean keep = creative;
         if (!keep && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, bow) > 0
                 && level.getRandom().nextFloat() < 0.33F) {
@@ -97,7 +99,7 @@ public class PrimalArrowEvents {
             return;
         }
         Player player = event.getEntity();
-        boolean vanillaOk = player.getAbilities().instabuild || event.hasAmmo();
+        boolean vanillaOk = CreativeHelper.isCreative(player) || event.hasAmmo();
         if (vanillaOk || !holdsPrimalArrow(player)) {
             return;
         }

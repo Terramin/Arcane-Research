@@ -124,6 +124,7 @@ public class SealLumber implements ISeal, ISealGui, ISealConfigArea {
         if (cache.containsKey(task.getId()) && isWoodLog(golem.getGolemWorld(), task.getPos())) {
             return true;
         }
+        task.setSuspended(true);
         return false;
     }
 

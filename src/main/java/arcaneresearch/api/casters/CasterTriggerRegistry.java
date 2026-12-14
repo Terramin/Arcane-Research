@@ -13,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 public class CasterTriggerRegistry {
+    // TODO: add a BlockState -> triggers index; hasTrigger/performTrigger
+    // currently scan every modid map. Deduplicate repeated registrations.
     private static final HashMap<String, LinkedHashMap<BlockState, List<Trigger>>> triggers = new HashMap<>();
     private static final String DEFAULT = "default";
 

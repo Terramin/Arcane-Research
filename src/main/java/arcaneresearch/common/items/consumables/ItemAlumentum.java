@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.consumables;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -22,9 +24,7 @@ public class ItemAlumentum extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        CreativeHelper.consumeOne(player, stack);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.EGG_THROW, SoundSource.PLAYERS,
                 AlumentumRules.SOUND_VOLUME, AlumentumRules.soundPitch(level.random.nextFloat()));

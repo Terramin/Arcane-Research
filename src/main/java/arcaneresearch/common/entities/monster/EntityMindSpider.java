@@ -15,6 +15,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import arcaneresearch.init.ModEntities;
 import javax.annotation.Nullable;
+/**
+ * Mind Spider: a tiny, nearly transparent spider used by warp events and
+ * eldritch spawners.
+ *
+ * <p>Illusions carry a {@code viewer} name and are only rendered for that
+ * player; they are also harmless and expire after 1200 ticks.</p>
+ */
 public class EntityMindSpider extends Spider {
     private static final EntityDataAccessor<Boolean> DATA_HARMLESS =
             SynchedEntityData.defineId(EntityMindSpider.class, EntityDataSerializers.BOOLEAN);
@@ -60,8 +67,8 @@ public class EntityMindSpider extends Spider {
         return 0.45f;
     }
     @Override
-    protected float getSoundVolume() {
-        return super.getSoundVolume() * 0.7f;
+    public float getVoicePitch() {
+        return 0.7f;
     }
     @Override
     public void tick() {
@@ -82,8 +89,12 @@ public class EntityMindSpider extends Spider {
         return super.doHurtTarget(target);
     }
     @Override
-    public boolean isNoGravity() {
+    public boolean canBreatheUnderwater() {
         return false;
+    }
+    @Override
+    public boolean isIgnoringBlockTriggers() {
+        return true;
     }
     @Override
     protected boolean shouldDropLoot() {

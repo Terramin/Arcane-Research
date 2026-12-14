@@ -32,14 +32,15 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.api.blocks.ILabelable;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.items.consumables.ItemLabel;
-import arcaneresearch.common.tiles.essentia.TileJar;
 import arcaneresearch.common.tiles.essentia.JarBrainRules;
 import arcaneresearch.common.tiles.essentia.TileJarBrain;
-import arcaneresearch.common.tiles.essentia.TileJarVoid;
+import arcaneresearch.common.tiles.essentia.TileJarFillable;
+import arcaneresearch.common.tiles.essentia.TileJarFillableVoid;
 import arcaneresearch.init.ModBlockEntities;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.init.ModSounds;
@@ -58,7 +59,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                 .noOcclusion());
         this.jarType = type;
     }
-    private static void orientJarFacing(TileJar jar, float yaw) {
+    private static void orientJarFacing(TileJarFillable jar, float yaw) {
         jar.setFacing(JarFacing.fromYaw(yaw));
     }
     private static Aspect getLabelAspect(ItemStack labelStack) {
@@ -77,6 +78,15 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     public static BlockJar createNormal() {
         return new BlockJar(JarType.NORMAL);
     }
+    public static BlockJar createGold() {
+        return new BlockJar(JarType.GOLD);
+    }
+    public static BlockJar createBrass() {
+        return new BlockJar(JarType.BRASS);
+    }
+    public static BlockJar createThaumium() {
+        return new BlockJar(JarType.THAUMIUM);
+    }
     public static BlockJar createVoid() {
         return new BlockJar(JarType.VOID);
     }
@@ -94,7 +104,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         BlockEntity te = level.getBlockEntity(pos);
-        if (te instanceof TileJar jar) {
+        if (te instanceof TileJarFillable jar) {
             AspectList aspects = BlockJarItem.getAspectsStatic(stack);
             if (aspects != null) {
                 jar.setAspects(aspects);
@@ -115,7 +125,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             brain.markDirtyAndSync();
             level.sendBlockUpdated(pos, state, state, 3);
         }
-        if (placer != null && level.getBlockEntity(pos) instanceof TileJar jar) {
+        if (placer != null && level.getBlockEntity(pos) instanceof TileJarFillable jar) {
             orientJarFacing(jar, placer.getYRot());
         }
     }
@@ -141,7 +151,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             }
             return InteractionResult.SUCCESS;
         }
-        if (!(blockEntity instanceof TileJar jar)) {
+        if (!(blockEntity instanceof TileJarFillable jar)) {
             return InteractionResult.PASS;
         }
         ItemStack held = player.getItemInHand(hand);
@@ -151,13 +161,11 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                 return InteractionResult.SUCCESS;
             }
             jar.setBlocked(true);
-            if (!player.getAbilities().instabuild) {
-                held.shrink(1);
-            }
+            CreativeHelper.consumeOne(player, held);
             level.playSound(null, pos, ModSounds.KEY.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
         }
-        // TileJar.facing uses Direction.ordinal(), not get3DDataValue():
+        // TileJarFillable.facing uses Direction.ordinal(), not get3DDataValue():
         // 2=NORTH, 3=SOUTH, 4=WEST, 5=EAST.
         if (player.isShiftKeyDown() && jar.getAspectFilter() != null && side.ordinal() == jar.getFacing()) {
             if (level.isClientSide) {
@@ -195,7 +203,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             return true;
         }
         BlockEntity te = player.level().getBlockEntity(pos);
-        if (!(te instanceof TileJar jar) || jar.getAspectFilter() != null) {
+        if (!(te instanceof TileJarFillable jar) || jar.getAspectFilter() != null) {
             return false;
         }
         Aspect labelAspect = getLabelAspect(labelStack);
@@ -222,7 +230,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             }
             return Collections.singletonList(drop);
         }
-        if (be instanceof TileJar jar) {
+        if (be instanceof TileJarFillable jar) {
             List<ItemStack> drops = new ArrayList<>();
             ItemStack drop = new ItemStack(this);
             if (jar.getAmount() > 0 && jar.getAspect() != null) {
@@ -245,7 +253,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TileJarBrain brain && brain.xp > 0) {
             stack.getOrCreateTag().putInt("xp", brain.xp);
-        } else if (be instanceof TileJar jar) {
+        } else if (be instanceof TileJarFillable jar) {
             if (jar.getAmount() > 0 && jar.getAspect() != null) {
                 new AspectList().add(jar.getAspect(), jar.getAmount()).writeToNBT(stack.getOrCreateTag());
             }
@@ -254,10 +262,6 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             }
         }
         return stack;
-    }
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        super.onRemove(state, level, pos, newState, isMoving);
     }
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -269,8 +273,8 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         if (tile instanceof TileJarBrain brain) {
             return JarBrainRules.comparatorOutput(brain.xp, brain.xpMax);
         }
-        if (tile instanceof TileJar jar) {
-            float r = jar.getAmount() / 250.0f;
+        if (tile instanceof TileJarFillable jar) {
+            float r = jar.getAmount() / (float) jar.getCapacity();
             return Mth.floor(r * 14.0f) + (jar.getAmount() > 0 ? 1 : 0);
         }
         return super.getAnalogOutputSignal(state, level, pos);
@@ -297,8 +301,8 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return switch (jarType) {
             case BRAIN -> new TileJarBrain(pos, state);
-            case VOID -> new TileJarVoid(pos, state);
-            default -> new TileJar(pos, state);
+            case VOID -> new TileJarFillableVoid(pos, state);
+            default -> new TileJarFillable(pos, state);
         };
     }
     @Nullable
@@ -319,14 +323,17 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                 yield null;
             }
             case VOID -> type == ModBlockEntities.JAR_VOID.get() ?
-                    (lvl, pos, st, te) -> TileJarVoid.serverTick(lvl, pos, st, (TileJarVoid) te) : null;
+                    (lvl, pos, st, te) -> TileJarFillableVoid.serverTick(lvl, pos, st, (TileJarFillableVoid) te) : null;
             default -> type == ModBlockEntities.JAR.get() ?
-                    (lvl, pos, st, te) -> TileJar.serverTick(lvl, pos, st, (TileJar) te) : null;
+                    (lvl, pos, st, te) -> TileJarFillable.serverTick(lvl, pos, st, (TileJarFillable) te) : null;
         };
     }
     public enum JarType {
-        NORMAL(250),
-        VOID(250),
+        NORMAL(64),
+        GOLD(96),
+        BRASS(128),
+        THAUMIUM(256),
+        VOID(320),
         BRAIN(0);
         private final int capacity;
         JarType(int capacity) {

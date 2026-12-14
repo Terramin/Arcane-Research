@@ -17,11 +17,11 @@ public abstract class FocusMod extends FocusNode {
 
     @Override
     public EnumSupplyType[] mustBeSupplied() {
-        return null;
+        return new EnumSupplyType[0];
     }
 
     @Override
     public EnumSupplyType[] willSupply() {
-        return null;
+        return new EnumSupplyType[0];
     }
 }

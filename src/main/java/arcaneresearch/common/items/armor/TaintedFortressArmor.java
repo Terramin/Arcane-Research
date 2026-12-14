@@ -137,8 +137,6 @@ public class TaintedFortressArmor extends ArmorItem implements IVisDiscountGear,
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                 TooltipFlag flag) {
-        tooltip.add(Component.translatable("tc.visdiscount").copy()
-                .append(": " + getVisDiscount(stack, null) + "%"));
         if (warp > 0) {
             tooltip.add(Component.translatable("armor.tainted.warp", warp)
                     .withStyle(ChatFormatting.DARK_PURPLE));

@@ -7,6 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class OreDictionaryEntries {
+    // TODO: Map is incomplete for common legacy names (oreIron, ingotIron, blockIron, ...);
+    // resolveTagId() then falls back to forge:<name>, whose uppercase chars fail ResourceLocation
+    // validation and silently return null. Add the missing aliases.
     public static final Map<String, ResourceLocation> ORE_TAGS;
 
     static {
@@ -63,5 +66,7 @@ public class OreDictionaryEntries {
     }
 
     public static void initializeOreDictionary() {
+        // TODO: No-op - ORE_TAGS is already populated in the static block, so the call from
+        // ConfigItems.initMisc() does nothing. Remove the method/call or move the setup here.
     }
 }

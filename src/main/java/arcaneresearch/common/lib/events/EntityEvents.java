@@ -1,6 +1,5 @@
 package arcaneresearch.common.lib.events;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -19,12 +18,10 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.item.ItemExpireEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -57,7 +54,6 @@ import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 import arcaneresearch.common.lib.network.fx.PacketFXShield;
 import arcaneresearch.common.lib.utils.EntityUtils;
-import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModEffects;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.proxies.CommonProxy;
@@ -66,23 +62,6 @@ import arcaneresearch.proxies.CommonProxy;
 public class EntityEvents {
     private static final TagKey<Biome> SPOOKY_TAG =
             TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "is_spooky"));
-
-    @SubscribeEvent
-    public static void onItemExpire(ItemExpireEvent event) {
-        ItemEntity itemEntity = event.getEntity();
-        if (itemEntity == null) return;
-        ItemStack stack = itemEntity.getItem();
-        if (stack.isEmpty()) return;
-        if (ModItems.BATH_SALTS != null && stack.getItem() == ModItems.BATH_SALTS.get()) {
-            BlockPos pos = itemEntity.blockPosition();
-            BlockState state = itemEntity.level().getBlockState(pos);
-            if (state.is(Blocks.WATER) && state.getFluidState().isSource()
-                    && ModBlocks.PURIFYING_FLUID != null) {
-                ModBlocks.PURIFYING_FLUID.get();
-                itemEntity.level().setBlock(pos, ModBlocks.PURIFYING_FLUID.get().defaultBlockState(), 3);
-            }
-        }
-    }
 
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {

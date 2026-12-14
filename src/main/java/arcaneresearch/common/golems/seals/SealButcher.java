@@ -65,14 +65,7 @@ public class SealButcher implements ISeal, ISealGui, ISealConfigArea {
         if (!entities.isEmpty()) {
             for (LivingEntity target : entities) {
                 if (isValidTarget(target)) {
-                    int count = 0;
-                    for (LivingEntity other : entities) {
-                        if (target.getClass().isInstance(other)) {
-                            count++;
-                            if (count > 2) break;
-                        }
-                    }
-                    if (count > 2) {
+                    if (countHerd(entities, target) > 2) {
                         Task task = new Task(seal.getSealPos(), target);
                         task.setPriority(seal.getPriority());
                         task.setLifespan((short) 10);
@@ -102,6 +95,20 @@ public class SealButcher implements ISeal, ISealGui, ISealConfigArea {
             return false;
         }
         return true;
+    }
+
+    /** Counts valid animals of the same kind, capped at the herd threshold plus one. */
+    private int countHerd(List<LivingEntity> entities, LivingEntity target) {
+        int count = 0;
+        for (LivingEntity other : entities) {
+            if (other.getClass() == target.getClass() && isValidTarget(other)) {
+                count++;
+                if (count > 2) {
+                    break;
+                }
+            }
+        }
+        return count;
     }
 
     @Override

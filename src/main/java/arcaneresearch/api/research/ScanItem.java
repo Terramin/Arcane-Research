@@ -10,7 +10,7 @@ public class ScanItem implements IScanThing {
 
     public ScanItem(String research, ItemStack stack) {
         this.research = research;
-        this.stack = stack;
+        this.stack = stack.copy();
     }
 
     @Override
@@ -23,6 +23,8 @@ public class ScanItem implements IScanThing {
             target = itemEntity.getItem();
         }
         if (target.isEmpty()) return false;
+        // TODO: areItemStacksEqualForCrafting ignores count/durability and skips NBT comparison
+        //  when the scanned stack has no tag, so NBT-specific registrations match plain items.
         return arcaneresearch.api.ArcaneresearchInvHelper.areItemStacksEqualForCrafting(target, stack);
     }
 

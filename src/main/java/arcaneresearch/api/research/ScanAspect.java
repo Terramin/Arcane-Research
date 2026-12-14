@@ -24,6 +24,8 @@ public class ScanAspect implements IScanThing {
     public boolean checkThing(Player player, Object obj) {
         if (obj == null) return false;
         AspectList al = null;
+        // TODO: One ScanAspect exists per aspect, so getEntityAspects (which may serialize NBT)
+        //  runs once per aspect and object; resolve or cache aspects once per scan instead.
         if (obj instanceof Entity && !(obj instanceof ItemEntity)) {
             al = AspectHelper.getEntityAspects((Entity) obj);
         } else {
@@ -31,9 +33,11 @@ public class ScanAspect implements IScanThing {
             if (obj instanceof ItemStack) {
                 is = (ItemStack) obj;
             }
-            if (obj instanceof ItemEntity && ((ItemEntity) obj).getItem() != null) {
-                is = ((ItemEntity) obj).getItem();
+            if (obj instanceof ItemEntity itemEntity && !itemEntity.getItem().isEmpty()) {
+                is = itemEntity.getItem();
             }
+            // TODO: Duplicates ScanningManager.getItemFromParams but ignores hit context and fluids;
+            //  reuse that helper so block scans resolve the same item (e.g. water bucket).
             if (obj instanceof BlockPos) {
                 Block b = player.level().getBlockState((BlockPos) obj).getBlock();
                 is = new ItemStack(b);

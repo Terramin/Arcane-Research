@@ -12,7 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class CritModifiers {
     // EN: Copy-on-write keeps iteration safe while mods register during runtime.
     // RU: Copy-on-write обеспечивает безопасную итерацию, пока моды регистрируются во время работы.
-    private static final List<ICriticalModifier> MODIFIERS = new CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<ICriticalModifier> MODIFIERS = new CopyOnWriteArrayList<>();
 
     private CritModifiers() {
     }
@@ -22,8 +22,8 @@ public final class CritModifiers {
      * RU: Регистрирует модификатор (дубликаты игнорируются).
      */
     public static void register(ICriticalModifier modifier) {
-        if (modifier != null && !MODIFIERS.contains(modifier)) {
-            MODIFIERS.add(modifier);
+        if (modifier != null) {
+            MODIFIERS.addIfAbsent(modifier);
         }
     }
 
@@ -50,7 +50,12 @@ public final class CritModifiers {
     public static CritStats apply(Player player, CritStats stats) {
         CritStats result = stats;
         for (ICriticalModifier modifier : MODIFIERS) {
-            result = modifier.modify(player, result);
+            CritStats modified = modifier.modify(player, result);
+            // EN: A misbehaving modifier must not NPE the crit roll.
+            // RU: Некорректный модификатор не должен ронять бросок крита с NPE.
+            if (modified != null) {
+                result = modified;
+            }
         }
         return result;
     }

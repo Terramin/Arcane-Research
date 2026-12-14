@@ -96,6 +96,8 @@ public class FocusEngine {
     }
 
     private static void initAspectColors() {
+        // TODO: duplicate source of truth - use Aspect#getColor(); several
+        // values here already diverge from the Aspect constants.
         ASPECT_COLORS.put(Aspect.AIR, 0xFFFF7E);
         ASPECT_COLORS.put(Aspect.EARTH, 0x56C000);
         ASPECT_COLORS.put(Aspect.FIRE, 0xFF5A01);
@@ -258,11 +260,13 @@ public class FocusEngine {
                             if (target instanceof net.minecraft.world.phys.EntityHitResult ehr
                                     && ehr.getEntity() != null) {
                                 String k = ehr.getEntity().getId() + focusPackage.getUniqueID().toString();
-                                if (damageResistList.contains(k) && ehr.getEntity().invulnerableTime > 0) {
-                                    ehr.getEntity().invulnerableTime = 0;
-                                } else {
-                                    if (damageResistList.size() > 10) damageResistList.remove(0);
-                                    damageResistList.add(k);
+                                synchronized (damageResistList) {
+                                    if (damageResistList.contains(k) && ehr.getEntity().invulnerableTime > 0) {
+                                        ehr.getEntity().invulnerableTime = 0;
+                                    } else {
+                                        if (damageResistList.size() > 10) damageResistList.remove(0);
+                                        damageResistList.add(k);
+                                    }
                                 }
                             }
                             Trajectory tra = prevTrajectories != null

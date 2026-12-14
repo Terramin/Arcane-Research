@@ -14,6 +14,8 @@ public class ContainerDummy extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
+    // TODO: Class is unused in the repo, and stillValid() always returns false - any menu opened
+    //  with it would close immediately. Remove it or delegate validity to a real container.
     @Override
     public boolean stillValid(Player player) {
         return false;

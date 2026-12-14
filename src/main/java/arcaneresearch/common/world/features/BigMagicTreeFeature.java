@@ -66,7 +66,10 @@ public class BigMagicTreeFeature extends Feature<NoneFeatureConfiguration> {
         generateLeaves(ctx);
         generateTrunk(ctx);
         generateLeafNodeBases(ctx);
-        updateLeafDistances(ctx);
+        LeafDistanceHelper.update(ctx.level,
+                ctx.basePos.getX() - 10, ctx.basePos.getY(), ctx.basePos.getZ() - 10,
+                ctx.basePos.getX() + 10, ctx.basePos.getY() + ctx.heightLimit + 8,
+                ctx.basePos.getZ() + 10);
         return true;
     }
 

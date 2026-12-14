@@ -1,5 +1,7 @@
 package arcaneresearch.common.tiles.crafting;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -339,7 +341,7 @@ public class TileFocalManipulator extends TileArcaneresearchInventory {
             clearVis();
             return false;
         }
-        boolean creative = player.getAbilities().instabuild;
+        boolean creative = CreativeHelper.isCreative(player);
 
         if (!creative && !FocusManager.consumeVisFromInventory(player, cost, true)) {
             clearVis();

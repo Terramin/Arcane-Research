@@ -193,6 +193,12 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// исходники содержат кириллицу и типографику в комментариях
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+}
+
 idea {
     module {
         downloadSources = true

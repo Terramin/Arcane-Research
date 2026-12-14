@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.api.aspects.AspectHelper;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IAspectContainer;
 import arcaneresearch.common.lib.aura.NodeModifier;
@@ -55,34 +56,6 @@ public class TileNodeEnergized extends TileVisNode implements IAspectContainer {
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileNodeEnergized tile) {
     }
 
-    private static AspectList reduceToPrimals(AspectList source) {
-        AspectList out = new AspectList();
-
-        if (source == null) return out;
-
-        for (Aspect aspect : source.getAspects()) {
-            if (aspect == null) continue;
-            reduceToPrimals(aspect, source.getAmount(aspect), out);
-        }
-
-        return out;
-    }
-
-    private static void reduceToPrimals(Aspect aspect, int amount, AspectList out) {
-        if (aspect.isPrimal()) {
-            out.merge(aspect, amount);
-            return;
-        }
-
-        Aspect[] components = aspect.getComponents();
-        if (components == null) return;
-
-        for (Aspect component : components) {
-            if (component == null) continue;
-            reduceToPrimals(component, amount, out);
-        }
-    }
-
     /**
      * Derives the visible aspect list from the node's aura. Kept separate from
      * {@link #setupNode()} so the client can rebuild it from the always-synced
@@ -91,7 +64,7 @@ public class TileNodeEnergized extends TileVisNode implements IAspectContainer {
     private AspectList computeVis(AspectList aura, net.minecraft.util.RandomSource random) {
         AspectList out = new AspectList();
 
-        AspectList temp = reduceToPrimals(aura);
+        AspectList temp = AspectHelper.reduceToPrimals(aura);
 
         NodeModifier mod = getNodeModifier();
 

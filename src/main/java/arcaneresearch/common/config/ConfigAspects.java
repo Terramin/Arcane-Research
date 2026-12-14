@@ -859,6 +859,9 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CLOUD_RING.get()), new AspectList().add(Aspect.FLIGHT, 15).add(Aspect.AIR, 15).add(Aspect.METAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(arcaneresearch.common.items.tainted.TaintedItems.LUMOS_RING.get()), new AspectList().add(Aspect.LIGHT, 35).add(Aspect.SENSES, 25).add(Aspect.AURA, 10).add(Aspect.METAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_NORMAL.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_GOLD.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.METAL, 5).add(Aspect.DESIRE, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_BRASS.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.METAL, 5).add(Aspect.MECHANISM, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_THAUMIUM.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.METAL, 5).add(Aspect.MAGIC, 10));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_VOID.get()), new AspectList().add(Aspect.VOID, 20).add(Aspect.CRYSTAL, 5).add(Aspect.DARKNESS, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_BRAIN.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.MIND, 20));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_JAR.get()), new AspectList());
@@ -955,6 +958,11 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.EVERFULL_URN.get()), new AspectList().add(Aspect.WATER, 15).add(Aspect.DESIRE, 5).add(Aspect.MAGIC, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.MIRROR_ITEM.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.MOTION, 5).add(Aspect.VOID, 5).add(Aspect.MAGIC, 3));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.MIRROR_ESSENTIA.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.ALCHEMY, 5).add(Aspect.VOID, 5).add(Aspect.EXCHANGE, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.FORTIFIED_GLASS.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.PROTECT, 5).add(Aspect.MAGIC, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.FORTIFIED_GLASS_PANE.get()), new AspectList().add(Aspect.CRYSTAL, 3).add(Aspect.PROTECT, 3).add(Aspect.MAGIC, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.STARFIELD_GLASS_RIFT.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.VOID, 5).add(Aspect.ELDRITCH, 3).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.STARFIELD_GLASS_FRACTURE.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 3).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.STARFIELD_GLASS_MIRROR.get()), new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.VOID, 5).add(Aspect.EXCHANGE, 5).add(Aspect.MAGIC, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.CONDENSER_LATTICE.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.VOID, 5).add(Aspect.ORDER, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.CONDENSER_LATTICE_DIRTY.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.VOID, 5).add(Aspect.FLUX, 5).add(Aspect.ENTROPY, 5));
 

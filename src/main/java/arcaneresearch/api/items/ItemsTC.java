@@ -8,6 +8,8 @@ public class ItemsTC {
     public static Item curio;
     public static Item lootBag;
     public static Item primordialPearl;
+    // TODO: eldritchEye and runedTablet are never assigned in init() even though ModItems
+    //  registers both - they stay null; assign them or remove the fields.
     public static Item eldritchEye;
     public static Item runedTablet;
     public static Item pechWand;
@@ -101,6 +103,7 @@ public class ItemsTC {
     public static Item bandCuriosity;
     public static Item ringCloud;
     public static Item charmUndying;
+    // TODO: creativePlacer is never assigned in init() (ModItems.CREATIVE_PLACER exists) - always null.
     public static Item creativePlacer;
     public static Item creativeFluxSponge;
     public static Item bathSalts;
@@ -220,10 +223,14 @@ public class ItemsTC {
         casterBasic = ModItems.CASTER_BASIC.get();
         focus1 = ModItems.FOCUS_1.get();
         focus2 = ModItems.FOCUS_ADVANCED.get();
+        // TODO: focus3 maps to FOCUS_ADVANCED, same as focus2; register a distinct third focus or drop it.
         focus3 = ModItems.FOCUS_ADVANCED.get();
         focusPouch = ModItems.FOCUS_POUCH.get();
         golemBell = ModItems.GOLEM_BELL.get();
         golemPlacer = ModItems.GOLEM_PLACER.get();
+        eldritchEye = ModItems.ELDRITCH_EYE.get();
+        runedTablet = ModItems.RUNED_TABLET.get();
+        creativePlacer = ModItems.CREATIVE_PLACER.get();
         seals = ModItems.SEAL_BLANK.get();
     }
 }

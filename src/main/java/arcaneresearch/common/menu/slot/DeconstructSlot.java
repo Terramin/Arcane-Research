@@ -3,7 +3,7 @@ package arcaneresearch.common.menu.slot;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import arcaneresearch.common.tiles.crafting.DeconstructTile;
+import arcaneresearch.common.tiles.crafting.DeconstructionRules;
 import org.jetbrains.annotations.NotNull;
 
 public class DeconstructSlot extends Slot {
@@ -13,6 +13,6 @@ public class DeconstructSlot extends Slot {
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return DeconstructTile.hasAspects(stack);
+        return DeconstructionRules.hasAspects(stack);
     }
 }

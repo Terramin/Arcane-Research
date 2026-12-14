@@ -10,6 +10,8 @@ public class ScanBlockState implements IScanThing {
     private final BlockState blockState;
 
     public ScanBlockState(BlockState blockState) {
+        // TODO: BlockState#toString is not a stable id (includes properties, depends on toString);
+        //  build the key from the block registry id plus property values like ScanBlock does.
         this.research = "!" + blockState.toString();
         this.blockState = blockState;
     }
@@ -23,6 +25,8 @@ public class ScanBlockState implements IScanThing {
         this.research = research;
         this.blockState = blockState;
         if (item) {
+            // TODO: Drops the BlockState (bare block item), so the registered ScanItem is broader
+            //  than this state check and matches other variants.
             ScanningManager.addScannableThing(new ScanItem(research,
                     new ItemStack(blockState.getBlock())));
         }

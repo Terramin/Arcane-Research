@@ -20,7 +20,8 @@ import arcaneresearch.common.tiles.aura.StabilizerTile;
 import arcaneresearch.common.tiles.aura.TileNodeEnergized;
 import arcaneresearch.common.tiles.aura.TransducerTile;
 import javax.annotation.Nullable;
-public class BlockEnergizedNode extends BaseEntityBlock {
+public class BlockEnergizedNode extends BaseEntityBlock
+        implements net.minecraftforge.client.extensions.common.IClientBlockExtensions {
     private static final VoxelShape TARGET = Block.box(5.0D, 5.0D, 5.0D, 11.0D, 11.0D, 11.0D);
     public BlockEnergizedNode() {
         super(BlockBehaviour.Properties.of()
@@ -42,6 +43,13 @@ public class BlockEnergizedNode extends BaseEntityBlock {
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
                                         CollisionContext context) {
         return Shapes.empty();
+    }
+
+    /** The node is drawn by its block entity; skip the default break particles. */
+    @Override
+    public boolean addDestroyEffects(BlockState state, Level level, BlockPos pos,
+                                     net.minecraft.client.particle.ParticleEngine manager) {
+        return true;
     }
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos,

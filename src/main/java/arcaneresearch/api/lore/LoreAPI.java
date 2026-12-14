@@ -18,6 +18,8 @@ public final class LoreAPI {
     }
 
     public static void register(ItemLike item, String loreKey) {
+        // TODO: No validation: null item or loreKey fails with an NPE, and put() silently
+        //       overwrites existing entries. Validate arguments and reject/log duplicates.
         LORE_KEYS.put(item.asItem(), loreKey);
     }
 

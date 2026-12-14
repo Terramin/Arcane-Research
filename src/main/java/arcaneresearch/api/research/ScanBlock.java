@@ -17,6 +17,8 @@ public class ScanBlock implements IScanThing {
         this.research = research;
         this.blocks = blocks;
         for (Block block : blocks) {
+            // TODO: Global side effect in a constructor: registers a ScanItem per block, duplicating
+            //  explicit ScanItem registrations (e.g. dispenser) and re-registering on /reload.
             ItemStack stack = new ItemStack(block);
             if (!stack.isEmpty()) {
                 ScanningManager.addScannableThing(new ScanItem(research, stack));

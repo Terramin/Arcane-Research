@@ -67,6 +67,9 @@
     "arcaneresearch:tube_buffer",
     "arcaneresearch:tube_oneway",
     "arcaneresearch:jar_normal",
+    "arcaneresearch:jar_gold",
+    "arcaneresearch:jar_brass",
+    "arcaneresearch:jar_thaumium",
     "arcaneresearch:jar_void",
     "arcaneresearch:jar_brain",
     "arcaneresearch:rift_jar",
@@ -129,6 +132,11 @@
     "arcaneresearch:amber_brick_slab",
     "arcaneresearch:amber_brick_fence",
     "arcaneresearch:amber_brick_pressure_plate",
-    "arcaneresearch:amber_brick_button"
+    "arcaneresearch:amber_brick_button",
+    "arcaneresearch:fortified_glass",
+    "arcaneresearch:fortified_glass_pane",
+    "arcaneresearch:starfield_glass_rift",
+    "arcaneresearch:starfield_glass_fracture",
+    "arcaneresearch:starfield_glass_mirror"
   ]
 }

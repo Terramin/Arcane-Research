@@ -1,0 +1,14 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "arcaneresearch:item/bucket_flux_goo"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "custom_model_data": 1
+            },
+            "model": "arcaneresearch:item/bucket_flux_goo_filled"
+        }
+    ]
+}

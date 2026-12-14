@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "arcaneresearch:jar_normal",
+    "arcaneresearch:jar_gold",
+    "arcaneresearch:jar_brass",
+    "arcaneresearch:jar_thaumium",
     "arcaneresearch:jar_void",
     "arcaneresearch:jar_brain"
   ]

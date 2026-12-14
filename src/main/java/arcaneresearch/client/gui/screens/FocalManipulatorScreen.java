@@ -1,4 +1,6 @@
 package arcaneresearch.client.gui.screens;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -730,7 +732,8 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
         } else {
             scrollX = 0;
         }
-        boolean creative = Objects.requireNonNull(minecraft).player != null && minecraft.player.getAbilities().instabuild;
+        boolean creative = Objects.requireNonNull(minecraft).player != null
+                && CreativeHelper.isCreative(minecraft.player);
         valid = totalComplexity <= maxComplexity && !emptyNodes
                 && (creative || (validCrystals && tile.xpCost <= Objects.requireNonNull(minecraft.player).experienceLevel));
         if (tile.focusName.isEmpty() && !tile.getItem(0).isEmpty()) {

@@ -5,6 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
+// TODO: Unregistered duplicate of arcaneresearch.common.lib.research.theorycraft.CardInspired;
+// the common copy has null/empty guards this one lacks. Delete or keep in sync.
 public class CardInspired extends TheorycraftCard {
     String cat = null;
     int amt;
@@ -12,7 +14,9 @@ public class CardInspired extends TheorycraftCard {
     @Override
     public CompoundTag serialize() {
         CompoundTag nbt = super.serialize();
-        nbt.putString("cat", cat);
+        if (cat != null) {
+            nbt.putString("cat", cat);
+        }
         nbt.putInt("amt", amt);
         return nbt;
     }
@@ -65,6 +69,8 @@ public class CardInspired extends TheorycraftCard {
 
     @Override
     public boolean activate(Player player, ResearchTableData data) {
+        // TODO: Only checks cat == null, but deserialize maps a missing key to ""; also check
+        // cat.isEmpty() (the common twin does) or addTotal("", amt) creates a bogus category.
         if (cat == null) return false;
         data.addTotal(cat, amt);
         return true;

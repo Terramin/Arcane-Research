@@ -51,17 +51,7 @@ public final class LifestealManager {
         if (MinecraftForge.EVENT_BUS.post(event)) {
             return false;
         }
-        // EN: Never heal past the player's maximum health.
-        // RU: Никогда не лечим выше максимального здоровья игрока.
-        float finalHeal = Math.min(event.getAmount(), player.getMaxHealth() - player.getHealth());
-        if (finalHeal <= 0.0F) {
-            return false;
-        }
-        player.heal(finalHeal);
-        // EN: Notify listeners that healing actually happened.
-        // RU: Уведомляем слушателей, что лечение действительно произошло.
-        MinecraftForge.EVENT_BUS.post(new LifestealAppliedEvent(player, target, finalHeal));
-        return true;
+        return healAndNotify(player, target, event.getAmount());
     }
 
     /**
@@ -85,13 +75,23 @@ public final class LifestealManager {
         if (MinecraftForge.EVENT_BUS.post(event)) {
             return false;
         }
-        // EN: Health still cannot go above the player's maximum.
-        // RU: Здоровье по-прежнему не может превысить максимум игрока.
-        float finalHeal = Math.min(event.getAmount(), player.getMaxHealth() - player.getHealth());
-        if (finalHeal <= 0.0F) {
+        return healAndNotify(player, target, event.getAmount());
+    }
+
+    /**
+     * Clamps the heal to the missing health, applies it and fires {@link LifestealAppliedEvent}.
+     *
+     * @return true when health was actually restored
+     */
+    private static boolean healAndNotify(Player player, LivingEntity target, float amount) {
+        // Never heal past the player's maximum health.
+        float finalHeal = Math.min(amount, player.getMaxHealth() - player.getHealth());
+        // !(finalHeal > 0) also rejects NaN, which would corrupt the health value.
+        if (!(finalHeal > 0.0F)) {
             return false;
         }
         player.heal(finalHeal);
+        // Notify listeners that healing actually happened.
         MinecraftForge.EVENT_BUS.post(new LifestealAppliedEvent(player, target, finalHeal));
         return true;
     }

@@ -1,5 +1,7 @@
 package arcaneresearch.discovered.table;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -97,7 +99,7 @@ public class DiscoveredTableBlock extends Block {
         level.setBlock(sidePos, noteTable.defaultBlockState()
                 .setValue(CognitionNoteTableBlock.FACING, side.getOpposite())
                 .setValue(CognitionNoteTableBlock.PART, CognitionNoteTableBlock.Part.SIDE), 3);
-        if (!player.getAbilities().instabuild) {
+        if (CreativeHelper.consumesItems(player)) {
             held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
         }
         level.playSound(null, pos, SoundType.WOOD.getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);

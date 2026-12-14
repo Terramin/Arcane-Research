@@ -28,6 +28,8 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
     private int width;
     private int height;
     private String group = "";
+    // TODO: id is initialized from group, so recipes sharing a group share an id (or all fall back to
+    // "legacy_arcane_shaped"), and setGroup() never updates id; pass a real recipe id separately.
     private ResourceLocation id;
 
     public ShapedArcaneRecipe(ResourceLocation group, String res, int vis, AspectList crystals, Block result, Object... recipe) {
@@ -81,6 +83,8 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
         int width = 0;
         int height = 0;
         int idx = 0;
+        // TODO: No arity/type checks: an empty recipe throws AIOOBE here and an odd key/value count
+        // throws AIOOBE/ClassCastException below; validate recipe.length and throw a descriptive error.
         if (recipe[idx] instanceof String[]) {
             String[] rows = (String[]) recipe[idx++];
             for (String row : rows) {
@@ -106,14 +110,20 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             }
             key.put(chr, ing);
         }
+        // TODO: width is the last row's length while pattern holds all rows, so unequal row lengths
+        // (or rows > 3) mis-map ingredients or throw at pattern.charAt(i); validate equal widths <= 3.
         NonNullList<Ingredient> ingredients = NonNullList.withSize(width * height, Ingredient.EMPTY);
         for (int i = 0; i < width * height; i++) {
             char c = pattern.charAt(i);
+            // TODO: An undefined pattern symbol silently becomes Ingredient.EMPTY, so a typo turns
+            // into "slot must be empty"; throw a descriptive error instead.
             ingredients.set(i, c == ' ' ? Ingredient.EMPTY : key.getOrDefault(c, Ingredient.EMPTY));
         }
         return new ParsedShaped(width, height, ingredients);
     }
 
+    // TODO: Legacy duplicate of assemble() with no callers in the repo; the instanceof is redundant
+    // because the parameter is already IArcaneWorkbench (it only guards null) - remove or delegate.
     public ItemStack getCraftingResult(IArcaneWorkbench inv) {
         if (!(inv instanceof IArcaneWorkbench)) return ItemStack.EMPTY;
         return result.copy();
@@ -122,6 +132,9 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
     @Override
     public boolean matches(IArcaneWorkbench inv, Level level) {
         if (inv.getContainerSize() < 15) return false;
+        // TODO: The crystal-matching block is duplicated in ShapelessArcaneRecipe.matches (with a
+        // different size guard), and this size check is redundant after the early return above;
+        // extract a shared helper.
         if (crystals != null && inv.getContainerSize() >= 15) {
             for (Aspect aspect : crystals.getAspects()) {
                 ItemStack cs = ArcaneresearchApiHelper.makeCrystal(aspect, crystals.getAmount(aspect));
@@ -137,7 +150,6 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
                 if (!b) return false;
             }
         }
-        if (!(inv instanceof IArcaneWorkbench)) return false;
         for (int x = 0; x <= 3 - width; x++) {
             for (int y = 0; y <= 3 - height; y++) {
                 if (matchesAt(inv, x, y, true) || matchesAt(inv, x, y, false)) {

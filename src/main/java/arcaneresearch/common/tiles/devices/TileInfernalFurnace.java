@@ -14,8 +14,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
@@ -113,7 +111,7 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
             tile.speedyTime = cv > 0 ? cv / 5 : (int) AuraHelper.drainVis(level, pos, 20.0f, false);
         }
 
-        if (tile.furnaceCookTime <= 0) {
+        if (tile.furnaceCookTime <= 0 && !wasCooked) {
             for (int slot = 0; slot < tile.getContainerSize(); slot++) {
                 if (tile.canSmelt(tile.getItem(slot))) {
                     tile.furnaceMaxCookTime = tile.calcCookTime();
@@ -160,16 +158,14 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
         return !stack.isEmpty() && !getSmeltingResult(stack).isEmpty();
     }
 
-    private float getSmeltingExperience(ItemStack result) {
-        if (level == null) return 0;
+    private float getSmeltingExperience(ItemStack input) {
+        if (level == null || input.isEmpty()) return 0;
 
-        RecipeManager recipeManager = level.getRecipeManager();
-        for (AbstractCookingRecipe recipe : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
-            if (ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), result)) {
-                return recipe.getExperience();
-            }
-        }
-        return 0;
+        recipeContainer.setItem(0, input);
+        return level.getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING, recipeContainer, level)
+                .map(SmeltingRecipe::getExperience)
+                .orElse(0f);
     }
 
     private int getBellows() {
@@ -197,7 +193,7 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
     private int calcCookTime() {
         int b = getBellows();
         if (b > 0) {
-            b *= 20 - (b - 1);
+            b = (20 - b - 1) * b;
         }
         return Math.max(10, ((speedyTime > 0) ? 80 : 140) - b);
     }
@@ -257,13 +253,13 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
             InventoryUtils.ejectStackAt(level, worldPosition, ejectDir, outItem);
         }
 
-        spawnExperience(items, ejectDir);
+        spawnExperience(furnaceItemStack, items, ejectDir);
     }
 
-    private void spawnExperience(ItemStack result, Direction ejectDir) {
+    private void spawnExperience(ItemStack input, ItemStack result, Direction ejectDir) {
         if (level == null) return;
 
-        float xpf = getSmeltingExperience(result);
+        float xpf = getSmeltingExperience(input);
         int count = result.getCount();
 
         if (xpf == 0) {
@@ -365,9 +361,13 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
 
     @OnlyIn(Dist.CLIENT)
     private void spawnLavaFX() {
+        // facingX/facingZ are only computed by serverTick, so derive the eject
+        // direction from the block state on the client instead of relying on them.
+        Direction ejectDir = getFacing(level.getBlockState(worldPosition)).getOpposite();
+        int fx = ejectDir.getStepX();
+        int fz = ejectDir.getStepZ();
         for (int a = 0; a < 5; ++a) {
-            FXDispatcher.INSTANCE.furnaceLavaFx(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), facingX, facingZ);
-            assert level != null;
+            FXDispatcher.INSTANCE.furnaceLavaFx(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), fx, fz);
             level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
                     SoundEvents.LAVA_POP, SoundSource.BLOCKS,
                     0.1f + level.random.nextFloat() * 0.1f,

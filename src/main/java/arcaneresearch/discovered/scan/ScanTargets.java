@@ -226,7 +226,7 @@ public final class ScanTargets {
                 if (pick != null && !pick.isEmpty()) {
                     AspectList tags = arcaneresearch.api.ArcaneresearchApi.internalMethods
                             .getObjectAspects(pick);
-                    if (tags != null && !tags.aspects.isEmpty()) {
+                    if (tags != null && !tags.isEmpty()) {
                         return tags;
                     }
                 }
@@ -246,7 +246,7 @@ public final class ScanTargets {
                         one.setCount(1);
                         AspectList tags = arcaneresearch.api.ArcaneresearchApi.internalMethods
                                 .getObjectAspects(one);
-                        if (tags != null && !tags.aspects.isEmpty()) {
+                        if (tags != null && !tags.isEmpty()) {
                             return tags;
                         }
                     }
@@ -312,7 +312,7 @@ public final class ScanTargets {
                 }
             } catch (Exception ignored) {
             }
-            return tags.aspects.isEmpty() ? null : tags;
+            return tags.isEmpty() ? null : tags;
         } catch (Exception e) {
             return null;
         }
@@ -326,7 +326,7 @@ public final class ScanTargets {
             if (entity instanceof Player) {
                 AspectList tags = new AspectList();
                 tags.add(Aspect.MAN, 4);
-                return tags.aspects.isEmpty() ? null : tags;
+                return tags.isEmpty() ? null : tags;
             }
             ResourceLocation id = RegsHelper.entityKey(entity.getType());
             String name = id == null ? "" : id.toString();

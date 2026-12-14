@@ -108,7 +108,7 @@ public final class EnchantmentAspectRules {
 
     /**
      * @param enchantmentId full or short enchantment id
-     * @param level enchantment level; each level contributes 3 vis; values <= 0
+     * @param level enchantment level; each level contributes 3 vis; values {@code <= 0}
      *              produce no profile aspects and no MAGIC
      * @param rarityBonus bonus from the enchantment's rarity (2/4/6), supplied by
      *                    the caller from the enchantment registry

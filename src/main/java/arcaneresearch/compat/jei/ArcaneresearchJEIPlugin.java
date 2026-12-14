@@ -4,10 +4,12 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
+import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.*;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.registries.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -41,6 +44,7 @@ import arcaneresearch.compat.jei.infusion.InfusionCategory;
 import arcaneresearch.compat.jei.multiblock.MultiblockCategory;
 import arcaneresearch.discovered.note.DiscoveredNoteSetup;
 import arcaneresearch.init.ModBlocks;
+import arcaneresearch.init.ModFluids;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.init.ModMenuTypes;
 import arcaneresearch.init.ModRecipeTypes;
@@ -107,6 +111,9 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
             registration.useNbtForSubtypes(
 
                     ModBlocks.JAR_NORMAL.get().asItem(),
+                    ModBlocks.JAR_GOLD.get().asItem(),
+                    ModBlocks.JAR_BRASS.get().asItem(),
+                    ModBlocks.JAR_THAUMIUM.get().asItem(),
                     AuraBlocks.JAR_NODE_ITEM.get(),
                     AuraBlocks.AURA_NODE_ITEM.get(),
 
@@ -117,6 +124,7 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
                     ModItems.LABEL_FILLED.get(),
                     ModItems.PHIAL_EMPTY.get(),
                     ModItems.PHIAL_FILLED.get(),
+                    ModFluids.LIQUID_ASPECT_BUCKET.get(),
 
                     ModItems.ELEMENTAL_PICK.get(),
                     ModItems.ELEMENTAL_AXE.get(),
@@ -247,6 +255,15 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
 
         var sources = AspectSourcesCategory.buildIndex();
         registration.addRecipes(ASPECT_SOURCES_TYPE, sources);
+
+        try {
+            registration.addIngredientInfo(
+                    new FluidStack(ModFluids.LIQUID_ASPECT.get(), 1000),
+                    ForgeTypes.FLUID_STACK,
+                    Component.translatable("jei.arcaneresearch.liquid_aspect"));
+        } catch (Exception e) {
+            Arcaneresearch.LOGGER.warn("JEI: failed to register liquid aspect info", e);
+        }
 
         Arcaneresearch.LOGGER.info("JEI: Registered {} arcane, {} crucible, {} infusion, {} multiblock, {} aspects",
                 arcaneRecipes.size(), crucibleRecipes.size(), infusionRecipes.size(),

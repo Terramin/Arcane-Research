@@ -18,13 +18,9 @@ public class HungryChestMenu extends AbstractContainerMenu {
 
     public static final int CHEST_SIZE = 27;
     public static final int CHEST_ROWS = 3;
-    public static final int CHEST_START = 0;
-    public static final int CHEST_END = 26;
-    public static final int PLAYER_INV_START = 27;
-    public static final int PLAYER_INV_END = 53;
-    public static final int PLAYER_HOTBAR_START = 54;
-    public static final int PLAYER_HOTBAR_END = 62;
-    public static final int PLAYER_SLOTS_END = 63;
+    public static final int PLAYER_INV_START = CHEST_SIZE;
+    public static final int PLAYER_HOTBAR_START = PLAYER_INV_START + 27;
+    public static final int PLAYER_SLOTS_END = PLAYER_HOTBAR_START + 9;
 
     private final TileHungryChest blockEntity;
     private final ContainerLevelAccess access;
@@ -88,20 +84,15 @@ public class HungryChestMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_SLOTS_END, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (index <= PLAYER_HOTBAR_END) {
-            if (!moveItemStackTo(stackInSlot, CHEST_START, CHEST_END + 1, false)) {
-                if (index < PLAYER_HOTBAR_START) {
-                    if (!moveItemStackTo(stackInSlot, PLAYER_HOTBAR_START, PLAYER_SLOTS_END, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else {
-                    if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_HOTBAR_START, false)) {
-                        return ItemStack.EMPTY;
-                    }
+        } else if (!moveItemStackTo(stackInSlot, 0, CHEST_SIZE, false)) {
+            // не влезло в сундук — перекладываем между инвентарём и хотбаром
+            if (index < PLAYER_HOTBAR_START) {
+                if (!moveItemStackTo(stackInSlot, PLAYER_HOTBAR_START, PLAYER_SLOTS_END, false)) {
+                    return ItemStack.EMPTY;
                 }
+            } else if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_HOTBAR_START, false)) {
+                return ItemStack.EMPTY;
             }
-        } else {
-            return ItemStack.EMPTY;
         }
 
         if (stackInSlot.isEmpty()) {

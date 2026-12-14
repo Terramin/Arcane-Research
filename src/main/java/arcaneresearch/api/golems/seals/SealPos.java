@@ -6,8 +6,8 @@ import net.minecraft.core.Direction;
 import java.util.Objects;
 
 public class SealPos {
-    public BlockPos pos;
-    public Direction face;
+    public final BlockPos pos;
+    public final Direction face;
 
     public SealPos(BlockPos pos, Direction face) {
         this.pos = pos;

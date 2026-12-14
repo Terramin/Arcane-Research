@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Player;
 @FunctionalInterface
 public interface ICriticalModifier {
     /**
-     * EN: Returns stats with this source's bonuses applied.
-     * RU: Возвращает статы с применёнными бонусами этого источника.
+     * EN: Returns stats with this source's bonuses applied. Must not return null; null is ignored.
+     * RU: Возвращает статы с применёнными бонусами этого источника. Не должен возвращать null; null игнорируется.
      */
     CritStats modify(Player player, CritStats current);
 }

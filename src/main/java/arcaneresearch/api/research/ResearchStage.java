@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import arcaneresearch.api.capabilities.IPlayerKnowledge.EnumKnowledgeType;
 
+import java.util.Locale;
+
 public class ResearchStage {
     private String text;
     private ResourceLocation[] recipes;
@@ -129,6 +131,9 @@ public class ResearchStage {
             this.amount = amount;
         }
 
+        // TODO: EnumKnowledgeType.valueOf() throws IllegalArgumentException for unknown
+        // types (uncaught - aborts parsing the whole entry) and toUpperCase() is
+        // locale-sensitive; catch per token and use Locale.ROOT.
         public static Knowledge parse(String text) {
             String[] s = text.split(";");
             if (s.length == 2) {
@@ -137,7 +142,10 @@ public class ResearchStage {
                     num = Integer.parseInt(s[1]);
                 } catch (Exception e) {
                 }
-                EnumKnowledgeType t = EnumKnowledgeType.valueOf(s[0].toUpperCase());
+                EnumKnowledgeType t = parseType(s[0]);
+                // TODO: !t.hasFields() is never true for current types (THEORY and
+                // OBSERVATION both have fields), so 2-arg strings silently return null,
+                // while the 3-arg branch below doesn't check hasFields at all.
                 if (t != null && !t.hasFields() && num > 0) {
                     return new Knowledge(t, null, num);
                 }
@@ -147,13 +155,21 @@ public class ResearchStage {
                     num = Integer.parseInt(s[2]);
                 } catch (Exception e) {
                 }
-                EnumKnowledgeType t = EnumKnowledgeType.valueOf(s[0].toUpperCase());
-                ResearchCategory f = ResearchCategories.getResearchCategory(s[1].toUpperCase());
+                EnumKnowledgeType t = parseType(s[0]);
+                ResearchCategory f = ResearchCategories.getResearchCategory(s[1].toUpperCase(Locale.ROOT));
                 if (t != null && f != null && num > 0) {
                     return new Knowledge(t, f, num);
                 }
             }
             return null;
+        }
+
+        private static EnumKnowledgeType parseType(String name) {
+            try {
+                return EnumKnowledgeType.valueOf(name.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
         }
     }
 }

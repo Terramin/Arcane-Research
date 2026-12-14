@@ -1,14 +1,14 @@
 package arcaneresearch.common.blocks.devices;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
+import arcaneresearch.common.tiles.devices.TileMirrorBase;
+import arcaneresearch.init.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -20,67 +20,51 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import arcaneresearch.common.tiles.devices.TileMirror;
-import arcaneresearch.common.tiles.devices.TileMirrorEssentia;
-import arcaneresearch.init.ModSounds;
+
 import javax.annotation.Nullable;
 import java.util.List;
+
+/**
+ * Предмет двух блоков-зеркал. При клике зеркалом по другому зеркалу создаёт
+ * связанную копию с координатами цели в NBT; при установке переносит связь в
+ * блок. Координаты хранятся в тех же ключах, что и у тайла
+ * ({@link TileMirrorBase#TAG_LINK_X} и т.д.).
+ */
 public class MirrorBlockItem extends BlockItem {
+    /**
+     * @param block блок зеркала, которому принадлежит предмет
+     */
     public MirrorBlockItem(Block block) {
         super(block, new Properties().rarity(Rarity.UNCOMMON).stacksTo(1));
     }
-    private static void restoreLinkFromStack(@Nullable TileMirror mirror,
-                                             @Nullable TileMirrorEssentia essentia,
-                                             ItemStack stack, Level level) {
-        if (!stack.hasTag() || level.isClientSide) {
-            return;
-        }
-        if (stack.getTag().contains("linkX")) {
-            int lx = stack.getTag().getInt("linkX");
-            int ly = stack.getTag().getInt("linkY");
-            int lz = stack.getTag().getInt("linkZ");
-            ResourceKey<Level> dim = level.dimension();
-            if (stack.getTag().contains("linkDim")) {
-                try {
-                    dim = ResourceKey.create(Registries.DIMENSION,
-                            ResourceLocation.parse(stack.getTag().getString("linkDim")));
-                } catch (Exception ignored) {
-                }
-            }
-            if (mirror != null) {
-                mirror.linkX = lx;
-                mirror.linkY = ly;
-                mirror.linkZ = lz;
-                mirror.linkDimension = dim;
-                mirror.restoreLink();
-            } else if (essentia != null) {
-                essentia.linkX = lx;
-                essentia.linkY = ly;
-                essentia.linkZ = lz;
-                essentia.linkDimension = dim;
-                essentia.restoreLink();
-            }
-        }
-    }
+
     @Override
     public Rarity getRarity(ItemStack stack) {
         return Rarity.UNCOMMON;
     }
+
+    /** Показывает координаты цели, если предмет уже связан. */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        if (stack.hasTag() && stack.getTag().contains("linkX")) {
-            int lx = stack.getTag().getInt("linkX");
-            int ly = stack.getTag().getInt("linkY");
-            int lz = stack.getTag().getInt("linkZ");
-            String dim = stack.getTag().contains("linkDim")
-                    ? stack.getTag().getString("linkDim") : "?";
+        if (stack.hasTag() && stack.getTag().contains(TileMirrorBase.TAG_LINK_X)) {
+            int lx = stack.getTag().getInt(TileMirrorBase.TAG_LINK_X);
+            int ly = stack.getTag().getInt(TileMirrorBase.TAG_LINK_Y);
+            int lz = stack.getTag().getInt(TileMirrorBase.TAG_LINK_Z);
+            String dim = stack.getTag().contains(TileMirrorBase.TAG_LINK_DIM)
+                    ? stack.getTag().getString(TileMirrorBase.TAG_LINK_DIM) : "?";
             tooltip.add(Component.translatable("tc.mirror.linked_to",
                             lx + "," + ly + "," + lz + " in " + dim)
                     .withStyle(style -> style.withColor(0x808080)));
         }
     }
+
+    /**
+     * Клик зеркалом по зеркалу того же типа создаёт связанную копию предмета.
+     * Всегда возвращает {@code PASS}, чтобы не блокировать обычное
+     * взаимодействие с блоком.
+     */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Level level = context.getLevel();
@@ -94,78 +78,57 @@ public class MirrorBlockItem extends BlockItem {
         }
         return InteractionResult.PASS;
     }
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        return super.useOn(context);
-    }
+
+    /** Создаёт связанную копию зеркала, если цель ещё не связана. */
     private boolean tryCopyLink(Level level, BlockPos pos, Player player,
                                 InteractionHand hand, ItemStack held) {
+        if (!(getBlock() instanceof BlockMirror heldBlock) || player == null) {
+            return false;
+        }
+        BlockMirror.MirrorType heldType = heldBlock.getMirrorType();
         BlockState clicked = level.getBlockState(pos);
-        boolean clickedItemMirror = clicked.getBlock() instanceof BlockMirror mirror
-                && mirror.getMirrorType() == BlockMirror.MirrorType.ITEM;
-        boolean clickedEssentiaMirror = clicked.getBlock() instanceof BlockMirror mirror2
-                && mirror2.getMirrorType() == BlockMirror.MirrorType.PLAYER;
-        boolean heldItemMirror = getBlock() instanceof BlockMirror heldBlock
-                && heldBlock.getMirrorType() == BlockMirror.MirrorType.ITEM;
-        boolean heldEssentiaMirror = getBlock() instanceof BlockMirror heldBlock2
-                && heldBlock2.getMirrorType() == BlockMirror.MirrorType.PLAYER;
-        if (!((clickedItemMirror && heldItemMirror) || (clickedEssentiaMirror && heldEssentiaMirror))) {
+        if (!(clicked.getBlock() instanceof BlockMirror clickedBlock)
+                || clickedBlock.getMirrorType() != heldType) {
             return false;
         }
         if (level.isClientSide) {
             return true;
         }
         BlockEntity te = level.getBlockEntity(pos);
-        boolean sameType = (te instanceof TileMirror && heldItemMirror)
-                || (te instanceof TileMirrorEssentia && heldEssentiaMirror);
-        if (!sameType) {
+        if (!(te instanceof TileMirrorBase mirrorTile)) {
             return true;
         }
-        boolean linkValid = (te instanceof TileMirror tm)
-                ? tm.isLinkValid()
-                : ((TileMirrorEssentia) te).isLinkValid();
-        if (!linkValid) {
-            ItemStack copy = held.copy();
-            copy.setCount(1);
-            copy.getOrCreateTag().putInt("linkX", pos.getX());
-            copy.getOrCreateTag().putInt("linkY", pos.getY());
-            copy.getOrCreateTag().putInt("linkZ", pos.getZ());
-            copy.getOrCreateTag().putString("linkDim", level.dimension().location().toString());
-            level.playSound(null, pos, ModSounds.JAR.get(), SoundSource.BLOCKS, 1.0f, 2.0f);
-            if (!player.getInventory().add(copy)) {
-                ItemEntity entityItem = new ItemEntity(level,
-                        player.getX(), player.getY(), player.getZ(), copy);
-                level.addFreshEntity(entityItem);
-            }
-            if (!player.isCreative()) {
-                held.shrink(1);
-            }
-            if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.inventoryMenu.broadcastChanges();
-            }
-        } else {
+        if (mirrorTile.isLinkValid()) {
             player.sendSystemMessage(Component.translatable("tc.mirror.already_linked"));
+            return true;
+        }
+        ItemStack copy = held.copy();
+        copy.setCount(1);
+        // привязываем к позиции кликнутого зеркала, а не к его текущей связи
+        TileMirrorBase.writeLinkToStack(copy, pos, level.dimension());
+        level.playSound(null, pos, ModSounds.JAR.get(), SoundSource.BLOCKS, 1.0f, 2.0f);
+        PlayerItemHelper.give(player, copy);
+        CreativeHelper.consumeOne(player, held);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.inventoryMenu.broadcastChanges();
         }
         return true;
     }
+
+    /** После установки переносит сохранённую в предмете связь в тайл. */
     @Override
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
         if (!super.placeBlock(context, state)) {
             return false;
         }
         Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
         if (level.isClientSide) {
             return true;
         }
-        BlockEntity placed = level.getBlockEntity(pos);
-        if (placed instanceof TileMirror tile) {
-            restoreLinkFromStack(tile, null, context.getItemInHand(), level);
-            tile.setChanged();
-            level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
-        } else if (placed instanceof TileMirrorEssentia essentia) {
-            restoreLinkFromStack(null, essentia, context.getItemInHand(), level);
-            essentia.setChanged();
+        BlockPos pos = context.getClickedPos();
+        if (level.getBlockEntity(pos) instanceof TileMirrorBase mirror) {
+            mirror.applyLinkFromStack(context.getItemInHand());
+            mirror.setChanged();
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
         return true;

@@ -158,7 +158,7 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
         if (level == null || level.isClientSide) {
             return;
         }
-        bonusAspects.aspects.clear();
+        bonusAspects.clear();
         BlockPos pos = worldPosition;
         BlockPos above = pos.above();
 
@@ -233,7 +233,7 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
     private void loadData(CompoundTag tag) {
         items.clear();
         ContainerHelper.loadAllItems(tag, items);
-        bonusAspects.aspects.clear();
+        bonusAspects.clear();
         try {
             bonusAspects.readFromNBT(tag, "bonus");
         } catch (Exception ignored) {

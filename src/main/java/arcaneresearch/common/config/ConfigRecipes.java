@@ -1,11 +1,13 @@
 package arcaneresearch.common.config;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraftforge.registries.RegistryObject;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.aspects.Aspect;
@@ -14,6 +16,7 @@ import arcaneresearch.api.crafting.InfusionRecipe;
 import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
+import java.util.List;
 public class ConfigRecipes {
     public static void registerFakeRecipes() {
         ArcaneresearchApi.addFakeCraftingRecipe(
@@ -133,7 +136,19 @@ public class ConfigRecipes {
         ArcaneresearchApi.addSmeltingBonus("oreGold", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.02f);
         ArcaneresearchApi.addSmeltingBonus("oreIron", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.01f);
         ArcaneresearchApi.addSmeltingBonus("oreCinnabar", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.025f);
+        ArcaneresearchApi.addSmeltingBonus("oreCopper", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.01f);
+        ArcaneresearchApi.addSmeltingBonus("oreTin", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.01f);
+        ArcaneresearchApi.addSmeltingBonus("oreSilver", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.02f);
+        ArcaneresearchApi.addSmeltingBonus("oreLead", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.01f);
         ArcaneresearchApi.addSmeltingBonus("oreQuartz", new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.01f);
+        // Original registered a single wildcard entry for every cluster (meta 32767).
+        // Clusters are separate items in 1.20, so register the equivalent per cluster.
+        for (RegistryObject<Item> cluster : List.of(
+                ModItems.CLUSTER_IRON, ModItems.CLUSTER_GOLD, ModItems.CLUSTER_CINNABAR, ModItems.CLUSTER_COPPER,
+                ModItems.CLUSTER_TIN, ModItems.CLUSTER_SILVER, ModItems.CLUSTER_LEAD, ModItems.CLUSTER_QUARTZ)) {
+            ArcaneresearchApi.addSmeltingBonus(new ItemStack(cluster.get()),
+                    new ItemStack(ModItems.QUARTZ_NUGGET.get()), 0.02f);
+        }
         Arcaneresearch.LOGGER.info("Registered {} infernal furnace smelting bonuses",
                 arcaneresearch.api.internal.CommonInternals.smeltingBonus.size() - before);
     }

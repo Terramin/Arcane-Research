@@ -8,10 +8,12 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import arcaneresearch.api.golems.EnumGolemTrait;
 import arcaneresearch.api.golems.IGolemAPI;
 
+import java.util.Locale;
+
 public class GolemArm {
-    protected static GolemArm[] arms = new GolemArm[1];
-    private static byte lastID = 0;
-    public byte id;
+    private static final GolemPartRegistry<GolemArm> REGISTRY =
+            new GolemPartRegistry<>((arm, id) -> arm.id = id);
+    public int id;
     public String key;
     public String[] research;
     public ResourceLocation icon;
@@ -38,33 +40,23 @@ public class GolemArm {
     }
 
     public static void register(GolemArm arm) {
-        arm.id = lastID;
-        lastID++;
-        if (arm.id >= arms.length) {
-            GolemArm[] temp = new GolemArm[arm.id + 1];
-            System.arraycopy(arms, 0, temp, 0, arms.length);
-            arms = temp;
-        }
-        arms[arm.id] = arm;
+        REGISTRY.register(arm);
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.arm." + key.toLowerCase());
+        return Component.translatable("golem.arm." + key.toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.arm.text." + key.toLowerCase());
+        return Component.translatable("golem.arm.text." + key.toLowerCase(Locale.ROOT));
     }
 
     public static GolemArm[] getArms() {
-        return arms;
+        return REGISTRY.toArray(new GolemArm[0]);
     }
 
     public static GolemArm getById(int id) {
-        if (id >= 0 && id < arms.length) {
-            return arms[id];
-        }
-        return arms[0];
+        return REGISTRY.get(id);
     }
 
     public interface IArmFunction extends IGenericFunction {

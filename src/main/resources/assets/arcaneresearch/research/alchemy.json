@@ -260,7 +260,7 @@
         "stages": [
                 {
                     "text": "research.WARDEDJARS.stage.1", 
-                    "recipes": ["arcaneresearch:arcane_workbench/warded_jar","arcaneresearch:arcane_workbench/jar_void","arcaneresearch:crafting/jar_brace","arcaneresearch:crafting/jar_label","arcaneresearch:crafting/jar_label_essentia"]
+                    "recipes": ["arcaneresearch:arcane_workbench/warded_jar","arcaneresearch:arcane_workbench/jar_gold","arcaneresearch:arcane_workbench/jar_brass","arcaneresearch:arcane_workbench/jar_thaumium","arcaneresearch:arcane_workbench/jar_void","arcaneresearch:crafting/jar_brace","arcaneresearch:crafting/jar_label","arcaneresearch:crafting/jar_label_essentia"]
                 }
             ]
         },

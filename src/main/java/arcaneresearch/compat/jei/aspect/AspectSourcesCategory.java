@@ -115,6 +115,29 @@ public class AspectSourcesCategory implements IRecipeCategory<AspectSourcesCateg
             }
         }
 
+        // Filled jar variants: each jar type is a source of every aspect it can hold.
+        for (net.minecraft.world.level.block.Block jarBlock : new net.minecraft.world.level.block.Block[]{
+                arcaneresearch.init.ModBlocks.JAR_NORMAL.get(),
+                arcaneresearch.init.ModBlocks.JAR_GOLD.get(),
+                arcaneresearch.init.ModBlocks.JAR_BRASS.get(),
+                arcaneresearch.init.ModBlocks.JAR_THAUMIUM.get(),
+                arcaneresearch.init.ModBlocks.JAR_VOID.get()}) {
+            for (Aspect aspect : byTag.values()) {
+                ItemStack stack = new ItemStack(jarBlock);
+                arcaneresearch.common.blocks.essentia.BlockJarItem.setAspectsStatic(
+                        stack, new AspectList().add(aspect,
+                                arcaneresearch.common.blocks.essentia.BlockJarItem.getCapacity(stack)));
+                index.computeIfAbsent(aspect, a -> new ArrayList<>()).add(stack);
+            }
+        }
+
+        // Liquid aspect buckets: the filled bucket is a source of its aspect.
+        for (Aspect aspect : byTag.values()) {
+            ItemStack bucket = arcaneresearch.common.items.ItemLiquidAspectBucket.createStack(
+                    aspect, arcaneresearch.common.lib.liquid.LiquidAspectRules.BUCKET_CAPACITY);
+            index.computeIfAbsent(aspect, a -> new ArrayList<>()).add(bucket);
+        }
+
         List<Sources> recipes = new ArrayList<>();
         for (Map.Entry<Aspect, List<ItemStack>> entry : index.entrySet()) {
             List<ItemStack> items = entry.getValue();

@@ -4,10 +4,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import arcaneresearch.api.golems.EnumGolemTrait;
 
+import java.util.Locale;
+
 public class GolemAddon {
-    protected static GolemAddon[] addons = new GolemAddon[1];
-    private static byte lastID = 0;
-    public byte id;
+    private static final GolemPartRegistry<GolemAddon> REGISTRY =
+            new GolemPartRegistry<>((addon, id) -> addon.id = id);
+    public int id;
     public String key;
     public String[] research;
     public ResourceLocation icon;
@@ -34,33 +36,23 @@ public class GolemAddon {
     }
 
     public static void register(GolemAddon addon) {
-        addon.id = lastID;
-        lastID++;
-        if (addon.id >= addons.length) {
-            GolemAddon[] temp = new GolemAddon[addon.id + 1];
-            System.arraycopy(addons, 0, temp, 0, addons.length);
-            addons = temp;
-        }
-        addons[addon.id] = addon;
+        REGISTRY.register(addon);
     }
 
     public Component getLocalizedName() {
-        return Component.translatable("golem.addon." + key.toLowerCase());
+        return Component.translatable("golem.addon." + key.toLowerCase(Locale.ROOT));
     }
 
     public Component getLocalizedDescription() {
-        return Component.translatable("golem.addon.text." + key.toLowerCase());
+        return Component.translatable("golem.addon.text." + key.toLowerCase(Locale.ROOT));
     }
 
     public static GolemAddon[] getAddons() {
-        return addons;
+        return REGISTRY.toArray(new GolemAddon[0]);
     }
 
     public static GolemAddon getById(int id) {
-        if (id >= 0 && id < addons.length) {
-            return addons[id];
-        }
-        return addons[0];
+        return REGISTRY.get(id);
     }
 
     public interface IAddonFunction extends IGenericFunction {

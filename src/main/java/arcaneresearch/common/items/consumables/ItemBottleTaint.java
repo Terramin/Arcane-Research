@@ -1,5 +1,7 @@
 package arcaneresearch.common.items.consumables;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,9 +21,7 @@ public class ItemBottleTaint extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        CreativeHelper.consumeOne(player, stack);
         player.playSound(SoundEvents.EGG_THROW, 0.5f,
                 0.4f / (level.random.nextFloat() * 0.4f + 0.8f));
         if (!level.isClientSide()) {

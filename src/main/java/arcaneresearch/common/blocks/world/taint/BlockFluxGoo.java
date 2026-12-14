@@ -34,6 +34,12 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     /** Number of quanta in a full goo block, matching the original finite fluid. */
     public static final int QUANTA = 8;
     private static final int TICK_RATE = 20;
+    /**
+     * Set while goo is moved into a container. The container owns those quanta
+     * afterwards, so {@link #onRemove} must not release them into the aura.
+     */
+    private static final ThreadLocal<Boolean> COLLECTED_INTO_CONTAINER =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final Direction[] HORIZONTALS = {
             Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH
     };
@@ -144,8 +150,9 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         // Every lost quantum evaporates into the aura, whether the level just
         // dropped or the block was destroyed completely (then all remaining
-        // quanta are released).
-        if (!level.isClientSide) {
+        // quanta are released). Goo drained into a container is not lost, so
+        // it is skipped while that transfer runs.
+        if (!level.isClientSide && !COLLECTED_INTO_CONTAINER.get()) {
             int oldQuanta = state.getValue(LEVEL) + 1;
             int newQuanta = newState.getBlock() == this ? newState.getValue(LEVEL) + 1 : 0;
             int lost = oldQuanta - newQuanta;
@@ -154,6 +161,33 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /**
+     * Removes up to {@code amount} quanta from a goo block without releasing
+     * them into the aura: the caller stores them in a container.
+     *
+     * @return the quanta actually removed
+     */
+    public static int drain(Level level, BlockPos pos, BlockState state, int amount) {
+        int quanta = state.getValue(LEVEL) + 1;
+        int taken = Math.min(quanta, Math.max(0, amount));
+        if (taken <= 0) {
+            return 0;
+        }
+        int left = quanta - taken;
+        boolean previous = COLLECTED_INTO_CONTAINER.get();
+        COLLECTED_INTO_CONTAINER.set(Boolean.TRUE);
+        try {
+            if (left <= 0) {
+                level.removeBlock(pos, false);
+            } else {
+                level.setBlock(pos, state.setValue(LEVEL, left - 1), 2);
+            }
+        } finally {
+            COLLECTED_INTO_CONTAINER.set(previous);
+        }
+        return taken;
     }
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

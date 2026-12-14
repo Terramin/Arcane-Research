@@ -1,8 +1,10 @@
 package arcaneresearch.common.golems.seals;
 
+import arcaneresearch.common.lib.utils.CreativeHelper;
+
 import arcaneresearch.api.golems.ISealDisplayer;
 import arcaneresearch.api.golems.seals.ISeal;
-import arcaneresearch.init.ModItems;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -21,7 +23,9 @@ import arcaneresearch.debug.ProfileCategory;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ItemSealPlacer extends Item implements ISealDisplayer {
 
@@ -50,28 +54,37 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
         return colon >= 0 ? sealKey.substring(colon + 1) : sealKey;
     }
 
+    private static Map<String, Item> sealItems;
+
+    /**
+     * Seal key to item, built from the registered seal placer items, so addon seals drop their
+     * own item instead of requiring a hard-coded switch.
+     */
+    private static Map<String, Item> sealItems() {
+        if (sealItems == null) {
+            Map<String, Item> items = new HashMap<>();
+            for (Item item : ForgeRegistries.ITEMS) {
+                if (item instanceof ItemSealPlacer placer && !placer.isBlank) {
+                    items.putIfAbsent(placer.sealKey, item);
+                }
+            }
+            sealItems = items;
+        }
+        return sealItems;
+    }
+
     public static ItemStack getSealStack(String sealKey) {
-        String key = stripNamespace(sealKey);
-        return switch (key) {
-            case "pickup" -> new ItemStack(ModItems.SEAL_PICKUP.get());
-            case "pickup_advanced" -> new ItemStack(ModItems.SEAL_PICKUP_ADVANCED.get());
-            case "empty" -> new ItemStack(ModItems.SEAL_EMPTY.get());
-            case "empty_advanced" -> new ItemStack(ModItems.SEAL_EMPTY_ADVANCED.get());
-            case "fill" -> new ItemStack(ModItems.SEAL_FILL.get());
-            case "fill_advanced" -> new ItemStack(ModItems.SEAL_FILL_ADVANCED.get());
-            case "guard" -> new ItemStack(ModItems.SEAL_GUARD.get());
-            case "guard_advanced" -> new ItemStack(ModItems.SEAL_GUARD_ADVANCED.get());
-            case "butcher" -> new ItemStack(ModItems.SEAL_BUTCHER.get());
-            case "harvest" -> new ItemStack(ModItems.SEAL_HARVEST.get());
-            case "lumber" -> new ItemStack(ModItems.SEAL_LUMBER.get());
-            case "breaker" -> new ItemStack(ModItems.SEAL_BREAKER.get());
-            case "breaker_advanced" -> new ItemStack(ModItems.SEAL_BREAKER_ADVANCED.get());
-            case "provider" -> new ItemStack(ModItems.SEAL_PROVIDE.get());
-            case "stock" -> new ItemStack(ModItems.SEAL_STOCK.get());
-            case "use" -> new ItemStack(ModItems.SEAL_USE.get());
-            case SEAL_KEY_BLANK -> new ItemStack(ModItems.SEAL_BLANK.get());
-            default -> ItemStack.EMPTY;
-        };
+        Item item = sealItems().get(sealKey);
+        if (item == null) {
+            String bare = stripNamespace(sealKey);
+            for (Map.Entry<String, Item> entry : sealItems().entrySet()) {
+                if (stripNamespace(entry.getKey()).equals(bare)) {
+                    item = entry.getValue();
+                    break;
+                }
+            }
+        }
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     public String getSealKey() {
@@ -99,9 +112,7 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
         if (!SealHandler.addSealEntity(level, pos, side, seal, player)) {
             return InteractionResult.FAIL;
         }
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        CreativeHelper.consumeOne(player, stack);
         return InteractionResult.SUCCESS;
     }
 

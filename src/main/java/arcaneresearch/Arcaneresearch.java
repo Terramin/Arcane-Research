@@ -107,6 +107,22 @@ public class Arcaneresearch {
     public static Arcaneresearch getInstance() {
         return instance;
     }
+    /**
+     * A projectile inside the liquid aspect loses its block impact, so it
+     * cannot carry damage through the liquid (same idea as water).
+     */
+    @SubscribeEvent
+    public void onProjectileImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getRayTraceResult().getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            return;
+        }
+        net.minecraft.world.entity.projectile.Projectile projectile = event.getProjectile();
+        if (projectile.level().getBlockState(projectile.blockPosition())
+                .getBlock() instanceof arcaneresearch.common.blocks.misc.BlockLiquidAspect) {
+            event.setImpactResult(net.minecraftforge.event.entity.ProjectileImpactEvent.ImpactResult
+                    .STOP_AT_CURRENT_NO_DAMAGE);
+        }
+    }
     private void registerIngredientTypes(final RegisterEvent event) {
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.RECIPE_SERIALIZERS)) {
             CraftingHelper.register(
@@ -300,14 +316,18 @@ public class Arcaneresearch {
             LOGGER.info("Arcaneresearch client setup");
             LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
             event.enqueueWork(() -> {
-                ItemProperties.register(ModBlocks.JAR_NORMAL.get().asItem(),
-                        ResourceLocation.fromNamespaceAndPath(MODID, "fill"),
-                        (stack, level, entity, seed) ->
-                                arcaneresearch.common.blocks.essentia.BlockJarItem.getFill(stack));
-                ItemProperties.register(ModBlocks.JAR_VOID.get().asItem(),
-                        ResourceLocation.fromNamespaceAndPath(MODID, "fill"),
-                        (stack, level, entity, seed) ->
-                                arcaneresearch.common.blocks.essentia.BlockJarItem.getFill(stack));
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                        ModFluids.LIQUID_ASPECT.get(), net.minecraft.client.renderer.RenderType.translucent());
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                        ModFluids.LIQUID_ASPECT_FLOWING.get(), net.minecraft.client.renderer.RenderType.translucent());
+                for (net.minecraft.world.level.block.Block jar : new net.minecraft.world.level.block.Block[]{
+                        ModBlocks.JAR_NORMAL.get(), ModBlocks.JAR_GOLD.get(), ModBlocks.JAR_BRASS.get(),
+                        ModBlocks.JAR_THAUMIUM.get(), ModBlocks.JAR_VOID.get()}) {
+                    ItemProperties.register(jar.asItem(),
+                            ResourceLocation.fromNamespaceAndPath(MODID, "fill"),
+                            (stack, level, entity, seed) ->
+                                    arcaneresearch.common.blocks.essentia.BlockJarItem.getFill(stack));
+                }
                 ItemProperties.register(ModItems.GRAPPLE_GUN.get(),
                         ResourceLocation.fromNamespaceAndPath(MODID, "type"),
                         (stack, level, entity, seed) ->
@@ -929,6 +949,10 @@ public class Arcaneresearch {
                 arcaneresearch.client.renderers.tile.EssentiaMirrorRenderer::new
             );
             event.registerBlockEntityRenderer(
+                ModBlockEntities.STARFIELD_GLASS.get(),
+                arcaneresearch.client.renderers.tile.StarfieldGlassRenderer::new
+            );
+            event.registerBlockEntityRenderer(
                 ModBlockEntities.TUBE_VALVE.get(),
                 arcaneresearch.client.renderers.tile.TubeValveRenderer::new
             );
@@ -1139,6 +1163,8 @@ public class Arcaneresearch {
                     }
                 }
                 LOGGER.info("Replaced {} crystal baked models with CrystalBakedModel", replaced);
+                int connectedGlass = arcaneresearch.client.renderers.model.ConnectedGlassModel.install(event.getModels());
+                LOGGER.info("Wrapped {} fortified glass baked models with ConnectedGlassModel", connectedGlass);
             } catch (Exception e) {
                 LOGGER.error("Failed to install CrystalBakedModel", e);
             }
@@ -1176,7 +1202,22 @@ public class Arcaneresearch {
                 (stack, tintIndex) -> tintIndex == 1
                         ? TintHelper.jarAspect(stack) : 0xFFFFFF,
                 ModBlocks.JAR_NORMAL.get().asItem(),
+                ModBlocks.JAR_GOLD.get().asItem(),
+                ModBlocks.JAR_BRASS.get().asItem(),
+                ModBlocks.JAR_THAUMIUM.get().asItem(),
                 ModBlocks.JAR_VOID.get().asItem()
+            );
+            event.register(
+                (stack, tintIndex) -> {
+                    if (tintIndex == 1 && stack.getItem()
+                            instanceof arcaneresearch.common.items.ItemLiquidAspectBucket) {
+                        arcaneresearch.api.aspects.Aspect aspect =
+                                arcaneresearch.common.items.ItemLiquidAspectBucket.getAspect(stack);
+                        return aspect == null ? 0xFFFFFF : aspect.getColor();
+                    }
+                    return 0xFFFFFF;
+                },
+                ModFluids.LIQUID_ASPECT_BUCKET.get()
             );
             {
                 int count = arcaneresearch.common.necromancy.Souls.ASPECTS.size();

@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +18,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.tiles.essentia.TileAlembic;
+import arcaneresearch.common.tiles.essentia.TileJar;
 import arcaneresearch.init.ModBlocks;
 import javax.annotation.Nullable;
 import java.util.List;
@@ -43,9 +44,16 @@ public class BlockJarItem extends BlockItem implements IEssentiaContainerItem {
         }
         return 4.0F;
     }
+    /** Capacity of the jar item, taken from its block's jar type. */
+    public static int getCapacity(ItemStack stack) {
+        if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof BlockJar jar) {
+            return jar.getJarType().getCapacity();
+        }
+        return TileJar.DEFAULT_CAPACITY;
+    }
     public static double getDurabilityForDisplay(ItemStack stack) {
         AspectList aspects = getAspectsStatic(stack);
-        return aspects == null ? 1.0 : 1.0 - aspects.visSize() / 250.0;
+        return aspects == null ? 1.0 : 1.0 - aspects.visSize() / (double) getCapacity(stack);
     }
     public static AspectList getAspectsStatic(ItemStack itemstack) {
         if (itemstack.hasTag()) {
@@ -94,8 +102,10 @@ public class BlockJarItem extends BlockItem implements IEssentiaContainerItem {
                     return InteractionResult.FAIL;
                 }
                 int amt = alembic.amount;
-                if (heldAspects != null && heldAspects.visSize() + amt > 250) {
-                    amt = Math.abs(heldAspects.visSize() - 250);
+                int capacity = getCapacity(held);
+                int stored = heldAspects == null ? 0 : heldAspects.visSize();
+                if (stored + amt > capacity) {
+                    amt = capacity - stored;
                 }
                 if (amt <= 0) {
                     return InteractionResult.FAIL;
@@ -108,9 +118,7 @@ public class BlockJarItem extends BlockItem implements IEssentiaContainerItem {
                         setAspectsStatic(jarStack, new AspectList().add(aspect, base + amt));
                         held.shrink(1);
                         jarStack.setCount(1);
-                        if (!player.getInventory().add(jarStack)) {
-                            level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), jarStack));
-                        }
+                        PlayerItemHelper.give(player, jarStack);
                     } else {
                         setAspectsStatic(held, new AspectList().add(aspect, base + amt));
                     }

@@ -33,8 +33,9 @@ public abstract class FocusNode implements IFocusElement {
     public abstract EnumSupplyType[] willSupply();
 
     public boolean canSupply(EnumSupplyType type) {
-        if (willSupply() != null) {
-            for (EnumSupplyType st : willSupply()) {
+        EnumSupplyType[] supplied = willSupply();
+        if (supplied != null) {
+            for (EnumSupplyType st : supplied) {
                 if (st == type) return true;
             }
         }
@@ -67,6 +68,8 @@ public abstract class FocusNode implements IFocusElement {
     public FocusPackage getRemainingPackage() {
         FocusPackage p = getPackage();
         if (p == null || p.nodes == null) return null;
+        // TODO: p.index may be stale (subList bounds); the synchronizedList
+        // sublist view is also read without holding its lock.
         List<IFocusElement> remaining = p.nodes.subList(p.index + 1, p.nodes.size());
         List<IFocusElement> newList = Collections.synchronizedList(new ArrayList<>());
         newList.addAll(remaining);

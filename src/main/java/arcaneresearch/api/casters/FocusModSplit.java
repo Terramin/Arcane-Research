@@ -22,7 +22,7 @@ public abstract class FocusModSplit extends FocusMod {
     }
 
     public void setSplitPackages(List<FocusPackage> packages) {
-        this.splitPackages = packages;
+        this.splitPackages = packages == null ? new ArrayList<>() : new ArrayList<>(packages);
     }
 
     @Override
@@ -36,14 +36,16 @@ public abstract class FocusModSplit extends FocusMod {
     }
 
     public void deserialize(CompoundTag nbt) {
+        if (nbt == null) return;
+        List<FocusPackage> packages = new ArrayList<>();
         ListTag nodelist = nbt.getList("packages", Tag.TAG_COMPOUND);
-        splitPackages.clear();
         for (int x = 0; x < nodelist.size(); x++) {
             CompoundTag nodenbt = nodelist.getCompound(x);
             FocusPackage fp = new FocusPackage();
             fp.deserialize(nodenbt);
-            splitPackages.add(fp);
+            packages.add(fp);
         }
+        splitPackages = packages;
     }
 
     public CompoundTag serialize() {

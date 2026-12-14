@@ -6,6 +6,7 @@ import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.crafting.IArcaneRecipe;
 import arcaneresearch.api.crafting.IArcaneWorkbench;
 import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.menu.ArcaneWorkbenchMenu;
 import arcaneresearch.common.tiles.crafting.TileArcaneWorkbench;
 import net.minecraft.core.NonNullList;
@@ -147,8 +148,8 @@ public class ArcaneWorkbenchResultSlot extends Slot {
             } else if (ItemStack.isSameItemSameTags(slotStack, remaining)) {
                 remaining.grow(slotStack.getCount());
                 craftMatrix.setItem(i, remaining);
-            } else if (!player.getInventory().add(remaining)) {
-                player.drop(remaining, false);
+            } else {
+                PlayerItemHelper.give(player, remaining);
             }
         }
     }

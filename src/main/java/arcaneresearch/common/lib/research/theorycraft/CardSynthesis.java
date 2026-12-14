@@ -8,6 +8,7 @@ import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.research.theorycraft.ResearchTableData;
 import arcaneresearch.api.research.theorycraft.TheorycraftCard;
+import arcaneresearch.common.lib.utils.PlayerItemHelper;
 
 import java.util.Random;
 
@@ -85,9 +86,7 @@ public class CardSynthesis extends TheorycraftCard {
         ItemStack res = ArcaneresearchApiHelper.makeCrystal(aspect3);
         data.addTotal(getResearchCategory(), 40);
         if (player.getRandom().nextFloat() < 0.33f) data.addInspiration(1);
-        if (!res.isEmpty() && !player.getInventory().add(res)) {
-            player.drop(res, false);
-        }
+        PlayerItemHelper.give(player, res);
         return true;
     }
 }

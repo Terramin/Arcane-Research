@@ -19,14 +19,16 @@ public class CardAnalyze extends TheorycraftCard {
     @Override
     public CompoundTag serialize() {
         CompoundTag nbt = super.serialize();
-        nbt.putString("cat", cat);
+        if (cat != null) {
+            nbt.putString("cat", cat);
+        }
         return nbt;
     }
 
     @Override
     public void deserialize(CompoundTag nbt) {
         super.deserialize(nbt);
-        cat = nbt.getString("cat");
+        cat = nbt.contains("cat") ? nbt.getString("cat") : null;
     }
 
     @Override
@@ -57,6 +59,9 @@ public class CardAnalyze extends TheorycraftCard {
         return 2;
     }
 
+    // TODO: Returns an already translated string, but ResearchTableScreen wraps it in
+    // Component.translatable(...) again; return the raw translation key like the common cards do
+    // (same for getLocalizedText) to avoid double translation.
     @Override
     public String getLocalizedName() {
         return Component.translatable("card.analyze.name", ChatFormatting.DARK_BLUE + "" + ChatFormatting.BOLD

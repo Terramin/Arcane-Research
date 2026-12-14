@@ -2,8 +2,12 @@ package arcaneresearch.api;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -43,7 +47,7 @@ public class ArcaneresearchApi {
     private static final List<PendingTag> PENDING_TAGS = new ArrayList<>();
 
     public static void registerResearchLocation(ResourceLocation loc) {
-        if (!CommonInternals.jsonLocs.containsKey(loc.toString())) {
+        if (loc != null) {
             CommonInternals.jsonLocs.put(loc.toString(), loc);
         }
     }
@@ -282,23 +286,17 @@ public class ArcaneresearchApi {
 
     public static void registerComplexObjectTag(ItemStack item, AspectList aspects) {
         if (item == null || item.isEmpty()) return;
-        if (aspects == null) aspects = new AspectList();
-        if (!exists(item)) {
-            AspectList tmp = AspectHelper.getObjectAspects(item);
-            if (tmp != null && tmp.size() > 0) {
-                for (var tag : tmp.getAspects()) {
-                    aspects.add(tag, tmp.getAmount(tag));
-                }
-            }
-            registerObjectTag(item, aspects);
-        } else {
-            AspectList existing = AspectHelper.getObjectAspects(item);
-            AspectList tmp = existing == null ? new AspectList() : existing.copy(); // do not mutate cached AspectList
-            for (var tag : aspects.getAspects()) {
-                tmp.merge(tag, aspects.getAmount(tag));
-            }
-            registerObjectTag(item, tmp);
+        AspectList incoming = aspects == null ? new AspectList() : aspects.copy();
+        AspectList existing = AspectHelper.getObjectAspects(item);
+        if (existing == null || existing.size() == 0) {
+            registerObjectTag(item, incoming);
+            return;
         }
+        AspectList merged = existing.copy(); // do not mutate cached AspectList
+        for (var tag : incoming.getAspects()) {
+            merged.merge(tag, incoming.getAmount(tag));
+        }
+        registerObjectTag(item, merged);
     }
 
     public static void registerComplexObjectTag(String tagName, AspectList aspects) {
@@ -351,13 +349,18 @@ public class ArcaneresearchApi {
      * @param nbt optional NBT conditions for a variant
      */
     public static void registerEntityTag(String entityName, AspectList aspects, EntityTagsNBT... nbt) {
-        CommonInternals.scanEntities.add(new EntityTags(entityName, aspects, nbt));
-        ResourceLocation id = ResourceLocation.tryParse(entityName);
+        ResourceLocation id = entityName == null ? null : ResourceLocation.tryParse(entityName);
         if (id == null) {
             arcaneresearch.Arcaneresearch.LOGGER.warn(
                     "Cannot resolve entity id '{}'; aspect registration skipped", entityName);
             return;
         }
+        if (aspects == null) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn(
+                    "No aspects for entity id '{}'; aspect registration skipped", entityName);
+            return;
+        }
+        CommonInternals.scanEntities.add(new EntityTags(entityName, aspects, nbt));
         AspectHelper.registerEntityTag(id, aspects);
         if (nbt != null && nbt.length > 0) {
             List<EntityTagRules.Condition> conditions = new ArrayList<>();
@@ -393,24 +396,35 @@ public class ArcaneresearchApi {
     }
 
     public static void addLootBagItem(ItemStack item, int weight, int... bagTypes) {
+        if (item == null || item.isEmpty()) return;
         if (bagTypes == null || bagTypes.length == 0) {
             WeightedRandomLoot.lootBagCommon.add(new WeightedRandomLoot(item, weight));
-        } else {
-            for (int rarity : bagTypes) {
-                switch (rarity) {
-                    case 0 -> WeightedRandomLoot.lootBagCommon.add(new WeightedRandomLoot(item, weight));
-                    case 1 -> WeightedRandomLoot.lootBagUncommon.add(new WeightedRandomLoot(item, weight));
-                    case 2 -> WeightedRandomLoot.lootBagRare.add(new WeightedRandomLoot(item, weight));
-                }
+            return;
+        }
+        Set<Integer> seen = new HashSet<>();
+        for (int rarity : bagTypes) {
+            if (!seen.add(rarity)) {
+                continue; // do not weight the same bag type twice
+            }
+            switch (rarity) {
+                case 0 -> WeightedRandomLoot.lootBagCommon.add(new WeightedRandomLoot(item, weight));
+                case 1 -> WeightedRandomLoot.lootBagUncommon.add(new WeightedRandomLoot(item, weight));
+                case 2 -> WeightedRandomLoot.lootBagRare.add(new WeightedRandomLoot(item, weight));
+                default -> arcaneresearch.Arcaneresearch.LOGGER.warn(
+                        "Unknown loot bag type {} for {}; entry skipped", rarity, item);
             }
         }
     }
 
     public static void registerSeed(Block block, ItemStack seed) {
-        CommonInternals.seedList.put(block.getDescriptionId(), seed);
+        if (block == null || seed == null) return;
+        CommonInternals.seedList.put(block.getDescriptionId(), seed.copy());
     }
 
+    @Nullable
     public static ItemStack getSeed(Block block) {
-        return CommonInternals.seedList.get(block.getDescriptionId());
+        if (block == null) return null;
+        ItemStack seed = CommonInternals.seedList.get(block.getDescriptionId());
+        return seed == null ? null : seed.copy();
     }
 }
