@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:sign_text_survives_nbt_reload",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:default_3x3x3"
+}

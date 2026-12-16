@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "arcaneresearch:blocks/necromancy_tablet",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneresearch:necromancy_tablet",
+          "modifier": [
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

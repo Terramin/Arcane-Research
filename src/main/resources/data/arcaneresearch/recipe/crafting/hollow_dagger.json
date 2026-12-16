@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "arcaneresearch:shadowmetal_stuff",
+  "pattern": [
+    "B",
+    "S",
+    "B"
+  ],
+  "key": {
+    "B": "minecraft:bone",
+    "S": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "arcaneresearch:hollow_dagger",
+    "count": 1
+  }
+}

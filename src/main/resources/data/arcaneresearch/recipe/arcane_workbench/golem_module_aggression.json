@@ -1,0 +1,30 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "SEALGUARD",
+  "vis": 50,
+  "crystals": {
+    "ignis": 1
+  },
+  "pattern": [
+    " R ",
+    "RTR",
+    "PGP"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:glass_panes"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "P": {
+      "item": "arcaneresearch:plate_brass"
+    },
+    "G": {
+      "item": "arcaneresearch:mechanism_simple"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:golem_module_aggression"
+  }
+}

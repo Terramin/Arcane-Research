@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "arcaneresearch:shadowmetal_stuff",
+  "pattern": [
+    "I",
+    "S",
+    "S"
+  ],
+  "key": {
+    "I": "arcaneresearch:shadowmetal_ingot",
+    "S": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "arcaneresearch:shadowmetal_shovel",
+    "count": 1
+  }
+}

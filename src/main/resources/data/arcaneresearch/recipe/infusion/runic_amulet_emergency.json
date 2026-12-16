@@ -1,0 +1,43 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "RUNICEMERGENCY",
+  "instability": 7,
+  "center": {
+    "item": "arcaneresearch:runic_amulet"
+  },
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "item": "minecraft:potion",
+      "nbt": "{Potion:\"minecraft:strong_strength\"}"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    }
+  ],
+  "aspects": {
+    "praemunio": 20,
+    "praecantatio": 35,
+    "terra": 32,
+    "vacuos": 32
+  },
+  "result": {
+    "item": "arcaneresearch:runic_amulet_emergency"
+  }
+}

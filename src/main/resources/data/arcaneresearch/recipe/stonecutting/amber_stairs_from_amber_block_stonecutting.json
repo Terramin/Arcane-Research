@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "arcaneresearch:amber_block",
+  "result": {
+    "id": "arcaneresearch:amber_stairs",
+    "count": 1
+  }
+}

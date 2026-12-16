@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "arcaneresearch:blocks/dark_quartz_block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneresearch:dark_quartz_block",
+          "modifier": [
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

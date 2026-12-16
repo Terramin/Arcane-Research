@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcaneresearch:ichor_1"
+      },
+      {
+        "texture": "arcaneresearch:ichor_2"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcaneresearch:ichor_1"
+      },
+      {
+        "texture": "arcaneresearch:ichor_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "BLOCK_TALISMAN",
+  "instability": 9,
+  "aspects": {
+    "vacuos": 65,
+    "tenebrae": 32,
+    "praecantatio": 50,
+    "alienis": 32
+  },
+  "input": {
+    "item": "arcaneresearch:wand_focus_hole"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "minecraft:ender_chest"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:bottle_taint"
+    },
+    {
+      "item": "arcaneresearch:jar_void"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:block_talisman"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "FORTRESSMASK",
+  "instability": 8,
+  "center": {
+    "item": "arcaneresearch:fortress_helm"
+  },
+  "ingredients": [
+    {
+      "tag": "c:dyes/black"
+    },
+    {
+      "item": "arcaneresearch:plate_iron"
+    },
+    {
+      "tag": "c:leathers"
+    },
+    {
+      "item": "arcaneresearch:shimmerleaf"
+    },
+    {
+      "item": "arcaneresearch:zombie_brain"
+    },
+    {
+      "item": "arcaneresearch:plate_iron"
+    }
+  ],
+  "aspects": {
+    "cognitio": 80,
+    "victus": 80,
+    "praemunio": 20
+  },
+  "result": {
+    "item": "arcaneresearch:fortress_helm",
+    "nbt": "{mask:0}"
+  }
+}

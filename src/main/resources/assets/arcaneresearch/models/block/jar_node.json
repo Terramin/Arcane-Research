@@ -1,0 +1,10 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": {
+      "sprite": "arcaneresearch:block/jar_side",
+      "force_translucent": true
+    }
+  }
+}

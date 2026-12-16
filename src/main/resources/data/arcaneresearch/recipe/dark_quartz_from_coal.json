@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Q Q",
+    " C ",
+    "Q Q"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "arcaneresearch:dark_quartz",
+    "count": 4
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "arcaneresearch:block/eldritch_stone"
+    }
+  }
+}

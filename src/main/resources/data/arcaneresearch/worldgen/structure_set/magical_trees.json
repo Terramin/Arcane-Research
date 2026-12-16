@@ -1,0 +1,15 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 10387318,
+    "separation": 40,
+    "spacing": 106,
+    "spread_type": "triangular"
+  },
+  "structures": [
+    {
+      "structure": "arcaneresearch:big_silverwood_tree",
+      "weight": 1
+    }
+  ]
+}

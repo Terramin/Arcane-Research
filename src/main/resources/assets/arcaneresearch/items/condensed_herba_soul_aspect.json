@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/condensed_herba_soul_aspect",
+    "tints": [
+      {
+        "type": "arcaneresearch:aspect_container",
+        "container": "soul"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": {
+      "sprite": "arcaneresearch:block/eldritch_door",
+      "force_translucent": true
+    },
+    "particle": {
+      "sprite": "arcaneresearch:block/eldritch_stone_1",
+      "force_translucent": true
+    }
+  }
+}

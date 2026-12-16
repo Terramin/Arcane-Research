@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "arcaneresearch:complete",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/discovery",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "arcaneresearch:research_note" }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/research_notes",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "arcaneresearch:research_note" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+    "entries" :[
+        {
+            "key": "BASEELDRITCH",    
+            "name": "research.BASEELDRITCH.title",
+            "icons": [ "arcaneresearch:void_seed" ],
+            "category": "ELDRITCH", "location": [ 0,0 ], 
+            "parents": [ "METALLURGY", "UNLOCKELDRITCH" ],        
+            "meta": [ "ROUND" ],        
+            "stages": [
+                    {
+                        "text": "research.BASEELDRITCH.stage.1",
+                        "required_knowledge":["THEORY;BASICS;1","THEORY;ALCHEMY;1","THEORY;ELDRITCH;1"],
+                        "warp": 2
+                    },
+                    {
+                        "text": "research.BASEELDRITCH.stage.2",  
+                        "recipes": ["arcaneresearch:crucible/void_ingot","arcaneresearch:void_stuff"]         
+                    }
+                ]
+        },
+        {
+        "key": "ELDRITCHMINOR",    
+        "name": "research.ELDRITCHMINOR.title",
+        "icons": [ "arcaneresearch:textures/research/r_eldritchminor.png" ],
+        "category": "ELDRITCH", "location": [ 2,2 ], 
+        "meta": [ "ROUND", "HIDDEN" ],        
+        "stages": [
+                {
+                    "text": "research.ELDRITCHMINOR.stage.1",  
+                    "recipes": ["arcaneresearch:crucible/void_seed"]
+                }
+            ]
+        },
+        {
+        "key": "ELDRITCHMAJOR",    
+        "name": "research.ELDRITCHMAJOR.title",
+        "icons": [ "arcaneresearch:textures/research/r_eldritchmajor.png" ],
+        "category": "ELDRITCH", "location": [ -2,2 ], 
+        "meta": [ "ROUND", "HIDDEN" ],        
+        "stages": [
+                {
+                    "text": "research.ELDRITCHMAJOR.stage.1"  
+                },
+                {
+                    "text": "research.ELDRITCHMAJOR.stage.2"  
+                }
+            ]
+        },
+        {
+        "key": "VOIDSIPHON",    
+        "name": "research.VOIDSIPHON.title",
+        "icons": [ "arcaneresearch:void_siphon" ],
+        "category": "ELDRITCH", "location": [ 4,0 ], 
+        "parents": [ "BASEELDRITCH", "INFUSION" ],    
+        "stages": [
+                {
+                    "text": "research.VOIDSIPHON.stage.1",  
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 1
+                },
+                {
+                    "text": "research.VOIDSIPHON.stage.2",  
+                    "recipes": ["arcaneresearch:infusion/void_siphon"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_MONITOR",
+        "name": "research.RIFT_MONITOR.title",
+        "icons": [ "arcaneresearch:rift_monitor" ],
+        "category": "ELDRITCH", "location": [ 5,-3 ],
+        "parents": [ "RIFT_MANAGEMENT", "RIFTCLOSER", "DIOPTRA" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MONITOR.stage.1",
+                    "required_knowledge":["OBSERVATION;ARTIFICE;1","OBSERVATION;ELDRITCH;1","THEORY;ARTIFICE;1","THEORY;ELDRITCH;1"],
+                    "required_item":["arcaneresearch:goggles","arcaneresearch:thaumometer"]
+                },
+                {
+                    "text": "research.RIFT_MONITOR.stage.2",
+                    "recipes": ["arcaneresearch:arcane_workbench/rift_monitor"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_JAR",
+        "name": "research.RIFT_JAR.title",
+        "icons": [ "arcaneresearch:rift_jar" ],
+        "category": "ELDRITCH", "location": [ 7,-1 ],
+        "parents": [ "RIFT_MONITOR" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_JAR.stage.1",
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 1
+                },
+                {
+                    "text": "research.RIFT_JAR.stage.2",
+                    "recipes": ["arcaneresearch:arcane_workbench/rift_jar"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_MOVER",
+        "name": "research.RIFT_MOVER.title",
+        "icons": [ "arcaneresearch:rift_mover_input" ],
+        "category": "ELDRITCH", "location": [ 10,-1 ],
+        "parents": [ "RIFT_JAR" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MOVER.stage.1",
+                    "required_knowledge":["OBSERVATION;ELDRITCH;2","THEORY;ELDRITCH;2"],
+                    "warp": 1,
+                    "recipes": ["arcaneresearch:infusion/rift_mover_input"]
+                },
+                {
+                    "text": "research.RIFT_MOVER.stage.2",
+                    "recipes": ["arcaneresearch:infusion/rift_mover_output"]
+                }
+            ]
+        },
+        {
+        "key": "RIFT_STUDIES",
+        "name": "research.RIFT_STUDIES.title",
+        "icons": [ "arcaneresearch:textures/research/r_fluxrift.png" ],
+        "category": "ELDRITCH", "location": [ 2,-2 ],
+        "parents": [ "BASEELDRITCH", "~UNLOCKELDRITCH", "~INFUSION" ],
+        "meta": [ "ROUND", "HIDDEN" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_STUDIES.stage.1",
+                    "required_item": ["arcaneresearch:void_seed"],
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"]
+                },
+                {
+                    "text": "research.RIFT_STUDIES.stage.2"
+                }
+            ]
+        },
+        {
+        "key": "RIFT_MANAGEMENT",
+        "name": "research.RIFT_MANAGEMENT.title",
+        "icons": [ "arcaneresearch:textures/research/r_fluxrift.png" ],
+        "category": "ELDRITCH", "location": [ 3,-4 ],
+        "parents": [ "RIFT_STUDIES", "~INFUSIONSTABLE" ],
+        "meta": [ "ROUND", "HIDDEN" ],
+        "stages": [
+                {
+                    "text": "research.RIFT_MANAGEMENT.stage.1"
+                }
+            ]
+        },
+        {
+        "key": "VOIDSEERPEARL",    
+        "name": "research.VOIDSEERPEARL.title",
+        "icons": [ "arcaneresearch:voidseer_charm" ],
+        "category": "ELDRITCH", "location": [ -4,0 ], 
+        "parents": [ "BASEELDRITCH", "CURIOSITYBAND" ],    
+        "stages": [
+                {
+                    "text": "research.VOIDSEERPEARL.stage.1",  
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 3
+                },
+                {
+                    "text": "research.VOIDSEERPEARL.stage.2",  
+                    "recipes": ["arcaneresearch:infusion/voidseer_charm"]
+                }
+            ]
+        },
+        {
+        "key": "VOIDROBEARMOR",    
+        "name": "research.VOIDROBEARMOR.title",
+        "icons": [ "arcaneresearch:void_robe_helm" ],
+        "category": "ELDRITCH", "location": [ 0,4 ], 
+        "parents": [ "BASEELDRITCH", "ARMORFORTRESS" ],    
+        "stages": [
+                {
+                    "text": "research.VOIDROBEARMOR.stage.1",  
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 1
+                },
+                {
+                    "text": "research.VOIDROBEARMOR.stage.2",  
+                    "recipes": ["arcaneresearch:infusion/void_robe_helm","arcaneresearch:infusion/void_robe_chest","arcaneresearch:infusion/void_robe_legs"]
+                }
+            ]
+        },
+        {
+        "key": "PRIMALCRUSHER",    
+        "name": "research.PRIMALCRUSHER.title",
+        "icons": [ "arcaneresearch:primal_crusher" ],
+        "category": "ELDRITCH", "location": [ 0,-4 ], 
+        "parents": [ "BASEELDRITCH", "ELEMENTALTOOLS" ],    
+        "stages": [
+                {
+                    "text": "research.PRIMALCRUSHER.stage.1",  
+                    "required_knowledge":["OBSERVATION;ELDRITCH;1","THEORY;ELDRITCH;1"],
+                    "warp": 1
+                },
+                {
+                    "text": "research.PRIMALCRUSHER.stage.2",  
+                    "recipes": ["arcaneresearch:infusion/primal_crusher"]
+                }
+            ]
+        }
+    ]
+}
+    

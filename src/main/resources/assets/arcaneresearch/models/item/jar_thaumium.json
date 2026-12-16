@@ -1,0 +1,35 @@
+{
+    "parent": "arcaneresearch:block/jar_thaumium",
+    "overrides": [
+        {
+            "predicate": {
+                "arcaneresearch:fill": 0
+            },
+            "model": "arcaneresearch:block/jar_thaumium"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 1
+            },
+            "model": "arcaneresearch:block/jar_thaumium_25"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 2
+            },
+            "model": "arcaneresearch:block/jar_thaumium_50"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 3
+            },
+            "model": "arcaneresearch:block/jar_thaumium_75"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 4
+            },
+            "model": "arcaneresearch:block/jar_thaumium_100"
+        }
+    ]
+}

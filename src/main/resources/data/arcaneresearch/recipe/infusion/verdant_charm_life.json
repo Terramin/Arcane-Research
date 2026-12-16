@@ -1,0 +1,32 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "VERDANTCHARMS",
+  "instability": 5,
+  "center": {
+    "item": "arcaneresearch:verdant_charm"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "victus"
+    },
+    {
+      "item": "minecraft:potion",
+      "nbt": "{Potion:\"minecraft:strong_healing\"}"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "humanus"
+    }
+  ],
+  "aspects": {
+    "victus": 80,
+    "humanus": 80
+  },
+  "result": {
+    "item": "arcaneresearch:verdant_charm_life"
+  }
+}

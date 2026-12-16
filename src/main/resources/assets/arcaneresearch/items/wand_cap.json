@@ -1,0 +1,56 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "arcaneresearch:cap",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_copper" }
+      },
+      {
+        "threshold": 2,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_gold" }
+      },
+      {
+        "threshold": 3,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_brass" }
+      },
+      {
+        "threshold": 4,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_silver" }
+      },
+      {
+        "threshold": 5,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_thaumium" }
+      },
+      {
+        "threshold": 6,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_void" }
+      },
+      {
+        "threshold": 7,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_ichor" }
+      },
+      {
+        "threshold": 8,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_shadowmetal" }
+      },
+      {
+        "threshold": 9,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_cloth" }
+      },
+      {
+        "threshold": 10,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_crimsoncloth" }
+      },
+      {
+        "threshold": 11,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand/cap/cap_shadowcloth" }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/wand_cap"
+    }
+  }
+}

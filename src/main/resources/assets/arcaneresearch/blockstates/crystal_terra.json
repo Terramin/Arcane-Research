@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gen=3,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_93"
+    },
+    "gen=2,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_88"
+    },
+    "gen=3,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_101"
+    },
+    "gen=2,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_96"
+    },
+    "gen=2,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_100"
+    },
+    "gen=4,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_98"
+    },
+    "gen=1,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_99"
+    },
+    "gen=3,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_97"
+    },
+    "gen=4,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_102"
+    },
+    "gen=4,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_94"
+    },
+    "gen=1,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_95"
+    },
+    "gen=1,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_87"
+    },
+    "gen=2,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_92"
+    },
+    "gen=1,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_91"
+    },
+    "gen=4,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_90"
+    },
+    "gen=3,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_terra_89"
+    }
+  }
+}

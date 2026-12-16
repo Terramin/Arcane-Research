@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gen=3,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_109"
+    },
+    "gen=2,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_104"
+    },
+    "gen=3,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_117"
+    },
+    "gen=2,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_112"
+    },
+    "gen=2,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_116"
+    },
+    "gen=4,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_114"
+    },
+    "gen=1,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_115"
+    },
+    "gen=3,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_113"
+    },
+    "gen=4,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_118"
+    },
+    "gen=4,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_110"
+    },
+    "gen=1,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_111"
+    },
+    "gen=1,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_103"
+    },
+    "gen=2,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_108"
+    },
+    "gen=1,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_107"
+    },
+    "gen=4,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_106"
+    },
+    "gen=3,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_vitium_105"
+    }
+  }
+}

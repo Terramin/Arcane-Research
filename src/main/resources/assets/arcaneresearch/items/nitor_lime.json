@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/nitor_lime",
+    "tints": [
+      {
+        "type": "arcaneresearch:block_color",
+        "kind": "nitor"
+      }
+    ]
+  }
+}

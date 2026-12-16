@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:silverwood_leaves_persist",
+  "max_ticks": 20000,
+  "structure": "arcaneresearch:default_3x3x3"
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "K  ",
+    "KK ",
+    "KKK"
+  ],
+  "key": {
+    "K": "arcaneresearch:amber_block"
+  },
+  "result": {
+    "id": "arcaneresearch:amber_stairs",
+    "count": 4
+  }
+}

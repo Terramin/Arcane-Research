@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "",
+  "vis": 30,
+  "pattern": [
+    "GGG",
+    "GSG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "arcaneresearch:fortified_glass"
+    },
+    "S": {
+      "item": "arcaneresearch:void_seed"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:starfield_glass_fracture",
+    "count": 8
+  }
+}

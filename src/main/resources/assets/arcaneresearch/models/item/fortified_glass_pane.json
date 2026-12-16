@@ -1,0 +1,10 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": {
+      "sprite": "arcaneresearch:block/fortified_glass",
+      "force_translucent": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "arcaneresearch:block/amber_brick_slab" },
+    "type=double": { "model": "arcaneresearch:block/amber_brick" },
+    "type=top": { "model": "arcaneresearch:block/amber_brick_slab_top" }
+  }
+}

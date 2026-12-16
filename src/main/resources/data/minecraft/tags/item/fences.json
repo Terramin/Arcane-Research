@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:arcane_stone_fence",
+                   "arcaneresearch:dark_quartz_fence",
+                   "arcaneresearch:greatwood_fence",
+                   "arcaneresearch:silverwood_fence",
+                   "arcaneresearch:warpwood_fence",
+    "arcaneresearch:amber_fence",
+    "arcaneresearch:amber_brick_fence"
+  ]
+}

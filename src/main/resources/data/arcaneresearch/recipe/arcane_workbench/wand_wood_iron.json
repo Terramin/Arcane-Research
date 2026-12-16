@@ -1,0 +1,23 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "",
+  "vis": 0,
+  "pattern": [
+    "  I",
+    " S ",
+    "I  "
+  ],
+  "key": {
+    "I": {
+      "item": "arcaneresearch:wand_cap",
+      "nbt": "{cap:\"iron\"}"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:wand",
+    "nbt": "{rod:\"wood\",cap:\"iron\"}"
+  }
+}

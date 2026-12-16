@@ -1,0 +1,122 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+// Mojang ships Java 25 to end users in 26.1+, so the mod targets Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Include generated resources
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArguments.add '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// In-game simulation tests use their own folder instead of the vanilla
+// "gameteststructures" path.
+tasks.register('copyGameTestStructures', Copy) {
+    from 'ingametest'
+    into 'run/ingametest'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'copyGameTestStructures'
+}
+
+repositories {
+    maven { url = "https://maven.theillusivec4.top/" }
+    maven { url = "https://maven.blamejared.com/" }
+    maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://www.cursemaven.com" }
+}
+
+dependencies {
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
+    compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-26.4-neoforge:${jei_version}"
+
+    testImplementation sourceSets.main.output
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Tests use Minecraft/NeoForge types too, so they inherit the main classpath.
+configurations.testImplementation.extendsFrom(configurations.implementation)
+configurations.testCompileOnly.extendsFrom(configurations.compileClasspath)
+configurations.testRuntimeOnly.extendsFrom(configurations.runtimeClasspath)
+
+// Unit tests cover pure JVM logic: no Minecraft bootstrap, no world/session state,
+// no network or rendering.
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    systemProperty 'arcaneresearch.resources.dir', file('src/main/resources').absolutePath
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            curios_version         : curios_version
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+tasks.named("processResources").configure { dependsOn generateModMetadata }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // Porting from 1.20.1: report every error, not just the first 100.
+    options.compilerArgs += ['-Xmaxerrs', '100000', '-Xdiags:verbose']
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+}

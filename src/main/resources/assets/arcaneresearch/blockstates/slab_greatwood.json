@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom,variant=default": {
+      "model": "arcaneresearch:block/legacy/slab_greatwood_167"
+    },
+    "half=top,variant=default": {
+      "model": "arcaneresearch:block/legacy/slab_greatwood_168"
+    }
+  }
+}

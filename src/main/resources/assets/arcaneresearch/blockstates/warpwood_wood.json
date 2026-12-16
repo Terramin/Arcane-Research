@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": { "model": "arcaneresearch:block/warpwood_wood" },
+    "axis=z": { "model": "arcaneresearch:block/warpwood_wood", "x": 90 },
+    "axis=x": { "model": "arcaneresearch:block/warpwood_wood", "x": 90, "y": 90 }
+  }
+}

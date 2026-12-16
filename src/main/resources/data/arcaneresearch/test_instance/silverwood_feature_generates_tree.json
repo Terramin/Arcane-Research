@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:silverwood_feature_generates_tree",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:default_3x3x3"
+}

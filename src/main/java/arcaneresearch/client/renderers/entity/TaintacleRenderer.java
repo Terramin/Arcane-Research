@@ -1,0 +1,56 @@
+package arcaneresearch.client.renderers.entity;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import arcaneresearch.client.renderers.compat.ARLivingEntityRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.Identifier;
+import arcaneresearch.Arcaneresearch;
+import arcaneresearch.client.models.entity.TaintacleModel;
+import arcaneresearch.common.entities.monster.tainted.EntityTaintacle;
+public class TaintacleRenderer extends MobRenderer<EntityTaintacle, ARLivingEntityRenderState, TaintacleModel<EntityTaintacle>> {
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/entity/taintacle.png");
+    public TaintacleRenderer(EntityRendererProvider.Context context) {
+        super(context, new TaintacleModel<>(context.bakeLayer(TaintacleModel.LAYER_LOCATION)), 0.6F);
+    }
+    @Override
+    public Identifier getTextureLocation(ARLivingEntityRenderState state) {
+        EntityTaintacle entity = (EntityTaintacle) state.entity;
+        return TEXTURE;
+    }
+    @Override
+    public ARLivingEntityRenderState createRenderState() {
+        return new ARLivingEntityRenderState();
+    }
+
+    @Override
+    public void extractRenderState(EntityTaintacle entity, ARLivingEntityRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.entity = entity;
+        state.partialTick = partialTicks;
+    }
+
+    @Override
+    protected void scale(ARLivingEntityRenderState state, PoseStack poseStack) {
+        EntityTaintacle entity = (EntityTaintacle) state.entity;
+        if (entity instanceof arcaneresearch.common.entities.monster.boss.EntityTaintacleGiant) {
+            this.shadowRadius = 1.0F;
+        } else if (entity instanceof arcaneresearch.common.entities.monster.tainted.EntityTaintacleSmall) {
+            this.shadowRadius = 0.2F;
+        } else {
+            this.shadowRadius = 0.6F;
+        }
+        float height = entity.getBbHeight();
+        float hc = height * 10.0f;
+        float grow = 0.0f;
+        if (entity.tickCount < hc) {
+            grow = (hc - entity.tickCount) / hc * height;
+        }
+        float s = height / 3.0f;
+        float off = ((height == 3.0f) ? 0.6f : 1.2f) + grow + 1.501f * (s - 1.0f);
+        poseStack.translate(0.0f, off, 0.0f);
+        poseStack.scale(s, s, s);
+    }
+}

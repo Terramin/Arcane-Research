@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "arcaneresearch:dark_quartz_block"
+  ],
+  "category": "redstone",
+  "result": {
+    "id": "arcaneresearch:dark_quartz_button",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless"
+}

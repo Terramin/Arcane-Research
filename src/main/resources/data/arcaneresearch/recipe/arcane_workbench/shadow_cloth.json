@@ -1,0 +1,16 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "SHADOWCLOTH",
+  "vis": 20,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:enchanted_fabric"
+    },
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:shadow_cloth"
+  }
+}

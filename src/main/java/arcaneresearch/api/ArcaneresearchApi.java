@@ -1,0 +1,446 @@
+package arcaneresearch.api;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import arcaneresearch.api.aspects.AspectHelper;
+import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.api.aspects.EntityTagRules;
+import arcaneresearch.api.crafting.CrucibleRecipe;
+import arcaneresearch.api.crafting.IArcaneRecipe;
+import arcaneresearch.api.crafting.IArcaneresearchRecipe;
+import arcaneresearch.api.crafting.InfusionRecipe;
+import arcaneresearch.api.crafting.Part;
+import arcaneresearch.api.internal.CommonInternals;
+import arcaneresearch.api.internal.DummyInternalMethodHandler;
+import arcaneresearch.api.internal.IInternalMethodHandler;
+import arcaneresearch.api.internal.WeightedRandomLoot;
+import arcaneresearch.api.research.IScanEventHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+
+public class ArcaneresearchApi {
+    public static IInternalMethodHandler internalMethods = new DummyInternalMethodHandler();
+
+
+
+
+
+
+
+
+    private record PendingTag(String name, AspectList aspects, boolean complex) {
+    }
+
+     
+    private static final List<PendingTag> PENDING_TAGS = new ArrayList<>();
+
+    public static void registerResearchLocation(Identifier loc) {
+        if (loc != null) {
+            CommonInternals.jsonLocs.put(loc.toString(), loc);
+        }
+    }
+
+    public static class SmeltBonus {
+        public Object in;
+        public ItemStack out;
+        public float chance;
+
+        public SmeltBonus(Object in, ItemStack out, float chance) {
+            this.in = in;
+            this.out = out;
+            this.chance = chance;
+        }
+    }
+
+    public static void addSmeltingBonus(Object in, ItemStack out, float chance) {
+        if (in instanceof ItemStack || in instanceof String) {
+            CommonInternals.smeltingBonus.add(new SmeltBonus(in, out, chance));
+        }
+    }
+
+    public static void addSmeltingBonus(Object in, ItemStack out) {
+        if (in instanceof ItemStack || in instanceof String) {
+            CommonInternals.smeltingBonus.add(new SmeltBonus(in, out, 0.33f));
+        }
+    }
+
+    public static Map<Identifier, IArcaneresearchRecipe> getCraftingRecipes() {
+        return CommonInternals.craftingRecipeCatalog;
+    }
+
+    public static Map<Identifier, Object> getCraftingRecipesFake() {
+        return CommonInternals.craftingRecipeCatalogFake;
+    }
+
+    public static void addFakeCraftingRecipe(Identifier registry, Object recipe) {
+        getCraftingRecipesFake().put(registry, recipe);
+    }
+
+    public static void addMultiblockRecipeToCatalog(Identifier registry, BluePrint recipe) {
+        getCraftingRecipes().put(registry, recipe);
+    }
+
+    public static class BluePrint implements IArcaneresearchRecipe {
+        Part[][][] parts;
+        String research;
+        ItemStack displayStack;
+        ItemStack[] ingredientList;
+        private String group;
+
+        public BluePrint(String research, Part[][][] parts, ItemStack... ingredientList) {
+            this.parts = parts;
+            this.research = research;
+            this.ingredientList = ingredientList;
+        }
+
+        public BluePrint(String research, ItemStack display, Part[][][] parts, ItemStack... ingredientList) {
+            this.parts = parts;
+            this.research = research;
+            this.displayStack = display;
+            this.ingredientList = ingredientList;
+        }
+
+        public Part[][][] getParts() {
+            return parts;
+        }
+
+        @Override
+        public String getResearch() {
+            return research;
+        }
+
+        public ItemStack[] getIngredientList() {
+            return ingredientList;
+        }
+
+        public ItemStack getDisplayStack() {
+            return displayStack;
+        }
+
+        public String getGroup() {
+            return group;
+        }
+
+        public BluePrint setGroup(Identifier loc) {
+            group = loc.toString();
+            return this;
+        }
+    }
+
+    public static void addArcaneCraftingRecipe(Identifier registry, IArcaneRecipe recipe) {
+        getCraftingRecipes().put(registry, recipe);
+    }
+
+    public static void addInfusionCraftingRecipe(Identifier registry, InfusionRecipe recipe) {
+        getCraftingRecipes().put(registry, recipe);
+    }
+
+    public static InfusionRecipe getInfusionRecipe(ItemStack res) {
+        for (Object r : getCraftingRecipes().values()) {
+            if (r instanceof InfusionRecipe infusionRecipe) {
+                if (infusionRecipe.getRecipeOutput() instanceof ItemStack output) {
+                    if (ItemStack.isSameItem(output, res)) {
+                        return infusionRecipe;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    public static void addCrucibleRecipe(Identifier registry, CrucibleRecipe recipe) {
+        getCraftingRecipes().put(registry, recipe);
+    }
+
+    public static CrucibleRecipe getCrucibleRecipe(ItemStack stack) {
+        for (Object r : getCraftingRecipes().values()) {
+            if (r instanceof CrucibleRecipe crucibleRecipe) {
+                if (ItemStack.isSameItem(crucibleRecipe.getRecipeOutput(), stack)) {
+                    return crucibleRecipe;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static CrucibleRecipe getCrucibleRecipeFromHash(int hash) {
+        for (Object recipe : getCraftingRecipes().values()) {
+            if (recipe instanceof CrucibleRecipe crucibleRecipe && crucibleRecipe.hash == hash) {
+                return crucibleRecipe;
+            }
+        }
+        return null;
+    }
+
+    public static boolean exists(ItemStack item) {
+        if (item == null || item.isEmpty()) return false;
+        return AspectHelper.getObjectAspects(item) != null;
+    }
+
+    public static void registerObjectTag(ItemStack item, AspectList aspects) {
+        putOverride(item, aspects);
+    }
+
+     
+    public static void putOverride(ItemStack item, AspectList aspects) {
+        if (item == null || item.isEmpty()) return;
+        AspectHelper.putOverride(item, aspects != null ? aspects : new AspectList());
+    }
+
+     
+    public static void putMerge(ItemStack item, AspectList aspects) {
+        if (item == null || item.isEmpty()) return;
+        AspectHelper.putMerge(item, aspects != null ? aspects : new AspectList());
+    }
+
+
+
+
+
+
+
+
+    public static void registerObjectTag(Identifier itemId, AspectList aspects) {
+        AspectHelper.registerObjectTag(itemId, aspects);
+    }
+
+
+
+
+
+
+
+
+    public static void registerObjectTag(String tagName, AspectList aspects) {
+        queueTag(tagName, aspects, false);
+    }
+
+
+
+
+
+
+    private static void queueTag(String tagName, AspectList aspects, boolean complex) {
+        if (tagName == null || aspects == null) {
+            return;
+        }
+        Identifier tagLoc = Identifier.tryParse(tagName);
+        if (tagLoc == null) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn("Invalid aspect tag name: {}", tagName);
+            return;
+        }
+        TagKey<Item> tagKey = ItemTags.create(tagLoc);
+        try {
+            HolderSet.Named<Item> tag = getItemTag(tagKey);
+            if (tag == null || !tag.isBound()) {
+
+                PENDING_TAGS.add(new PendingTag(tagName, aspects.copy(), complex));
+                return;
+            }
+        } catch (Exception e) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn("Cannot resolve aspect tag {}: {}", tagName, e.toString());
+            return;
+        }
+        applyTag(tagName, tagKey, aspects, complex);
+    }
+
+     
+    private static HolderSet.Named<Item> getItemTag(TagKey<Item> tagKey) {
+        return BuiltInRegistries.ITEM.getTags()
+                .filter(tag -> tag.key().equals(tagKey))
+                .findFirst()
+                .orElse(null);
+    }
+
+     
+    private static void applyTag(String tagName, TagKey<Item> tagKey, AspectList aspects, boolean complex) {
+        try {
+            HolderSet.Named<Item> tag = getItemTag(tagKey);
+            if (tag == null) {
+                return;
+            }
+            for (Holder<Item> item : tag) {
+                if (complex) {
+                    registerComplexObjectTag(new ItemStack(item), aspects.copy());
+                } else {
+                    registerObjectTag(new ItemStack(item), aspects.copy());
+                }
+            }
+        } catch (Exception e) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn("Cannot apply aspect tag {}: {}", tagName, e.toString());
+        }
+    }
+
+     
+    public static void flushPendingTags() {
+        if (PENDING_TAGS.isEmpty()) {
+            return;
+        }
+        for (PendingTag pending : PENDING_TAGS) {
+            Identifier loc = Identifier.tryParse(pending.name());
+            if (loc != null) {
+                applyTag(pending.name(), ItemTags.create(loc), pending.aspects(), pending.complex());
+            }
+        }
+        PENDING_TAGS.clear();
+    }
+
+    public static void registerComplexObjectTag(ItemStack item, AspectList aspects) {
+        if (item == null || item.isEmpty()) return;
+        AspectList incoming = aspects == null ? new AspectList() : aspects.copy();
+        AspectList existing = AspectHelper.getObjectAspects(item);
+        if (existing == null || existing.size() == 0) {
+            registerObjectTag(item, incoming);
+            return;
+        }
+        AspectList merged = existing.copy();
+        for (var tag : incoming.getAspects()) {
+            merged.merge(tag, incoming.getAmount(tag));
+        }
+        registerObjectTag(item, merged);
+    }
+
+    public static void registerComplexObjectTag(String tagName, AspectList aspects) {
+        queueTag(tagName, aspects, true);
+    }
+
+     
+    public static class EntityTagsNBT {
+         
+        public String name;
+         
+        public Object value;
+
+
+
+
+
+        public EntityTagsNBT(String name, Object value) {
+            this.name = name;
+            this.value = value;
+        }
+    }
+
+     
+    public static class EntityTags {
+         
+        public String entityName;
+         
+        public EntityTagsNBT[] nbts;
+         
+        public AspectList aspects;
+
+
+
+
+
+
+        public EntityTags(String entityName, AspectList aspects, EntityTagsNBT... nbts) {
+            this.entityName = entityName;
+            this.nbts = nbts;
+            this.aspects = aspects;
+        }
+    }
+
+
+
+
+
+
+
+
+    public static void registerEntityTag(String entityName, AspectList aspects, EntityTagsNBT... nbt) {
+        Identifier id = entityName == null ? null : Identifier.tryParse(entityName);
+        if (id == null) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn(
+                    "Cannot resolve entity id '{}'; aspect registration skipped", entityName);
+            return;
+        }
+        if (aspects == null) {
+            arcaneresearch.Arcaneresearch.LOGGER.warn(
+                    "No aspects for entity id '{}'; aspect registration skipped", entityName);
+            return;
+        }
+        CommonInternals.scanEntities.add(new EntityTags(entityName, aspects, nbt));
+        AspectHelper.registerEntityTag(id, aspects);
+        if (nbt != null && nbt.length > 0) {
+            List<EntityTagRules.Condition> conditions = new ArrayList<>();
+            for (EntityTagsNBT condition : nbt) {
+                conditions.add(new EntityTagRules.Condition(condition.name, condition.value));
+            }
+            AspectHelper.registerEntityVariant(id, conditions, aspects);
+        }
+    }
+
+    public static final List<IScanEventHandler> scanEventhandlers = new ArrayList<>();
+
+    public static void registerScanEventHandler(IScanEventHandler handler) {
+        if (handler != null && !scanEventhandlers.contains(handler)) {
+            scanEventhandlers.add(handler);
+        }
+    }
+
+    public static void addWarpToItem(ItemStack craftresult, int amount) {
+        if (craftresult == null || craftresult.isEmpty()) return;
+        CommonInternals.warpMap.put(
+                Arrays.asList(craftresult.getItem(), craftresult.getDamageValue()),
+                amount
+        );
+    }
+
+    public static int getWarp(ItemStack in) {
+        if (in == null || in.isEmpty()) return 0;
+        Integer warp = CommonInternals.warpMap.get(
+                Arrays.asList(in.getItem(), in.getDamageValue())
+        );
+        return warp != null ? warp : 0;
+    }
+
+    public static void addLootBagItem(ItemStack item, int weight, int... bagTypes) {
+        if (item == null || item.isEmpty()) return;
+        if (bagTypes == null || bagTypes.length == 0) {
+            WeightedRandomLoot.lootBagCommon.add(new WeightedRandomLoot(item, weight));
+            return;
+        }
+        Set<Integer> seen = new HashSet<>();
+        for (int rarity : bagTypes) {
+            if (!seen.add(rarity)) {
+                continue;
+            }
+            switch (rarity) {
+                case 0 -> WeightedRandomLoot.lootBagCommon.add(new WeightedRandomLoot(item, weight));
+                case 1 -> WeightedRandomLoot.lootBagUncommon.add(new WeightedRandomLoot(item, weight));
+                case 2 -> WeightedRandomLoot.lootBagRare.add(new WeightedRandomLoot(item, weight));
+                default -> arcaneresearch.Arcaneresearch.LOGGER.warn(
+                        "Unknown loot bag type {} for {}; entry skipped", rarity, item);
+            }
+        }
+    }
+
+    public static void registerSeed(Block block, ItemStack seed) {
+        if (block == null || seed == null) return;
+        CommonInternals.seedList.put(block.getDescriptionId(), seed.copy());
+    }
+
+    @Nullable
+    public static ItemStack getSeed(Block block) {
+        if (block == null) return null;
+        ItemStack seed = CommonInternals.seedList.get(block.getDescriptionId());
+        return seed == null ? null : seed.copy();
+    }
+}

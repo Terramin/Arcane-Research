@@ -1,0 +1,16 @@
+{
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "result": {
+    "id": "arcaneresearch:warpwood_wood",
+    "count": 3
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "arcaneresearch:warpwood_log"
+  },
+  "category": "building",
+  "group": "bark"
+}

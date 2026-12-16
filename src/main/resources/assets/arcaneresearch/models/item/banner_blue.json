@@ -1,0 +1,8 @@
+{
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "arcaneresearch:item/banner_stand",
+        "layer1": "arcaneresearch:item/banner",
+        "layer2": "arcaneresearch:item/banner_symbol"
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:entity_drop_simulation",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:default_3x3x3"
+}

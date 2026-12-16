@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "arcaneresearch:block/ancient_stone_1",
+    "top": "arcaneresearch:block/ancient_stone_2",
+    "side": "arcaneresearch:block/ancient_stone_3",
+    "particle": "arcaneresearch:block/ancient_stone_1"
+  }
+}

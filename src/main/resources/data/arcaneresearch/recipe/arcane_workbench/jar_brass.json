@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_void_jar",
+  "research": "WARDEDJARS",
+  "vis": 25,
+  "crystals": {
+    "instrumentum": 1
+  },
+  "pattern": [
+    "JBJ"
+  ],
+  "key": {
+    "J": {
+      "item": "arcaneresearch:jar_gold"
+    },
+    "B": {
+      "item": "arcaneresearch:brass_ingot"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:jar_brass"
+  }
+}

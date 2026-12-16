@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:silverwood_sapling_grows_on_random_tick",
+  "max_ticks": 20000,
+  "structure": "arcaneresearch:default_3x3x3"
+}

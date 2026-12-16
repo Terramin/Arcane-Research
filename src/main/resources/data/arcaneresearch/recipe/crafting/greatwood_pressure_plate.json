@@ -1,0 +1,15 @@
+{
+  "pattern": [
+    "PP"
+  ],
+  "result": {
+    "id": "arcaneresearch:greatwood_pressure_plate",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "arcaneresearch:greatwood_planks"
+  },
+  "category": "redstone",
+  "group": "wooden_pressure_plate"
+}

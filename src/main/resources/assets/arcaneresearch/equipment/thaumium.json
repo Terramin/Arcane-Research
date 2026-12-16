@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcaneresearch:thaumium_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcaneresearch:thaumium_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+package arcaneresearch.client.gui.screens;
+import net.minecraft.client.gui.GuiPipeline;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import arcaneresearch.Arcaneresearch;
+import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.client.lib.AspectRenderer;
+import arcaneresearch.common.menu.DeconstructMenu;
+import arcaneresearch.init.ModSounds;
+public class DeconstructScreen extends AbstractContainerScreen<DeconstructMenu> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
+            Arcaneresearch.MODID, "textures/gui/gui_decontable.png");
+    private static final int ASPECT_X = 64;
+    private static final int ASPECT_Y = 48;
+    public DeconstructScreen(DeconstructMenu menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+    }
+    private boolean overAspect(double mx, double my) {
+        double dx = mx - (leftPos + ASPECT_X);
+        double dy = my - (topPos + ASPECT_Y);
+        return dx >= 0.0 && dy >= 0.0 && dx < 16.0 && dy < 16.0;
+    }
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        if (menu.breaktime() > 0) {
+            int scaled = menu.breaktimeScaled(46);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + 93, topPos + 15 + 46 - scaled, 176, 46 - scaled, 9, scaled, 256, 256);
+        }
+        Aspect aspect = menu.currentAspect();
+        if (aspect != null) {
+            AspectRenderer.drawAspect(graphics, leftPos + ASPECT_X, topPos + ASPECT_Y, aspect);
+        }
+    }
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+    }
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        Aspect aspect = menu.currentAspect();
+        if (aspect != null && overAspect(graphics.mouseX(), graphics.mouseY())) {
+            graphics.setComponentTooltipForNextFrame(font,
+                    List.of(Component.literal(aspect.getName()),
+                            Component.literal(aspect.getLocalizedDescription())),
+                    graphics.mouseX(), graphics.mouseY() - 8);
+        }
+    }
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x();
+        double my = event.y();
+        if (menu.currentAspect() != null && overAspect(mx, my)
+                && minecraft != null && minecraft.gameMode != null && minecraft.level != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DeconstructMenu.BUTTON_COLLECT);
+            Player player = minecraft.player;
+            if (player != null && ModSounds.HH_OFF.get() != null) {
+                minecraft.level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                        ModSounds.HH_OFF.get(), SoundSource.PLAYERS, 0.2F,
+                        1.0F + minecraft.level.getRandom().nextFloat() * 0.1F, false);
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+}

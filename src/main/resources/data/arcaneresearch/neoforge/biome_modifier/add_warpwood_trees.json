@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "arcaneresearch:eerie",
+  "features": "arcaneresearch:warpwood_tree",
+  "step": "vegetal_decoration"
+}

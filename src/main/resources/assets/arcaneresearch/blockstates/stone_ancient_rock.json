@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arcaneresearch:block/legacy/stone_ancient_rock_173"
+      },
+      {
+        "model": "arcaneresearch:block/legacy/stone_ancient_rock_174"
+      },
+      {
+        "model": "arcaneresearch:block/legacy/stone_ancient_rock_175"
+      }
+    ]
+  }
+}

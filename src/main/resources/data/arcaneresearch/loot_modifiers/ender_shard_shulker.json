@@ -1,0 +1,12 @@
+{
+  "type": "arcaneresearch:add_item",
+  "condition": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:entity_type": "minecraft:shulker"
+    }
+  },
+  "item": "arcaneresearch:ender_shard",
+  "chance": 0.01
+}

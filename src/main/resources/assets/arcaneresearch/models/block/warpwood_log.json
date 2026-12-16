@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": { "end": "arcaneresearch:block/warpwood_log_top", "side": "arcaneresearch:block/warpwood_log_side" }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "KNIGHTROBES",
+  "vis": 20,
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "arcaneresearch:crimson_blood"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:crimson_plating"
+  }
+}

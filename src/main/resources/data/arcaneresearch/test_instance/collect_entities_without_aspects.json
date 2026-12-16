@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:collect_entities_without_aspects",
+  "max_ticks": 20000,
+  "structure": "arcaneresearch:default_3x3x3"
+}

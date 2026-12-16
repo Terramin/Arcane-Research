@@ -1,0 +1,92 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "arcaneresearch:crystal_nether",
+                "state": {
+                  "size": "0"
+                }
+              },
+              "name": "arcaneresearch:nether_shard",
+              "modifier": [
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "type": "minecraft:item"
+            },
+            {
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "arcaneresearch:crystal_nether",
+                "state": {
+                  "size": "1"
+                }
+              },
+              "name": "arcaneresearch:nether_shard",
+              "modifier": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": 2
+                },
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "type": "minecraft:item"
+            },
+            {
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "arcaneresearch:crystal_nether",
+                "state": {
+                  "size": "2"
+                }
+              },
+              "name": "arcaneresearch:nether_shard",
+              "modifier": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": 3
+                },
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "type": "minecraft:item"
+            },
+            {
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "arcaneresearch:crystal_nether",
+                "state": {
+                  "size": "3"
+                }
+              },
+              "name": "arcaneresearch:nether_shard",
+              "modifier": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": 4
+                },
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "type": "minecraft:item"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "type": "minecraft:block",
+  "random_sequence": "arcaneresearch:blocks/crystal_nether"
+}

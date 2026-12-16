@@ -1,0 +1,50 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "edge": {
+      "sprite": "arcaneresearch:block/fortified_glass_pane_edge",
+      "force_translucent": true
+    },
+    "particle": {
+      "sprite": "arcaneresearch:block/fortified_glass_pane_edge",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

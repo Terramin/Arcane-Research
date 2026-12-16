@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:melee_attack_kills_and_grants_xp",
+  "max_ticks": 100,
+  "structure": "arcaneresearch:default_3x3x3"
+}

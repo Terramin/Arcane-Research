@@ -1,0 +1,18 @@
+{
+  "type": "arcaneresearch:outer_lands",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "arcaneresearch:outer_lands",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": "arcaneresearch:maze_room"
+    }
+  }
+}

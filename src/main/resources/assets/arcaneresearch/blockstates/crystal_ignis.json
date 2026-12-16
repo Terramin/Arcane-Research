@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gen=3,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_45"
+    },
+    "gen=2,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_40"
+    },
+    "gen=3,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_53"
+    },
+    "gen=2,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_48"
+    },
+    "gen=2,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_52"
+    },
+    "gen=4,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_50"
+    },
+    "gen=1,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_51"
+    },
+    "gen=3,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_49"
+    },
+    "gen=4,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_54"
+    },
+    "gen=4,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_46"
+    },
+    "gen=1,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_47"
+    },
+    "gen=1,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_39"
+    },
+    "gen=2,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_44"
+    },
+    "gen=1,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_43"
+    },
+    "gen=4,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_42"
+    },
+    "gen=3,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_ignis_41"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "XP_TALISMAN",
+  "instability": 6,
+  "aspects": {
+    "permutatio": 30,
+    "bestia": 10,
+    "machina": 5
+  },
+  "input": {
+    "item": "minecraft:gold_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:quartz"
+    },
+    {
+      "item": "minecraft:quartz"
+    },
+    {
+      "item": "arcaneresearch:zombie_brain"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:xp_talisman"
+  }
+}

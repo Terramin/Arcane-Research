@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/infused_seeds",
+    "tints": [
+      {
+        "type": "arcaneresearch:aspect_container",
+        "container": "infused_seeds"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "arcaneresearch:models/item/scanner.obj",
+  "flip_v": true,
+  "textures": {
+        "arcaneresearch:item/scanner": "arcaneresearch:item/scanner",
+        "arcaneresearch:item/scanscreen": "arcaneresearch:item/scanscreen",
+    "body": "arcaneresearch:item/scanner",
+    "pane": "arcaneresearch:item/scanscreen",
+    "particle": "arcaneresearch:item/scanner"
+  }
+}

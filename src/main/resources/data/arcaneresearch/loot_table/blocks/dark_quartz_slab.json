@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "arcaneresearch:blocks/dark_quartz_slab",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneresearch:dark_quartz_slab",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2.0,
+              "add": false,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "arcaneresearch:dark_quartz_slab",
+                "state": {
+                  "type": "double"
+                }
+              }
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

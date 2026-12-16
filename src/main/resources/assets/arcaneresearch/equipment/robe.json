@@ -1,0 +1,26 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "dyeable": {
+          "color_when_undyed": 6966272
+        },
+        "texture": "arcaneresearch:robes_hd"
+      },
+      {
+        "texture": "arcaneresearch:robes_hd_overlay"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "dyeable": {
+          "color_when_undyed": 6966272
+        },
+        "texture": "arcaneresearch:robes_hd"
+      },
+      {
+        "texture": "arcaneresearch:robes_hd_overlay"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "CAP_cloth",
+  "vis": 40,
+  "crystals": {},
+  "pattern": [
+    "AAA",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "arcaneresearch:enchanted_fabric"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"cloth\"}"
+  }
+}

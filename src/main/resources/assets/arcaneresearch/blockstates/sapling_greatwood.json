@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=1": {
+      "model": "arcaneresearch:block/legacy/sapling_greatwood_153"
+    },
+    "stage=0": {
+      "model": "arcaneresearch:block/legacy/sapling_greatwood_152"
+    }
+  }
+}

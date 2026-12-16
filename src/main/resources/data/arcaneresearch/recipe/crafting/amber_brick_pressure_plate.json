@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "KK"
+  ],
+  "key": {
+    "K": "arcaneresearch:amber_brick"
+  },
+  "result": {
+    "id": "arcaneresearch:amber_brick_pressure_plate",
+    "count": 1
+  }
+}

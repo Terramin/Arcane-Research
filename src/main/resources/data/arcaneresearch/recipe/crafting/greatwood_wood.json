@@ -1,0 +1,16 @@
+{
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "result": {
+    "id": "arcaneresearch:greatwood_wood",
+    "count": 3
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "arcaneresearch:greatwood_log"
+  },
+  "category": "building",
+  "group": "bark"
+}

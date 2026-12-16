@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcaneresearch:fortress_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcaneresearch:fortress_armor"
+      }
+    ]
+  }
+}

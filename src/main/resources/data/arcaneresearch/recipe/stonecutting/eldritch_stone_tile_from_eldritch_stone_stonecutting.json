@@ -1,0 +1,8 @@
+{
+  "ingredient": "arcaneresearch:eldritch_stone",
+  "result": {
+    "id": "arcaneresearch:eldritch_stone_tile",
+    "count": 1
+  },
+  "type": "minecraft:stonecutting"
+}

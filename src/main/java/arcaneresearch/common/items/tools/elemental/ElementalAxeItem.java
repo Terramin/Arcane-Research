@@ -1,0 +1,76 @@
+package arcaneresearch.common.items.tools.elemental;
+
+import arcaneresearch.client.fx.FXDispatcher;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+public class ElementalAxeItem extends Item implements ElementalTool {
+    public ElementalAxeItem() {
+        super(ElementalTool.createProperties()
+                .axe(ElementalTool.MATERIAL, 5.0F, -3.0F)
+                .repairable(arcaneresearch.init.ModItems.THAUMIUM_INGOT.get()));
+    }
+
+    public boolean isValidRepairItem(@NotNull ItemStack toRepair, ItemStack repair) {
+        return ElementalTool.canRepair(repair);
+    }
+
+    @Override
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
+        return ItemUseAnimation.BOW;
+    }
+
+    @Override
+    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity user) {
+        return 72000;
+    }
+
+    @Override
+    public @NotNull InteractionResult use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
+        player.startUsingItem(hand);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity user, @NotNull ItemStack stack, int remainingUseDuration) {
+        List<ItemEntity> stuff = level.getEntitiesOfClass(ItemEntity.class,
+                user.getBoundingBox().inflate(10.0D), e -> !e.isRemoved());
+        for (ItemEntity e : stuff) {
+            Vec3 ep = e.position();
+            Vec3 pp = user.position();
+            double d6 = ep.x - pp.x;
+            double d8 = ep.y - pp.y + user.getBbHeight() / 2.0F;
+            double d10 = ep.z - pp.z;
+            double dist = Math.sqrt(d6 * d6 + d8 * d8 + d10 * d10);
+            d6 /= dist;
+            d8 /= dist;
+            d10 /= dist;
+            Vec3 m = e.getDeltaMovement().add(-d6 * 0.3D, -d8 * 0.3D + 0.1D, -d10 * 0.3D);
+            e.setDeltaMovement(Math.clamp(m.x, -0.25D, 0.25D),
+                    Math.clamp(m.y, -0.25D, 0.25D), Math.clamp(m.z, -0.25D, 0.25D));
+            if (level.isClientSide()) {
+                doBubbleFX(level, e, ep);
+            }
+        }
+    }
+
+    private void doBubbleFX(Level level, ItemEntity e, Vec3 ep) {
+        FXDispatcher.INSTANCE.crucibleBubble(
+                (float) ep.x + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F,
+                (float) ep.y + e.getBbHeight()
+                        + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F,
+                (float) ep.z + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F,
+                0.33F, 0.33F, 1.0F);
+    }
+}

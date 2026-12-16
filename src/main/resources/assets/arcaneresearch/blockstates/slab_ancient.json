@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom,variant=default": {
+      "model": "arcaneresearch:block/legacy/slab_ancient_156"
+    },
+    "half=top,variant=default": {
+      "model": "arcaneresearch:block/legacy/slab_ancient_157"
+    }
+  }
+}

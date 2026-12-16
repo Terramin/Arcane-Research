@@ -1,0 +1,7 @@
+{
+  "parent": "arcaneresearch:block/empty",
+  "textures": {
+    "particle": "arcaneresearch:block/nitor",
+    "all": "arcaneresearch:block/nitor"
+  }
+}

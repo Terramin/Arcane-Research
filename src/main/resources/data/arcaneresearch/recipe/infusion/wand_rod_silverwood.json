@@ -1,0 +1,51 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "LEGACYWANDS",
+  "instability": 0,
+  "aspects": {
+    "aer": 9,
+    "ignis": 9,
+    "aqua": 9,
+    "terra": 9,
+    "ordo": 9,
+    "perditio": 9,
+    "praecantatio": 9
+  },
+  "center": {
+    "item": "arcaneresearch:silverwood_log"
+  },
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "aer"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "ignis"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "aqua"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "ordo"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "perditio"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "praecantatio"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:wand_rod",
+    "nbt": "{rod:\"silverwood\"}"
+  }
+}

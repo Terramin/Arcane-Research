@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "arcaneresearch:focus",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/caster_advanced_focus_model",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "arcaneresearch:caster_focus" }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/caster_advanced_model",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "arcaneresearch:caster_focus" }
+      ]
+    }
+  }
+}

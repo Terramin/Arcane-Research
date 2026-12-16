@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:save_load_round_trip",
+  "max_ticks": 100,
+  "structure": "arcaneresearch:default_3x3x3"
+}

@@ -1,0 +1,35 @@
+{
+    "parent": "arcaneresearch:block/jar_brass",
+    "overrides": [
+        {
+            "predicate": {
+                "arcaneresearch:fill": 0
+            },
+            "model": "arcaneresearch:block/jar_brass"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 1
+            },
+            "model": "arcaneresearch:block/jar_brass_25"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 2
+            },
+            "model": "arcaneresearch:block/jar_brass_50"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 3
+            },
+            "model": "arcaneresearch:block/jar_brass_75"
+        },
+        {
+            "predicate": {
+                "arcaneresearch:fill": 4
+            },
+            "model": "arcaneresearch:block/jar_brass_100"
+        }
+    ]
+}

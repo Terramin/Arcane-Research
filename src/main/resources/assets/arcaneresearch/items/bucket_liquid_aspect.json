@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/bucket_liquid_aspect",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "arcaneresearch:aspect_container",
+        "container": "liquid_aspect_bucket"
+      }
+    ]
+  }
+}

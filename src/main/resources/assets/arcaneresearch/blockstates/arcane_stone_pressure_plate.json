@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": { "model": "arcaneresearch:block/arcane_stone_pressure_plate" },
+    "powered=true": { "model": "arcaneresearch:block/arcane_stone_pressure_plate_down" }
+  }
+}

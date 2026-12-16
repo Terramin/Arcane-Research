@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:warp_event_spawns_hostile_spiders",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:warp_arena"
+}

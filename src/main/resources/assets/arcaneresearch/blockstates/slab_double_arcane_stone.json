@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "arcaneresearch:block/arcane_stone"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:cinnabar_ore",
+    "arcaneresearch:deepslate_cinnabar_ore",
+    "arcaneresearch:fortified_glass",
+    "arcaneresearch:fortified_glass_pane",
+    "arcaneresearch:starfield_glass_rift",
+    "arcaneresearch:starfield_glass_fracture",
+    "arcaneresearch:starfield_glass_mirror"
+  ]
+}

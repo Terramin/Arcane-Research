@@ -1,0 +1,32 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "TAINTFOCUS",
+  "instability": 4,
+  "aspects": {
+    "vitium": 45,
+    "victus": 24,
+    "motus": 24,
+    "praecantatio": 16,
+    "mortuus": 37
+  },
+  "input": {
+    "item": "arcaneresearch:focus_vis_shard"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:bottle_taint"
+    },
+    {
+      "item": "arcaneresearch:tainted_unbalanced_shard"
+    },
+    {
+      "item": "arcaneresearch:bottle_taint"
+    },
+    {
+      "item": "arcaneresearch:tainted_unbalanced_shard"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:focus_taint_swarm"
+  }
+}

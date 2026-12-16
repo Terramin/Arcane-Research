@@ -1,0 +1,13 @@
+{
+  "key": {
+    "K": "arcaneresearch:arcane_stone"
+  },
+  "pattern": [
+    "KK"
+  ],
+  "result": {
+    "id": "arcaneresearch:arcane_stone_pressure_plate",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped"
+}

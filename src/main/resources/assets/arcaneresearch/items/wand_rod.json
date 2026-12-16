@@ -1,0 +1,92 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "arcaneresearch:rod",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/greatwood" }
+      },
+      {
+        "threshold": 2,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/obsidian" }
+      },
+      {
+        "threshold": 3,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/silverwood" }
+      },
+      {
+        "threshold": 4,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/ice" }
+      },
+      {
+        "threshold": 5,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/quartz" }
+      },
+      {
+        "threshold": 6,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/reed" }
+      },
+      {
+        "threshold": 7,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/blaze" }
+      },
+      {
+        "threshold": 8,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/bone" }
+      },
+      {
+        "threshold": 9,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/greatwood_staff" }
+      },
+      {
+        "threshold": 10,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/obsidian_staff" }
+      },
+      {
+        "threshold": 11,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/silverwood_staff" }
+      },
+      {
+        "threshold": 12,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/ice_staff" }
+      },
+      {
+        "threshold": 13,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/quartz_staff" }
+      },
+      {
+        "threshold": 14,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/reed_staff" }
+      },
+      {
+        "threshold": 15,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/blaze_staff" }
+      },
+      {
+        "threshold": 16,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/bone_staff" }
+      },
+      {
+        "threshold": 17,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/primal_staff" }
+      },
+      {
+        "threshold": 18,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/ichorcloth" }
+      },
+      {
+        "threshold": 19,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/warpwood" }
+      },
+      {
+        "threshold": 20,
+        "model": { "type": "minecraft:model", "model": "arcaneresearch:item/wand_rod/warpwood_staff" }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/wand_rod"
+    }
+  }
+}

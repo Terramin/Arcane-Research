@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:arcane_stone_button",
+                   "arcaneresearch:dark_quartz_button",
+                   "arcaneresearch:greatwood_button",
+                   "arcaneresearch:silverwood_button",
+                   "arcaneresearch:warpwood_button",
+    "arcaneresearch:amber_button",
+    "arcaneresearch:amber_brick_button"
+  ]
+}

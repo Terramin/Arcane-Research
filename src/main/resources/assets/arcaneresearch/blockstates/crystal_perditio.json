@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gen=3,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_77"
+    },
+    "gen=2,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_72"
+    },
+    "gen=3,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_85"
+    },
+    "gen=2,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_80"
+    },
+    "gen=2,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_84"
+    },
+    "gen=4,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_82"
+    },
+    "gen=1,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_83"
+    },
+    "gen=3,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_81"
+    },
+    "gen=4,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_86"
+    },
+    "gen=4,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_78"
+    },
+    "gen=1,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_79"
+    },
+    "gen=1,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_71"
+    },
+    "gen=2,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_76"
+    },
+    "gen=1,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_75"
+    },
+    "gen=4,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_74"
+    },
+    "gen=3,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_perditio_73"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "arcaneresearch:crucible",
+  "research": "VISHROOMCRAFT",
+  "catalyst": {
+    "item": "minecraft:brown_mushroom"
+  },
+  "aspects": {
+    "praecantatio": 3
+  },
+  "result": {
+    "item": "arcaneresearch:vishroom"
+  }
+}

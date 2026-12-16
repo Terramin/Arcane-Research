@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "arcaneresearch:amber_brick"
+  ],
+  "result": {
+    "id": "arcaneresearch:amber_brick_button",
+    "count": 1
+  }
+}

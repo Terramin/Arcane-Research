@@ -1,0 +1,8 @@
+{
+    "replace":  false,
+    "values":  [
+                   "arcaneresearch:greatwood_pressure_plate",
+                   "arcaneresearch:silverwood_pressure_plate",
+                   "arcaneresearch:warpwood_pressure_plate"
+               ]
+}

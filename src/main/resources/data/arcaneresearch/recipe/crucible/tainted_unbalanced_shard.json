@@ -1,0 +1,13 @@
+{
+  "type": "arcaneresearch:crucible",
+  "research": "UNBALANCEDSHARDS",
+  "catalyst": {
+    "item": "arcaneresearch:eldritch_eye"
+  },
+  "aspects": {
+    "vitium": 4
+  },
+  "result": {
+    "item": "arcaneresearch:tainted_unbalanced_shard"
+  }
+}

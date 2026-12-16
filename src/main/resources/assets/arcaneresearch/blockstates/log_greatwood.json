@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "arcaneresearch:block/legacy/log_greatwood_132"
+    },
+    "axis=x": {
+      "model": "arcaneresearch:block/legacy/log_greatwood_131",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "arcaneresearch:block/legacy/log_greatwood_133",
+      "x": 90
+    }
+  }
+}

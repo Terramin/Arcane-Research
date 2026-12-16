@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneresearch:item/thaumic_alloy_plating"
+  }
+}

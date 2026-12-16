@@ -1,0 +1,8 @@
+{
+  "ingredient": "arcaneresearch:arcane_stone",
+  "result": {
+    "id": "arcaneresearch:arcane_stone_brick_stairs",
+    "count": 1
+  },
+  "type": "minecraft:stonecutting"
+}

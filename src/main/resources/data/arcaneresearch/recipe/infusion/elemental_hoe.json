@@ -1,0 +1,44 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "center": {
+    "item": "arcaneresearch:thaumium_hoe"
+  },
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "ordo"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "perditio"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:nugget_rareearth"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:greatwood_planks"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    }
+  ],
+  "aspects": {
+    "ordo": 30,
+    "herba": 30,
+    "perditio": 30
+  },
+  "result": {
+    "item": "arcaneresearch:elemental_hoe"
+  }
+}

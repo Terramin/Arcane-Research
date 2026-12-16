@@ -1,0 +1,17 @@
+{
+  "pattern": [
+    "PSP",
+    "PSP"
+  ],
+  "result": {
+    "id": "arcaneresearch:greatwood_fence",
+    "count": 3
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:stick",
+    "P": "arcaneresearch:greatwood_planks"
+  },
+  "category": "misc",
+  "group": "wooden_fence"
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "arcaneresearch:block/eldritch_stone_1",
+    "top": "arcaneresearch:block/eldritch_stone_2",
+    "side": "arcaneresearch:block/eldritch_stone_3",
+    "particle": "arcaneresearch:block/eldritch_stone_1"
+  }
+}

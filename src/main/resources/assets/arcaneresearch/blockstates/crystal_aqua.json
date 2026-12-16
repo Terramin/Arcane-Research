@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gen=3,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_28"
+    },
+    "gen=2,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_23"
+    },
+    "gen=3,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_36"
+    },
+    "gen=2,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_31"
+    },
+    "gen=2,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_35"
+    },
+    "gen=4,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_33"
+    },
+    "gen=1,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_34"
+    },
+    "gen=3,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_32"
+    },
+    "gen=4,size=3": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_37"
+    },
+    "gen=4,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_29"
+    },
+    "gen=1,size=2": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_30"
+    },
+    "gen=1,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_22"
+    },
+    "gen=2,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_27"
+    },
+    "gen=1,size=1": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_26"
+    },
+    "gen=4,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_25"
+    },
+    "gen=3,size=0": {
+      "model": "arcaneresearch:block/legacy/crystal_aqua_24"
+    }
+  }
+}

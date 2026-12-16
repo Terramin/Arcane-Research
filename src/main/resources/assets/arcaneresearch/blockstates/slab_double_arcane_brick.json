@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "arcaneresearch:block/legacy/slab_double_arcane_brick_162"
+    }
+  }
+}

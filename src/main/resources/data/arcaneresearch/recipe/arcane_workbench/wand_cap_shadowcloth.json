@@ -1,0 +1,22 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "CAP_shadowcloth",
+  "vis": 220,
+  "crystals": {},
+  "pattern": [
+    "AAA",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "arcaneresearch:shadow_cloth"
+    },
+    "B": {
+      "item": "arcaneresearch:salis_mundus"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"shadowcloth\"}"
+  }
+}

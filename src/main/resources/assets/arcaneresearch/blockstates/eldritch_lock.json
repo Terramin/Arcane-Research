@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "arcaneresearch:block/eldritch_lock" },
+    "facing=south": { "model": "arcaneresearch:block/eldritch_lock", "y": 180 },
+    "facing=west":  { "model": "arcaneresearch:block/eldritch_lock", "y": 270 },
+    "facing=east":  { "model": "arcaneresearch:block/eldritch_lock", "y": 90 }
+  }
+}

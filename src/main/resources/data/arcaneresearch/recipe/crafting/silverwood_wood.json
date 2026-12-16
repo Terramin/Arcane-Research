@@ -1,0 +1,16 @@
+{
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "result": {
+    "id": "arcaneresearch:silverwood_wood",
+    "count": 3
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "arcaneresearch:silverwood_log"
+  },
+  "category": "building",
+  "group": "bark"
+}

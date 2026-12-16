@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "arcaneresearch:block/eldritch_stone"
+      },
+      {
+        "model": "arcaneresearch:block/eldritch_stone",
+        "x": 90
+      },
+      {
+        "model": "arcaneresearch:block/eldritch_stone",
+        "y": 90
+      },
+      {
+        "model": "arcaneresearch:block/eldritch_stone",
+        "x": 90,
+        "y": 90
+      }
+    ]
+  }
+}

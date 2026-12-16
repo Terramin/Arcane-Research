@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:research_wallet_aspects_and_knowledge_survive_death_clone",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:default_3x3x3"
+}

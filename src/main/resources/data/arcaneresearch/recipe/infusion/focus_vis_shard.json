@@ -1,0 +1,30 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "FOCUSSHARD",
+  "instability": 3,
+  "aspects": {
+    "aer": 46,
+    "perditio": 38,
+    "ordo": 22
+  },
+  "input": {
+    "item": "arcaneresearch:focus_1"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crystal_air"
+    },
+    {
+      "item": "arcaneresearch:crystal_entropy"
+    },
+    {
+      "item": "arcaneresearch:tainted_unbalanced_shard"
+    },
+    {
+      "item": "arcaneresearch:wisp_essence"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:focus_vis_shard"
+  }
+}

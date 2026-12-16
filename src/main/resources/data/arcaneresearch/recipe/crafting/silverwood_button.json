@@ -1,0 +1,12 @@
+{
+  "ingredients": [
+    "arcaneresearch:silverwood_planks"
+  ],
+  "group": "wooden_button",
+  "category": "redstone",
+  "result": {
+    "id": "arcaneresearch:silverwood_button",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless"
+}

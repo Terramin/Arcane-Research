@@ -1,0 +1,203 @@
+package arcaneresearch.client.renderers;
+
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
+
+public final class TCRenderTypes {
+    private static final Map<Identifier, RenderType> ADDITIVE = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> PORTAL = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> PORTAL_DEPTH = new ConcurrentHashMap<>();
+    private static final Map<String, RenderType> MIRROR = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> GHOST = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> OBJ_SOLID = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> OBJ_SOLID_CULLED = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> OBJ_OPAQUE = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> OBJ_TRANSLUCENT = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> GOLEM_GHOST = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> ADDITIVE_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> ADDITIVE_NO_CULL_NO_DEPTH = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> TRANSLUCENT_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> TRANSLUCENT_NO_CULL_DEPTH = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> HOLOGRAM = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> CUTOUT = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> CUTOUT_NO_CULL = new ConcurrentHashMap<>();
+    private static final Map<String, RenderType> ITEM_TRANSLUCENT_NO_DEPTH = new ConcurrentHashMap<>();
+    private static volatile RenderType ORB_TENDRILS = null;
+
+    private TCRenderTypes() {
+    }
+
+    private static Function<OitStage, RenderPipeline> entity(EntityRenderPipelineVariant variant) {
+        return stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(variant, stage));
+    }
+
+    private static Function<OitStage, RenderPipeline> additiveVisual(@Nullable RenderPipeline nonOit) {
+        return stage -> stage == null ? nonOit
+                : RenderPipelines.additiveVisualEffect(new RenderPipelines.AdditiveVisualEffectParameters(
+                        com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, stage));
+    }
+
+    private static RenderType create(String name, Function<OitStage, RenderPipeline> pipeline,
+                                     @Nullable Identifier texture, boolean lightmap, boolean overlay,
+                                     boolean outline) {
+        RenderSetup.RenderSetupBuilder builder = RenderSetup.builder(pipeline);
+        if (texture != null) {
+            builder.withTexture("Sampler0", texture);
+        }
+        if (lightmap) {
+            builder.useLightmap();
+        }
+        if (overlay) {
+            builder.useOverlay();
+        }
+        if (outline) {
+            builder.affectsCrumbling().setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
+        }
+        return RenderType.create(name, builder.createRenderSetup());
+    }
+
+    private static RenderType entityType(String name, Identifier texture, EntityRenderPipelineVariant variant) {
+        return create(name, entity(variant), texture, true, true, true);
+    }
+
+    public static RenderType additiveTextured(Identifier texture) {
+        return ADDITIVE.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_additive", tex,
+                        TCRenderPipelines.ADDITIVE_CULL_VARIANT));
+    }
+
+    public static RenderType additiveTexturedNoCull(Identifier texture) {
+        return ADDITIVE_NO_CULL.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_additive_nocull", tex,
+                        TCRenderPipelines.ADDITIVE_NO_CULL_VARIANT));
+    }
+
+    public static RenderType additiveTexturedNoCullNoDepth(Identifier texture) {
+        return ADDITIVE_NO_CULL_NO_DEPTH.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_additive_nocull_nodepth", tex,
+                        TCRenderPipelines.ADDITIVE_NO_DEPTH_NO_CULL_VARIANT));
+    }
+
+    public static RenderType translucentTexturedNoCull(Identifier texture) {
+        return TRANSLUCENT_NO_CULL.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_translucent_nocull", tex,
+                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
+    }
+
+    public static RenderType translucentTexturedNoCullDepth(Identifier texture) {
+        return TRANSLUCENT_NO_CULL_DEPTH.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_translucent_nocull_depth", tex,
+                        EntityRenderPipelineVariant.TRANSLUCENT));
+    }
+
+    public static RenderType hologramTextured(Identifier texture) {
+        return HOLOGRAM.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_hologram", tex,
+                        EntityRenderPipelineVariant.TRANSLUCENT_EMISSIVE));
+    }
+
+    public static RenderType itemTranslucentNoDepthWrite() {
+        return ITEM_TRANSLUCENT_NO_DEPTH.computeIfAbsent("item_translucent_no_depth",
+                key -> entityType("arcaneresearch_item_translucent_no_depth",
+                        TextureAtlas.LOCATION_BLOCKS,
+                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
+    }
+
+    public static RenderType cutoutTextured(Identifier texture) {
+        return CUTOUT.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_cutout_textured", tex,
+                        EntityRenderPipelineVariant.CUTOUT_CULL));
+    }
+
+    public static RenderType cutoutTexturedNoCull(Identifier texture) {
+        return CUTOUT_NO_CULL.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_cutout_textured_nocull", tex,
+                        EntityRenderPipelineVariant.CUTOUT));
+    }
+
+    public static RenderType orbTendrils() {
+        RenderType type = ORB_TENDRILS;
+        if (type == null) {
+            synchronized (TCRenderTypes.class) {
+                type = ORB_TENDRILS;
+                if (type == null) {
+                    type = create("arcaneresearch_orb_tendrils",
+                            additiveVisual(TCRenderPipelines.ORB_TENDRILS), null, false, false, false);
+                    ORB_TENDRILS = type;
+                }
+            }
+        }
+        return type;
+    }
+
+    public static RenderType translucentPortal(Identifier texture) {
+        return PORTAL.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_portal", tex,
+                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
+    }
+
+    public static RenderType translucentPortalDepthWrite(Identifier texture) {
+        return PORTAL_DEPTH.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_portal_depth", tex,
+                        EntityRenderPipelineVariant.TRANSLUCENT));
+    }
+
+    public static RenderType objSolid(Identifier texture) {
+        return OBJ_SOLID.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_obj_solid", tex,
+                        EntityRenderPipelineVariant.CUTOUT));
+    }
+
+    public static RenderType objSolidCulled(Identifier texture) {
+        return OBJ_SOLID_CULLED.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_obj_solid_culled", tex,
+                        EntityRenderPipelineVariant.CUTOUT_CULL));
+    }
+
+    public static RenderType objSolidOpaque(Identifier texture) {
+        return OBJ_OPAQUE.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_obj_opaque", tex,
+                        EntityRenderPipelineVariant.SOLID));
+    }
+
+    public static RenderType objTranslucent(Identifier texture) {
+        return OBJ_TRANSLUCENT.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_obj_translucent", tex,
+                        EntityRenderPipelineVariant.TRANSLUCENT));
+    }
+
+    public static RenderType golemGhost(Identifier texture) {
+        return GOLEM_GHOST.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_golem_ghost", tex,
+                        EntityRenderPipelineVariant.TRANSLUCENT));
+    }
+
+    public static RenderType ghostXray(Identifier texture) {
+        return GHOST.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_ghost", tex,
+                        TCRenderPipelines.GHOST_XRAY_VARIANT));
+    }
+
+    public static RenderType mirrorLayer(Identifier texture, boolean additive) {
+        String name = (additive ? "arcaneresearch_mirror_add" : "arcaneresearch_mirror_alpha")
+                + texture.getPath();
+        return MIRROR.computeIfAbsent(name, key -> {
+            RenderPipeline pipeline = additive
+                    ? TCRenderPipelines.MIRROR_ADDITIVE : TCRenderPipelines.MIRROR_ALPHA;
+            RenderSetup setup = RenderSetup.nonOitBuilder(pipeline)
+                    .withTexture("Sampler0", texture)
+                    .createRenderSetup();
+            return RenderType.create(key, setup);
+        });
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/thaumic_slime_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6136378
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 11920925
+      }
+    ]
+  }
+}

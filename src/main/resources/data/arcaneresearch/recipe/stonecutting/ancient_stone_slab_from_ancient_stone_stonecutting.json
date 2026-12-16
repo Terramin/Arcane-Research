@@ -1,0 +1,8 @@
+{
+  "ingredient": "arcaneresearch:ancient_stone",
+  "result": {
+    "id": "arcaneresearch:ancient_stone_slab",
+    "count": 2
+  },
+  "type": "minecraft:stonecutting"
+}

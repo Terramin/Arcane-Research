@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget",
+    "arcaneresearch:shadowmetal_nugget"
+  ],
+  "result": {
+    "id": "arcaneresearch:shadowmetal_ingot"
+  }
+}

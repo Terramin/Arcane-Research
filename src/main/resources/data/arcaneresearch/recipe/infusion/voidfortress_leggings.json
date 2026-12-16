@@ -1,0 +1,31 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "VOIDFORTRESS",
+  "instability": 7,
+  "aspects": {
+    "vacuos": 30,
+    "alienis": 22,
+    "praemunio": 30,
+    "metallum": 38
+  },
+  "input": {
+    "item": "arcaneresearch:void_legs"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    },
+    {
+      "item": "arcaneresearch:primordial_pearl"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:voidfortress_leggings"
+  }
+}

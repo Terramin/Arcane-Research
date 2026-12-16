@@ -1,0 +1,34 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "CAP_ichor",
+  "vis": 600,
+  "crystals": {
+    "ignis": 64,
+    "terra": 64,
+    "aqua": 64,
+    "aer": 64,
+    "ordo": 64,
+    "perditio": 64
+  },
+  "pattern": [
+    "ICI",
+    " M ",
+    "ICI"
+  ],
+  "key": {
+    "M": {
+      "item": "arcaneresearch:ichorium_ingot"
+    },
+    "I": {
+      "item": "arcaneresearch:ichor"
+    },
+    "C": {
+      "item": "arcaneresearch:wand_cap",
+      "nbt": "{cap:\"thaumium\"}"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:wand_cap",
+    "nbt": "{cap:\"ichor\"}"
+  }
+}

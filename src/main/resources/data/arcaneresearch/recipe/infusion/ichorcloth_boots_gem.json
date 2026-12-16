@@ -1,0 +1,57 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ICHORCLOTH_BOOTS_GEM",
+  "instability": 13,
+  "aspects": {
+    "terra": 50,
+    "praemunio": 32,
+    "instrumentum": 32,
+    "motus": 48,
+    "lux": 64,
+    "herba": 16
+  },
+  "input": {
+    "item": "arcaneresearch:ichorcloth_boots"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:ichor"
+    },
+    {
+      "item": "arcaneresearch:thaumonomicon"
+    },
+    {
+      "item": "arcaneresearch:wand_focus_primal"
+    },
+    {
+      "item": "minecraft:golden_boots"
+    },
+    {
+      "item": "minecraft:grass_block"
+    },
+    {
+      "item": "arcaneresearch:turret_placer_bore"
+    },
+    {
+      "item": "arcaneresearch:lamp_growth"
+    },
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "minecraft:white_wool"
+    },
+    {
+      "item": "minecraft:lead"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:boots_of_the_horizontal_shield"
+  }
+}

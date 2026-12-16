@@ -1,0 +1,33 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "ICHOR_CLOTH",
+  "vis": 750,
+  "crystals": {
+    "ignis": 64,
+    "terra": 64,
+    "aqua": 64,
+    "aer": 64,
+    "ordo": 64,
+    "perditio": 64
+  },
+  "pattern": [
+    "CCC",
+    "III",
+    "DDD"
+  ],
+  "key": {
+    "C": {
+      "item": "arcaneresearch:enchanted_fabric"
+    },
+    "I": {
+      "item": "arcaneresearch:ichor"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:ichor_cloth",
+    "count": 3
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "arcaneresearch:block/eldritch_nothing",
+    "particle": "arcaneresearch:block/eldritch_nothing"
+  }
+}

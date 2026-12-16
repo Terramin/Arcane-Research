@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "arcaneresearch:stored",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/thaumonomicon_written_filled"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:item/thaumonomicon_written"
+    }
+  }
+}

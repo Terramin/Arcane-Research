@@ -1,0 +1,15 @@
+{
+  "pattern": [
+    "PP"
+  ],
+  "result": {
+    "id": "arcaneresearch:warpwood_pressure_plate",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "arcaneresearch:warpwood_planks"
+  },
+  "category": "redstone",
+  "group": "wooden_pressure_plate"
+}

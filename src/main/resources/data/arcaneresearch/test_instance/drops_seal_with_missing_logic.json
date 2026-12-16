@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:drops_seal_with_missing_logic",
+  "max_ticks": 100,
+  "structure": "arcaneresearch:default_3x3x3"
+}

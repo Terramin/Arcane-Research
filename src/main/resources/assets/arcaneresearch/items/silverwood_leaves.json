@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/silverwood_leaves",
+    "tints": [
+      {
+        "type": "arcaneresearch:foliage",
+        "silverwood": true
+      }
+    ]
+  }
+}

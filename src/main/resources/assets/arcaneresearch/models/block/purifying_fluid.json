@@ -1,0 +1,10 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": {
+      "sprite": "minecraft:block/water_still",
+      "force_translucent": true
+    }
+  }
+}

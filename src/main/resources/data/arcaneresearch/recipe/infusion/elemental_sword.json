@@ -1,0 +1,45 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "center": {
+    "item": "arcaneresearch:thaumium_sword"
+  },
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "aer"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "aer"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:nugget_rareearth"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:greatwood_planks"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    }
+  ],
+  "aspects": {
+    "aer": 30,
+    "motus": 30,
+    "aversio": 30
+  },
+  "result": {
+    "item": "arcaneresearch:elemental_sword",
+    "nbt": "{infench:[{id:5s,lvl:2s}]}"
+  }
+}

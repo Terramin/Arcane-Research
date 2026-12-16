@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcaneresearch:cultist_plate_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcaneresearch:cultist_plate_armor"
+      }
+    ]
+  }
+}

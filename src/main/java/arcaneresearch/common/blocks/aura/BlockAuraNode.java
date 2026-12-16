@@ -1,0 +1,111 @@
+package arcaneresearch.common.blocks.aura;
+import arcaneresearch.common.lib.utils.RegistrationId;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
+import arcaneresearch.common.lib.utils.CreativeHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.tiles.aura.AuraNodeTile;
+import javax.annotation.Nullable;
+public class BlockAuraNode extends BaseEntityBlock {
+    private static final VoxelShape TARGET = Block.box(5.0D, 5.0D, 5.0D, 11.0D, 11.0D, 11.0D);
+    public BlockAuraNode() {
+        super(RegistrationId.block(BlockBehaviour.Properties.of())
+                .strength(2.0F, 200.0F)
+                .sound(BlockSoundSets.WOOL)
+                .noLootTable()
+                .noOcclusion()
+                .pushReaction(PushReaction.IMMOVEABLE));
+    }
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
+    }
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return TARGET;
+    }
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
+    }
+    @Override
+    public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+    @Override
+    public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return 1.0F;
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        try {
+            BlockEntity te = level.getBlockEntity(pos);
+            if (te instanceof AuraNodeTile node) {
+                ItemStack stack = arcaneresearch.common.items.aura.ItemAuraNode.createStack(node);
+                if (!stack.isEmpty()) {
+                    return stack;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return super.getCloneItemStack(level, pos, state, includeData);
+    }
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        try {
+            return new AuraNodeTile(AuraBlockEntities.AURA_NODE.get(), pos, state);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && CreativeHelper.isCreative(player)) {
+            BlockEntity te = level.getBlockEntity(pos);
+            if (te instanceof AuraNodeTile node) {
+                node.setAspects(new AspectList());
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Nullable
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        try {
+            if (level.isClientSide()) {
+                return createTickerHelper(type, AuraBlockEntities.AURA_NODE.get(), AuraNodeTile::clientTick);
+            }
+            return createTickerHelper(type, AuraBlockEntities.AURA_NODE.get(), AuraNodeTile::serverTick);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "arcaneresearch.invscan.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractContainerScreenInvoker",
+    "InventoryScanHighlightMixin",
+    "InventoryScanLensMixin",
+    "ThaumometerItemUsedMixin",
+    "PostChainAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

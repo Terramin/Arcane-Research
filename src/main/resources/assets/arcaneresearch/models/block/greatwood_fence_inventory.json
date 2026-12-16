@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": { "texture": "arcaneresearch:block/plank_greatwood" }
+}

@@ -1,0 +1,10 @@
+{
+  "ingredients": [
+    "arcaneresearch:arcane_stone"
+  ],
+  "result": {
+    "id": "arcaneresearch:arcane_stone_button",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless"
+}

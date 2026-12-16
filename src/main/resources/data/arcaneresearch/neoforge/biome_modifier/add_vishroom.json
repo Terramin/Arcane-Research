@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "arcaneresearch:eerie",
+    "arcaneresearch:eldritch"
+  ],
+  "features": "arcaneresearch:vishroom_patch",
+  "step": "underground_decoration"
+}

@@ -1,0 +1,60 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "arcaneresearch:fill",
+    "entries": [
+      {
+        "threshold": 25,
+        "model": {
+          "type": "minecraft:model",
+          "model": "arcaneresearch:block/jar_gold_25",
+          "tints": [
+            { "type": "minecraft:constant", "value": -1 },
+            { "type": "arcaneresearch:aspect_container", "container": "jar" }
+          ]
+        }
+      },
+      {
+        "threshold": 50,
+        "model": {
+          "type": "minecraft:model",
+          "model": "arcaneresearch:block/jar_gold_50",
+          "tints": [
+            { "type": "minecraft:constant", "value": -1 },
+            { "type": "arcaneresearch:aspect_container", "container": "jar" }
+          ]
+        }
+      },
+      {
+        "threshold": 75,
+        "model": {
+          "type": "minecraft:model",
+          "model": "arcaneresearch:block/jar_gold_75",
+          "tints": [
+            { "type": "minecraft:constant", "value": -1 },
+            { "type": "arcaneresearch:aspect_container", "container": "jar" }
+          ]
+        }
+      },
+      {
+        "threshold": 100,
+        "model": {
+          "type": "minecraft:model",
+          "model": "arcaneresearch:block/jar_gold_100",
+          "tints": [
+            { "type": "minecraft:constant", "value": -1 },
+            { "type": "arcaneresearch:aspect_container", "container": "jar" }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "arcaneresearch:block/jar_gold",
+      "tints": [
+        { "type": "minecraft:constant", "value": -1 },
+        { "type": "arcaneresearch:aspect_container", "container": "jar" }
+      ]
+    }
+  }
+}

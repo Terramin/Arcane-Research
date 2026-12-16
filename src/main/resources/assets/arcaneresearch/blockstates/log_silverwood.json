@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "arcaneresearch:block/legacy/log_silverwood_135"
+    },
+    "axis=x": {
+      "model": "arcaneresearch:block/legacy/log_silverwood_134",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "arcaneresearch:block/legacy/log_silverwood_136",
+      "x": 90
+    }
+  }
+}

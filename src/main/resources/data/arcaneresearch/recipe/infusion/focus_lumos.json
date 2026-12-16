@@ -1,0 +1,30 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "FOCUSLUMOS",
+  "instability": 3,
+  "aspects": {
+    "aer": 52,
+    "ignis": 56,
+    "ordo": 28
+  },
+  "input": {
+    "item": "arcaneresearch:focus_1"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:crystal_air"
+    },
+    {
+      "item": "arcaneresearch:crystal_fire"
+    },
+    {
+      "item": "arcaneresearch:crystal_order"
+    },
+    {
+      "item": "arcaneresearch:crystal_air"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:focus_lumos"
+  }
+}

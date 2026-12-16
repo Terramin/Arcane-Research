@@ -1,0 +1,33 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "CREATIONSHARD",
+  "instability": 8,
+  "aspects": {
+    "aer": 55,
+    "ignis": 55,
+    "aqua": 55,
+    "terra": 55,
+    "ordo": 55,
+    "perditio": 55
+  },
+  "input": {
+    "item": "arcaneresearch:eldritch_eye"
+  },
+  "ingredients": [
+    {
+      "item": "arcaneresearch:primordial_nodule"
+    },
+    {
+      "item": "arcaneresearch:primordial_mote"
+    },
+    {
+      "item": "arcaneresearch:void_metal_ingot"
+    },
+    {
+      "item": "arcaneresearch:shadowmetal_ingot"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:shard_of_creation"
+  }
+}

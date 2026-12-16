@@ -1,0 +1,11 @@
+{
+  "type": "arcaneresearch:feature",
+  "feature": "arcaneresearch:eldritch_altar",
+  "box_half_width": 4,
+  "box_height_up": 8,
+  "box_height_down": 5,
+  "biomes": "#arcaneresearch:has_structure/eldritch_altar",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

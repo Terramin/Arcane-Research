@@ -1,0 +1,32 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shaped",
+  "research": "ICHORIUM",
+  "vis": 600,
+  "crystals": {
+    "ignis": 64,
+    "terra": 64,
+    "aqua": 64,
+    "aer": 64,
+    "ordo": 64,
+    "perditio": 64
+  },
+  "pattern": [
+    " T ",
+    "IDI",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "arcaneresearch:thaumium_ingot"
+    },
+    "I": {
+      "item": "arcaneresearch:ichor"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "arcaneresearch:ichorium_ingot"
+  }
+}

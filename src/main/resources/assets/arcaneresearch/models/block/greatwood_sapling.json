@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "arcaneresearch:block/sapling_greatwood"
+  }
+}

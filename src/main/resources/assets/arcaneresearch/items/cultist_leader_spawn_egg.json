@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/cultist_leader_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2756116
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15254855
+      }
+    ]
+  }
+}

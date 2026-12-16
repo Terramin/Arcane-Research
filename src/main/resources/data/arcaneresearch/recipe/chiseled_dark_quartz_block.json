@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "Q",
+    "Q"
+  ],
+  "key": {
+    "Q": "arcaneresearch:dark_quartz_slab"
+  },
+  "result": {
+    "id": "arcaneresearch:chiseled_dark_quartz_block"
+  }
+}

@@ -1,0 +1,7 @@
+{
+    "parent": "minecraft:block/block",
+    "textures": {
+        "side": "arcaneresearch:block/obelisk_side",
+        "particle": "arcaneresearch:block/obelisk_side"
+    }
+}

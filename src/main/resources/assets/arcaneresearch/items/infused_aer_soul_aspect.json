@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcaneresearch:item/infused_aer_soul_aspect",
+    "tints": [
+      {
+        "type": "arcaneresearch:aspect_container",
+        "container": "soul"
+      }
+    ]
+  }
+}

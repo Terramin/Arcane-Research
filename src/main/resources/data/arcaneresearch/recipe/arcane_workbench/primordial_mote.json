@@ -1,0 +1,14 @@
+{
+  "type": "arcaneresearch:arcane_workbench_shapeless",
+  "research": "BREAKPEARL",
+  "vis": 15,
+  "ingredients": [
+    {
+      "item": "arcaneresearch:primordial_nodule"
+    }
+  ],
+  "result": {
+    "item": "arcaneresearch:primordial_mote",
+    "count": 3
+  }
+}

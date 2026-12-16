@@ -1,0 +1,44 @@
+{
+  "type": "arcaneresearch:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 1,
+  "center": {
+    "item": "arcaneresearch:thaumium_shovel"
+  },
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "neoforge:ingredient_type": "arcaneresearch:crystal",
+      "aspect": "terra"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:nugget_rareearth"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    },
+    {
+      "item": "arcaneresearch:greatwood_planks"
+    },
+    {
+      "item": "arcaneresearch:visnerite_ingot"
+    }
+  ],
+  "aspects": {
+    "terra": 60,
+    "fabrico": 30
+  },
+  "result": {
+    "item": "arcaneresearch:elemental_shovel",
+    "nbt": "{infench:[{id:1s,lvl:1s}]}"
+  }
+}

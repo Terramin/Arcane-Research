@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "QQQ"
+  ],
+  "key": {
+    "Q": "arcaneresearch:dark_quartz_block"
+  },
+  "result": {
+    "id": "arcaneresearch:dark_quartz_slab",
+    "count": 6
+  }
+}
