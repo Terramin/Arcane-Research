@@ -29,7 +29,7 @@ git clone -b forge/1.20.1 https://github.com/Terramin/Arcane-Research.git
 | | Contributor | Contribution |
 |---|---|---|
 | <img src="https://github.com/Terramin.png?size=64" width="64" alt="Terramin"> | [**Terramin**](https://github.com/Terramin) | mod author, maintainer, textures * |
-| <img src="https://github.com/ClaudeMinecraftLarper.png?size=64" width="64" alt="ClaudeMinecraftLarper"> | [**ClaudeMinecraftLarper**](https://github.com/ClaudeMinecraftLarper) | NeoForge 26.3 port + parity fixes |
+| <img src="https://github.com/ClaudeMinecraftLarper.png?size=64" width="64" alt="ClaudeMinecraftLarper"> | [**ClaudeMinecraftLarper**](https://github.com/ClaudeMinecraftLarper) | NeoForge 26.4(26.3) port + parity fixes |
 
 <i>* Textures by Ufoss_xxs (free license with attribution).</i>
 
