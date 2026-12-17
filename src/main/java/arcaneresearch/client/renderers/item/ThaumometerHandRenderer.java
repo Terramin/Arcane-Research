@@ -132,6 +132,7 @@ public class ThaumometerHandRenderer {
         quad(pose, buffer, RenderTypes.text(SCANSCREEN),
                 -1.25F, -1.25F, 1.25F, 1.25F, 0.0F,
                 0.0F, 0.0F, 1.0F, 1.0F, 255, 255, 255, 255, flick);
+        buffer.endBatch();
         ScanRippleFx.drawScreen(pose, collector, -1.25F, -1.25F, 1.25F, 1.25F, -0.002F);
         renderScanOverlay(mc, player, level, pose, buffer, collector, flick);
         pose.popPose();
@@ -142,7 +143,7 @@ public class ThaumometerHandRenderer {
         }
     }
     private static void renderScanOverlay(Minecraft mc, Player player, Level level,
-            PoseStack pose, MultiBufferSource buffer, net.minecraft.client.renderer.SubmitNodeCollector collector, int flick) {
+            PoseStack pose, MultiBufferSource.BufferSource buffer, net.minecraft.client.renderer.SubmitNodeCollector collector, int flick) {
         Target target = resolveTarget(player, level);
         if (target == null) {
             return;
@@ -174,6 +175,7 @@ public class ThaumometerHandRenderer {
                 quad(pose, buffer, RenderTypes.text(icon),
                         px, py, px + 16.0F, py + 16.0F, 0.01F,
                         0.0F, 0.0F, 1.0F, 1.0F, r, g, b, 255, flick);
+                buffer.endBatch();
                 int amount = aspects.getAmount(aspect);
                 if (amount > 1) {
                     pose.pushPose();

@@ -138,7 +138,7 @@ public class ItemHandMirror extends Item {
                 }
                 if (player instanceof ServerPlayer serverPlayer) {
                     final InteractionHand usedHand = hand;
-                    serverPlayer.openMenu(new MenuProvider() {
+                    serverPlayer.openMenu(new arcaneresearch.common.tiles.MenuDataProvider(new MenuProvider() {
                         @Override
                         public @NotNull Component getDisplayName() {
                             return Component.translatable("container.arcaneresearch.hand_mirror");
@@ -148,7 +148,7 @@ public class ItemHandMirror extends Item {
                         public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player menuPlayer) {
                             return new HandMirrorMenu(containerId, playerInventory, usedHand);
                         }
-                    });
+                    }, buf -> buf.writeEnum(usedHand)));
                     return InteractionResult.SUCCESS;
                 }
             }

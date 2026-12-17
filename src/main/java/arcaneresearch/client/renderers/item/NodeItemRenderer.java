@@ -36,7 +36,7 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
     }
     private static void renderItemNode(PoseStack poseStack, MultiBufferSource buffer,
                                        AspectList aspects, NodeType type, NodeModifier mod, float size,
-                                       Vector3f center) {
+                                       Vector3f center, ItemDisplayContext context) {
         if (aspects == null || aspects.size() == 0) {
             return;
         }
@@ -48,6 +48,9 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
         try {
             org.joml.Matrix4f inv = new org.joml.Matrix4f(poseStack.last().pose());
             inv.invert();
+            if (context != ItemDisplayContext.GUI) {
+                inv.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+            }
             inv.transformDirection(right);
             inv.transformDirection(up);
             inv.transformDirection(face);
@@ -180,7 +183,7 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
         }
         if (this.jar) {
             renderItemNode(poseStack, buffer, aspects, type, mod, 0.7F,
-                    new Vector3f(0.5F, 0.48F, 0.5F));
+                    new Vector3f(0.5F, 0.48F, 0.5F), transform);
             if (buffer instanceof MultiBufferSource.BufferSource bs) {
                 bs.endBatch();
             }
@@ -202,7 +205,7 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
                 }
             }
             renderItemNode(poseStack, buffer, aspects, type, mod, 0.45F,
-                    new Vector3f(0.0F, 0.0F, 0.0F));
+                    new Vector3f(0.0F, 0.0F, 0.0F), transform);
             poseStack.popPose();
         }
     }

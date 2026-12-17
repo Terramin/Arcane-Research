@@ -7,7 +7,9 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 
 public final class RiftRenderTypes {
     private static RenderType halo;
+    private static RenderType haloNoDepth;
     private static RenderType core;
+    private static RenderType coreNoDepth;
 
     private RiftRenderTypes() {
     }
@@ -19,11 +21,25 @@ public final class RiftRenderTypes {
         return halo;
     }
 
+    public static RenderType haloNoDepth() {
+        if (haloNoDepth == null) {
+            haloNoDepth = make("arcaneresearch_rift_halo_no_depth", TCRenderPipelines.RIFT_HALO_NO_DEPTH);
+        }
+        return haloNoDepth;
+    }
+
     public static RenderType core() {
         if (core == null) {
             core = make("arcaneresearch_rift_core", TCRenderPipelines.RIFT_CORE);
         }
         return core;
+    }
+
+    public static RenderType coreNoDepth() {
+        if (coreNoDepth == null) {
+            coreNoDepth = make("arcaneresearch_rift_core_no_depth", TCRenderPipelines.RIFT_CORE_NO_DEPTH);
+        }
+        return coreNoDepth;
     }
 
     private static RenderType make(String name, RenderPipeline pipeline) {

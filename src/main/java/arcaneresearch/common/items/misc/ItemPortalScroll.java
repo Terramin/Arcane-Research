@@ -98,6 +98,7 @@ public class ItemPortalScroll extends Item implements IPortalDestination {
         if (!hasSavedPosition(stack)) {
             if (!level.isClientSide()) {
                 bindPosition(stack, level, clickedPos);
+                return InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.SUCCESS;
         }
@@ -114,6 +115,7 @@ public class ItemPortalScroll extends Item implements IPortalDestination {
             }
 
             stack.shrink(1);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         return InteractionResult.SUCCESS;

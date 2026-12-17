@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Style;
@@ -122,7 +121,7 @@ public class WorldAspectRenderer {
     }
 
     private static void drawAspectQuad(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, int color) {
-        collector.submitCustomGeometry(poseStack, RenderTypes.textSeeThrough(texture), (pose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, TCRenderTypes.translucentTexturedNoCull(texture), (pose, buffer) -> {
             Matrix4f matrix = pose.pose();
             int r = (color >> 16) & 0xFF;
             int g = (color >> 8) & 0xFF;

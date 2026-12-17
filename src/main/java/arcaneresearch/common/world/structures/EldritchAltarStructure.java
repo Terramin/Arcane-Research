@@ -337,7 +337,7 @@ public final class EldritchAltarStructure {
     }
 
     private static StructureTemplate readTemplate(WorldGenLevel level) {
-        String path = "data/" + Arcaneresearch.MODID + "/structures/eldritch_altar_structure.nbt";
+        String path = "data/" + Arcaneresearch.MODID + "/structure/eldritch_altar_structure.nbt";
         try (InputStream in = EldritchAltarStructure.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {
                 Arcaneresearch.LOGGER.warn("Eldritch altar structure template not found: {}", path);

@@ -109,16 +109,6 @@ public class BlockLamp extends Block implements EntityBlock {
             }
         }
     }
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!isMoving && !state.is(level.getBlockState(pos).getBlock()) && lampType == LampType.ARCANE) {
-            BlockEntity te = level.getBlockEntity(pos);
-            if (te instanceof TileLampArcane arcane) {
-                arcane.removeLights();
-            }
-        }
-        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-    }
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

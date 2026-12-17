@@ -30,6 +30,9 @@
 - **`CrucibleRecipeType.getId()`** (как и id arcane-рецептов) равен `null`: в 26.4 идентификатор живёт в `RecipeHolder`, а не в объекте рецепта. Мост Thaumatorium имеет fallback на null-ключ; другие потребители `getId()` получат null.
 - **`TileCrucible.getRenderBoundingBox()`** больше не вызывается: в 26.4 этот хук переехал на `IBlockEntityRendererExtension`, а у котла нет BER, которому он нужен.
 - **Оверлей сканирования в руке / `ScanRippleFx`** упрощён до цветного quad: в submit-модели 26.4 недоступны копирование основного фреймбуфера и кастомный шейдер.
+- **`PortalWaveFx`** тоже упрощён до quad: шейдерный эффект `portal_wave` не перенесён на submit-пайплайн 26.4 и требует собственного RenderPipeline с адаптацией GLSL.
+- **`RiftMonitorMeter`** не может подменить render type item-модели в submit-пайплайне 26.4: метр может перекрывать голограмму под золотым ободом. Для точного вида нужен ручной рендер квадов или миксин.
+- **`EntityRiftJarItem`**: `ItemEntity.hurtServer` в 26.4 `final`, поэтому освобождение рифта перенесено на `onRemoval`; при подборе воронкой или слиянии item-энтити рифт может освободиться там, где 1.20.1 терял его молча.
 - **`FocalManipulatorRenderer`**: смещения кристаллов вычислялись из GROUND-трансформа item-модели, но `ItemStackRenderState.LayerRenderState` в 26.4 не отдаёт `ItemTransform` — используются константы.
 
 ## Известные предупреждения клиента (не фатальны)

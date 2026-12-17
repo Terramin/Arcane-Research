@@ -38,7 +38,9 @@ public final class TCRenderPipelines {
     public static final RenderPipeline MIRROR_ALPHA;
     public static final RenderPipeline MIRROR_ADDITIVE;
     public static final RenderPipeline RIFT_HALO;
+    public static final RenderPipeline RIFT_HALO_NO_DEPTH;
     public static final RenderPipeline RIFT_CORE;
+    public static final RenderPipeline RIFT_CORE_NO_DEPTH;
     public static final RenderPipeline STARFIELD;
 
     static {
@@ -67,10 +69,24 @@ public final class TCRenderPipelines {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
                 .build();
+        RIFT_HALO_NO_DEPTH = endPortal.toBuilder()
+                .withLocation(id("rift_halo_no_depth"))
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.LIGHTNING),
+                        ColorTargetState.WRITE_ALL))
+                .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+                .withCull(false)
+                .build();
         RIFT_CORE = endPortal.toBuilder()
                 .withLocation(id("rift_core"))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT),
                         ColorTargetState.WRITE_ALL))
+                .withCull(false)
+                .build();
+        RIFT_CORE_NO_DEPTH = endPortal.toBuilder()
+                .withLocation(id("rift_core_no_depth"))
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT),
+                        ColorTargetState.WRITE_ALL))
+                .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                 .withCull(false)
                 .build();
         STARFIELD = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
@@ -128,7 +144,9 @@ public final class TCRenderPipelines {
         event.registerStaticPipeline(MIRROR_ALPHA, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(MIRROR_ADDITIVE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(RIFT_HALO, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RIFT_HALO_NO_DEPTH, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(RIFT_CORE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RIFT_CORE_NO_DEPTH, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(STARFIELD, RenderPassLayouts.COLOR_DEPTH);
     }
 

@@ -1,5 +1,4 @@
 package arcaneresearch.common.tiles.devices;
-import arcaneresearch.common.lib.utils.WholeTagCodec;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -7,9 +6,6 @@ import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -19,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -80,36 +75,14 @@ public class TileMirror extends TileMirrorBase implements Container {
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        portSaveExtra(tag);
-        output.store(WholeTagCodec.MAP_CODEC, tag);
-    }
-
-    private void portSaveExtra(CompoundTag tag) {
-        ListTag itemList = new ListTag();
-        for (ItemStack stack : outputStacks) {
-            if (!stack.isEmpty()) {
-                itemList.add(ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack).getOrThrow());
-            }
-        }
-        tag.put("Items", itemList);
+        output.store("Items", ItemStack.OPTIONAL_CODEC.listOf(), outputStacks);
     }
 
     @Override
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
-    }
-
-    private void portLoadExtra(CompoundTag tag) {
         outputStacks.clear();
-        ListTag itemList = tag.getListOrEmpty("Items");
-        for (int i = 0, n = itemList.size(); i < n; i++) {
-            ItemStack stack = ItemStack.CODEC.parse(
-                    level != null
-                            ? level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)
-                            : net.minecraft.nbt.NbtOps.INSTANCE,
-                    itemList.getCompoundOrEmpty(i)).result().orElse(ItemStack.EMPTY);
+        for (ItemStack stack : input.read("Items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of())) {
             if (!stack.isEmpty()) {
                 outputStacks.add(stack);
             }

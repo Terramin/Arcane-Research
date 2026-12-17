@@ -166,6 +166,6 @@ public class EntityRiftBlast extends ThrowableProjectile {
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(DATA_RED, tag.getBooleanOr("Red", false));
-        entityData.set(DATA_TARGET_ID, tag.getIntOr("TargetId", 0));
+        tag.getInt("TargetId").ifPresent(id -> entityData.set(DATA_TARGET_ID, id));
     }
 }

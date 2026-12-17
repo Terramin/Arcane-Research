@@ -18,6 +18,10 @@ import arcaneresearch.common.entities.EntityRiftJarItem;
 
 @EventBusSubscriber(modid = Arcaneresearch.MODID)
 public final class RiftJarEvents {
+    static {
+        RiftJarVoidItemEvent.BUS.addListener(RiftJarEvents::onItemVoid);
+    }
+
     private RiftJarEvents() {
     }
 

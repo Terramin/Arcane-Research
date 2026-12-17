@@ -259,10 +259,7 @@ public class EldritchCrabTile extends TileArcaneresearch {
 
         public AABB getRenderBoundingBox() {
         if (renderBox == null) {
-            renderBox = AABB.encapsulatingFullBlocks(
-                    this.worldPosition.offset(-1, -1, -1),
-                    this.worldPosition.offset(2, 2, 2)
-            );
+            renderBox = new AABB(this.worldPosition).inflate(1.0D);
         }
 
         return renderBox;

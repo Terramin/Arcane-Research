@@ -12,6 +12,6 @@ public class EldritchCapTile extends TileArcaneresearch {
     }
 
     public AABB getRenderBoundingBox() {
-        return AABB.encapsulatingFullBlocks(this.worldPosition.offset(-1, -1, -1), this.worldPosition.offset(2, 2, 2));
+        return new AABB(this.worldPosition).inflate(1.0D);
     }
 }

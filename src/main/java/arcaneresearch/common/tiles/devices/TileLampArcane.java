@@ -106,7 +106,6 @@ public class TileLampArcane extends TileArcaneresearch {
 
     public void removeLights() {
         if (level == null) return;
-
         Block glimmer = ModBlocks.EFFECT_GLIMMER.get();
 
         BlockState air = Blocks.AIR.defaultBlockState();
@@ -128,6 +127,12 @@ public class TileLampArcane extends TileArcaneresearch {
                 }
             }
         }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        removeLights();
     }
 
     protected boolean gettingPower() {

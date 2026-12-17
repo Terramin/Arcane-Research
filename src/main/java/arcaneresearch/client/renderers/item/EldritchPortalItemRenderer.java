@@ -58,6 +58,9 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
         try {
             org.joml.Matrix4f inv = new org.joml.Matrix4f(poseStack.last().pose());
             inv.invert();
+            if (transform != ItemDisplayContext.GUI) {
+                inv.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+            }
             inv.transformDirection(right);
             inv.transformDirection(up);
             inv.transformDirection(face);

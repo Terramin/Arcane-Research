@@ -6,7 +6,6 @@ import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.init.ModMenuTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +71,8 @@ public class HandMirrorMenu extends AbstractContainerMenu {
 
 
 
-        public void containerChanged(@NotNull Container container) {
+    @Override
+    public void slotsChanged(@NotNull Container container) {
         if (transporting) return;
 
         ItemStack stackInSlot = transportSlot.getItem(0);

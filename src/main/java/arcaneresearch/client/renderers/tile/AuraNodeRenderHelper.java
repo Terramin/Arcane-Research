@@ -122,8 +122,7 @@ public class AuraNodeRenderHelper {
         Quaternionf cam = new Quaternionf();
 
         try {
-            var camera = Minecraft.getInstance().gameRenderer.mainCamera();
-            cam.rotationYXZ(-camera.yRot() * Mth.DEG_TO_RAD, camera.xRot() * Mth.DEG_TO_RAD, 0.0F);
+            cam.set(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
         } catch (Exception ignored) {
             cam.identity();
         }

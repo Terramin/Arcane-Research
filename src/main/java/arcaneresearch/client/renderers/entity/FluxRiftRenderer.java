@@ -27,19 +27,15 @@ import java.util.List;
 public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift, AREntityRenderState> {
     private static final Identifier RIFT_TEXTURE =
             Identifier.parse("textures/entity/end_portal.png");
-    private static final RenderType RIFT_HALO = makeRiftType("tc_rift_halo", true, false, false);
-    private static final RenderType RIFT_HALO_NOFOG = makeRiftType("tc_rift_halo_nodepth", true, true, false);
-    private static final RenderType RIFT_CORE = makeRiftType("tc_rift_core", false, false, true);
-    private static final RenderType RIFT_CORE_NOFOG = makeRiftType("tc_rift_core_nodepth", false, true, false);
+    private static final RenderType RIFT_HALO = arcaneresearch.client.renderers.RiftRenderTypes.halo();
+    private static final RenderType RIFT_HALO_NOFOG = arcaneresearch.client.renderers.RiftRenderTypes.haloNoDepth();
+    private static final RenderType RIFT_CORE = arcaneresearch.client.renderers.RiftRenderTypes.core();
+    private static final RenderType RIFT_CORE_NOFOG = arcaneresearch.client.renderers.RiftRenderTypes.coreNoDepth();
     private final CoreGLE gle = new CoreGLE();
     public FluxRiftRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.0F;
         this.shadowStrength = 0.0F;
-    }
-    private static RenderType makeRiftType(String name, boolean additive, boolean noDepthTest,
-                                           boolean writeDepth) {
-        return RenderTypes.endPortal();
     }
     
     public Identifier getTextureLocation(EntityFluxRift entity) {
