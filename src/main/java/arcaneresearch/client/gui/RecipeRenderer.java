@@ -513,21 +513,11 @@ public class RecipeRenderer {
             blueprintLastSlice = now;
             blueprintAccess.sliceLine++;
         }
-        arcaneresearch.api.crafting.Part[][][] parts = blueprint.getParts();
-        int ySize = parts.length;
-        int xSize = parts[0].length;
-        int zSize = parts[0][0].length;
         graphics.centeredText(font,
                 net.minecraft.network.chat.Component.translatable("recipe.type.construct").getString(),
                 x, y - 104, 0xFF505050);
-        
-        float scale = Math.min(1.0f, 100.0f / (Math.max(ySize, Math.max(xSize, zSize)) * 16.0f));
 
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y - 8.0f);
-        graphics.pose().scale(scale, scale);
-        renderBlueprintBlocks(graphics, blueprintAccess, 0);
-        graphics.pose().popMatrix();
+        renderBlueprintPreview(graphics, blueprintAccess, blueprint.getParts(), x, y, false);
         boolean hoverToggle = mouseX >= x + 80 && mouseY >= y + 100
                 && mouseX < x + 88 && mouseY < y + 108;
         graphics.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, x + 80, y + 100, cycleMultiblockLines ? 168 : 160, 224, 8, 8, 256, 256);
@@ -545,47 +535,20 @@ public class RecipeRenderer {
         }
         return tooltip;
     }
-    private static void renderBlueprintBlocks(GuiGraphicsExtractor graphics, BlueprintBlockAccess access,
-                                              int maxBlocks) {
-        int ySize = access.getHeight();
-        int xSize = access.getXSize();
-        int zSize = access.getZSize();
-        java.util.List<int[]> order = new java.util.ArrayList<>();
-        for (int h = 0; h < ySize; ++h) {
-            if (access.isHiddenBySlice(h)) {
-                continue;
-            }
-            for (int l = 0; l < xSize; ++l) {
-                for (int w = 0; w < zSize; ++w) {
-                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(l, h, w);
-                    if (access.getBlockState(pos).isAir()) {
-                        continue;
-                    }
-                    order.add(new int[]{h, l, w});
-                }
-            }
-        }
-        order.sort(java.util.Comparator.comparingInt(o -> o[0] + o[1] + o[2]));
-        int drawn = 0;
-        for (int[] o : order) {
-            if (maxBlocks > 0 && drawn >= maxBlocks) {
-                break;
-            }
-            net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(o[1], o[0], o[2]);
-            drawBlueprintBlock(graphics, access.getBlockState(pos),
-                    (o[1] - o[2]) * 8 - 8, (o[1] + o[2]) * 4 - o[0] * 8 - 8);
-            drawn++;
-        }
-    }
-
-    private static void drawBlueprintBlock(GuiGraphicsExtractor graphics,
-                                           net.minecraft.world.level.block.state.BlockState state, int x, int y) {
-        net.minecraft.world.item.Item item = state.getBlock().asItem();
-        if (item != net.minecraft.world.item.Items.AIR) {
-            graphics.fakeItem(new ItemStack(item), x, y);
+    private static void renderBlueprintPreview(GuiGraphicsExtractor graphics,
+                                               BlueprintBlockAccess access,
+                                               arcaneresearch.api.crafting.Part[][][] parts,
+                                               int x, int y, boolean bookmark) {
+        arcaneresearch.client.renderers.gui.BlueprintPreviewRenderState state =
+                arcaneresearch.client.renderers.gui.BlueprintPreviewRenderState.create(access, parts, bookmark);
+        if (state.entries.isEmpty()) {
             return;
         }
-        graphics.fill(x, y, x + 16, y + 16, 0xFF000000 | state.getBlock().defaultMapColor().col);
+        int halfWidth = bookmark ? 12 : 60;
+        int halfHeight = bookmark ? 12 : 60;
+        graphics.entity(state, 1.0f, new org.joml.Vector3f(0.0F, 0.0F, 0.0F),
+                new org.joml.Quaternionf(), null,
+                x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
     }
 
     public static void renderBlueprintBookmark(GuiGraphicsExtractor graphics,
@@ -598,11 +561,7 @@ public class RecipeRenderer {
             ba = new BlueprintBlockAccess(parts, true);
             blueprintIconAccess.put(key, ba);
         }
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(0.25f, 0.25f);
-        renderBlueprintBlocks(graphics, ba, 12);
-        graphics.pose().popMatrix();
+        renderBlueprintPreview(graphics, ba, parts, x, y, true);
     }
     private static void renderItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
         GuiRenderHelper.renderItemWithDecorations(graphics, stack, x, y);

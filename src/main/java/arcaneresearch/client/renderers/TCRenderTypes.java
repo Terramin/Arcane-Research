@@ -28,6 +28,7 @@ public final class TCRenderTypes {
     private static final Map<Identifier, RenderType> ADDITIVE_NO_CULL_NO_DEPTH = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> TRANSLUCENT_NO_CULL = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> TRANSLUCENT_NO_CULL_DEPTH = new ConcurrentHashMap<>();
+    private static final Map<Identifier, RenderType> TRANSLUCENT_CULL_NO_DEPTH = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> HOLOGRAM = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> CUTOUT = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> CUTOUT_NO_CULL = new ConcurrentHashMap<>();
@@ -98,6 +99,12 @@ public final class TCRenderTypes {
         return TRANSLUCENT_NO_CULL_DEPTH.computeIfAbsent(texture,
                 tex -> entityType("arcaneresearch_translucent_nocull_depth", tex,
                         EntityRenderPipelineVariant.TRANSLUCENT));
+    }
+
+    public static RenderType translucentTexturedCulled(Identifier texture) {
+        return TRANSLUCENT_CULL_NO_DEPTH.computeIfAbsent(texture,
+                tex -> entityType("arcaneresearch_translucent_culled", tex,
+                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
     }
 
     public static RenderType hologramTextured(Identifier texture) {

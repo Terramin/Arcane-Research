@@ -48,6 +48,9 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
         try {
             org.joml.Matrix4f inv = new org.joml.Matrix4f(poseStack.last().pose());
             inv.invert();
+            if (context != ItemDisplayContext.GUI) {
+                inv.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+            }
             inv.transformDirection(right);
             inv.transformDirection(up);
             inv.transformDirection(face);
@@ -189,7 +192,7 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
             poseStack.rotate(Axis.XP.rotationDegrees(180.0F));
             VertexConsumer lid = buffer.getBuffer(RenderTypes.entityCutout(JAR_TEX));
             model().renderLid(poseStack, lid, packedLight, packedOverlay);
-            VertexConsumer glass = buffer.getBuffer(RenderTypes.entityTranslucent(JAR_TEX));
+            VertexConsumer glass = buffer.getBuffer(TCRenderTypes.translucentTexturedCulled(JAR_TEX));
             model().renderCore(poseStack, glass, packedLight, packedOverlay, 0.55F);
             poseStack.popPose();
         } else {

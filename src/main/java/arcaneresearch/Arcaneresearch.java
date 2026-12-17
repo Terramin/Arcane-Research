@@ -303,6 +303,7 @@ public class Arcaneresearch {
         ENTITY_RENDERERS.register(modBus);
         BLOCK_ENTITY_RENDERERS.register(modBus);
         ENTITY_RENDERERS.<arcaneresearch.common.golems.EntityArcaneresearchGolem>registerRenderer(ModEntities.ARCANERESEARCH_GOLEM, arcaneresearch.client.renderers.entity.GolemRenderer::new);
+        ENTITY_RENDERERS.<arcaneresearch.common.entities.EntityBlueprintPreview>registerRenderer(ModEntities.BLUEPRINT_PREVIEW, arcaneresearch.client.renderers.gui.BlueprintPreviewRenderer::new);
         ENTITY_RENDERERS.<arcaneresearch.common.entities.construct.EntityTurretCrossbow>registerRenderer(ModEntities.TURRET_CROSSBOW, arcaneresearch.client.renderers.entity.TurretCrossbowRenderer::new);
         ENTITY_RENDERERS.<arcaneresearch.common.entities.construct.EntityTurretCrossbowAdvanced>registerRenderer(ModEntities.TURRET_CROSSBOW_ADVANCED, arcaneresearch.client.renderers.entity.TurretCrossbowAdvancedRenderer::new);
         ENTITY_RENDERERS.<arcaneresearch.common.entities.construct.EntityTurretFocus>registerRenderer(ModEntities.TURRET_FOCUS, arcaneresearch.client.renderers.entity.TurretFocusRenderer::new);

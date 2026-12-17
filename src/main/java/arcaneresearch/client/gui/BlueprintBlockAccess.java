@@ -173,6 +173,50 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
         }
         return y >= structure.length - hidden;
     }
+    private static arcaneresearch.api.aspects.AspectList blueprintNodeAspects = null;
+
+    public static void renderNodeOverlay(com.mojang.blaze3d.vertex.PoseStack pose,
+                                         arcaneresearch.client.renderers.compat.MultiBufferSource buffer,
+                                         @Nullable Part part) {
+        if (part == null) {
+            return;
+        }
+        Object source = part.getSource();
+        Block block = null;
+        if (source instanceof Block b) {
+            block = b;
+        } else if (source instanceof ItemStack stack) {
+            Block byItem = Block.byItem(stack.getItem());
+            if (byItem != Blocks.AIR) {
+                block = byItem;
+            }
+        }
+        if (block == null || !isAuraNode(block)) {
+            return;
+        }
+        try {
+            if (blueprintNodeAspects == null) {
+                blueprintNodeAspects = new arcaneresearch.api.aspects.AspectList();
+                for (arcaneresearch.api.aspects.Aspect aspect
+                        : arcaneresearch.api.aspects.Aspect.getPrimalAspects()) {
+                    if (aspect != null) {
+                        blueprintNodeAspects.add(aspect, 25);
+                    }
+                }
+            }
+            NodeType type = part.getNodeType();
+            if (type == null) {
+                type = NodeType.NORMAL;
+            }
+            arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.renderNode(pose, buffer,
+                    blueprintNodeAspects, type, null, BlockPos.ZERO, null,
+                    new org.joml.Vector3f(0.5F, 0.5F, 0.5F), 0.9F,
+                    new arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.Visibility(true, true, 64.0D),
+                    0.0F);
+        } catch (Exception ignored) {
+        }
+    }
+
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {

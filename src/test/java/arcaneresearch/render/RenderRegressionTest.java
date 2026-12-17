@@ -2,14 +2,21 @@ package arcaneresearch.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import arcaneresearch.api.aspects.Aspect;
+import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.client.gui.BlueprintProjection;
+import arcaneresearch.client.lib.events.AspectTooltipEvents;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,11 +61,11 @@ class RenderRegressionTest {
     }
 
     @Test
-    @DisplayName("билборд node-предмета не доворачивается камерой повторно")
-    void nodeItemBillboardUsesPoseInverseOnly() {
+    @DisplayName("билборд node-предмета учитывает камеру в мире и не доворачивается в GUI")
+    void nodeItemBillboardAppliesCameraInWorld() {
         String source = flat("arcaneresearch/client/renderers/item/NodeItemRenderer.java");
-        assertFalse(source.contains("inv.rotate("),
-                "the inverse item pose already yields camera-facing axes");
+        assertTrue(source.contains("if(context!=ItemDisplayContext.GUI){inv.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());}"),
+                "world item poses are not camera-aligned, so the camera must be applied");
     }
 
     @Test
@@ -121,17 +128,85 @@ class RenderRegressionTest {
     }
 
     @Test
-    @DisplayName("blueprint-превью реально рисует блоки, а не пустые циклы")
+    @DisplayName("blueprint: страница и закладка рендерятся через 3D-PiP с block-моделями")
     void blueprintPreviewDrawsBlocks() {
         String source = flat("arcaneresearch/client/gui/RecipeRenderer.java");
-        assertTrue(source.contains("renderBlueprintBlocks(graphics,blueprintAccess,0)"),
+        assertTrue(source.contains("renderBlueprintPreview(graphics,blueprintAccess,blueprint.getParts(),x,y,false)"),
                 "the blueprint page must draw the multiblock");
-        assertTrue(source.contains("renderBlueprintBlocks(graphics,ba,12)"),
+        assertTrue(source.contains("renderBlueprintPreview(graphics,ba,parts,x,y,true)"),
                 "the blueprint bookmark must draw a miniature");
-        assertTrue(source.contains("graphics.fakeItem(newItemStack(item),x,y)"),
-                "each blueprint block must be drawn as its item icon");
-        assertTrue(source.contains("defaultMapColor().col"),
-                "blocks without an item need a map-color fallback");
+        assertTrue(source.contains("graphics.entity(state,1.0f,"),
+                "the preview must go through the GUI picture-in-picture pipeline");
+
+        String renderer = flat("arcaneresearch/client/renderers/gui/BlueprintPreviewRenderer.java");
+        assertTrue(renderer.contains("collector.submitBlockModel("),
+                "the preview must submit real block model quads");
+        assertTrue(renderer.contains("model.collectParts(state.access,pos,blockState,random,parts)"),
+                "block parts must be collected with the blueprint level context");
+        assertTrue(renderer.contains("BlueprintBlockAccess.renderNodeOverlay("),
+                "aura nodes must be drawn as an overlay like in 1.20.1");
+
+        String access = flat("arcaneresearch/client/gui/BlueprintBlockAccess.java");
+        assertTrue(access.contains("publicstaticvoidrenderNodeOverlay("),
+                "BlueprintBlockAccess must expose the node overlay port");
+    }
+
+    @Test
+    @DisplayName("blueprint: изометрия совпадает с 1.20.1 (центр, знаки осей, порядок)")
+    void blueprintProjectionMatchesOriginal() {
+        int xSize = 5;
+        int ySize = 3;
+        int zSize = 4;
+        Matrix4f page = BlueprintProjection.page(xSize, ySize, zSize, 1.0F);
+
+        Vector3f center = page.transformPosition(
+                new Vector3f(xSize / 2.0F, ySize / 2.0F, zSize / 2.0F), new Vector3f());
+        assertEquals(0.0F, center.x, 1.0E-4F);
+        assertEquals(0.0F, center.y, 1.0E-4F);
+        assertEquals(0.0F, center.z, 1.0E-4F);
+
+        Vector3f right = page.transformPosition(
+                new Vector3f(xSize / 2.0F + 1.0F, ySize / 2.0F, zSize / 2.0F), new Vector3f());
+        assertTrue(right.x > 0.0F, "+X must go to the right");
+        assertTrue(right.y < 0.0F, "+X must go down on screen");
+
+        Vector3f up = page.transformPosition(
+                new Vector3f(xSize / 2.0F, ySize / 2.0F + 1.0F, zSize / 2.0F), new Vector3f());
+        assertTrue(up.y > 0.0F, "+Y must go up on screen");
+
+        Vector3f back = page.transformPosition(
+                new Vector3f(xSize / 2.0F, ySize / 2.0F, zSize / 2.0F + 1.0F), new Vector3f());
+        assertTrue(back.x < 0.0F, "+Z must go to the left");
+        assertTrue(back.y < 0.0F, "+Z must go down on screen");
+
+        assertEquals(38.0F - 5.0F * 2.0F, BlueprintProjection.pageScale(xSize, ySize, zSize), 1.0E-4F);
+        assertEquals(0.0F, BlueprintProjection.pageScale(1, 1, 1) - 36.0F, 1.0E-4F);
+    }
+
+    @Test
+    @DisplayName("aspect tooltip: список реально заполняется строками аспектов")
+    void aspectTooltipLinesAreFilled() {
+        AspectList aspects = new AspectList();
+        aspects.add(Aspect.AIR, 5);
+        aspects.add(Aspect.FIRE, 2);
+        List<Component> lines = new ArrayList<>();
+
+        AspectTooltipEvents.appendAspectLines(aspects, lines);
+
+        assertEquals(2, lines.size(), "one line per aspect");
+        for (Component line : lines) {
+            assertNotNull(line.getStyle().getColor(), "aspect line must keep its color");
+        }
+        assertEquals("Aer x5", lines.get(0).getString());
+        assertEquals(0xFFFF7E, lines.get(0).getStyle().getColor().getValue());
+        assertEquals("Ignis x2", lines.get(1).getString());
+        assertEquals(0xFF5A01, lines.get(1).getStyle().getColor().getValue());
+
+        List<Component> empty = new ArrayList<>();
+        AspectTooltipEvents.appendAspectLines(new AspectList(), empty);
+        assertTrue(empty.isEmpty());
+        AspectTooltipEvents.appendAspectLines(null, empty);
+        assertTrue(empty.isEmpty());
     }
 
     private record RecordedVertex(float x, float y, float z, float u, float v,

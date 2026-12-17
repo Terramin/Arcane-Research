@@ -594,6 +594,7 @@
   "entity.EldritchGolem.name.custom": "%s Eldritch Construct",
   "entity.EldritchWarden.name.custom": "%s the %d",
   "entity.arcaneresearch.arcane_bore": "Arcane Bore",
+  "entity.arcaneresearch.blueprint_preview": "Blueprint Preview",
   "entity.arcaneresearch.bottle_taint": "Bottled Taint",
   "entity.arcaneresearch.brainy_zombie": "Angry Zombie",
   "entity.arcaneresearch.cultist_cleric": "Crimson Cleric",

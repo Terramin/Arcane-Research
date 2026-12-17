@@ -141,7 +141,7 @@ public class WorldAspectRenderer {
         if (poseStack == null || font == null || text == null || text.isEmpty()) return;
         poseStack.pushPose();
         try {
-            poseStack.translate(-0.45f, 0.45f, 0.01f);
+            poseStack.translate(-0.48f, -0.5f, 0.01f);
             poseStack.scale(0.04f, -0.04f, 0.04f);
             collector.submitText(poseStack, 1, 1, FormattedCharSequence.forward(text, Style.EMPTY), false,
                     Font.DisplayMode.SEE_THROUGH, 15728880, 0xFF111111, 0, 0);

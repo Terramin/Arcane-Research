@@ -26,13 +26,14 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.models.block.JarNodeModel;
+import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.common.tiles.aura.TileJarNode;
 
 public class JarNodeRenderer implements BlockEntityRenderer<TileJarNode, ARBlockEntityRenderState<TileJarNode>> {
     private static final Identifier JAR_TEX =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/models/jar.png");
     private static final RenderType LID_TYPE = RenderTypes.entityCutout(JAR_TEX);
-    private static final RenderType GLASS_TYPE = RenderTypes.entityTranslucent(JAR_TEX);
+    private static final RenderType GLASS_TYPE = TCRenderTypes.translucentTexturedCulled(JAR_TEX);
     private static final Quaternionf ROT_XP_180 = Axis.XP.rotationDegrees(180.0F);
     private static final Vector3f CENTER = new Vector3f(0.5F, 0.4F, 0.5F);
 

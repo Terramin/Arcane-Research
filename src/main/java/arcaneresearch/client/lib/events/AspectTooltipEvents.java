@@ -76,13 +76,7 @@ public class AspectTooltipEvents {
             if (stack.getItem() instanceof IEssentiaContainerItem essentiaItem) {
                 AspectList aspects = AspectHelper.cullTags(essentiaItem.getAspects(stack),
                         ArcaneresearchCraftingManager.OBJECT_ASPECT_CAP);
-                if (aspects != null && aspects.size() > 0) {
-                    for (Aspect tag : aspects.getAspectsSortedByName()) {
-                        int tagColor = 0xFF000000 | tag.getColor();
-                        event.getToolTip().add(Component.literal(tag.getName() + " x" + aspects.getAmount(tag))
-                                .withStyle(style -> style.withColor(tagColor)));
-                    }
-                }
+                appendAspectLines(aspects, event.getToolTip());
             }
             ListTag infEnch = EnumInfusionEnchantment.getInfusionEnchantmentTagList(stack);
             if (infEnch != null) {
@@ -102,6 +96,16 @@ public class AspectTooltipEvents {
             }
         } catch (Exception ex) {
             Arcaneresearch.LOGGER.debug("Aspect tooltip failed", ex);
+        }
+    }
+    public static void appendAspectLines(AspectList aspects, java.util.List<Component> tooltip) {
+        if (aspects == null || aspects.size() == 0 || tooltip == null) {
+            return;
+        }
+        for (Aspect tag : aspects.getAspectsSortedByName()) {
+            int tagColor = 0xFF000000 | tag.getColor();
+            tooltip.add(Component.literal(tag.getName() + " x" + aspects.getAmount(tag))
+                    .withStyle(style -> style.withColor(tagColor)));
         }
     }
     @SubscribeEvent

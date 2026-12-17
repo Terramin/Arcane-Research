@@ -32,6 +32,12 @@ import arcaneresearch.common.golems.EntityArcaneresearchGolem;
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Arcaneresearch.MODID);
+    public static final DeferredHolder<EntityType<?>, EntityType<arcaneresearch.common.entities.EntityBlueprintPreview>> BLUEPRINT_PREVIEW =
+            ENTITY_TYPES.register("blueprint_preview", () ->
+                    EntityType.Builder.<arcaneresearch.common.entities.EntityBlueprintPreview>of(
+                                    arcaneresearch.common.entities.EntityBlueprintPreview::new, MobCategory.MISC)
+                            .sized(0.1f, 0.1f)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "blueprint_preview"))));
     public static final DeferredHolder<EntityType<?>, EntityType<EntityFocusProjectile>> FOCUS_PROJECTILE =
             ENTITY_TYPES.register("focus_projectile", () ->
                     EntityType.Builder.<EntityFocusProjectile>of(EntityFocusProjectile::new, MobCategory.MISC)
