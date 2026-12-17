@@ -90,14 +90,18 @@ public class SlotCraftingArcaneWorkbench extends Slot {
             }
         } else {
             var level = thePlayer.level();
-            var gridCopy = ArcaneWorkbenchMenu.gridOnlyCopy(
-                    (AbstractContainerMenu) thePlayer.containerMenu, craftMatrix);
-            var recipeOpt = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, gridCopy.asCraftInput(), level);
-            if (recipeOpt.isPresent()) {
-                CraftingRecipe vanillaRecipe = recipeOpt.get().value();
-                remaining = vanillaRecipe.getRemainingItems(gridCopy.asCraftInput());
-            } else {
+            if (level.isClientSide() || level.getServer() == null) {
                 remaining = NonNullList.withSize(craftMatrix.getContainerSize(), ItemStack.EMPTY);
+            } else {
+                var gridCopy = ArcaneWorkbenchMenu.gridOnlyCopy(
+                        (AbstractContainerMenu) thePlayer.containerMenu, craftMatrix);
+                var recipeOpt = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, gridCopy.asCraftInput(), level);
+                if (recipeOpt.isPresent()) {
+                    CraftingRecipe vanillaRecipe = recipeOpt.get().value();
+                    remaining = vanillaRecipe.getRemainingItems(gridCopy.asCraftInput());
+                } else {
+                    remaining = NonNullList.withSize(craftMatrix.getContainerSize(), ItemStack.EMPTY);
+                }
             }
         }
         CommonHooks.setCraftingPlayer(null);

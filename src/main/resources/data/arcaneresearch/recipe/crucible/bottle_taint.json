@@ -2,8 +2,18 @@
   "type": "arcaneresearch:crucible",
   "research": "BOTTLETAINT",
   "catalyst": {
-    "item": "arcaneresearch:phial_filled",
-    "nbt": "{Aspects:[{key:\"vitium\",amount:10}]}"
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "arcaneresearch:phial_filled",
+    "components": {
+      "minecraft:custom_data": {
+        "Aspects": [
+          {
+            "key": "vitium",
+            "amount": 10
+          }
+        ]
+      }
+    }
   },
   "aspects": {
     "vitium": 30,

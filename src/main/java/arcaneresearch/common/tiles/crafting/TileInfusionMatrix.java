@@ -223,9 +223,7 @@ public class TileInfusionMatrix extends TileArcaneresearch implements IAspectCon
 
             for (ItemStack stack : recipeIngredients) {
                 if (!stack.isEmpty()) {
-                    ingredientList.add(ItemStack.CODEC
-                            .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack)
-                            .getOrThrow());
+                    ingredientList.add(encodeStack(stack));
                 }
             }
 
@@ -233,12 +231,12 @@ public class TileInfusionMatrix extends TileArcaneresearch implements IAspectCon
         }
 
         if (!recipeInput.isEmpty()) {
-            tag.store("RecipeInput", ItemStack.CODEC, recipeInput);
+            tag.put("RecipeInput", encodeStack(recipeInput));
         }
 
         if (recipeOutput instanceof ItemStack outStack) {
             tag.putString("RecipeOutputType", "@");
-            tag.store("RecipeOutput", ItemStack.CODEC, outStack);
+            tag.put("RecipeOutput", encodeStack(outStack));
         } else if (recipeOutput instanceof net.minecraft.nbt.Tag outTag && recipeOutputLabel != null) {
             tag.putString("RecipeOutputType", recipeOutputLabel);
             tag.put("RecipeOutput", outTag.copy());
@@ -258,6 +256,14 @@ public class TileInfusionMatrix extends TileArcaneresearch implements IAspectCon
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
         input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
+    }
+
+    private net.minecraft.nbt.Tag encodeStack(ItemStack stack) {
+        return ItemStack.CODEC.encodeStart(
+                level != null
+                        ? level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)
+                        : net.minecraft.nbt.NbtOps.INSTANCE,
+                stack).getOrThrow();
     }
 
     private ItemStack parseStack(CompoundTag stackTag) {

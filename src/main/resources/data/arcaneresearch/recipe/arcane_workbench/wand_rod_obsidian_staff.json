@@ -15,8 +15,13 @@
       "item": "arcaneresearch:primal_charm"
     },
     "G": {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"obsidian\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "obsidian"
+        }
+      }
     }
   },
   "result": {

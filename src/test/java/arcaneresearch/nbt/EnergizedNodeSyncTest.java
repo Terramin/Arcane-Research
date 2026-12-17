@@ -10,11 +10,17 @@ import arcaneresearch.testutil.NbtSync;
 import arcaneresearch.testutil.TestGame;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 @DisplayName("NBT: energized node aspect sync")
 class EnergizedNodeSyncTest {
+
+    @BeforeEach
+    void bootstrap() {
+        TestGame.ensureBootstrapped();
+    }
 
     @Test
     void aspectsSurviveUpdateTagRoundTrip() {

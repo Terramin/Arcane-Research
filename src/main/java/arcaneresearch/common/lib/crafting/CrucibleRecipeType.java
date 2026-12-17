@@ -106,7 +106,7 @@ public class CrucibleRecipeType implements Recipe<RecipeInput>, IArcaneresearchR
     }
 
     public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.of(catalyst, catalyst);
+        return NonNullList.of(JsonRecipeCodec.EMPTY, catalyst);
     }
 
     @Override
@@ -163,7 +163,7 @@ public class CrucibleRecipeType implements Recipe<RecipeInput>, IArcaneresearchR
             Ingredient catalyst = json.has("catalyst")
                     ? JsonRecipeCodec.ingredient(json.get("catalyst"), registries)
                     : json.has("ingredient") ? JsonRecipeCodec.ingredient(json.get("ingredient"), registries)
-                    : Ingredient.of(net.minecraft.world.item.Items.STONE);
+                    : JsonRecipeCodec.EMPTY;
             AspectList aspects = new AspectList();
             if (json.has("aspects")) {
                 JsonObject aspectsJson = GsonHelper.getAsJsonObject(json, "aspects");

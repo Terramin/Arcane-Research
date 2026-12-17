@@ -39,7 +39,7 @@ public class PacketFXTeleport implements net.minecraft.network.protocol.common.c
         }
 
         private static void handle(PacketFXTeleport packet, IPayloadContext ctx) {
-            arcaneresearch.client.lib.events.PortalWarpFx.start();
+            ctx.enqueueWork(arcaneresearch.client.lib.events.PortalWarpFx::start);
         }
     }
 }

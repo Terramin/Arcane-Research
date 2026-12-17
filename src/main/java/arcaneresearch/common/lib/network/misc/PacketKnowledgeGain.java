@@ -59,6 +59,10 @@ public class PacketKnowledgeGain implements net.minecraft.network.protocol.commo
         }
 
         private static void handle(PacketKnowledgeGain packet, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> handleOnClient(packet));
+        }
+
+        private static void handleOnClient(PacketKnowledgeGain packet) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             Player player = mc.player;
             if (player == null || mc.level == null) return;

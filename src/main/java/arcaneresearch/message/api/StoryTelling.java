@@ -353,7 +353,11 @@ public final class StoryTelling {
     }
 
     private static int withAlpha(int color, float alpha) {
-        int a = Math.max(0, Math.min(255, (int) (((color >>> 24) & 0xFF) * alpha)));
+        int base = (color >>> 24) & 0xFF;
+        if (base == 0) {
+            base = 255;
+        }
+        int a = Math.max(0, Math.min(255, (int) (base * alpha)));
         return (a << 24) | (color & 0xFFFFFF);
     }
 }

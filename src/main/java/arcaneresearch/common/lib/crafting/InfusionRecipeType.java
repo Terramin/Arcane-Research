@@ -195,7 +195,7 @@ public class InfusionRecipeType implements Recipe<RecipeInput>, IArcaneresearchR
             String group = GsonHelper.getAsString(json, "group", "");
             String research = GsonHelper.getAsString(json, "research", "");
             int instability = GsonHelper.getAsInt(json, "instability", 0);
-            Ingredient centralItem = Ingredient.of(net.minecraft.world.item.Items.STONE);
+            Ingredient centralItem = JsonRecipeCodec.EMPTY;
             if (json.has("central")) {
                 centralItem = JsonRecipeCodec.ingredient(json.get("central"), registries);
             } else if (json.has("center")) {

@@ -129,6 +129,10 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
         }
 
         List<Ingredient> ingredients = recipe.placementInfo().ingredients();
+        if (ingredients.isEmpty()
+                && recipe instanceof arcaneresearch.common.lib.crafting.ArcaneWandDynamicRecipe wandRecipe) {
+            ingredients = wandRecipe.getIngredients();
+        }
         int cols = 3;
         int rows = 3;
         if (recipe instanceof arcaneresearch.common.lib.crafting.ShapedArcaneRecipe shaped) {

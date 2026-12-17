@@ -63,6 +63,10 @@ public class PacketSyncKnowledge implements net.minecraft.network.protocol.commo
         }
 
         private static void handle(PacketSyncKnowledge msg, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> handleOnClient(msg));
+        }
+
+        private static void handleOnClient(PacketSyncKnowledge msg) {
             Player player = net.minecraft.client.Minecraft.getInstance().player;
             if (player == null) return;
             IPlayerKnowledge knowledge = ArcaneresearchCapabilities.getKnowledge(player);

@@ -52,6 +52,14 @@ public class ThaumatoriumRenderer implements BlockEntityRenderer<TileThaumatoriu
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TileThaumatorium blockEntity) {
+        net.minecraft.core.BlockPos pos = blockEntity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(
+                pos.getX() - 0.1, pos.getY() - 0.1, pos.getZ() - 0.1,
+                pos.getX() + 1.1, pos.getY() + 2.1, pos.getZ() + 1.1);
+    }
 public void render(@NotNull TileThaumatorium tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = tile.getLevel();

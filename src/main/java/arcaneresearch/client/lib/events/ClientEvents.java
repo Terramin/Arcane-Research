@@ -23,7 +23,6 @@ public class ClientEvents {
         HudHandler.tickWarpVignette();
         TCShaderHandler.tick();
         KeyHandler.onClientTick(event);
-        MistEffect.tick();
     }
     @SubscribeEvent
     public static void onClientTickPost(ClientTickEvent.Post event) {

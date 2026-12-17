@@ -51,7 +51,8 @@ public class WandRenderingHandler {
         graphics.pose().translate(cx, cy);
         graphics.pose().rotate((float) Math.toRadians(spin));
         int s = (int) size;
-        graphics.blit(GuiPipeline.TEXTURED, texture, -s / 2, -s / 2, 0, 0, s, s, s, s);
+        graphics.blit(GuiPipeline.TEXTURED, texture, -s / 2, -s / 2, 0, 0, s, s, s, s,
+                net.minecraft.util.ARGB.colorFromFloat(0.78F, 0.5F, 0.5F, 0.5F));
         graphics.pose().popMatrix();
     }
     private static boolean isValidFocus(ItemStack stack) {

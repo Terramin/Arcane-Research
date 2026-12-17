@@ -155,7 +155,7 @@ public class RecipeRenderer {
         ItemStack output = firstResult(recipe);
         renderItem(graphics, output, x - 8, y - 84);
         tooltip = checkItemTooltip(output, x - 8, y - 84, mouseX, mouseY, false, tooltip);
-        NonNullList<Ingredient> ingredients = NonNullList.create();
+        List<Ingredient> ingredients = recipe.placementInfo().ingredients();
         int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
         int height = recipe instanceof ShapedRecipe shaped ? shaped.getHeight() : (ingredients.size() + 2) / 3;
         for (int i = 0; i < ingredients.size(); i++) {

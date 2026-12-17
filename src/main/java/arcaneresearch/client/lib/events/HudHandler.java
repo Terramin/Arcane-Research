@@ -76,14 +76,18 @@ public class HudHandler {
                 * (1.0f + Mth.sin(mc.player.tickCount / 2.0f) * 0.1f);
         int sw = graphics.guiWidth();
         int sh = graphics.guiHeight();
-        graphics.blit(GuiPipeline.TEXTURED, VIGNETTE_TEX, 0, 0, 0.0f, 0.0f, sw, sh, sw, sh);
+        float clamped = Math.min(1.0f, Math.max(0.0f, b));
+        int tint = net.minecraft.util.ARGB.colorFromFloat(1.0f, clamped, clamped, clamped);
+        graphics.blit(GuiPipeline.VIGNETTE, VIGNETTE_TEX, 0, 0, 0.0f, 0.0f, sw, sh, sw, sh, tint);
     };
     public static final HudLayer HUNGER_TINT = graphics -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.hud.isHidden()) return;
-        if (!mc.player.hasEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(arcaneresearch.init.ModEffects.UNNATURAL_HUNGER.get()))) return;
+        if (!mc.player.hasEffect(arcaneresearch.init.ModEffects.UNNATURAL_HUNGER.holder())) return;
         float pulse = 0.85f + 0.15f * (float) Math.sin(mc.player.tickCount * 0.05f);
-        graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), 0x55884422);
+        int alpha = (int) (0x55 * 0.35f * pulse);
+        graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(),
+                net.minecraft.util.ARGB.color(alpha, 0x481204));
     };
     public static final HudLayer ARCANERESEARCH_HUD = graphics -> {
         Minecraft mc = Minecraft.getInstance();
@@ -148,7 +152,7 @@ public class HudHandler {
     }
     public static void tickWarpVignette() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.hasEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(arcaneresearch.init.ModEffects.DEATH_GAZE.get()))) {
+        if (mc.player != null && mc.player.hasEffect(arcaneresearch.init.ModEffects.DEATH_GAZE.holder())) {
             warpVignette = 10;
         }
         try {
@@ -222,7 +226,8 @@ public class HudHandler {
             graphics.pose().translate(xx + 8, yy + 8);
             graphics.pose().rotate((float) Math.toRadians(84 + rand.nextInt(12)));
             float half = s / 2f;
-            graphics.blit(GuiPipeline.TEXTURED, KNOW_TYPE[current.type.ordinal()], (int) -half, (int) -half, 0, 0, (int) s, (int) s, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, KNOW_TYPE[current.type.ordinal()], (int) -half, (int) -half, 0, 0, (int) s, (int) s, 16, 16, 16, 16,
+                    net.minecraft.util.ARGB.color((int) (255.0f * kgFade / 40.0f), 0xFFFFFF));
             if (current.category != null && current.category.hasIcon()) {
                 int cs = (int) (s * 0.75f);
                 GuiRenderHelper.renderCategoryIcon(graphics,
@@ -237,7 +242,8 @@ public class HudHandler {
             if (flash > 0f && flash <= 1f) {
                 int flashSize = (int) (64f * (0.25f + 0.25f
                         * (float) Math.sin(flash * Math.PI * 2 - Math.PI / 2)));
-                graphics.blit(GuiPipeline.TEXTURED, KNOW_TYPE[current.type.ordinal()], -flashSize / 2, -flashSize / 2, 0, 0, flashSize, flashSize, 16, 16, 16, 16);
+                graphics.blit(GuiPipeline.TEXTURED, KNOW_TYPE[current.type.ordinal()], -flashSize / 2, -flashSize / 2, 0, 0, flashSize, flashSize, 16, 16, 16, 16,
+                        net.minecraft.util.ARGB.colorFromFloat(0.5f * (1f - flash * 0.5f), 1f, 0.9f, 0.5f));
             }
             graphics.pose().popMatrix();
             depth++;
@@ -263,9 +269,11 @@ public class HudHandler {
             graphics.pose().pushMatrix();
             graphics.pose().translate(5, start);
             graphics.pose().scale(1f, vis);
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 0, 0, 96, 0, 8, 64, 192, 128);
+            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 0, 0, 96, 0, 8, 64, 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.7f, 0.4f, 0.9f));
             graphics.pose().popMatrix();
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 5, (int) start, 176, (int) (count % 64), 8, (int) (vis * 64), 192, 128);
+            graphics.blit(GuiPipeline.NAUSEA_OVERLAY, HUD_TEXTURE, 5, (int) start, 176, (int) (count % 64), 8, (int) (vis * 64), 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.5f, 0.5f, 0.5f));
             if (player.isShiftKeyDown()) {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(16, start);
@@ -280,9 +288,11 @@ public class HudHandler {
             graphics.pose().pushMatrix();
             graphics.pose().translate(5, start);
             graphics.pose().scale(1f, flux);
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 0, 0, 96, 0, 8, 64, 192, 128);
+            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 0, 0, 96, 0, 8, 64, 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.25f, 0.1f, 0.3f));
             graphics.pose().popMatrix();
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 5, (int) start, 184, (int) (64 - count2 % 64), 8, (int) (flux * 64), 192, 128);
+            graphics.blit(GuiPipeline.NAUSEA_OVERLAY, HUD_TEXTURE, 5, (int) start, 184, (int) (64 - count2 % 64), 8, (int) (flux * 64), 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.35f, 0.2f, 0.5f));
             if (player.isShiftKeyDown()) {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(16, start - 4);
@@ -350,13 +360,16 @@ public class HudHandler {
         graphics.pose().translate(0, yOffset);
         graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 1, 1, 104, 0, 20, 76, 192, 128);
         if (t > 0) {
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + gap, 144, gap, 8, wt + gap, 192, 128);
+            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + gap, 144, gap, 8, wt + gap, 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 1f, 0.5f, 1f));
         }
         if (s > 0) {
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + wt + gap, 144, wt + gap, 8, wt + ws + gap, 192, 128);
+            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + wt + gap, 144, wt + gap, 8, wt + ws + gap, 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.75f, 0f, 0.75f));
         }
         if (p > 0) {
-            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + wt + ws + gap, 144, wt + ws + gap, 8, 48, 192, 128);
+            graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 7, 21 + wt + ws + gap, 144, wt + ws + gap, 8, 48, 192, 128,
+                    net.minecraft.util.ARGB.colorFromFloat(1f, 0.5f, 0f, 0.5f));
         }
         graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 1, 1, 124, 0, 20, 76, 192, 128);
         if (tw >= 100f) {

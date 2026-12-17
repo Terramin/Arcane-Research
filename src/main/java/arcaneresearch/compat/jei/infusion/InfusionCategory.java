@@ -185,7 +185,7 @@ public class InfusionCategory implements IRecipeCategory<InfusionRecipeType> {
         int instability = recipe.getInstability();
         if (instability > 0) {
             String instText = "Instability: " + instability;
-            int instColor = instability > 3 ? 0xFF6060 : (instability > 1 ? 0xFFFF60 : 0x60FF60);
+            int instColor = instability > 3 ? 0xFFFF6060 : (instability > 1 ? 0xFFFFFF60 : 0xFF60FF60);
             guiGraphics.centeredText(font, instText, OX, OY + 94, instColor);
         }
 

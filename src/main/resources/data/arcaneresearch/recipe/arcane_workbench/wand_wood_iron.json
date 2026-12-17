@@ -9,8 +9,13 @@
   ],
   "key": {
     "I": {
-      "item": "arcaneresearch:wand_cap",
-      "nbt": "{cap:\"iron\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_cap",
+      "components": {
+        "minecraft:custom_data": {
+          "cap": "iron"
+        }
+      }
     },
     "S": {
       "item": "minecraft:stick"

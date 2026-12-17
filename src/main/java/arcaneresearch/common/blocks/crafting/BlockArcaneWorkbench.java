@@ -53,16 +53,6 @@ public class BlockArcaneWorkbench extends BlockTCDevice {
         }
         return InteractionResult.CONSUME;
     }
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileArcaneWorkbench workbench) {
-                workbench.dropContents();
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
-    }
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

@@ -36,7 +36,7 @@ public class KeyHandler {
     private static boolean controlDownSent = false;
     public static void init() {
         if (keyCategory == null) {
-            keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "main"));
+            keyCategory = new KeyMapping.Category(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "main"));
         }
         keyF = new KeyMapping(
                 "key.arcaneresearch.focus",
@@ -67,6 +67,7 @@ public class KeyHandler {
         if (keyF == null || keyG == null) {
             init();
         }
+        event.registerCategory(keyCategory);
         event.register(keyF);
         event.register(keyG);
         event.register(keyRemoveFocus);

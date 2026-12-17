@@ -50,6 +50,12 @@ public class TileArcaneWorkbench extends TileArcaneresearch implements MenuProvi
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        dropContents();
+    }
+
+    @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, craftMatrix);

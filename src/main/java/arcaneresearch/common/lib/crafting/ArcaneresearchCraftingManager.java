@@ -46,26 +46,38 @@ public class ArcaneresearchCraftingManager {
             return null;
         }
         Level level = player.level();
+        java.util.List<ArcaneCandidate> candidates = new java.util.ArrayList<>();
         net.minecraft.world.item.crafting.RecipeManager manager = recipeManager(level);
         if (manager != null) {
-            for (Recipe<?> recipe : manager.recipeMap().byType(ModRecipeTypes.ARCANE_WORKBENCH.get())
-                    .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList()) {
-                if (recipe instanceof IArcaneRecipe arcaneRecipe) {
-                    if (arcaneRecipe.matches(workbench, level)) {
-                        if (arcaneRecipe.getResearch() != null && arcaneRecipe.getResearch().isEmpty()
-                                && isWandGatedRecipe(recipeId(arcaneRecipe))
-                                && !ArcaneWandDynamicRecipe.hasWandAccess(player)) {
-                            continue;
-                        }
-                        String research = arcaneRecipe.getResearch();
-                        if (research != null && !research.isEmpty()) {
-                            if (!ArcaneresearchCapabilities.isResearchKnown(player, research)) {
-                                continue;
-                            }
-                        }
-                        return arcaneRecipe;
+            for (net.minecraft.world.item.crafting.RecipeHolder<?> holder :
+                    manager.recipeMap().byType(ModRecipeTypes.ARCANE_WORKBENCH.get())) {
+                if (holder.value() instanceof IArcaneRecipe arcaneRecipe) {
+                    candidates.add(new ArcaneCandidate(holder.id().identifier(), arcaneRecipe));
+                }
+            }
+        } else {
+            for (java.util.Map.Entry<Identifier, Object> entry :
+                    arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.entrySet()) {
+                if (entry.getValue() instanceof IArcaneRecipe arcaneRecipe) {
+                    candidates.add(new ArcaneCandidate(entry.getKey(), arcaneRecipe));
+                }
+            }
+        }
+        for (ArcaneCandidate candidate : candidates) {
+            IArcaneRecipe arcaneRecipe = candidate.recipe();
+            if (arcaneRecipe.matches(workbench, level)) {
+                if (arcaneRecipe.getResearch() != null && arcaneRecipe.getResearch().isEmpty()
+                        && isWandGatedRecipe(candidate.id())
+                        && !ArcaneWandDynamicRecipe.hasWandAccess(player)) {
+                    continue;
+                }
+                String research = arcaneRecipe.getResearch();
+                if (research != null && !research.isEmpty()) {
+                    if (!ArcaneresearchCapabilities.isResearchKnown(player, research)) {
+                        continue;
                     }
                 }
+                return arcaneRecipe;
             }
         }
         IArcaneRecipe wandRecipe = ArcaneWandDynamicRecipe.match(matrix, player);
@@ -80,11 +92,7 @@ public class ArcaneresearchCraftingManager {
         return level == null || level.getServer() == null ? null : level.getServer().getRecipeManager();
     }
 
-    @javax.annotation.Nullable
-    private static Identifier recipeId(IArcaneRecipe recipe) {
-        if (recipe instanceof ShapedArcaneRecipe shaped) return shaped.getId();
-        if (recipe instanceof ShapelessArcaneRecipe shapeless) return shapeless.getId();
-        return null;
+    private record ArcaneCandidate(Identifier id, IArcaneRecipe recipe) {
     }
 
     private static boolean isWandGatedRecipe(Identifier id) {
@@ -197,9 +205,16 @@ public class ArcaneresearchCraftingManager {
         java.util.List<CrucibleRecipeType> datapack;
         try {
             net.minecraft.world.item.crafting.RecipeManager manager = recipeManager(level);
-            if (manager == null) return;
-            datapack = manager.recipeMap().byType(ModRecipeTypes.CRUCIBLE.get())
-                    .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
+            if (manager != null) {
+                datapack = manager.recipeMap().byType(ModRecipeTypes.CRUCIBLE.get())
+                        .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
+            } else {
+                datapack = arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.values()
+                        .stream()
+                        .filter(CrucibleRecipeType.class::isInstance)
+                        .map(CrucibleRecipeType.class::cast)
+                        .toList();
+            }
         } catch (Exception e) {
             return;
         }
@@ -227,7 +242,12 @@ public class ArcaneresearchCraftingManager {
                         type.getCatalyst(),
                         aspects);
                 recipe.setGroup(type.getGroup() != null ? type.getGroup() : "");
-                converted.put(type.getId(), recipe);
+                net.minecraft.resources.Identifier key = type.getId();
+                if (key == null) {
+                    key = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                            arcaneresearch.Arcaneresearch.MODID, "crucible_bridge_" + converted.size());
+                }
+                converted.put(key, recipe);
             } catch (Exception e) {
                 arcaneresearch.Arcaneresearch.LOGGER.warn("Skipping invalid crucible recipe {}: {}",
                         type.getId(), e.toString());

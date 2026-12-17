@@ -68,7 +68,7 @@ public class NotifyHandler {
                 pose.translate((float) (sw - 9), (float) ((sh - entry * 8) + shift - 6.0F));
                 pose.scale(0.03125F, 0.03125F);
                 UtilsFX.drawTexturedQuad(graphics, li.image, 0, 0, 0, 0, 256, 256, -90.0F,
-                        (alpha << 24) | (li.color & 0xFFFFFF));
+                        ((alpha / 2) << 24) | (li.color & 0xFFFFFF));
                 pose.popMatrix();
             }
 
@@ -81,7 +81,10 @@ public class NotifyHandler {
                 
                 int frame = ((mc.player != null ? mc.player.tickCount : 0) + entry * 3) & 1;
                 Identifier sparkleTexture = (frame & 1) == 0 ? SPARKLE_1 : SPARKLE_2;
-                UtilsFX.drawTexturedQuadFull(graphics, sparkleTexture, 0, 0, -90 - notifications.size());
+                float sparkle = Math.max(0.0F, 0.8F - alpha / 320.0F);
+                graphics.blit(net.minecraft.client.gui.GuiPipeline.NAUSEA_OVERLAY, sparkleTexture,
+                        0, 0, 0, 0, 16, 16, 16, 16,
+                        net.minecraft.util.ARGB.colorFromFloat(1.0F, sparkle, sparkle, sparkle));
                 pose.popMatrix();
             }
         }
@@ -127,7 +130,7 @@ public class NotifyHandler {
                 pose.translate((float) x, (float) y);
                 pose.scale(0.075F * alpha, 0.075F * alpha);
                 UtilsFX.drawTexturedQuad(graphics, li.aspect.getImage(), 0, 0, 0, 0, 256, 256, -90.0F,
-                        ((int) (alpha * 255.0F) << 24) | (li.aspect.getColor() & 0xFFFFFF));
+                        ((int) (alpha * 0.66F * 255.0F) << 24) | (li.aspect.getColor() & 0xFFFFFF));
                 pose.popMatrix();
             }
         }

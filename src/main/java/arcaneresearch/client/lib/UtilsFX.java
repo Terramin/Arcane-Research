@@ -155,6 +155,10 @@ public class UtilsFX {
         graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 0, 0, 16, 16, 16, 16);
     }
     public static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture,
+                                            float x, float y, int color) {
+        graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 0, 0, 16, 16, 16, 16, color);
+    }
+    public static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture,
                                             float x, float y, float z) {
         drawTexturedQuadFull(graphics, texture, x, y);
     }

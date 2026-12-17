@@ -7,7 +7,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -117,8 +116,9 @@ public final class SoulHearts {
         }
 
         @SubscribeEvent
-        public static void onRender(RenderHudEvent.Post event) {
-            if (clientHP <= 0 || Minecraft.getInstance().player == null) {
+        public static void onRender(net.neoforged.neoforge.client.event.RenderHudLayerEvent.Post event) {
+            if (!net.neoforged.neoforge.client.gui.VanillaHudLayers.PLAYER_HEALTH.equals(event.getName())
+                    || clientHP <= 0 || Minecraft.getInstance().player == null) {
                 return;
             }
             int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();

@@ -1,6 +1,5 @@
 package arcaneresearch.client.gui.screens;
 import net.minecraft.client.gui.GuiPipeline;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -106,7 +105,8 @@ public class ThaumatoriumScreen extends AbstractContainerScreen<ThaumatoriumMenu
             int fill = (int) (tile.essentia.getAmount(aspect) / (float) cr.getAspects().getAmount(aspect) * 12.0f);
             fill = Math.max(0, Math.min(12, fill));
             int color = aspect.getColor();
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, k + 98 + 16 * px, l + 40 + 20 * py, 176, 0, fill, 3, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, k + 98 + 16 * px, l + 40 + 20 * py, 176, 0, fill, 3, 256, 256,
+                    0xFF000000 | (color & 0xFFFFFF));
             if (++px > 1) {
                 px = 0;
                 py++;
@@ -141,10 +141,10 @@ public class ThaumatoriumScreen extends AbstractContainerScreen<ThaumatoriumMenu
     }
     private void drawOutputIcon(GuiGraphicsExtractor graphics, int x, int y, CrucibleRecipe cr, long time) {
         if (tile.recipeHash.contains(cr.hash)) {
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 176, 8, 16, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 176, 8, 16, 16, 256, 256, 0xB3FFFFFF);
             if (tile.recipeHash.size() > 1) {
                 int hash = tile.recipeHash.get((int) (time / 1000L % tile.recipeHash.size()));
-                if (hash == cr.hash) graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 176, 8, 16, 16, 256, 256);
+                if (hash == cr.hash) graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 176, 8, 16, 16, 256, 256, 0xB3FFFFFF);
             }
         }
         ItemStack out = cr.getRecipeOutput().copy();

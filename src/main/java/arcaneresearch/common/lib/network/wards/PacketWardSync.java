@@ -86,14 +86,16 @@ public class PacketWardSync implements net.minecraft.network.protocol.common.cus
         }
 
         private static void handle(PacketWardSync packet, IPayloadContext ctx) {
-            if (packet.full) {
-                arcaneresearch.common.wards.WardClientRegistry.replace(packet.dimension, packet.data);
-            } else if (packet.added && !packet.ownerUuid.isEmpty()) {
-                arcaneresearch.common.wards.WardClientRegistry.add(packet.dimension, packet.pos,
-                        new WardEntry(packet.ownerUuid, packet.ownerName));
-            } else {
-                arcaneresearch.common.wards.WardClientRegistry.remove(packet.dimension, packet.pos);
-            }
+            ctx.enqueueWork(() -> {
+                if (packet.full) {
+                    arcaneresearch.common.wards.WardClientRegistry.replace(packet.dimension, packet.data);
+                } else if (packet.added && !packet.ownerUuid.isEmpty()) {
+                    arcaneresearch.common.wards.WardClientRegistry.add(packet.dimension, packet.pos,
+                            new WardEntry(packet.ownerUuid, packet.ownerName));
+                } else {
+                    arcaneresearch.common.wards.WardClientRegistry.remove(packet.dimension, packet.pos);
+                }
+            });
         }
     }
 }

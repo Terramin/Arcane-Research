@@ -64,6 +64,10 @@ public class PacketMiscEvent implements net.minecraft.network.protocol.common.cu
         }
 
         private static void handle(PacketMiscEvent packet, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> handleOnClient(packet));
+        }
+
+        private static void handleOnClient(PacketMiscEvent packet) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             Player player = mc.player;
             if (player == null || mc.level == null) return;

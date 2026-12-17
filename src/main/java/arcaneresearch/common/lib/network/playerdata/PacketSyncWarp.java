@@ -57,12 +57,14 @@ public class PacketSyncWarp implements net.minecraft.network.protocol.common.cus
         }
 
         private static void handle(PacketSyncWarp msg, IPayloadContext ctx) {
-            Player player = net.minecraft.client.Minecraft.getInstance().player;
-            if (player == null) return;
-            IPlayerWarp warp = ArcaneresearchCapabilities.getWarp(player);
-            if (warp != null && msg.data != null) {
-                warp.deserializeNBT(msg.data);
-            }
+            ctx.enqueueWork(() -> {
+                Player player = net.minecraft.client.Minecraft.getInstance().player;
+                if (player == null) return;
+                IPlayerWarp warp = ArcaneresearchCapabilities.getWarp(player);
+                if (warp != null && msg.data != null) {
+                    warp.deserializeNBT(msg.data);
+                }
+            });
         }
     }
 }

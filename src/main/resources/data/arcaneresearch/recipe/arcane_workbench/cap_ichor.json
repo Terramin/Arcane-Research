@@ -23,8 +23,13 @@
       "item": "arcaneresearch:ichor"
     },
     "C": {
-      "item": "arcaneresearch:wand_cap",
-      "nbt": "{cap:\"thaumium\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_cap",
+      "components": {
+        "minecraft:custom_data": {
+          "cap": "thaumium"
+        }
+      }
     }
   },
   "result": {

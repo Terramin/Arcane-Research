@@ -113,13 +113,17 @@ public class ArcaneWorkbenchResultSlot extends Slot {
                 remainingItems = NonNullList.withSize(matrixSize, ItemStack.EMPTY);
             } else {
                 Level level = thePlayer.level();
-                var gridCopy = ArcaneWorkbenchMenu.gridOnlyCopy(thePlayer.containerMenu, craftMatrix);
-                var recipeOpt = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, gridCopy.asCraftInput(), level);
-                if (recipeOpt.isPresent()) {
-                    CraftingRecipe vanillaRecipe = recipeOpt.get().value();
-                    remainingItems = vanillaRecipe.getRemainingItems(gridCopy.asCraftInput());
-                } else {
+                if (level.isClientSide() || level.getServer() == null) {
                     remainingItems = NonNullList.withSize(matrixSize, ItemStack.EMPTY);
+                } else {
+                    var gridCopy = ArcaneWorkbenchMenu.gridOnlyCopy(thePlayer.containerMenu, craftMatrix);
+                    var recipeOpt = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, gridCopy.asCraftInput(), level);
+                    if (recipeOpt.isPresent()) {
+                        CraftingRecipe vanillaRecipe = recipeOpt.get().value();
+                        remainingItems = vanillaRecipe.getRemainingItems(gridCopy.asCraftInput());
+                    } else {
+                        remainingItems = NonNullList.withSize(matrixSize, ItemStack.EMPTY);
+                    }
                 }
             }
         } finally {

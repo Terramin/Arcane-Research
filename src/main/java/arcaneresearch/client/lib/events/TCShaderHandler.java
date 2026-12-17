@@ -70,11 +70,11 @@ public final class TCShaderHandler {
     }
 
     private static Identifier desiredShader(Player player) {
-        if (player.hasEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.DEATH_GAZE.get()))) {
+        if (player.hasEffect(ModEffects.DEATH_GAZE.holder())) {
             return SHADERS[SHADER_DESAT];
-        } else if (player.hasEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.BLURRED_VISION.get()))) {
+        } else if (player.hasEffect(ModEffects.BLURRED_VISION.holder())) {
             return SHADERS[SHADER_BLUR];
-        } else if (player.hasEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.SUN_SCORNED.get()))) {
+        } else if (player.hasEffect(ModEffects.SUN_SCORNED.holder())) {
             return SHADERS[SHADER_SUNSCORNED];
         }
         return null;

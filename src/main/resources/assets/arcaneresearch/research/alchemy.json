@@ -72,7 +72,7 @@
                     "required_knowledge":["THEORY;ALCHEMY;2"], 
                     "required_discovery":["#METALPURIFICATION", true],
                     "recipes": ["arcaneresearch:crucible/cluster_iron","arcaneresearch:crucible/cluster_gold","arcaneresearch:crucible/cluster_cinnabar",
-                                "arcaneresearch:crucible/cluster_copper"]
+                                "arcaneresearch:crucible/cluster_copper","arcaneresearch:crucible/cluster_tin","arcaneresearch:crucible/cluster_silver","arcaneresearch:crucible/cluster_lead"]
                 }
             ]
         },

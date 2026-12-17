@@ -182,7 +182,7 @@ public final class WardRenderHelper {
     private static void quad(VertexConsumer buffer, Matrix4f matrix,
                              float x, float y, float z, float u, float v,
                              float r, float g, float b) {
-        buffer.addVertex(matrix, x, y, z).setColor(r, g, b, 1.0F).setUv(u, v)
+        buffer.addVertex(matrix, x, y, z).setColor(r, g, b, 0.33F).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0)
                 .setNormal(0.0F, 0.0F, 1.0F);
     }

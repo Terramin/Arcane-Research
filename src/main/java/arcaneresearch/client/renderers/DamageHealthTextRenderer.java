@@ -87,6 +87,7 @@ public class DamageHealthTextRenderer {
         try {
             Minecraft minecraft = Minecraft.getInstance();
             Vec3 cameraPos = minecraft.gameRenderer.mainCamera().position();
+            var frustum = event.getLevelRenderState().cameraRenderState.cullFrustum;
             long currentTime = System.currentTimeMillis();
             var collector = event.getSubmitNodeCollector();
             PoseStack poseStack = event.getPoseStack();
@@ -103,6 +104,7 @@ public class DamageHealthTextRenderer {
                 double y = td.pos.getY() + yOffset - cameraPos.y;
                 double distance = Math.sqrt(x * x + y * y + z * z);
                 if (distance > 64) continue;
+                if (frustum != null && !frustum.isVisible(new AABB(td.pos))) continue;
                 poseStack.pushPose();
                 poseStack.translate(x + td.randomX, y + 1, z + td.randomZ);
                 poseStack.rotate(minecraft.gameRenderer.mainCamera().rotation());

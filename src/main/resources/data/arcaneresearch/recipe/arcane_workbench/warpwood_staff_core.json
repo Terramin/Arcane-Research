@@ -4,8 +4,13 @@
   "vis": 60,
   "ingredients": [
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"warpwood\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "warpwood"
+        }
+      }
     },
     {
       "item": "arcaneresearch:primordial_pearl"

@@ -84,6 +84,9 @@ public void render(TileCrucible tile, float partialTicks, @NotNull PoseStack pos
                 tile.getBlockPos(), tile.heat, tile.getTank().getFluidAmount(), total, fluidHeight);
 
         int waterColor = arcaneresearch.common.tiles.crafting.CrucibleRenderRules.DEFAULT_WATER_COLOR;
+        if (tile.getLevel() != null) {
+            waterColor = tile.getLevel().getBiome(tile.getBlockPos()).value().getWaterColor();
+        }
         arcaneresearch.common.tiles.crafting.CrucibleRenderRules.FluidColor fluidColor =
                 arcaneresearch.common.tiles.crafting.CrucibleRenderRules.fluidColor(aspects, waterColor);
         float r = fluidColor.r();

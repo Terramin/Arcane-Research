@@ -64,8 +64,10 @@ public class PacketAuraToClient implements net.minecraft.network.protocol.common
         }
 
         private static void handle(PacketAuraToClient msg, IPayloadContext ctx) {
-            currentAura = new AuraChunk(null, msg.base, msg.vis, msg.flux);
-            arcaneresearch.client.lib.events.HudHandler.updateAura(currentAura);
+            ctx.enqueueWork(() -> {
+                currentAura = new AuraChunk(null, msg.base, msg.vis, msg.flux);
+                arcaneresearch.client.lib.events.HudHandler.updateAura(currentAura);
+            });
         }
     }
 }

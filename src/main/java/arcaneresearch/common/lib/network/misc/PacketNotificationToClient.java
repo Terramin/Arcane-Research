@@ -43,8 +43,10 @@ public class PacketNotificationToClient implements net.minecraft.network.protoco
         }
 
         private static void handle(PacketNotificationToClient msg, IPayloadContext ctx) {
-            if (net.minecraft.client.Minecraft.getInstance().player == null) return;
-            arcaneresearch.client.lib.PlayerNotifications.addNotification(Component.translatable(msg.key).getString());
+            ctx.enqueueWork(() -> {
+                if (net.minecraft.client.Minecraft.getInstance().player == null) return;
+                arcaneresearch.client.lib.PlayerNotifications.addNotification(Component.translatable(msg.key).getString());
+            });
         }
     }
 }

@@ -4,10 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
@@ -72,6 +76,18 @@ public class WorldAspectRenderer {
         Aspect[] allAspects = tags.getAspects();
         if (allAspects == null || allAspects.length == 0) return;
 
+        int validCount = 0;
+        for (Aspect tag : allAspects) {
+            if (tag != null && tag.getImage() != null) validCount++;
+        }
+        if (validCount == 0) return;
+
+        Aspect[] valid = new Aspect[validCount];
+        int idx = 0;
+        for (Aspect tag : allAspects) {
+            if (tag != null && tag.getImage() != null) valid[idx++] = tag;
+        }
+
         float scale = Math.max(0.05f, tagscale);
         Quaternionf rotation = mc.gameRenderer.mainCamera().rotation();
         Font font = mc.font;
@@ -79,29 +95,47 @@ public class WorldAspectRenderer {
         double dy = y - cameraPos.y;
         double dz = z - cameraPos.z;
 
-        int row = 0;
-        int col = 0;
-        for (Aspect tag : allAspects) {
-            if (tag == null) continue;
-            int rowSize = Math.min(ROW_SIZE, allAspects.length - row * ROW_SIZE);
-            float slotX = (col - rowSize / 2f + 0.5f) * 1.15f;
-            float slotY = row * 1.15f;
-            poseStack.pushPose();
-            try {
-                poseStack.translate(dx, dy, dz);
-                poseStack.rotate(rotation);
-                poseStack.scale(scale, scale, scale);
-                poseStack.translate(slotX, slotY, 0);
-                drawAmountText(collector, poseStack, font, String.valueOf(tags.getAmount(tag)));
-            } finally {
-                poseStack.popPose();
-            }
-            col++;
-            if (col == ROW_SIZE) {
-                col = 0;
-                row++;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < validCount; i++) {
+                Aspect tag = valid[i];
+                int row = i / ROW_SIZE;
+                int col = i % ROW_SIZE;
+                int rowSize = Math.min(ROW_SIZE, validCount - row * ROW_SIZE);
+                float slotX = (col - rowSize / 2f + 0.5f) * 1.15f;
+                float slotY = row * 1.15f;
+                poseStack.pushPose();
+                try {
+                    poseStack.translate(dx, dy, dz);
+                    poseStack.rotate(rotation);
+                    poseStack.scale(scale, scale, scale);
+                    poseStack.translate(slotX, slotY, 0);
+                    if (pass == 0) {
+                        drawAspectQuad(collector, poseStack, tag.getImage(), tag.getColor());
+                    } else {
+                        drawAmountText(collector, poseStack, font, String.valueOf(tags.getAmount(tag)));
+                    }
+                } finally {
+                    poseStack.popPose();
+                }
             }
         }
+    }
+
+    private static void drawAspectQuad(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, int color) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.textSeeThrough(texture), (pose, buffer) -> {
+            Matrix4f matrix = pose.pose();
+            int r = (color >> 16) & 0xFF;
+            int g = (color >> 8) & 0xFF;
+            int b = color & 0xFF;
+            buffer.addVertex(matrix, -0.5f, -0.5f, 0).setUv(1, 1).setColor(r, g, b, 217)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, 0.5f, -0.5f, 0).setUv(0, 1).setColor(r, g, b, 217)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, 0.5f, 0.5f, 0).setUv(0, 0).setColor(r, g, b, 217)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
+            buffer.addVertex(matrix, -0.5f, 0.5f, 0).setUv(1, 0).setColor(r, g, b, 217)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
+        });
     }
 
     private static void drawAmountText(SubmitNodeCollector collector, PoseStack poseStack, Font font, String text) {
@@ -112,9 +146,9 @@ public class WorldAspectRenderer {
             poseStack.translate(textWidth - 0.48f, -0.5f, 0.01f);
             poseStack.scale(-0.04f, -0.04f, 0.04f);
             collector.submitText(poseStack, 1, 1, FormattedCharSequence.forward(text, Style.EMPTY), false,
-                    Font.DisplayMode.NORMAL, 15728880, 0xFF111111, 0, 0);
+                    Font.DisplayMode.SEE_THROUGH, 15728880, 0xFF111111, 0, 0);
             collector.submitText(poseStack, 0, 0, FormattedCharSequence.forward(text, Style.EMPTY), false,
-                    Font.DisplayMode.NORMAL, 15728880, 0xFFFFFFFF, 0, 0);
+                    Font.DisplayMode.SEE_THROUGH, 15728880, 0xFFFFFFFF, 0, 0);
         } finally {
             poseStack.popPose();
         }

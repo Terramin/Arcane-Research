@@ -60,6 +60,10 @@ public class PacketWarpMessage implements net.minecraft.network.protocol.common.
             if (msg.change == 0) {
                 return;
             }
+            ctx.enqueueWork(() -> handleOnClient(msg));
+        }
+
+        private static void handleOnClient(PacketWarpMessage msg) {
             Player player = net.minecraft.client.Minecraft.getInstance().player;
             if (player == null) return;
             String textKey;

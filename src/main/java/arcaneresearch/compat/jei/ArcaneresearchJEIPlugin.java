@@ -46,7 +46,6 @@ import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModFluids;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.init.ModMenuTypes;
-import arcaneresearch.init.ModRecipeTypes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -183,19 +182,28 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
         }
         
         ArcaneresearchCraftingManager.invalidateCaches();
+        List<Object> availableRecipes = new ArrayList<>();
         net.minecraft.world.item.crafting.RecipeAccess recipeAccess = mc.level.recipeAccess();
-        net.minecraft.world.item.crafting.RecipeMap recipeMap =
-                recipeAccess instanceof RecipeManager manager
-                        ? manager.recipeMap()
-                        : net.minecraft.world.item.crafting.RecipeMap.EMPTY;
+        if (recipeAccess instanceof RecipeManager manager) {
+            for (net.minecraft.world.item.crafting.RecipeHolder<?> holder : manager.getRecipes()) {
+                availableRecipes.add(holder.value());
+            }
+        } else {
+            availableRecipes.addAll(arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.values());
+        }
 
-        List<IArcaneRecipe> arcaneRecipes = new ArrayList<>(recipeMap
-                .byType(ModRecipeTypes.ARCANE_WORKBENCH.get())
-                .stream()
-                .map(net.minecraft.world.item.crafting.RecipeHolder::value)
-                .filter(r -> r instanceof IArcaneRecipe)
-                .map(r -> (IArcaneRecipe) r)
-                .toList());
+        List<IArcaneRecipe> arcaneRecipes = new ArrayList<>();
+        List<CrucibleRecipeType> crucibleRecipes = new ArrayList<>();
+        List<InfusionRecipeType> infusionRecipes = new ArrayList<>();
+        for (Object recipe : availableRecipes) {
+            if (recipe instanceof IArcaneRecipe arcane) {
+                arcaneRecipes.add(arcane);
+            } else if (recipe instanceof CrucibleRecipeType crucible) {
+                crucibleRecipes.add(crucible);
+            } else if (recipe instanceof InfusionRecipeType infusion) {
+                infusionRecipes.add(infusion);
+            }
+        }
         try {
             var pairs = ArcaneWandDynamicRecipe.allPairs();
             for (var r : pairs) {
@@ -206,26 +214,13 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("JEI: failed to list wand recipes", e);
         }
-
-        List<CrucibleRecipeType> crucibleRecipes;
-        var crucibleType = ModRecipeTypes.CRUCIBLE.get();
-        crucibleRecipes = recipeMap
-                .byType(crucibleType)
-                .stream()
-                .map(net.minecraft.world.item.crafting.RecipeHolder::value)
-                .filter(r -> r instanceof CrucibleRecipeType)
-                .map(r -> (CrucibleRecipeType) r)
-                .toList();
-
-        List<InfusionRecipeType> infusionRecipes;
-        var infusionType = ModRecipeTypes.INFUSION.get();
-        infusionRecipes = recipeMap
-                .byType(infusionType)
-                .stream()
-                .map(net.minecraft.world.item.crafting.RecipeHolder::value)
-                .filter(r -> r instanceof InfusionRecipeType)
-                .map(r -> (InfusionRecipeType) r)
-                .toList();
+        if (infusionRecipes.isEmpty()) {
+            infusionRecipes = arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.values()
+                    .stream()
+                    .filter(InfusionRecipeType.class::isInstance)
+                    .map(InfusionRecipeType.class::cast)
+                    .toList();
+        }
 
         List<ArcaneresearchApi.BluePrint> blueprints = new ArrayList<>();
         try {

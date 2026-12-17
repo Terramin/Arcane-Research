@@ -63,7 +63,11 @@ public class WandHudHandler {
             graphics.pose().scale(0.5F, 0.5F);
             int loc = max > 0 ? (int) (30.0F * amt / max) : 0;
             int color = aspect.getColor();
-            graphics.blit(GuiPipeline.TEXTURED, this.hudTex, -4, 35 - loc, 80, 42, 8, loc, 192, 128);
+            int tint = net.minecraft.util.ARGB.colorFromFloat(0.8F,
+                    (color >> 16 & 255) / 255.0F,
+                    (color >> 8 & 255) / 255.0F,
+                    (color & 255) / 255.0F);
+            graphics.blit(GuiPipeline.TEXTURED, this.hudTex, -4, 35 - loc, 80, 42, 8, loc, 192, 128, tint);
             graphics.blit(GuiPipeline.TEXTURED, this.hudTex, -8, -3, 80, 0, 16, 42, 192, 128);
             int sh = 0;
             if (focus != null && !focusStack.isEmpty()

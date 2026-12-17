@@ -156,13 +156,6 @@ public class BlockCrucible extends BlockTCDevice implements LiquidBlockContainer
         }
         return InteractionResult.PASS;
     }
-
-
-
-
-
-
-
     @Override
     public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state,
                                   FluidState fluidState) {
@@ -186,14 +179,10 @@ public class BlockCrucible extends BlockTCDevice implements LiquidBlockContainer
         return crucible.getTank().fill(new FluidStack(Fluids.WATER, TileCrucible.TANK_CAPACITY)) > 0;
     }
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileCrucible crucible) {
-                crucible.spillAll();
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
+    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        super.triggerEvent(state, level, pos, id, param);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity != null && blockEntity.triggerEvent(id, param);
     }
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {

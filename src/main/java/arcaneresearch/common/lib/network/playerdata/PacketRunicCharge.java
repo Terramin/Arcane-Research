@@ -54,8 +54,8 @@ public class PacketRunicCharge implements net.minecraft.network.protocol.common.
         }
 
         private static void handle(PacketRunicCharge msg, IPayloadContext ctx) {
-            arcaneresearch.client.lib.events.RunicShieldHud.applySync(
-                    msg.playerId, msg.charge, msg.max);
+            ctx.enqueueWork(() -> arcaneresearch.client.lib.events.RunicShieldHud.applySync(
+                    msg.playerId, msg.charge, msg.max));
         }
     }
 }

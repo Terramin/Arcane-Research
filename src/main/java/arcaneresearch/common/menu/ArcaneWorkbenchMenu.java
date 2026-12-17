@@ -36,6 +36,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
+import javax.annotation.Nullable;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
@@ -156,8 +157,10 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
                             "Workbench {} lacks required crystals for {}", tile.getBlockPos(), arcaneRecipe);
                 }
                 if ((hasVis && hasCrystals) || CreativeHelper.isCreative(player)) {
-
-
+                    net.minecraft.world.item.crafting.RecipeHolder<?> holder = findRecipeHolder(level, arcaneRecipe);
+                    if (holder != null) {
+                        craftResult.setRecipeUsed(holder);
+                    }
                     result = arcaneRecipe.assemble(craftMatrix);
                 }
             }
@@ -185,6 +188,17 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
 
     public static CraftingContainer gridOnlyCopy(AbstractContainerMenu menu, CraftingContainer craftMatrix) {
         return new GridCopy(craftMatrix);
+    }
+
+    @Nullable
+    private static net.minecraft.world.item.crafting.RecipeHolder<?> findRecipeHolder(Level level, IArcaneRecipe recipe) {
+        if (level.getServer() == null) return null;
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> holder :
+                level.getServer().getRecipeManager().recipeMap()
+                        .byType(arcaneresearch.init.ModRecipeTypes.ARCANE_WORKBENCH.get())) {
+            if (holder.value() == recipe) return holder;
+        }
+        return null;
     }
 
     public static int getDiscountedVisCost(IArcaneRecipe recipe, Player player) {
@@ -231,15 +245,18 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        long currentTime = System.currentTimeMillis();
-        if (currentTime > lastCheck) {
-            lastCheck = currentTime + 500L;
-            blockEntity.updateAura();
-        }
-        if (lastVis != blockEntity.auraVisServer) {
-            slotsChanged(craftMatrix);
-            data.set(0, blockEntity.auraVisServer);
-            lastVis = blockEntity.auraVisServer;
+        Level level = blockEntity.getLevel();
+        if (level != null && !level.isClientSide()) {
+            long currentTime = System.currentTimeMillis();
+            if (currentTime > lastCheck) {
+                lastCheck = currentTime + 500L;
+                blockEntity.updateAura();
+            }
+            if (lastVis != blockEntity.auraVisServer) {
+                slotsChanged(craftMatrix);
+                data.set(0, blockEntity.auraVisServer);
+                lastVis = blockEntity.auraVisServer;
+            }
         }
         super.broadcastChanges();
     }

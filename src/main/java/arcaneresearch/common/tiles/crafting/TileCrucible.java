@@ -111,11 +111,11 @@ public class TileCrucible extends TileArcaneresearch implements IAspectContainer
         }
 
         public void writeToNBT(CompoundTag tag) {
-            tag.store("tank", FluidStack.CODEC, getFluid());
+            tag.store("tank", FluidStack.OPTIONAL_CODEC, getFluid());
         }
 
         public void readFromNBT(CompoundTag tag) {
-            tag.read("tank", FluidStack.CODEC).ifPresent(this::setFluid);
+            setFluid(tag.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
         }
 
         public void setFluid(FluidStack stack) {
@@ -143,6 +143,12 @@ public class TileCrucible extends TileArcaneresearch implements IAspectContainer
 
     public TileCrucible(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CRUCIBLE.get(), pos, state);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        spillAll();
     }
 
 
@@ -207,16 +213,11 @@ public class TileCrucible extends TileArcaneresearch implements IAspectContainer
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
         heat = CrucibleNbtRules.readHeat(tag);
-        aspects.readFromNBT(tag);
-    }
-
-    @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
-        super.loadAdditional(input);
-        input.read("tank", FluidStack.CODEC).ifPresent(tank::setFluid);
-        if (input.getBooleanOr(CrucibleNbtRules.EMPTY, false)) {
+        tank.readFromNBT(tag);
+        if (CrucibleNbtRules.hasEmptyFlag(tag)) {
             tank.drain(TANK_CAPACITY);
         }
+        aspects.readFromNBT(tag);
     }
 
     private void drawEffects() {
