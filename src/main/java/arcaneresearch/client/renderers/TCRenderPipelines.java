@@ -44,6 +44,8 @@ public final class TCRenderPipelines {
     public static final RenderPipeline RIFT_HALO_NO_DEPTH;
     public static final RenderPipeline RIFT_CORE;
     public static final RenderPipeline RIFT_CORE_NO_DEPTH;
+    public static final RenderPipeline VOID_SIPHON_TOP;
+    public static final RenderPipeline VOID_SIPHON_BOTTOM;
     public static final RenderPipeline STARFIELD;
     public static final RenderPipeline PORTAL_WAVE;
     public static final RenderPipeline SCAN_RIPPLE;
@@ -104,6 +106,20 @@ public final class TCRenderPipelines {
                         ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                 .withCull(false)
+                .build();
+        VOID_SIPHON_TOP = endPortal.toBuilder()
+                .withLocation(id("void_siphon_top"))
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.LIGHTNING),
+                        ColorTargetState.WRITE_ALL))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(true)
+                .build();
+        VOID_SIPHON_BOTTOM = endPortal.toBuilder()
+                .withLocation(id("void_siphon_bottom"))
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT),
+                        ColorTargetState.WRITE_ALL))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(true)
                 .build();
         STARFIELD = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                 .withLocation(id("starfield"))
@@ -264,6 +280,8 @@ public final class TCRenderPipelines {
         event.registerStaticPipeline(RIFT_HALO_NO_DEPTH, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(RIFT_CORE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(RIFT_CORE_NO_DEPTH, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(VOID_SIPHON_TOP, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(VOID_SIPHON_BOTTOM, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(STARFIELD, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PORTAL_WAVE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(SCAN_RIPPLE, RenderPassLayouts.COLOR_DEPTH);

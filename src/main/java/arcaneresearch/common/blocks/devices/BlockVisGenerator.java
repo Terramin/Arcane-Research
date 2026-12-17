@@ -9,7 +9,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,12 +18,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.tiles.devices.TileVisGenerator;
 import arcaneresearch.init.ModBlockEntities;
@@ -57,7 +56,7 @@ public class BlockVisGenerator extends Block implements EntityBlock {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         for (Direction face : Direction.values()) {
-            if (level.getCapability(Capabilities.Energy.BLOCK, pos.relative(face), face.getOpposite()) != null) {
+            if (canReceiveEnergy(level, pos.relative(face), face.getOpposite())) {
                 return this.defaultBlockState()
                         .setValue(FACING, face)
                         .setValue(ENABLED, true);
@@ -76,6 +75,15 @@ public class BlockVisGenerator extends Block implements EntityBlock {
         return this.defaultBlockState()
                 .setValue(FACING, face)
                 .setValue(ENABLED, true);
+    }
+    private static boolean canReceiveEnergy(Level level, BlockPos pos, Direction side) {
+        EnergyHandler handler = level.getCapability(Capabilities.Energy.BLOCK, pos, side);
+        if (handler == null) {
+            return false;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            return handler.insert(1, transaction) > 0;
+        }
     }
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {

@@ -7,17 +7,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import javax.annotation.Nullable;
 
-public class TileVisGenerator extends TileArcaneresearch {
+public class TileVisGenerator extends TileArcaneresearch implements EnergyHandler {
 
     private static final int CAPACITY = 1000;
     private static final int MAX_EXTRACT = 20;
@@ -70,6 +71,28 @@ public class TileVisGenerator extends TileArcaneresearch {
         return CAPACITY;
     }
 
+    @Override
+    public long getAmountAsLong() {
+        return energy;
+    }
+
+    @Override
+    public long getCapacityAsLong() {
+        return CAPACITY;
+    }
+
+    @Override
+    public int insert(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
+        return 0;
+    }
+
+    @Override
+    public int extract(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
+        return 0;
+    }
+
     private void recharge() {
         if (energy > 0) return;
         if (level == null) return;
@@ -99,7 +122,7 @@ public class TileVisGenerator extends TileArcaneresearch {
         }
     }
 
-    private Direction getFacing() {
+    public Direction getFacing() {
         BlockState state = getBlockState();
         Direction cached = cachedFacing;
         if (state != cachedFacingState || cached == null) {

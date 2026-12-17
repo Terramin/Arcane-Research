@@ -65,5 +65,7 @@ public final class TileCapabilities {
 
         event.registerBlockEntity(ArcaneresearchCapabilities.RIFT_JAR, ModBlockEntities.RIFT_JAR.get(),
                 (blockEntity, side) -> blockEntity.getRiftJar());
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.VIS_GENERATOR.get(),
+                (blockEntity, side) -> side != null && side == blockEntity.getFacing() ? blockEntity : null);
     }
 }

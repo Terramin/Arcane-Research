@@ -49,7 +49,8 @@ public class PotionSprayerScreen extends AbstractContainerScreen<PotionSprayerMe
             int fill = need > 0 ? (int) (have / (float) need * 14.0f) : 0;
             int bx = x + 96 + 22 * (pos % 2);
             int by = y + 46 + 16 * (pos / 2);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, bx, by - 14, 192, 56, 2, 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, bx, by - 14, 192, 56, 2, 14, 256, 256,
+                    net.minecraft.util.ARGB.opaque(0x333333));
             int color = aspect.getColor();
             int tint = net.minecraft.util.ARGB.opaque(color);
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, bx, by - fill, 192, 56, 2, fill, 256, 256, tint);

@@ -106,6 +106,10 @@ public class GogglesCurioLayer extends RenderLayer<AvatarRenderState, PlayerMode
     public void submit(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector submitNodeCollector, int packedLight,
                        AvatarRenderState state, float yRot, float xRot) {
         Player player = Minecraft.getInstance().player;
+        if (Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getEntity(state.id) instanceof Player rendered) {
+            player = rendered;
+        }
         if (player == null) {
             return;
         }

@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +25,6 @@ import arcaneresearch.api.ArcaneresearchInvHelper;
 import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.api.internal.CommonInternals;
 import arcaneresearch.client.fx.FXDispatcher;
-import net.neoforged.api.distmarker.Dist;
 import arcaneresearch.common.lib.utils.InventoryUtils;
 import arcaneresearch.common.tiles.TileArcaneresearchInventory;
 import arcaneresearch.init.ModBlockEntities;
@@ -41,7 +39,6 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
     private static final ItemStack[] EMPTY_ITEMS = new ItemStack[0];
     private static final int[] EMPTY_SLOTS = new int[0];
 
-    private final SimpleContainer recipeContainer = new SimpleContainer(1);
     private int[] upSlotsCache;
 
     public int furnaceCookTime = 0;
@@ -404,7 +401,7 @@ public class TileInfernalFurnace extends TileArcaneresearchInventory implements 
         return false;
     }
 
-        public AABB getRenderBoundingBox() {
+    public AABB getRenderBoundingBox() {
         return new AABB(
                 worldPosition.getX() - 1.3, worldPosition.getY() - 1.3, worldPosition.getZ() - 1.3,
                 worldPosition.getX() + 2.3, worldPosition.getY() + 2.3, worldPosition.getZ() + 2.3

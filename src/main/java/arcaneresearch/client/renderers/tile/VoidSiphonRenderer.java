@@ -15,7 +15,9 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.GameRenderer;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
@@ -53,7 +55,13 @@ public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon, A
     }
 
     private static RenderType makeVoidType(String name, boolean additive) {
-        return RenderTypes.endPortal();
+        return RenderType.create(name,
+                RenderSetup.nonOitBuilder(additive
+                                ? arcaneresearch.client.renderers.TCRenderPipelines.VOID_SIPHON_TOP
+                                : arcaneresearch.client.renderers.TCRenderPipelines.VOID_SIPHON_BOTTOM)
+                        .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
+                        .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
+                        .createRenderSetup());
     }
 
     

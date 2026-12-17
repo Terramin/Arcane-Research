@@ -53,4 +53,4 @@
 - **Нет фолбэк-текстуры `textures/foci/unknown.png`** для неизвестного элемента линзы (`FocusEngine`).
 - **24 файла `models/item/*.json`** всё ещё содержат legacy-блок `"overrides"`; рабочее поведение перенесено в `items/*.json` (range_dispatch), данные безвредны.
 - **~269 `items/*.json`** и часть blockstates без зарегистрированных id — легаси-сироты из 1.20.1.
-- **`CasterItemRenderer` / `HungryChestItemRenderer`** не зарегистрированы, как и в 1.20.1: их BEWLR никогда не вызывался, потому что модели не были custom-rendered.
+- **`CasterItemRenderer`** не зарегистрирован, как и в 1.20.1: его BEWLR никогда не вызывался, потому что модель не была custom-rendered. `HungryChestItemRenderer` в 1.20.1 регистрировался через `IClientItemExtensions`, в 26.4 подключён через `HungryChestItemModelEvents`.
