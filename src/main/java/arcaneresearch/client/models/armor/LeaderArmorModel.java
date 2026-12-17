@@ -34,7 +34,7 @@ public class LeaderArmorModel extends HumanoidModel<HumanoidRenderState> {
                         .texOffs(41, 8)
                         .addBox(-4.5F, -9.0F, -4.5F, 9.0F, 9.0F, 9.0F, CubeDeformation.NONE),
                 PartPose.ZERO);
-        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition body = root.addOrReplaceChild("body",
                 CubeListBuilder.create(), PartPose.ZERO);
         body.addOrReplaceChild("collar_f",

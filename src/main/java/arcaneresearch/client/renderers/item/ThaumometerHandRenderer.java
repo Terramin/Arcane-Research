@@ -328,13 +328,17 @@ public class ThaumometerHandRenderer {
         pose.rotate(Axis.XP.rotationDegrees(45.0F));
         pose.rotate(Axis.ZP.rotationDegrees(invert * -41.0F));
         pose.translate(invert * 0.3F, -1.1F, 0.45F);
-        net.minecraft.client.renderer.entity.player.AvatarRenderer renderer =
-                (net.minecraft.client.renderer.entity.player.AvatarRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
-        Identifier skinTexture = player.getSkin().body().id();
-        if (arm == HumanoidArm.RIGHT) {
-            renderer.submitRightHand(pose, collector, light, skinTexture, false);
-        } else {
-            renderer.submitLeftHand(pose, collector, light, skinTexture, false);
+        if (mc.getEntityRenderDispatcher().getRenderer(player)
+                instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> renderer) {
+            Identifier skinTexture = player.getSkin().body().texturePath();
+            boolean sleeve = player.isModelPartShown(arm == HumanoidArm.RIGHT
+                    ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE
+                    : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
+            if (arm == HumanoidArm.RIGHT) {
+                renderer.submitRightHand(pose, collector, light, skinTexture, sleeve);
+            } else {
+                renderer.submitLeftHand(pose, collector, light, skinTexture, sleeve);
+            }
         }
         pose.popPose();
     }

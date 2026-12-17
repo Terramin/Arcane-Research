@@ -35,16 +35,28 @@ public class CrystalModel {
     TextureAtlasSprite tex;
 
     public CrystalModel(TextureAtlasSprite tex2) {
+        this(tex2, loadSourceMesh());
+    }
+
+    public CrystalModel(TextureAtlasSprite tex2, @Nullable MeshModel mesh) {
         model = OBJ_LOCATION;
         tex = tex2;
-        try {
-            sourceMesh = new MeshLoader().loadFromResource(model);
-            LOGGER.debug("Loaded crystal model {}: {} parts", model, sourceMesh.parts.size());
+        sourceMesh = mesh;
+        if (sourceMesh != null) {
             for (MeshPart mp : sourceMesh.parts) {
                 mp.tintIndex = 0;
             }
+        }
+    }
+
+    private static MeshModel loadSourceMesh() {
+        try {
+            MeshModel mesh = new MeshLoader().loadFromResource(OBJ_LOCATION);
+            LOGGER.debug("Loaded crystal model {}: {} parts", OBJ_LOCATION, mesh.parts.size());
+            return mesh;
         } catch (IOException e) {
-            LOGGER.error("Failed to load crystal model {}", model, e);
+            LOGGER.error("Failed to load crystal model {}", OBJ_LOCATION, e);
+            return null;
         }
     }
 
@@ -106,8 +118,10 @@ public class CrystalModel {
                 boolean west = isRockOn(crystal, level, pos.west(), Direction.WEST);
                 boolean north = isRockOn(crystal, level, pos.north(), Direction.NORTH);
                 boolean south = isRockOn(crystal, level, pos.south(), Direction.SOUTH);
-                
-                
+                if (!up && !down && !east && !west && !north && !south) {
+                    ret.addAll(oriented(m, baseSeed, 0.0, null, null, 0.0, null, null));
+                    return ret;
+                }
                 if (!(up && down && east && west && north && south)) {
                     Vector3f xAxis = new Vector3f(1.0f, 0.0f, 0.0f);
                     Vector3f yAxis = new Vector3f(0.0f, 1.0f, 0.0f);
@@ -153,7 +167,10 @@ public class CrystalModel {
         Collections.shuffle(c, new java.util.Random(seed));
         mm.parts.clear();
         for (int a = 0; a < m && a < c.size(); a++) {
-            mm.parts.add(sourceMesh.parts.get(c.get(a)));
+            int index = c.get(a);
+            if (index < sourceMesh.parts.size()) {
+                mm.parts.add(sourceMesh.parts.get(index));
+            }
         }
         if (axis1 != null) {
             mm.rotate(Math.toRadians(angle1), axis1, offset1);

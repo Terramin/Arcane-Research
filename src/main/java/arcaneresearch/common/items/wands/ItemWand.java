@@ -684,6 +684,11 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
     }
 
     @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return false;
+    }
+
+    @Override
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
         ItemStack focusStack = getFocusStack(stack);
         FocusItem focus = getFocus(stack);

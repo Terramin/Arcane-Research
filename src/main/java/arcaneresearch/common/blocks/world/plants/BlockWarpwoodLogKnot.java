@@ -4,17 +4,12 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import arcaneresearch.common.lib.utils.CreativeHelper;
 
-import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.common.blocks.aura.AuraBlockEntities;
-import arcaneresearch.common.items.resources.ItemWispEssence;
 import arcaneresearch.common.tiles.aura.AuraNodeTile;
 import arcaneresearch.common.tiles.aura.TileWarpwoodLogKnot;
-import arcaneresearch.init.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -24,12 +19,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
-import net.minecraft.world.item.TooltipFlag;
 
 import javax.annotation.Nullable;
-import java.util.List;
 
 
 
@@ -87,33 +78,4 @@ public class BlockWarpwoodLogKnot extends BlockWarpwoodLog implements EntityBloc
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
-            if (!level.isClientSide()) {
-                BlockEntity te = level.getBlockEntity(pos);
-                if (te instanceof AuraNodeTile node) {
-                    AspectList aspects = node.getAspects();
-                    if (aspects != null && aspects.size() > 0) {
-                        for (Aspect aspect : aspects.getAspects()) {
-                            int amount = aspects.getAmount(aspect);
-                            if (amount >= 5) {
-                                int stacks = amount / 10 + 1;
-                                for (int a = 0; a < stacks; a++) {
-                                    ItemStack ess = ItemWispEssence.createStack(ModItems.WISP_ESSENCE.get(), aspect, 1);
-                                    ItemEntity entity = new ItemEntity(level,
-                                            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, ess);
-                                    level.addFreshEntity(entity);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-            level.removeBlockEntity(pos);
-        } else {
-            super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        }
-    }
 }

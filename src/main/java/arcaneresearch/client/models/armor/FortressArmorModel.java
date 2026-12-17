@@ -156,7 +156,7 @@ public class FortressArmorModel extends HumanoidModel<HumanoidRenderState> {
         PartDefinition root = mesh.getRoot();
         PartDefinition head = root.addOrReplaceChild("head",
                 CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition body = root.addOrReplaceChild("body",
                 CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition rightArm = root.addOrReplaceChild("right_arm",

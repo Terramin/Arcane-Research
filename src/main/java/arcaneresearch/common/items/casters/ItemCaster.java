@@ -278,6 +278,30 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         }
     }
 
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        if (oldStack == null || newStack == null) {
+            return true;
+        }
+        if (oldStack.getItem() == this && newStack.getItem() == this) {
+            ItemStack oldFocus = getFocusStack(oldStack);
+            ItemStack newFocus = getFocusStack(newStack);
+            if (oldFocus.isEmpty() && newFocus.isEmpty()) {
+                return false;
+            }
+            if (oldFocus.isEmpty() || newFocus.isEmpty()) {
+                return true;
+            }
+            String oldSort = oldFocus.getItem() instanceof FocusItem f ? f.getSortingHelper(oldFocus) : null;
+            String newSort = newFocus.getItem() instanceof FocusItem f ? f.getSortingHelper(newFocus) : null;
+            if (oldSort != null && newSort != null) {
+                return !oldSort.equals(newSort);
+            }
+            return !ItemStack.isSameItemSameComponents(oldFocus, newFocus);
+        }
+        return oldStack.getItem() != newStack.getItem();
+    }
+
 
     @Override
     public int getFocusPotency(ItemStack stack) {

@@ -620,7 +620,9 @@ public class Arcaneresearch {
         public static void onModifyBakingResult(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
             try {
                 arcaneresearch.client.models.block.CrystalBakedModel crystalModel =
-                        arcaneresearch.client.models.block.CrystalBakedModel.create();
+                        new arcaneresearch.client.models.block.CrystalBakedModel(
+                                event.getBlockAtlasPreparations().getSprite(
+                                        arcaneresearch.client.renderers.block.CrystalModel.TEXTURE_LOCATION));
                 int replaced = 0;
 
                 for (java.util.Map.Entry<BlockState,
@@ -766,9 +768,9 @@ public class Arcaneresearch {
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof arcaneresearch.common.blocks.world.ore.BlockCrystalBase crystal) {
-                        return crystal.getColor();
+                        return 0xFF000000 | crystal.getColor();
                     }
-                    return 0xFFFFFF;
+                    return 0xFFFFFFFF;
                 }),
                 ModBlocks.CRYSTAL_AIR.get(),
                 ModBlocks.CRYSTAL_FIRE.get(),

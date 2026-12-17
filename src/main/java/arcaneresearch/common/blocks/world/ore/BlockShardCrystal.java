@@ -33,7 +33,7 @@ public class BlockShardCrystal extends BlockCrystalBase {
                 .noOcclusion()
                 .noCollision());
         this.drop = drop;
-        this.color = color;
+        this.color = 0xFF000000 | color;
         this.support = support;
         this.registerDefaultState(this.stateDefinition.any().setValue(SIZE, 0));
     }

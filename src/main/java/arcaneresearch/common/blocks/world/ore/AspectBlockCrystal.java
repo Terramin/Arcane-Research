@@ -102,7 +102,7 @@ public class AspectBlockCrystal extends BlockCrystalBase {
 
     @Override
     public int getColor() {
-        return aspect.getColor();
+        return 0xFF000000 | aspect.getColor();
     }
 
     @Override

@@ -1,15 +1,20 @@
 package arcaneresearch.resources;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -92,6 +97,86 @@ class ModelResourcesTest {
                 }
             }
         }
+    }
+
+    private static final List<String> CRYSTAL_BLOCKS = List.of(
+            "air", "fire", "water", "earth", "order", "entropy", "flux", "nether", "ender");
+
+    @Test
+    void crystalModelsAndItemDefinitionsResolve() {
+        int itemModels = 0;
+        for (String crystal : CRYSTAL_BLOCKS) {
+            String blockstatePath = BLOCKSTATES + "crystal_" + crystal + ".json";
+            assertTrue(ResourceFiles.exists(blockstatePath), "missing blockstate " + blockstatePath);
+            List<String> unresolvedBlocks = new ArrayList<>();
+            collectModelReferences(ResourceFiles.readJson(blockstatePath),
+                    "crystal_" + crystal, unresolvedBlocks);
+            assertTrue(unresolvedBlocks.isEmpty(),
+                    "crystal blockstate references missing models: " + unresolvedBlocks);
+
+            String itemPath = "assets/arcaneresearch/items/crystal_" + crystal + ".json";
+            assertTrue(ResourceFiles.exists(itemPath), "missing item definition " + itemPath);
+            List<String> unresolvedItems = new ArrayList<>();
+            collectModelReferences(ResourceFiles.readJson(itemPath),
+                    "crystal_" + crystal, unresolvedItems);
+            assertTrue(unresolvedItems.isEmpty(),
+                    "crystal item definition references missing models: " + unresolvedItems);
+        }
+
+        for (Path file : ResourceFiles.jsonFilesIn(MODELS + "item/")) {
+            if (file.getFileName().toString().startsWith("crystal")) {
+                itemModels++;
+            }
+        }
+        assertTrue(itemModels >= 18, "too few crystal item models: " + itemModels);
+    }
+
+    @Test
+    void crystalSpritesContainVisiblePixels() throws IOException {
+        BufferedImage blockSprite = ImageIO.read(
+                ResourceFiles.file(TEXTURES + "block/crystal.png").toFile());
+        assertEquals(16, blockSprite.getWidth());
+        assertEquals(16, blockSprite.getHeight());
+        int blockTransparent = 0;
+        int blockOpaque = 0;
+        for (int y = 0; y < blockSprite.getHeight(); y++) {
+            for (int x = 0; x < blockSprite.getWidth(); x++) {
+                int alpha = blockSprite.getRGB(x, y) >>> 24;
+                if (alpha == 0) {
+                    blockTransparent++;
+                } else if (alpha == 0xFF) {
+                    blockOpaque++;
+                }
+            }
+        }
+        assertTrue(blockOpaque > 0, "crystal block sprite has no visible pixels");
+        assertTrue(blockTransparent > 0, "crystal block sprite is not cutout");
+
+        BufferedImage itemSprite = ImageIO.read(
+                ResourceFiles.file(TEXTURES + "item/crystal_planter.png").toFile());
+        int itemOpaque = 0;
+        for (int y = 0; y < itemSprite.getHeight(); y++) {
+            for (int x = 0; x < itemSprite.getWidth(); x++) {
+                if ((itemSprite.getRGB(x, y) >>> 24) == 0xFF) {
+                    itemOpaque++;
+                }
+            }
+        }
+        assertTrue(itemOpaque > 0, "crystal item sprite has no visible pixels");
+    }
+
+    @Test
+    void crystalObjHasEightShardsAndTheCrystalTexture() throws IOException {
+        List<String> lines = Files.readAllLines(
+                ResourceFiles.file(MODELS + "obj/crystal.obj"));
+        assertEquals(8, lines.stream().filter(line -> line.startsWith("g ")).count(),
+                "crystal.obj shard groups");
+        assertEquals(40, lines.stream().filter(line -> line.startsWith("f ")).count(),
+                "crystal.obj faces");
+
+        String mtl = Files.readString(ResourceFiles.file(MODELS + "obj/crystal.mtl"));
+        assertTrue(mtl.contains("arcaneresearch:block/crystal"),
+                "crystal.mtl does not point at the crystal texture");
     }
 
     @Test

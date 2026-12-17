@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
@@ -70,6 +71,11 @@ public class DiscoveredNoteHandRenderer {
         float tilt = mapTilt(event.getInterpolatedPitch());
         pose.translate(0.0F, 0.04F + event.getEquipProgress() * -1.2F + tilt * -0.5F, -0.72F);
         pose.rotate(Axis.XP.rotationDegrees(tilt * -85.0F));
+        pose.pushPose();
+        pose.rotate(Axis.YP.rotationDegrees(90.0F));
+        renderMapHand(mc, pose, collector, light, HumanoidArm.RIGHT, player);
+        renderMapHand(mc, pose, collector, light, HumanoidArm.LEFT, player);
+        pose.popPose();
         pose.rotate(Axis.XP.rotationDegrees(Mth.sin(sqrtSwing * Mth.PI) * 20.0F));
         pose.scale(2.0F, 2.0F, 2.0F);
         pose.rotate(Axis.YP.rotationDegrees(180.0F));
@@ -83,6 +89,29 @@ public class DiscoveredNoteHandRenderer {
     private static float mapTilt(float xRot) {
         float tilt = Math.max(0.0F, Math.min(1.0F, 1.0F - xRot / 45.0F + 0.1F));
         return -Mth.cos(tilt * Mth.PI) * 0.5F + 0.5F;
+    }
+
+    private static void renderMapHand(Minecraft mc, PoseStack pose, SubmitNodeCollector collector,
+                                      int light, HumanoidArm arm, AbstractClientPlayer player) {
+        pose.pushPose();
+        float invert = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        pose.rotate(Axis.YP.rotationDegrees(92.0F));
+        pose.rotate(Axis.XP.rotationDegrees(45.0F));
+        pose.rotate(Axis.ZP.rotationDegrees(invert * -41.0F));
+        pose.translate(invert * 0.3F, -1.1F, 0.45F);
+        if (mc.getEntityRenderDispatcher().getRenderer(player)
+                instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> renderer) {
+            Identifier skinTexture = player.getSkin().body().texturePath();
+            boolean sleeve = player.isModelPartShown(arm == HumanoidArm.RIGHT
+                    ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE
+                    : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
+            if (arm == HumanoidArm.RIGHT) {
+                renderer.submitRightHand(pose, collector, light, skinTexture, sleeve);
+            } else {
+                renderer.submitLeftHand(pose, collector, light, skinTexture, sleeve);
+            }
+        }
+        pose.popPose();
     }
 
     private static void quad(PoseStack pose, SubmitNodeCollector collector, RenderType type,

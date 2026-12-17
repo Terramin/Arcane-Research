@@ -132,7 +132,9 @@ public class MeshModel {
             int color = -1;
             for (int i = 0; i < part.indices.size(); i += 4) {
                 BakedQuad quad = bakeQuad(part, i, sprite, color);
-                bakeList.add(quad);
+                if (quad != null) {
+                    bakeList.add(quad);
+                }
             }
         }
         return bakeList;
@@ -164,8 +166,8 @@ public class MeshModel {
         Direction facing = getFacingFromPositions(cornerPositions[0], cornerPositions[1], cornerPositions[2]);
         long[] packedUvs = new long[4];
         for (int i = 0; i < 4; ++i) {
-            packedUvs[i] = UVPair.pack(sprite.getU(cornerTexCoords[i].x * 16.0F),
-                    sprite.getV(cornerTexCoords[i].y * 16.0F));
+            packedUvs[i] = UVPair.pack(sprite.getU(cornerTexCoords[i].x),
+                    sprite.getV(cornerTexCoords[i].y));
         }
         BakedQuad.MaterialInfo materialInfo = BakedQuad.MaterialInfo.of(
                 new Material.Baked(sprite, false), sprite.transparency(), tint, null, 0);

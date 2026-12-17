@@ -30,7 +30,7 @@ public class VoidArmorModel extends HumanoidModel<HumanoidRenderState> {
                         .texOffs(0, 0)
                         .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, deform),
                 PartPose.ZERO);
-        root.addOrReplaceChild("hat",
+        head.addOrReplaceChild("hat",
                 CubeListBuilder.create()
                         .texOffs(32, 0)
                         .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, deform),

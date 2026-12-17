@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.ingametest.AspectCoverageGameTest;
+import arcaneresearch.ingametest.AuraNodeDropSimulationTest;
 import arcaneresearch.ingametest.DropSimulationTest;
 import arcaneresearch.ingametest.GolemSimulationTest;
 import arcaneresearch.ingametest.LifestealSimulationTest;
@@ -50,6 +51,8 @@ public final class ModGameTests {
         test(event, "collect_vanilla_items_without_aspects", AspectCoverageGameTest::collectVanillaItemsWithoutAspects);
         test(event, "collect_entities_without_aspects", AspectCoverageGameTest::collectEntitiesWithoutAspects);
         test(event, "mod_item_aspects", AspectCoverageGameTest::modItemAspects);
+
+        test(event, "knot_drops_each_aspect_once", AuraNodeDropSimulationTest::knotDropsEachAspectOnce);
 
 
         test(event, "entity_drop_simulation", DropSimulationTest::entityDropSimulation);

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:knot_drops_each_aspect_once",
+  "max_ticks": 100,
+  "structure": "arcaneresearch:default_3x3x3"
+}
