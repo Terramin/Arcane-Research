@@ -22,8 +22,8 @@ public class PrimordialPearlItem extends ItemTCBase {
     public PrimordialPearlItem() {
         super(RegistrationId.item(RegistrationId.item(new Properties()))
                 .stacksTo(1)
-                .rarity(Rarity.EPIC)
-                .durability(MAX_DAMAGE).stacksTo(1), "primordial_pearl", "pearl", "nodule", "mote");
+                .rarity(Rarity.UNCOMMON)
+                .durability(MAX_DAMAGE), "primordial_pearl", "pearl", "nodule", "mote");
     }
 
     public static int getVariant(ItemStack stack) {
@@ -60,6 +60,16 @@ public class PrimordialPearlItem extends ItemTCBase {
         return result;
     }
 
+    @Override
+    public @Nullable net.minecraft.world.item.ItemStackTemplate getCraftingRemainder(
+            net.minecraft.world.item.ItemInstance instance) {
+        if (!(instance instanceof ItemStack stack) || !hasCraftingRemainingItem(stack)) {
+            return null;
+        }
+        ItemStack result = stack.copy();
+        result.setDamageValue(stack.getDamageValue() + 1);
+        return net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result);
+    }
 
     public boolean hasCraftingRemainingItem(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.getDamageValue() < MAX_USE_DAMAGE;

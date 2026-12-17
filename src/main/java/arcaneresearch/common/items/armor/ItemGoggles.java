@@ -29,7 +29,8 @@ public class ItemGoggles extends ArcaneArmorItem implements IVisDiscountGear, IR
         super(ArcaneArmorMaterials.GOGGLES, ArmorType.HELMET,
                 RegistrationId.item(new net.minecraft.world.item.Item.Properties())
                         .stacksTo(1)
-                        .rarity(Rarity.RARE), 350, ModItems.ENCHANTED_FABRIC.get());
+                        .rarity(Rarity.RARE), 350, ModItems.BRASS_INGOT.get(),
+                ModItems.ENCHANTED_FABRIC.get());
     }
 
     @Override

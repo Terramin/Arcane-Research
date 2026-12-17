@@ -62,6 +62,23 @@ public final class CritManager {
         }
     }
 
+    public static void addGearModifiers(net.neoforged.neoforge.event.ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ICriticalGear gear)) {
+            return;
+        }
+        double chance = gear.getCritChance(stack);
+        double damage = gear.getCritDamage(stack);
+        if (chance > 0.0D) {
+            event.addModifier(CritAttributes.CRIT_CHANCE.holder(), new AttributeModifier(CHANCE_MODIFIER_ID,
+                    chance, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+        }
+        if (damage > 0.0D) {
+            event.addModifier(CritAttributes.CRIT_DAMAGE.holder(), new AttributeModifier(DAMAGE_MODIFIER_ID,
+                    damage, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+        }
+    }
+
 
 
 

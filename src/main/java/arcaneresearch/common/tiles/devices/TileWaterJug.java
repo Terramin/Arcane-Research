@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
@@ -94,11 +95,11 @@ public class TileWaterJug extends TileArcaneresearch {
         }
 
         public void writeToNBT(CompoundTag tag) {
-            tag.store("tank", FluidStack.CODEC, getFluid());
+            tag.store("tank", FluidStack.OPTIONAL_CODEC, getFluid());
         }
 
         public void readFromNBT(CompoundTag tag) {
-            tag.read("tank", FluidStack.CODEC).ifPresent(this::setFluid);
+            tag.read("tank", FluidStack.OPTIONAL_CODEC).ifPresent(this::setFluid);
         }
 
         public void setFluid(FluidStack stack) {
@@ -134,8 +135,12 @@ public class TileWaterJug extends TileArcaneresearch {
     private int visualZone = 0;
     private int visualCounter = 0;
 
+    public TileWaterJug(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
     public TileWaterJug(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.WATER_JUG.get(), pos, state);
+        this(ModBlockEntities.WATER_JUG.get(), pos, state);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileWaterJug tile) {
@@ -210,12 +215,12 @@ public class TileWaterJug extends TileArcaneresearch {
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
+        tank.readFromNBT(tag);
     }
 
     @Override
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read("tank", FluidStack.CODEC).ifPresent(tank::setFluid);
         input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
     }
 

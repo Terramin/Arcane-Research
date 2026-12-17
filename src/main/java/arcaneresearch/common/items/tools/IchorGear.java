@@ -17,7 +17,6 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 import java.util.EnumMap;
@@ -53,7 +52,7 @@ public final class IchorGear {
             0.0F,
             0.0F,
             ItemTags.REPAIRS_IRON_ARMOR,
-            EquipmentAssets.IRON);
+            arcaneresearch.common.items.armor.ArcaneArmorMaterials.ICHORCLOTH_ASSET);
 
     private static Map<ArmorType, Integer> defense(int helmet, int chestplate, int leggings, int boots) {
         Map<ArmorType, Integer> map = new EnumMap<>(ArmorType.class);

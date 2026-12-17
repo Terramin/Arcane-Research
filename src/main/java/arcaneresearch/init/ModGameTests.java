@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.ingametest.AspectCoverageGameTest;
 import arcaneresearch.ingametest.AuraNodeDropSimulationTest;
+import arcaneresearch.ingametest.DeviceSimulationTest;
 import arcaneresearch.ingametest.DropSimulationTest;
 import arcaneresearch.ingametest.GolemSimulationTest;
 import arcaneresearch.ingametest.LifestealSimulationTest;
@@ -57,6 +58,10 @@ public final class ModGameTests {
 
         test(event, "entity_drop_simulation", DropSimulationTest::entityDropSimulation);
         test(event, "ore_drop_simulation", DropSimulationTest::oreDropSimulation);
+
+        test(event, "relay_gates_and_strengthens", DeviceSimulationTest::relayGatesAndStrengthens);
+        test(event, "ear_detects_note_and_toggles", DeviceSimulationTest::earDetectsNoteAndToggles);
+        test(event, "pattern_crafter_crafts_from_chests", DeviceSimulationTest::patternCrafterCraftsFromChests);
 
 
         test(event, "stats_follow_parts", GolemSimulationTest::statsFollowParts);

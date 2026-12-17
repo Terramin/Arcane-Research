@@ -39,7 +39,7 @@ public class ItemBootsTraveller extends ArcaneArmorItem implements IRechargable,
         super(ArcaneArmorMaterials.TRAVELLER, ArmorType.BOOTS,
                 RegistrationId.item(new Item.Properties())
                         .stacksTo(1)
-                        .rarity(Rarity.RARE), 350,
+                        .rarity(Rarity.RARE), 350, net.minecraft.world.item.Items.LEATHER,
                 arcaneresearch.init.ModItems.ENCHANTED_FABRIC.get());
     }
 

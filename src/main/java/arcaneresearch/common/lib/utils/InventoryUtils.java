@@ -175,7 +175,10 @@ public class InventoryUtils {
                         extracted = inventory.extract(slot, resource, toExtract, tx);
                     }
                 } else {
-                    extracted = inventory.extract(slot, resource, toExtract, null);
+                    try (Transaction tx = Transaction.openRoot()) {
+                        extracted = inventory.extract(slot, resource, toExtract, tx);
+                        tx.commit();
+                    }
                 }
                 removed += extracted;
             }

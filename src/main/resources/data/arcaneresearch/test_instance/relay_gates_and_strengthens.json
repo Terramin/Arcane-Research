@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:relay_gates_and_strengthens",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:warp_arena"
+}

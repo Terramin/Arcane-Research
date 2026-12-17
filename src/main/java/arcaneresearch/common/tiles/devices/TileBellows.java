@@ -19,8 +19,8 @@ import arcaneresearch.init.ModBlockEntities;
 import java.lang.reflect.Field;
 
 public class TileBellows extends TileArcaneresearch {
-    private static final String FURNACE_COOK_TIME_FIELD = "f_58318_";
-    private static final String FURNACE_COOK_TIME_TOTAL_FIELD = "f_58319_";
+    private static final String FURNACE_COOK_TIME_FIELD = "cookingTimer";
+    private static final String FURNACE_COOK_TIME_TOTAL_FIELD = "cookingTotalTime";
 
     private static Field furnaceCookTimeField;
     private static Field furnaceCookTimeTotalField;

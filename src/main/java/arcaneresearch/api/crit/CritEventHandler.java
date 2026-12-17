@@ -21,6 +21,11 @@ public final class CritEventHandler {
 
 
     @SubscribeEvent
+    public static void onItemAttributeModifiers(net.neoforged.neoforge.event.ItemAttributeModifierEvent event) {
+        CritManager.addGearModifiers(event);
+    }
+
+    @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
 
 

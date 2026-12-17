@@ -93,11 +93,11 @@ public class TileSpa extends TileArcaneresearch implements WorldlyContainer {
         }
 
         public void writeToNBT(CompoundTag tag) {
-            tag.store("tank", FluidStack.CODEC, getFluid());
+            tag.store("tank", FluidStack.OPTIONAL_CODEC, getFluid());
         }
 
         public void readFromNBT(CompoundTag tag) {
-            tag.read("tank", FluidStack.CODEC).ifPresent(this::setFluid);
+            setFluid(tag.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
         }
 
         public void setFluid(FluidStack stack) {
@@ -216,7 +216,7 @@ public class TileSpa extends TileArcaneresearch implements WorldlyContainer {
     @Override
     protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
         super.loadAdditional(input);
-        input.read("tank", FluidStack.CODEC).ifPresent(tank::setFluid);
+        tank.setFluid(input.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
     }
 
 
