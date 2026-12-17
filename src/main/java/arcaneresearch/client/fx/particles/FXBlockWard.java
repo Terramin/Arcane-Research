@@ -146,6 +146,10 @@ public class FXBlockWard extends ArcaneresearchParticle {
         float fade = (age + partialTicks) / lifetime;
         int frame = Math.min(15, (int) (16.0f * fade));
 
+        builder.setTexture(TEXTURES[frame]);
+        builder.setBlend(true);
+        builder.setTriangles(false);
+
         Vec3 camPos = camera.position();
 
         float px = (float) (Mth.lerp(partialTicks, xo, x) - camPos.x() + offsetX);

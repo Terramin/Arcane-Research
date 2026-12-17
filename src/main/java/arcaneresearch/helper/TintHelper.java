@@ -8,10 +8,40 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.crops.CropKind;
 public final class TintHelper {
     public static final int WHITE = 0xFFFFFF;
     public static final int NONE = -1;
     private TintHelper() {
+    }
+    public static int aspectTint(Aspect aspect) {
+        return opaque((aspect == null ? Aspect.AIR : aspect).getColor());
+    }
+    public static int cropTint(Aspect aspect, CropKind kind, int tintIndex) {
+        if (tintIndex != 0) {
+            return NONE;
+        }
+        return aspectTint(aspect != null ? aspect : kindAspect(kind));
+    }
+    public static Aspect kindAspect(CropKind kind) {
+        if (kind == null) {
+            return Aspect.PLANT;
+        }
+        return switch (kind) {
+            case AER -> Aspect.AIR;
+            case IGNIS -> Aspect.FIRE;
+            case AQUA -> Aspect.WATER;
+            case TERRA -> Aspect.EARTH;
+            case ORDO -> Aspect.ORDER;
+            case PERDITIO -> Aspect.ENTROPY;
+            default -> Aspect.PLANT;
+        };
+    }
+    public static int leavesTint(boolean silverwood, int foliageColor, int tintIndex) {
+        if (tintIndex != 0) {
+            return NONE;
+        }
+        return silverwood ? NONE : opaque(foliageColor);
     }
 
      

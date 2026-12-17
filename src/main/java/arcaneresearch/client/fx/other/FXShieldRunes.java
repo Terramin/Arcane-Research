@@ -75,6 +75,9 @@ public class FXShieldRunes extends arcaneresearch.client.fx.particles.Arcanerese
             texture = HEMIS_TEXTURES[frame - 1];
         }
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(texture);
+        builder.setBlend(true);
+        builder.setTriangles(true);
         float px = (float)(Mth.lerp(partialTicks, this.xo, this.x) - camera.position().x);
         float py = (float)(Mth.lerp(partialTicks, this.yo, this.y) - camera.position().y);
         float pz = (float)(Mth.lerp(partialTicks, this.zo, this.z) - camera.position().z);

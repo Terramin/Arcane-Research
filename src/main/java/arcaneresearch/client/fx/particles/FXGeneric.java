@@ -48,16 +48,16 @@ public class FXGeneric extends ArcaneresearchParticle {
             Identifier.fromNamespaceAndPath("arcaneresearch", "textures/misc/base_particles.png");
 
     public static final ParticleRenderType TC_ADDITIVE =
-            new ParticleRenderType("TC_ADDITIVE", ParticleRenderType.layer(TC_TEXTURE, true));
+            new ParticleRenderType("TC_ADDITIVE", ParticleRenderType.layer(TC_TEXTURE, true), true, true);
 
     public static final ParticleRenderType TC_NORMAL =
-            new ParticleRenderType("TC_NORMAL", ParticleRenderType.layer(TC_TEXTURE, true));
+            new ParticleRenderType("TC_NORMAL", ParticleRenderType.layer(TC_TEXTURE, true), false, true);
 
     public static final ParticleRenderType TC_ADDITIVE_NO_DEPTH =
-            new ParticleRenderType("TC_ADDITIVE_NO_DEPTH", ParticleRenderType.layer(TC_TEXTURE, true));
+            new ParticleRenderType("TC_ADDITIVE_NO_DEPTH", ParticleRenderType.layer(TC_TEXTURE, true), true, false);
 
     public static final ParticleRenderType TC_NORMAL_NO_DEPTH =
-            new ParticleRenderType("TC_NORMAL_NO_DEPTH", ParticleRenderType.layer(TC_TEXTURE, true));
+            new ParticleRenderType("TC_NORMAL_NO_DEPTH", ParticleRenderType.layer(TC_TEXTURE, true), false, false);
 
     public FXGeneric(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z);

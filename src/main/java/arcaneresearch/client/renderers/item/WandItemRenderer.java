@@ -46,6 +46,12 @@ public void renderByItem(ItemStack stack, ItemDisplayContext displayContext, Pos
         }
         poseStack.pushPose();
         WandItemModelRenderer.applySubmitTransform(poseStack);
+        if (displayContext.firstPerson()) {
+            net.minecraft.world.entity.HumanoidArm arm = displayContext.leftHand()
+                    ? net.minecraft.world.entity.HumanoidArm.LEFT
+                    : net.minecraft.world.entity.HumanoidArm.RIGHT;
+            WandItemModelRenderer.captureTip(arg, poseStack, arm);
+        }
         if (arg.rod().isStaff() && displayContext == ItemDisplayContext.GUI) {
             float k = 0.654523F;
             poseStack.scale(k, k, k);

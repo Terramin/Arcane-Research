@@ -10,6 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.TooltipDisplay;
 import org.jetbrains.annotations.NotNull;
 import net.minecraft.sounds.SoundEvents;
@@ -62,11 +63,15 @@ public class ItemFluxGooBucket extends Item {
             tag.remove(TAG_AMOUNT);
             tag.remove(TAG_MODEL);
             CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            stack.remove(DataComponents.CUSTOM_MODEL_DATA);
         } else {
             tag.putInt(TAG_AMOUNT, clamped);
 
             tag.putInt(TAG_MODEL, 1);
             CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                    new CustomModelData(java.util.List.of(1.0F), java.util.List.of(),
+                            java.util.List.of(), java.util.List.of()));
         }
     }
 

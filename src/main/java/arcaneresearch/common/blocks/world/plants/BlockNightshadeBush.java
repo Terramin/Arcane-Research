@@ -39,7 +39,8 @@ public class BlockNightshadeBush extends BushBlock {
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .isValidSpawn((state, level, pos, type) -> false)
                 .isSuffocating((state, level, pos) -> false)
-                .isViewBlocking((state, level, pos, aabb) -> false));
+                .isViewBlocking((state, level, pos, aabb) -> false)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     }
 
 

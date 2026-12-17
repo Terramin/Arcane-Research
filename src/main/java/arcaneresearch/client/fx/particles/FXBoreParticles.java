@@ -38,6 +38,8 @@ public class FXBoreParticles extends ArcaneresearchParticle {
         this.blockState = state;
         this.itemStack = null;
         this.side = side;
+        this.setSprite(Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+                .getParticleMaterial(state).sprite());
 
         this.rCol = 0.6f;
         this.gCol = 0.6f;
@@ -71,6 +73,15 @@ public class FXBoreParticles extends ArcaneresearchParticle {
         super(level, x, y, z, sx, sy, sz);
         this.blockState = null;
         this.itemStack = item;
+        net.minecraft.client.renderer.item.ItemStackRenderState renderState =
+                new net.minecraft.client.renderer.item.ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(renderState, item,
+                net.minecraft.world.item.ItemDisplayContext.GROUND, level, null, 0);
+        net.minecraft.client.resources.model.sprite.Material.Baked material =
+                renderState.pickParticleMaterial(this.random);
+        if (material != null) {
+            this.setSprite(material.sprite());
+        }
 
         this.rCol = 0.6f;
         this.gCol = 0.6f;
@@ -124,7 +135,7 @@ public class FXBoreParticles extends ArcaneresearchParticle {
             net.minecraft.client.color.block.BlockTintSource tint =
                     Minecraft.getInstance().getBlockColors().getTintSource(this.blockState, 0);
             if (tint != null) {
-                int color = tint.color(this.blockState);
+                int color = tint.colorInWorld(this.blockState, this.level, pos);
                 this.rCol *= (color >> 16 & 0xFF) / 255.0f;
                 this.gCol *= (color >> 8 & 0xFF) / 255.0f;
                 this.bCol *= (color & 0xFF) / 255.0f;

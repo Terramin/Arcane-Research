@@ -7,7 +7,10 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import arcaneresearch.Arcaneresearch;
+import arcaneresearch.common.items.armor.ItemFortressArmor;
+import arcaneresearch.common.items.armor.TaintedFortressArmor;
 public class FortressArmorModel extends HumanoidModel<HumanoidRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "fortress_armor"), "main");
@@ -397,5 +400,36 @@ public class FortressArmorModel extends HumanoidModel<HumanoidRenderState> {
     @Override
     public void setupAnim(HumanoidRenderState state) {
         super.setupAnim(state);
+        int setCount = 0;
+        for (ItemStack piece : new ItemStack[]{
+                state.headEquipment, state.chestEquipment, state.legsEquipment, state.feetEquipment}) {
+            if (!piece.isEmpty() && isFortressArmor(piece)) {
+                setCount++;
+            }
+        }
+        boolean hasGoggles = false;
+        int mask = -1;
+        ItemStack helm = state.headEquipment;
+        if (!helm.isEmpty() && helm.getItem() instanceof ItemFortressArmor) {
+            hasGoggles = ItemFortressArmor.hasGoggles(helm);
+            if (ItemFortressArmor.hasMask(helm)) {
+                int maskType = ItemFortressArmor.getMaskType(helm);
+                if (maskType >= 0 && maskType < this.mask.length) {
+                    mask = maskType;
+                }
+            }
+        } else if (!helm.isEmpty() && helm.getItem() instanceof TaintedFortressArmor) {
+            hasGoggles = TaintedFortressArmor.hasGoggles(helm);
+            int maskType = TaintedFortressArmor.getMaskType(helm);
+            if (maskType >= 0 && maskType < this.mask.length) {
+                mask = maskType;
+            }
+        }
+        this.applyVariant(setCount, hasGoggles, mask);
+    }
+
+    private static boolean isFortressArmor(ItemStack stack) {
+        return stack.getItem() instanceof ItemFortressArmor
+                || stack.getItem() instanceof TaintedFortressArmor;
     }
 }

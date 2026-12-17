@@ -37,9 +37,13 @@ public class BlockWarpwoodSapling extends SaplingBlock {
         return new BlockWarpwoodSapling(RegistrationId.block(BlockBehaviour.Properties.of())
                 .mapColor(MapColor.COLOR_BLACK)
                 .noCollision()
+                .noOcclusion()
                 .randomTicks()
                 .instabreak()
-                .sound(BlockSoundSets.GRASS));
+                .sound(BlockSoundSets.GRASS)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos, aabb) -> false)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     }
 
     @Override

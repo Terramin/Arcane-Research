@@ -48,9 +48,6 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
         try {
             org.joml.Matrix4f inv = new org.joml.Matrix4f(poseStack.last().pose());
             inv.invert();
-            if (context != ItemDisplayContext.GUI) {
-                inv.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-            }
             inv.transformDirection(right);
             inv.transformDirection(up);
             inv.transformDirection(face);
@@ -127,7 +124,7 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
         float v0 = strip / (float) FRAMES;
         float v1 = (strip + 1.0F) / (float) FRAMES;
         float[][] corners = {{-scale, -scale}, {-scale, scale}, {scale, scale}, {scale, -scale}};
-        float[][] uvs = {{u1, v1}, {u1, v0}, {u0, v0}, {u0, v1}};
+        float[][] uvs = {{u0, v1}, {u0, v0}, {u1, v0}, {u1, v1}};
         for (int i = 0; i < 4; i++) {
             float px = center.x() + right.x() * corners[i][0] + up.x() * corners[i][1];
             float py = center.y() + right.y() * corners[i][0] + up.y() * corners[i][1];

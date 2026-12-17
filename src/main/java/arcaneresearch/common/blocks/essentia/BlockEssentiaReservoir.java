@@ -105,8 +105,8 @@ public class BlockEssentiaReservoir extends Block implements EntityBlock {
         return InteractionResult.CONSUME;
     }
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof TileEssentiaReservoir reservoir && reservoir.getAmount() > 0) {
                 Aspect aspect = reservoir.getAspect();
@@ -122,8 +122,8 @@ public class BlockEssentiaReservoir extends Block implements EntityBlock {
                     }
                 }
             }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
         }
+        return super.playerWillDestroy(level, pos, state, player);
     }
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {

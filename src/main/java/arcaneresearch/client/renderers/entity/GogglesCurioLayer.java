@@ -184,7 +184,7 @@ public void renderLayer(@NotNull PoseStack poseStack, @NotNull MultiBufferSource
 
         Vector3f n;
         if (mesh.normals != null && idx.length >= 3) {
-            n = mesh.normals.get(idx[2]);
+            n = new Vector3f(mesh.normals.get(idx[2]));
         } else {
             n = new Vector3f(0.0F, 1.0F, 0.0F);
         }

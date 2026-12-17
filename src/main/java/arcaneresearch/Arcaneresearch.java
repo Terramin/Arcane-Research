@@ -749,28 +749,16 @@ public class Arcaneresearch {
                             && level.getBlockEntity(pos) instanceof arcaneresearch.common.crops.InfusedGrainBlockEntity grain) {
                         aspect = grain.getAspect();
                     }
-                    if (aspect == null) {
-                        arcaneresearch.common.crops.CropKind kind = state.getValue(
-                                arcaneresearch.common.crops.InfusedGrainBlock.KIND);
-                        aspect = switch (kind) {
-                            case AER -> arcaneresearch.api.aspects.Aspect.AIR;
-                            case IGNIS -> arcaneresearch.api.aspects.Aspect.FIRE;
-                            case AQUA -> arcaneresearch.api.aspects.Aspect.WATER;
-                            case TERRA -> arcaneresearch.api.aspects.Aspect.EARTH;
-                            case ORDO -> arcaneresearch.api.aspects.Aspect.ORDER;
-                            case PERDITIO -> arcaneresearch.api.aspects.Aspect.ENTROPY;
-                            default -> arcaneresearch.api.aspects.Aspect.PLANT;
-                        };
-                    }
-                    return tintIndex == 0 ? aspect.getColor() : 0xFFFFFF;
+                    return TintHelper.cropTint(aspect,
+                            state.getValue(arcaneresearch.common.crops.InfusedGrainBlock.KIND), tintIndex);
                 }),
                 ModBlocks.INFUSED_GRAIN.get());
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof arcaneresearch.common.blocks.world.ore.BlockCrystalBase crystal) {
-                        return 0xFF000000 | crystal.getColor();
+                        return TintHelper.opaque(crystal.getColor());
                     }
-                    return 0xFFFFFFFF;
+                    return -1;
                 }),
                 ModBlocks.CRYSTAL_AIR.get(),
                 ModBlocks.CRYSTAL_FIRE.get(),
@@ -785,9 +773,9 @@ public class Arcaneresearch {
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof arcaneresearch.common.blocks.basic.BlockCandle candle) {
-                        return TintHelper.dyeMapColor(candle.getColor());
+                        return TintHelper.opaque(TintHelper.dyeMapColor(candle.getColor()));
                     }
-                    return 0xFFFFFF;
+                    return -1;
                 }),
                 ModBlocks.CANDLE_WHITE.get(),
                 ModBlocks.CANDLE_ORANGE.get(),
@@ -810,11 +798,12 @@ public class Arcaneresearch {
                 tintLayers(2, (state, level, pos, tintIndex) -> {
                     if (tintIndex == 0 && level != null && pos != null
                             && level.getBlockEntity(pos) instanceof arcaneresearch.common.tiles.devices.TileStabilizer stabilizer) {
-                        return arcaneresearch.common.blocks.devices.BlockStabilizer.colorMultiplier(stabilizer.getEnergy());
+                        return TintHelper.opaque(
+                                arcaneresearch.common.blocks.devices.BlockStabilizer.colorMultiplier(stabilizer.getEnergy()));
                     }
                     return tintIndex == 0
-                            ? arcaneresearch.common.blocks.devices.BlockStabilizer.colorMultiplier(0)
-                            : 0xFFFFFF;
+                            ? TintHelper.opaque(arcaneresearch.common.blocks.devices.BlockStabilizer.colorMultiplier(0))
+                            : -1;
                 }),
                 ModBlocks.STABILIZER.get()
             );
@@ -822,10 +811,10 @@ public class Arcaneresearch {
                 tintLayers(3, (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof arcaneresearch.common.blocks.basic.BlockBannerTC banner) {
                         net.minecraft.world.item.DyeColor dye = banner.getDyeColor();
-                        return dye != null ? TintHelper.dyeMapColor(dye)
-                                : net.minecraft.world.level.material.MapColor.COLOR_RED.col;
+                        return TintHelper.opaque(dye != null ? TintHelper.dyeMapColor(dye)
+                                : net.minecraft.world.level.material.MapColor.COLOR_RED.col);
                     }
-                    return 0xFFFFFF;
+                    return -1;
                 }),
                 ModBlocks.BANNER_WHITE.get(),
                 ModBlocks.BANNER_ORANGE.get(),
@@ -848,15 +837,15 @@ public class Arcaneresearch {
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) -> {
                     if (level != null && pos != null) {
-                        return net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos);
+                        return TintHelper.opaque(net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(level, pos));
                     }
-                    return net.minecraft.world.level.GrassColor.get(0.5D, 1.0D);
+                    return TintHelper.opaque(net.minecraft.world.level.GrassColor.get(0.5D, 1.0D));
                 }),
                 ModBlocks.GRASS_AMBIENT.get()
             );
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) ->
-                        TintHelper.nitorBlockColor(state)),
+                        TintHelper.opaque(TintHelper.nitorBlockColor(state))),
                 ModBlocks.NITOR_WHITE.get(),
                 ModBlocks.NITOR_ORANGE.get(),
                 ModBlocks.NITOR_MAGENTA.get(),
@@ -876,13 +865,11 @@ public class Arcaneresearch {
             );
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) -> {
-                    if (state.getBlock() == ModBlocks.SILVERWOOD_LEAVES.get()) {
-                        return 0xFFFFFF;
-                    }
-                    if (level != null && pos != null) {
-                        return net.minecraft.client.renderer.BiomeColors.getAverageFoliageColor(level, pos);
-                    }
-                    return net.minecraft.world.level.FoliageColor.get(0.5D, 1.0D);
+                    boolean silverwood = state.getBlock() == ModBlocks.SILVERWOOD_LEAVES.get();
+                    int foliage = level != null && pos != null
+                            ? net.minecraft.client.renderer.BiomeColors.getAverageFoliageColor(level, pos)
+                            : net.minecraft.world.level.FoliageColor.FOLIAGE_DEFAULT;
+                    return TintHelper.leavesTint(silverwood, foliage, tintIndex);
                 }),
                 ModBlocks.GREATWOOD_LEAVES.get(),
                 ModBlocks.SILVERWOOD_LEAVES.get()
@@ -893,15 +880,15 @@ public class Arcaneresearch {
                             && state.getBlock() instanceof arcaneresearch.common.blocks.essentia.BlockTube
                             && level.getBlockEntity(pos) instanceof arcaneresearch.common.tiles.essentia.TileTubeFilter filter
                             && filter.aspectFilter != null) {
-                        return filter.aspectFilter.getColor();
+                        return TintHelper.opaque(filter.aspectFilter.getColor());
                     }
-                    return 0xFFFFFF;
+                    return -1;
                 }),
                 ModBlocks.TUBE_FILTER.get()
             );
             event.register(
                 tintLayers(2, (state, level, pos, tintIndex) ->
-                        TintHelper.inlayChargeColor(state, tintIndex)),
+                        TintHelper.opaque(TintHelper.inlayChargeColor(state, tintIndex))),
                 ModBlocks.INLAY.get()
             );
             LOGGER.info("Registered Arcaneresearch block tint sources");

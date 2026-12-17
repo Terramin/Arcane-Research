@@ -146,6 +146,9 @@ public class FXBeamPower extends ArcaneresearchParticle {
         pose.rotate(Axis.XP.rotationDegrees(pitch));
 
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(BEAM);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         float halfWidth = 0.15F * 0.7F;
         for (int t = 0; t < 2; t++) {
             float v0 = uvOffset + t / 3.0F;

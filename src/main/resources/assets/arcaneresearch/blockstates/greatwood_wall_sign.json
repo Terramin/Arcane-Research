@@ -1,5 +1,19 @@
 {
-  "variants": {
-    "": { "model": "arcaneresearch:block/greatwood_sign" }
-  }
+    "variants":  {
+                     "facing=east":  {
+                                         "model":  "arcaneresearch:block/greatwood_wall_sign",
+                                         "y":  270
+                                     },
+                     "facing=north":  {
+                                          "model":  "arcaneresearch:block/greatwood_wall_sign",
+                                          "y":  180
+                                      },
+                     "facing=south":  {
+                                          "model":  "arcaneresearch:block/greatwood_wall_sign"
+                                      },
+                     "facing=west":  {
+                                         "model":  "arcaneresearch:block/greatwood_wall_sign",
+                                         "y":  90
+                                     }
+                 }
 }

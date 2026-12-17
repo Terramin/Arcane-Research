@@ -39,9 +39,13 @@ public class BlockSaplingTC extends SaplingBlock {
                 RegistrationId.block(BlockBehaviour.Properties.of())
                         .mapColor(MapColor.PLANT)
                         .noCollision()
+                        .noOcclusion()
                         .randomTicks()
                         .instabreak()
-                        .sound(BlockSoundSets.GRASS));
+                        .sound(BlockSoundSets.GRASS)
+                        .isSuffocating((state, level, pos) -> false)
+                        .isViewBlocking((state, level, pos, aabb) -> false)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     }
 
 
@@ -55,9 +59,13 @@ public class BlockSaplingTC extends SaplingBlock {
                 RegistrationId.block(BlockBehaviour.Properties.of())
                         .mapColor(MapColor.QUARTZ)
                         .noCollision()
+                        .noOcclusion()
                         .randomTicks()
                         .instabreak()
-                        .sound(BlockSoundSets.GRASS));
+                        .sound(BlockSoundSets.GRASS)
+                        .isSuffocating((state, level, pos) -> false)
+                        .isViewBlocking((state, level, pos, aabb) -> false)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     }
     @Override
     public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean includeData) {

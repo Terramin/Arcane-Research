@@ -162,6 +162,9 @@ public class FXBolt extends ArcaneresearchParticle {
             tailY = py - this.targetY / ol * BEHIND_START;
             tailZ = pz - this.targetZ / ol * BEHIND_START;
         }
+        buffer.setTexture(BEAM_TEXTURE);
+        buffer.setBlend(true);
+        buffer.setTriangles(false);
         for (int pass = 0; pass < 2; pass++) {
             float widthScale = (pass == 0) ? 0.15f : 0.15f / 3.0f;
             float passAlpha = 1.0f;

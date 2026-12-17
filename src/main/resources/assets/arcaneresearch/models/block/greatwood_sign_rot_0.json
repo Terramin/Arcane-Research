@@ -1,0 +1,7 @@
+{
+    "parent":  "minecraft:block/template_sign_rot_0",
+    "textures":  {
+                     "all":  "arcaneresearch:block/plank_greatwood",
+                     "particle":  "arcaneresearch:block/plank_greatwood"
+                 }
+}

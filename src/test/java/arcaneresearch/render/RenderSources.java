@@ -52,6 +52,23 @@ final class RenderSources {
         return Files.isRegularFile(ROOT.resolve(relativePath));
     }
 
+    static String text(String relativePath) {
+        try {
+            return Files.readString(ROOT.resolve(relativePath), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return fail("Cannot read resource " + relativePath, e);
+        }
+    }
+
+    static List<Path> allFiles(String relativeDirectory) {
+        Path directory = ROOT.resolve(relativeDirectory);
+        try (var files = Files.walk(directory)) {
+            return files.filter(Files::isRegularFile).sorted().toList();
+        } catch (IOException e) {
+            return fail("Cannot list " + relativeDirectory, e);
+        }
+    }
+
     static JsonObject json(String relativePath) {
         try (Reader reader = Files.newBufferedReader(ROOT.resolve(relativePath), StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();

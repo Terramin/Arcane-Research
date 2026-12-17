@@ -78,7 +78,7 @@ public class AspectTooltipEvents {
                         ArcaneresearchCraftingManager.OBJECT_ASPECT_CAP);
                 if (aspects != null && aspects.size() > 0) {
                     for (Aspect tag : aspects.getAspectsSortedByName()) {
-                        int tagColor = tag.getColor();
+                        int tagColor = 0xFF000000 | tag.getColor();
                         event.getToolTip().add(Component.literal(tag.getName() + " x" + aspects.getAmount(tag))
                                 .withStyle(style -> style.withColor(tagColor)));
                     }

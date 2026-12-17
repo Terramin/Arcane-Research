@@ -152,6 +152,6 @@ public final class InfusedGrainItem extends Item implements IEssentiaContainerIt
         super.appendHoverText(stack, context, display, tooltip, flag);
         Aspect aspect = getAspect(stack);
         tooltip.accept(Component.translatable("tc.aspect." + aspect.getTag())
-                .withStyle(style -> style.withColor(aspect.getColor())));
+                .withStyle(style -> style.withColor(0xFF000000 | aspect.getColor())));
     }
 }

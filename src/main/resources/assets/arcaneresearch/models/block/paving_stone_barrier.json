@@ -2,7 +2,8 @@
     "parent": "block/farmland",
     "textures": {
         "particle": "arcaneresearch:block/paving_stone_barrier",
-        "dirt": "arcaneresearch:block/arcane_brick_stone",
+        "side": "arcaneresearch:block/arcane_brick_stone",
+        "bottom": "arcaneresearch:block/arcane_brick_stone",
         "top": "arcaneresearch:block/paving_stone_barrier"
     }
 }

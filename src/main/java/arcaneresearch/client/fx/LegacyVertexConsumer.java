@@ -1,18 +1,8 @@
 package arcaneresearch.client.fx;
 
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-
- 
-
-
-
-
-
-
-
-
-
 
 public interface LegacyVertexConsumer {
     LegacyVertex vertex(float x, float y, float z);
@@ -28,6 +18,18 @@ public interface LegacyVertexConsumer {
 
     default LegacyVertex vertex(Matrix4f matrix, double x, double y, double z) {
         return this.vertex(matrix, (float) x, (float) y, (float) z);
+    }
+
+    default void setTexture(Identifier texture) {
+    }
+
+    default void setBlend(boolean additive) {
+    }
+
+    default void setDepthTest(boolean depthTest) {
+    }
+
+    default void setTriangles(boolean triangles) {
     }
 
     interface LegacyVertex {

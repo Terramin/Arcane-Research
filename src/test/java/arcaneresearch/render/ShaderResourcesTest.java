@@ -4,12 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,51 +16,90 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("Шейдеры: json, GLSL и регистрация")
+@DisplayName("Шейдеры: GLSL 26.4, пайплайны и ресурсы")
 class ShaderResourcesTest {
 
     private static final String CORE = "assets/arcaneresearch/shaders/core";
     private static final String POST_EFFECT = "assets/arcaneresearch/post_effect";
 
     @Test
-    void coreShadersHaveVertexAndFragmentSources() {
-        List<Path> configs = RenderSources.jsonFiles(CORE);
-        assertEquals(4, configs.size());
+    @DisplayName("core GLSL is written for the 26.4 shaderc include pipeline")
+    void coreShaderSourcesAreShaderCCompatible() {
+        for (Path file : RenderSources.allFiles(CORE)) {
+            String name = file.getFileName().toString();
+            if (!name.endsWith(".vsh") && !name.endsWith(".fsh")) {
+                continue;
+            }
+            String source = RenderSources.text(CORE + "/" + name);
+            assertTrue(source.startsWith("#version 330"), name + " must target GLSL 330");
+            assertTrue(source.contains("#extension GL_ARB_separate_shader_objects : require"),
+                    name + " must require separate shader objects");
+            assertFalse(source.contains("uniform mat4 ModelViewMat"), name + " must use the dynamictransforms include");
+            assertFalse(source.contains("uniform mat4 ProjMat"), name + " must use the projection include");
+            if (source.contains("ModelViewMat")) {
+                assertTrue(source.contains("#include <minecraft:dynamictransforms.glsl>"),
+                        name + " uses ModelViewMat without including dynamictransforms");
+            }
+            if (source.contains("ProjMat")) {
+                assertTrue(source.contains("#include <minecraft:projection.glsl>"),
+                        name + " uses ProjMat without including projection");
+            }
+        }
+    }
 
-        for (Path config : configs) {
-            String name = config.getFileName().toString().replace(".json", "");
-            JsonObject json = RenderSources.json(CORE + "/" + config.getFileName());
-            assertEquals("arcaneresearch:" + name, json.get("vertex").getAsString());
-            assertEquals("arcaneresearch:" + name, json.get("fragment").getAsString());
+    @Test
+    @DisplayName("legacy shader program json files are gone")
+    void noLegacyShaderProgramJson() {
+        assertEquals(List.of(), RenderSources.jsonFiles(CORE));
+    }
+
+    @Test
+    @DisplayName("every custom shader referenced from java has both stages")
+    void referencedShadersExist() {
+        Set<String> names = new HashSet<>();
+        Pattern modShader = Pattern.compile(
+                "Identifier\\.fromNamespaceAndPath\\([^,]+,\\s*\"core/(\\w+)\"\\)");
+        for (String file : List.of("arcaneresearch/client/renderers/TCRenderPipelines.java",
+                "arcaneresearch/client/fx/FxWaveShaders.java")) {
+            Matcher matcher = modShader.matcher(RenderSources.source(file));
+            while (matcher.find()) {
+                names.add(matcher.group(1));
+            }
+        }
+        assertFalse(names.isEmpty());
+        for (String name : names) {
             assertTrue(RenderSources.resourceExists(CORE + "/" + name + ".vsh"), name + " lacks .vsh");
             assertTrue(RenderSources.resourceExists(CORE + "/" + name + ".fsh"), name + " lacks .fsh");
         }
     }
 
     @Test
-    void shaderUniformDeclarationsMatchTheirValueArrays() {
-        for (Path config : allShaderConfigs()) {
-            JsonObject json = RenderSources.json(relativeToResources(config));
-            JsonArray uniforms = json.getAsJsonArray("uniforms");
-            assertFalse(uniforms == null || uniforms.isEmpty());
+    @DisplayName("vertex attribute locations match the pipeline vertex formats")
+    void attributeLocationsMatchFormats() {
+        assertAttributes("portal_wave", "vec3 Position", "vec2 UV0", "vec4 Color");
+        assertAttributes("scan_ripple", "vec3 Position", "vec2 UV0", "vec4 Color");
+        assertAttributes("starfield", "vec3 Position", "vec4 Color");
+    }
 
-            Set<String> names = new HashSet<>();
-            for (JsonElement element : uniforms) {
-                JsonObject uniform = element.getAsJsonObject();
-                String name = uniform.get("name").getAsString();
-                assertTrue(names.add(name), "duplicate uniform " + name);
-                assertFalse(uniform.get("type").getAsString().isBlank());
-                int count = uniform.get("count").getAsInt();
-                JsonArray values = uniform.getAsJsonArray("values");
-                assertEquals(count, values.size(), name + ": count/values mismatch");
-            }
+    private static void assertAttributes(String shader, String... attributes) {
+        String source = RenderSources.text(CORE + "/" + shader + ".vsh");
+        for (int i = 0; i < attributes.length; i++) {
+            assertTrue(source.contains("layout(location = " + i + ") in " + attributes[i] + ";"),
+                    shader + " attribute " + i + " must be " + attributes[i]);
         }
     }
 
-    
-    
+    @Test
+    @DisplayName("animated shaders receive time through the texture transform")
+    void animatedShadersUseTextureTransform() {
+        for (String shader : List.of("starfield", "portal_wave", "scan_ripple")) {
+            String source = RenderSources.text(CORE + "/" + shader + ".fsh");
+            assertTrue(source.contains("TextureMat[3].y"), shader + " must read time from the texture transform");
+        }
+    }
 
     @Test
+    @DisplayName("post effect passes resolve targets and shaders")
     void postEffectPassesResolveTargetsAndShaders() {
         for (Path config : RenderSources.jsonFiles(POST_EFFECT)) {
             JsonObject json = RenderSources.json(POST_EFFECT + "/" + config.getFileName());
@@ -94,6 +130,7 @@ class ShaderResourcesTest {
     }
 
     @Test
+    @DisplayName("every post effect file is referenced from client code")
     void everyPostEffectFileIsReferencedFromClientCode() {
         Set<String> referenced = new HashSet<>();
         Pattern postEffect = Pattern.compile(
@@ -110,23 +147,5 @@ class ShaderResourcesTest {
                 .collect(Collectors.toSet());
 
         assertEquals(existing, referenced);
-    }
-
-    
-    
-
-    private static List<Path> allShaderConfigs() {
-        return new ArrayList<>(RenderSources.jsonFiles(CORE));
-    }
-
-    private static String relativeToResources(Path file) {
-        String raw = file.toString().replace('\\', '/');
-        int index = raw.indexOf("/assets/arcaneresearch/shaders/");
-        return "assets/arcaneresearch/shaders/" + raw.substring(index + "/assets/arcaneresearch/shaders/".length());
-    }
-
-    private static String relativeToJava(Path file) {
-        return file.toString().replace('\\', '/').substring(
-                file.toString().replace('\\', '/').indexOf("/arcaneresearch/") + 1);
     }
 }

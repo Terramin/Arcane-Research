@@ -17,6 +17,13 @@ public class LegacyVertexAdapter implements VertexConsumer {
         this.delegate = delegate;
     }
 
+    public void finish() {
+        if (this.current != null) {
+            this.current.endVertex();
+            this.current = null;
+        }
+    }
+
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
         if (this.current != null) {

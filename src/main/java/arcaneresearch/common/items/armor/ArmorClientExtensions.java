@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -148,11 +149,49 @@ public final class ArmorClientExtensions {
             }
 
             @Override
+            public Model getGenericArmorModel(ItemStack stack, EquipmentClientInfo.LayerType layerType,
+                                              Model original) {
+                Model replacement = getHumanoidArmorModel(stack, layerType, original);
+                if (replacement != original
+                        && original instanceof HumanoidModel<?> originalHumanoid
+                        && replacement instanceof HumanoidModel<?> replacementHumanoid) {
+                    ClientHooks.copyModelProperties(originalHumanoid, replacementHumanoid);
+                    applySlotVisibility(originalHumanoid, replacementHumanoid);
+                }
+                return replacement;
+            }
+
+            @Override
             public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType layerType,
                                               EquipmentClientInfo.Layer layer, Identifier fallback) {
                 return equipmentTexture(layer.textureId(), fallback);
             }
         };
+    }
+
+    private static void applySlotVisibility(HumanoidModel<?> original, HumanoidModel<?> model) {
+        model.head.visible = false;
+        model.hat.visible = false;
+        model.body.visible = false;
+        model.rightArm.visible = false;
+        model.leftArm.visible = false;
+        model.rightLeg.visible = false;
+        model.leftLeg.visible = false;
+        if (!original.head.isEmpty()) {
+            model.head.visible = true;
+            model.hat.visible = true;
+        } else if (!original.body.isEmpty() && (!original.rightArm.isEmpty() || !original.leftArm.isEmpty())) {
+            model.body.visible = true;
+            model.rightArm.visible = true;
+            model.leftArm.visible = true;
+        } else if (!original.body.isEmpty() && (!original.rightLeg.isEmpty() || !original.leftLeg.isEmpty())) {
+            model.body.visible = true;
+            model.rightLeg.visible = true;
+            model.leftLeg.visible = true;
+        } else if (!original.rightLeg.isEmpty() || !original.leftLeg.isEmpty()) {
+            model.rightLeg.visible = true;
+            model.leftLeg.visible = true;
+        }
     }
 
 

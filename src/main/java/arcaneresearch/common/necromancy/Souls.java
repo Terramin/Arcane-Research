@@ -235,7 +235,7 @@ public final class Souls {
                                     java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
             super.appendHoverText(stack, context, display, tooltip, flag);
             tooltip.accept(Component.translatable("tc.aspect." + aspect.getTag())
-                    .withStyle(style -> style.withColor(aspect.getColor())));
+                    .withStyle(style -> style.withColor(0xFF000000 | aspect.getColor())));
         }
 
         @Override

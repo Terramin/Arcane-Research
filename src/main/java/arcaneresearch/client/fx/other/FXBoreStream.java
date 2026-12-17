@@ -159,9 +159,12 @@ public class FXBoreStream extends ArcaneresearchParticle {
         poseStack.translate(startX - cameraPos.x(), startY - cameraPos.y(), startZ - cameraPos.z());
         gle.set_POLYCYL_TESS(8);
         gle.gleSetJoinStyle(1042);
-        gle.setEmitter(new GLEEmitter(poseStack, new arcaneresearch.client.fx.LegacyVertexAdapter(buffer), 0xF000F0));
+        arcaneresearch.client.fx.LegacyVertexAdapter adapter =
+                new arcaneresearch.client.fx.LegacyVertexAdapter(buffer);
+        gle.setEmitter(new GLEEmitter(poseStack, adapter, 0xF000F0));
         gle.glePolyCone(points.length, points, colours, radii, 0.075f,
                 (growing < 0) ? 0.0f : (0.075f * (this.age - growing + partialTicks)));
+        adapter.finish();
     }
     @Override
     public int getLightColor(float partialTick) {

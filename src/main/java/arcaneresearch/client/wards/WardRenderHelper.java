@@ -91,6 +91,14 @@ public final class WardRenderHelper {
     public static void renderBlock(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,
                                    Predicate<BlockPos> connected,
                                    float r, float g, float b, float alpha, Vec3 camera) {
+        renderBlock(pose, collector, pos, connected, r, g, b, alpha, camera,
+                RenderTypes::entityTranslucent);
+    }
+
+    public static void renderBlock(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,
+                                   Predicate<BlockPos> connected,
+                                   float r, float g, float b, float alpha, Vec3 camera,
+                                   java.util.function.Function<Identifier, RenderType> renderTypes) {
         pose.pushPose();
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
         for (Direction face : Direction.values()) {
@@ -98,7 +106,7 @@ public final class WardRenderHelper {
                 continue;
             }
             Identifier tex = glass(textureId(connectionBits(pos, face, connected)));
-            RenderType type = RenderTypes.entityTranslucent(tex);
+            RenderType type = renderTypes.apply(tex);
             collector.submitCustomGeometry(pose, type, (p, buffer) -> {
                 Matrix4f matrix = p.pose();
                 for (float[] v : FACES[face.ordinal()]) {

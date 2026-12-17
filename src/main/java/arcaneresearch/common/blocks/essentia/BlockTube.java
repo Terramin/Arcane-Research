@@ -33,7 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.IEssentiaContainerItem;
 import arcaneresearch.api.aspects.IEssentiaTransport;
-import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.items.tools.ItemResonator;
@@ -280,19 +279,14 @@ public class BlockTube extends Block implements EntityBlock {
         return null;
     }
     @Override
-    protected void affectNeighborsAfterRemoval(@NotNull BlockState state, @NotNull net.minecraft.server.level.ServerLevel level, @NotNull BlockPos pos, boolean movedByPiston) {
-        BlockEntity te = level.getBlockEntity(pos);
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        if (state.getBlock() == level.getBlockState(pos).getBlock()) {
-            return;
-        }
-        if (te instanceof TileTube tube && tube.getEssentiaAmount(Direction.UP) > 0) {
-            if (!level.isClientSide()) {
-                AuraHelper.polluteAura(level, pos, (float) tube.getEssentiaAmount(Direction.UP), true);
-            } else {
+    public @NotNull BlockState playerWillDestroy(Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
+        if (level.isClientSide()) {
+            BlockEntity te = level.getBlockEntity(pos);
+            if (te instanceof TileTube tube && tube.getEssentiaAmount(Direction.UP) > 0) {
                 playVentFX(level, pos);
             }
         }
+        return super.playerWillDestroy(level, pos, state, player);
     }
     private void playVentFX(Level level, BlockPos pos) {
         level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,

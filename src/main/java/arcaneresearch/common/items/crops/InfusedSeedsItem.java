@@ -94,11 +94,11 @@ public final class InfusedSeedsItem extends BlockItem {
         super.appendHoverText(stack, context, display, tooltip, flag);
         Aspect main = getAspect(stack);
         tooltip.accept(Component.translatable("tc.aspect." + main.getTag())
-                .withStyle(style -> style.withColor(main.getColor())));
+                .withStyle(style -> style.withColor(0xFF000000 | main.getColor())));
         AspectList tendencies = getTendencies(stack);
         for (Aspect aspect : tendencies.getAspects()) {
             tooltip.accept(Component.translatable("tc.aspect." + aspect.getTag())
-                    .withStyle(style -> style.withColor(aspect.getColor()))
+                    .withStyle(style -> style.withColor(0xFF000000 | aspect.getColor()))
                     .append(": " + tendencies.getAmount(aspect)));
         }
     }

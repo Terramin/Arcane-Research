@@ -90,7 +90,7 @@ public class AspectRenderer {
     public static List<net.minecraft.network.chat.Component> getAspectTooltip(Aspect aspect, int amount) {
         if (aspect == null) return List.of();
         java.util.ArrayList<net.minecraft.network.chat.Component> tooltip = new java.util.ArrayList<>();
-        int color = aspect.getColor();
+        int color = 0xFF000000 | aspect.getColor();
         tooltip.add(net.minecraft.network.chat.Component.literal(aspect.getName())
                 .withStyle(style -> style.withColor(color)));
         tooltip.add(net.minecraft.network.chat.Component.literal(aspect.getLocalizedDescription())

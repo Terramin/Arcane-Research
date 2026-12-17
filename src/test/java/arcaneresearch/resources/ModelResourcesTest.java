@@ -179,6 +179,79 @@ class ModelResourcesTest {
                 "crystal.mtl does not point at the crystal texture");
     }
 
+    private static final List<String> PLANT_BLOCKS = List.of(
+            "shimmerleaf", "cinderpearl", "vishroom", "nightshade_bush",
+            "greatwood_sapling", "silverwood_sapling", "warpwood_sapling",
+            "greatwood_leaves", "silverwood_leaves", "warpwood_leaves",
+            "potted_shimmerleaf", "potted_cinderpearl", "potted_vishroom",
+            "potted_nightshade_bush", "potted_greatwood_sapling",
+            "potted_silverwood_sapling", "potted_warpwood_sapling");
+
+    @Test
+    void plantModelsAreResolvedAndTheirTexturesAreVisible() throws IOException {
+        for (String plant : PLANT_BLOCKS) {
+            Path blockstate = ResourceFiles.file(BLOCKSTATES + plant + ".json");
+            assertTrue(Files.isRegularFile(blockstate), "missing blockstate " + plant);
+            List<String> models = new ArrayList<>();
+            collectModelNames(ResourceFiles.readJson(blockstate), models);
+            assertFalse(models.isEmpty(), "no model for " + plant);
+            for (String reference : models) {
+                String path = arcaneresearchPath(reference);
+                if (path == null) {
+                    continue;
+                }
+                Path modelFile = ResourceFiles.file(MODELS + path + ".json");
+                assertTrue(Files.isRegularFile(modelFile), plant + " -> missing model " + reference);
+                JsonObject model = ResourceFiles.readJson(modelFile).getAsJsonObject();
+                assertFalse(model.has("render_type"),
+                        plant + " -> " + reference + " pins a named render type instead of using sprite transparency");
+                JsonElement textures = model.get("textures");
+                if (textures == null || !textures.isJsonObject()) {
+                    continue;
+                }
+                for (var entry : textures.getAsJsonObject().entrySet()) {
+                    JsonElement value = entry.getValue();
+                    if (!value.isJsonPrimitive()) {
+                        continue;
+                    }
+                    String texturePath = arcaneresearchPath(value.getAsString());
+                    if (texturePath == null || !texturePath.startsWith("block/")) {
+                        continue;
+                    }
+                    Path png = ResourceFiles.file(TEXTURES + texturePath + ".png");
+                    assertTrue(Files.isRegularFile(png), plant + " -> missing texture " + value.getAsString());
+                    BufferedImage image = ImageIO.read(png.toFile());
+                    int visible = 0;
+                    for (int y = 0; y < image.getHeight() && visible == 0; y++) {
+                        for (int x = 0; x < image.getWidth(); x++) {
+                            if ((image.getRGB(x, y) >>> 24) != 0) {
+                                visible++;
+                                break;
+                            }
+                        }
+                    }
+                    assertTrue(visible > 0, plant + " -> fully transparent " + value.getAsString());
+                }
+            }
+        }
+    }
+
+    private static void collectModelNames(JsonElement element, List<String> models) {
+        if (element.isJsonArray()) {
+            for (JsonElement item : element.getAsJsonArray()) {
+                collectModelNames(item, models);
+            }
+        } else if (element.isJsonObject()) {
+            for (var entry : element.getAsJsonObject().entrySet()) {
+                if (entry.getKey().equals("model") && entry.getValue().isJsonPrimitive()) {
+                    models.add(entry.getValue().getAsString());
+                } else {
+                    collectModelNames(entry.getValue(), models);
+                }
+            }
+        }
+    }
+
     @Test
     void blockstateModelReferencesAreResolvedOrLegacy() {
         List<String> unresolved = new ArrayList<>();

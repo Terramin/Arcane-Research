@@ -7,6 +7,7 @@ import arcaneresearch.api.ArcaneresearchApiHelper;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.IEssentiaTransport;
 import arcaneresearch.api.casters.IInteractWithCaster;
+import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.blocks.essentia.BlockTube;
@@ -137,6 +138,14 @@ public class TileTube extends TileArcaneresearch implements IEssentiaTransport, 
                     openSides[i] = sides[i] == 1;
                 }
             }
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && getEssentiaAmount(Direction.UP) > 0) {
+            AuraHelper.polluteAura(level, pos, (float) getEssentiaAmount(Direction.UP), true);
         }
     }
 

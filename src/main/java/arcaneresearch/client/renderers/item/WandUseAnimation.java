@@ -9,6 +9,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
@@ -54,14 +55,15 @@ public final class WandUseAnimation {
         }
     };
 
-    private static final Tip TIP_MAIN = new Tip();
-    private static final Tip TIP_OFF = new Tip();
+    private static final Tip TIP_RIGHT = new Tip();
+    private static final Tip TIP_LEFT = new Tip();
     private static final long TIP_MAX_AGE_NS = 250_000_000L;
 
     public static final class Tip {
         private final org.joml.Matrix4f matrix = new org.joml.Matrix4f();
-        private float tipY = 1.16F;
-        private float mirror = 1.0F;
+        private float probeX;
+        private float probeY = 1.16F;
+        private float probeZ;
         private long stamp;
         private boolean valid;
 
@@ -73,23 +75,29 @@ public final class WandUseAnimation {
             if (!fresh()) {
                 return false;
             }
-            
-            
-            org.joml.Vector4f p = new org.joml.Vector4f(this.mirror * 0.5F + modelDx,
-                    this.tipY + modelDy, 0.5F + modelDz, 1.0F);
+            org.joml.Vector4f p = new org.joml.Vector4f(this.probeX + modelDx,
+                    this.probeY + modelDy, this.probeZ + modelDz, 1.0F);
             this.matrix.transform(p);
             out.set(p.x, p.y, p.z);
             return true;
         }
     }
 
-    public static boolean projectTip(InteractionHand hand, float modelDx, float modelDy, float modelDz,
+    public static boolean projectTip(Player player, InteractionHand hand,
+                                     float modelDx, float modelDy, float modelDz,
                                      org.joml.Vector3f out) {
-        return tip(hand).project(modelDx, modelDy, modelDz, out);
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm() : player.getMainArm().getOpposite();
+        return projectTip(arm, modelDx, modelDy, modelDz, out);
     }
 
-    private static Tip tip(InteractionHand hand) {
-        return hand == InteractionHand.MAIN_HAND ? TIP_MAIN : TIP_OFF;
+    public static boolean projectTip(HumanoidArm arm, float modelDx, float modelDy, float modelDz,
+                                     org.joml.Vector3f out) {
+        return tip(arm).project(modelDx, modelDy, modelDz, out);
+    }
+
+    private static Tip tip(HumanoidArm arm) {
+        return arm == HumanoidArm.RIGHT ? TIP_RIGHT : TIP_LEFT;
     }
 
     public static float tipModelY(ItemStack stack) {
@@ -112,15 +120,25 @@ public final class WandUseAnimation {
         return sceptre ? 0.58125F : 0.5625F;
     }
 
-    private static void captureTip(PoseStack pose, InteractionHand hand, ItemStack stack, float mirror) {
+    private static void captureTip(PoseStack pose, HumanoidArm arm, ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
             return;
         }
-        float tipY = tipModelY(stack);
-        Tip target = tip(hand);
+        Tip target = tip(arm);
         target.matrix.set(pose.last().pose());
-        target.tipY = tipY;
-        target.mirror = mirror;
+        target.probeX = arm == HumanoidArm.RIGHT ? 0.5F : -0.5F;
+        target.probeY = tipModelY(stack);
+        target.probeZ = 0.5F;
+        target.stamp = System.nanoTime();
+        target.valid = true;
+    }
+
+    public static void captureModelTip(org.joml.Matrix4fc matrix, float tipY, HumanoidArm arm) {
+        Tip target = tip(arm);
+        target.matrix.set(matrix);
+        target.probeX = 0.0F;
+        target.probeY = tipY;
+        target.probeZ = 0.0F;
         target.stamp = System.nanoTime();
         target.valid = true;
     }
@@ -171,7 +189,7 @@ public final class WandUseAnimation {
         applyPoseOffset(pose, mirror);
         applyPoseChain(pose, player, arm, handStack, hand, mirror, partialTick, equipProgress, swingProgress);
 
-        captureTip(pose, hand, handStack, mirror);
+        captureTip(pose, arm, handStack);
 
         
         
@@ -189,7 +207,7 @@ public final class WandUseAnimation {
         }
         applyPoseOffset(pose, mirror);
         applyPoseChain(pose, avatar, arm, handStack, hand, mirror, equipProgress, swingProgress);
-        captureTip(pose, hand, handStack, mirror);
+        captureTip(pose, arm, handStack);
         pose.translate(mirror * 0.5F, 0.5F, 0.5F);
         return true;
     }

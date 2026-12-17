@@ -28,10 +28,14 @@ public class BlockVishroom extends BushBlock {
         super(RegistrationId.block(BlockBehaviour.Properties.of())
                 .mapColor(MapColor.COLOR_PURPLE)
                 .noCollision()
+                .noOcclusion()
                 .instabreak()
                 .sound(BlockSoundSets.GRASS)
                 .lightLevel(state -> 5)
-                .offsetType(BlockBehaviour.OffsetType.XZ));
+                .offsetType(BlockBehaviour.OffsetType.XZ)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos, aabb) -> false)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     }
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

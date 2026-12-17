@@ -335,6 +335,9 @@ public class FXLightning extends ArcaneresearchParticle {
             boolean normalBlend = type >= 5;
             float alphaBase = pass == 0 ? (1.0F - boltage) * 0.4F : 1.0F - boltage * 0.5F;
             LegacyVertexConsumer builder = buffer;
+            builder.setTexture(pass == 0 ? LARGE : SMALL);
+            builder.setBlend(!normalBlend);
+            builder.setTriangles(false);
             for (Segment seg : segments) {
                 if (seg.segmentno > renderlength) {
                     continue;

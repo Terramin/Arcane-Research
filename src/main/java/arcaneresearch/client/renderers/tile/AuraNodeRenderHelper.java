@@ -415,7 +415,7 @@ public class AuraNodeRenderHelper {
         Vector3f normal = new Vector3f(0.0F, 0.0F, 1.0F).rotate(cam);
 
         float[][] corners = {{-scale, -scale}, {-scale, scale}, {scale, scale}, {scale, -scale}};
-        float[][] uvs = {{u1, v1}, {u1, v0}, {u0, v0}, {u0, v1}};
+        float[][] uvs = {{u0, v1}, {u0, v0}, {u1, v0}, {u1, v1}};
 
         PoseStack.Pose pose = poseStack.last();
 

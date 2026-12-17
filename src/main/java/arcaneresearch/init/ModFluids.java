@@ -87,7 +87,8 @@ public class ModFluids {
     public static final Fluid.Properties FLUX_GOO_PROPERTIES = Fluid.Properties.of()
             .bucketItem(itemKey("bucket_flux_goo"))
             .canPushEntity(false)
-            .canDrown(false);
+            .canDrown(false)
+            .fallDistanceMultiplier(1.0F);
     public static final DeferredHolder<Fluid, FlowingFluid> FLUX_GOO = FLUIDS.register("flux_goo",
             () -> new BaseFlowingFluid(FLUX_GOO_PROPERTIES, null) {
                  

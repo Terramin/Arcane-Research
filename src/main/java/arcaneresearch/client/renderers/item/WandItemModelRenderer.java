@@ -354,6 +354,15 @@ public final class WandItemModelRenderer {
         return arg.sceptre() ? TIP_SCEPTRE : TIP_PLAIN;
     }
 
+    public static void captureTip(WandArg arg, PoseStack poseStack,
+                                  net.minecraft.world.entity.HumanoidArm arm) {
+        float tipY = tipModelY(arg);
+        if (arg.rod().isStaff()) {
+            tipY -= STAFF_GROUP_Y;
+        }
+        WandUseAnimation.captureModelTip(poseStack.last().pose(), tipY, arm);
+    }
+
     public record WandArg(ItemStack stack, WandCap cap, WandRod rod, boolean sceptre,
                           boolean hasFocus, int focusColor) {
     }

@@ -184,6 +184,9 @@ public class FXEssentiaStream extends ArcaneresearchParticle {
     public void render(LegacyVertexConsumer buffer, Camera camera, float partialTicks) {
         if (this.points.size() < 3) return;
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(ESSENTIA_TEX);
+        builder.setBlend(false);
+        builder.setTriangles(false);
         double camX = camera.position().x;
         double camY = camera.position().y;
         double camZ = camera.position().z;

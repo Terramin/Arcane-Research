@@ -5,9 +5,7 @@ import arcaneresearch.client.fx.ParticleRenderType;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -171,14 +169,17 @@ public class ArcaneresearchParticle extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState particleTypeRenderState, Camera camera, float partialTickTime) {
-        this.render(new QuadCollector(particleTypeRenderState, this.getLayer(),
-                new Quaternionf(camera.rotation())), camera, partialTickTime);
+    public net.minecraft.client.particle.@NotNull ParticleRenderType getGroup() {
+        return LegacyParticleTypes.GROUP;
     }
 
     @Override
     protected SingleQuadParticle.@NotNull Layer getLayer() {
         return this.getRenderType().layer();
+    }
+
+    public TextureAtlasSprite particleSprite() {
+        return this.sprite;
     }
 
      
@@ -313,114 +314,4 @@ public class ArcaneresearchParticle extends SingleQuadParticle {
 
 
 
-    private static final class QuadCollector implements LegacyVertexConsumer {
-        private static final int FULL_BRIGHT = 15728880;
-
-        private final QuadParticleRenderState state;
-        private final SingleQuadParticle.Layer layer;
-        private final Quaternionf rotation;
-
-        private final float[] px = new float[4];
-        private final float[] py = new float[4];
-        private final float[] pz = new float[4];
-        private final float[] pu = new float[4];
-        private final float[] pv = new float[4];
-        private final int[] pColor = new int[4];
-        private final int[] pLight = new int[4];
-        private int index;
-
-        private float vx, vy, vz, vu, vv;
-        private int vColor = ARGB.white(1.0F);
-        private int vLight = FULL_BRIGHT;
-
-        private final LegacyVertex vertex = new LegacyVertex() {
-            @Override
-            public LegacyVertex uv(float u, float v) {
-                vu = u;
-                vv = v;
-                return this;
-            }
-
-            @Override
-            public LegacyVertex color(float r, float g, float b, float a) {
-                vColor = ARGB.colorFromFloat(a, r, g, b);
-                return this;
-            }
-
-            @Override
-            public LegacyVertex color(int r, int g, int b, int a) {
-                vColor = ARGB.color(a, r, g, b);
-                return this;
-            }
-
-            @Override
-            public LegacyVertex uv2(int packedLight) {
-                vLight = packedLight;
-                return this;
-            }
-
-            @Override
-            public void endVertex() {
-                px[index] = vx;
-                py[index] = vy;
-                pz[index] = vz;
-                pu[index] = vu;
-                pv[index] = vv;
-                pColor[index] = vColor;
-                pLight[index] = vLight;
-                index++;
-                vColor = ARGB.white(1.0F);
-                vLight = FULL_BRIGHT;
-                if (index == 4) {
-                    flush();
-                }
-            }
-        };
-
-        QuadCollector(QuadParticleRenderState state, SingleQuadParticle.Layer layer, Quaternionf rotation) {
-            this.state = state;
-            this.layer = layer;
-            this.rotation = rotation;
-        }
-
-        @Override
-        public LegacyVertex vertex(float x, float y, float z) {
-            this.vx = x;
-            this.vy = y;
-            this.vz = z;
-            return this.vertex;
-        }
-
-        private void flush() {
-            float cx = 0.0F, cy = 0.0F, cz = 0.0F;
-            float u0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE;
-            float v0 = Float.MAX_VALUE, v1 = -Float.MAX_VALUE;
-            for (int i = 0; i < 4; i++) {
-                cx += px[i];
-                cy += py[i];
-                cz += pz[i];
-                u0 = Math.min(u0, pu[i]);
-                u1 = Math.max(u1, pu[i]);
-                v0 = Math.min(v0, pv[i]);
-                v1 = Math.max(v1, pv[i]);
-            }
-            cx *= 0.25F;
-            cy *= 0.25F;
-            cz *= 0.25F;
-
-            float edge = 0.0F;
-            for (int i = 0; i < 4; i++) {
-                int j = (i + 1) & 3;
-                edge += (float) Math.sqrt((px[j] - px[i]) * (px[j] - px[i])
-                        + (py[j] - py[i]) * (py[j] - py[i])
-                        + (pz[j] - pz[i]) * (pz[j] - pz[i]));
-            }
-            float scale = edge / 8.0F;
-
-            this.state.add(this.layer, cx, cy, cz,
-                    this.rotation.x, this.rotation.y, this.rotation.z, this.rotation.w,
-                    scale, u0, u1, v0, v1, pColor[0], pLight[0]);
-            this.index = 0;
-        }
-    }
 }

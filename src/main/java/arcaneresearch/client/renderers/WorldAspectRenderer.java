@@ -126,24 +126,23 @@ public class WorldAspectRenderer {
             int r = (color >> 16) & 0xFF;
             int g = (color >> 8) & 0xFF;
             int b = color & 0xFF;
-            buffer.addVertex(matrix, -0.5f, -0.5f, 0).setUv(1, 1).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, -0.5f, -0.5f, 0).setUv(0, 1).setColor(r, g, b, 217)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5f, -0.5f, 0).setUv(0, 1).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, 0.5f, -0.5f, 0).setUv(1, 1).setColor(r, g, b, 217)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5f, 0.5f, 0).setUv(0, 0).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, 0.5f, 0.5f, 0).setUv(1, 0).setColor(r, g, b, 217)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, -0.5f, 0.5f, 0).setUv(1, 0).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, -0.5f, 0.5f, 0).setUv(0, 0).setColor(r, g, b, 217)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
         });
     }
 
     private static void drawAmountText(SubmitNodeCollector collector, PoseStack poseStack, Font font, String text) {
         if (poseStack == null || font == null || text == null || text.isEmpty()) return;
-        float textWidth = font.width(text) * 0.04f;
         poseStack.pushPose();
         try {
-            poseStack.translate(textWidth - 0.48f, -0.5f, 0.01f);
-            poseStack.scale(-0.04f, -0.04f, 0.04f);
+            poseStack.translate(-0.45f, 0.45f, 0.01f);
+            poseStack.scale(0.04f, -0.04f, 0.04f);
             collector.submitText(poseStack, 1, 1, FormattedCharSequence.forward(text, Style.EMPTY), false,
                     Font.DisplayMode.SEE_THROUGH, 15728880, 0xFF111111, 0, 0);
             collector.submitText(poseStack, 0, 0, FormattedCharSequence.forward(text, Style.EMPTY), false,
@@ -165,7 +164,7 @@ public class WorldAspectRenderer {
         try {
             poseStack.translate(x - cameraPos.x + 0.5, y - cameraPos.y + 0.5, z - cameraPos.z + 0.5);
             poseStack.rotate(rotation);
-            poseStack.scale(-0.0125f, -0.0125f, 0.0125f);
+            poseStack.scale(0.0125f, -0.0125f, 0.0125f);
             float w = font.width(text) / 2f;
             collector.submitText(poseStack, -w, 0, FormattedCharSequence.forward(text, Style.EMPTY), true,
                     Font.DisplayMode.NORMAL, 15728880, 0xFFFFFFFF, 0, 0);

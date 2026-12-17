@@ -122,6 +122,9 @@ public class FXTimedStream extends arcaneresearch.client.fx.particles.Arcanerese
         if (headDist - tailDist < 0.3f) {
             return;
         }
+        buffer.setTexture(ESSENTIA_TEX);
+        buffer.setBlend(false);
+        buffer.setTriangles(false);
         double camX = camera.position().x;
         double camY = camera.position().y;
         double camZ = camera.position().z;

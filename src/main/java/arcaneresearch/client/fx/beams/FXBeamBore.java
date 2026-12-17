@@ -127,6 +127,9 @@ public class FXBeamBore extends ArcaneresearchParticle {
             case 3 -> BEAM3_TEXTURE;
             default -> BEAM_TEXTURE;
         };
+        builder.setTexture(texture);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         Vec3 camPos = camera.position();
         float sx = (float) (Mth.lerp(partialTicks, xo, x) - camPos.x());
         float sy = (float) (Mth.lerp(partialTicks, yo, y) - camPos.y());
@@ -174,6 +177,9 @@ public class FXBeamBore extends ArcaneresearchParticle {
     }
     protected void renderSource(LegacyVertexConsumer buffer, Camera camera, float partialTicks) {
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(NODE_TEXTURE);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         Vec3 camPos = camera.position();
         float sx = (float) (Mth.lerp(partialTicks, xo, x) - camPos.x());
         float sy = (float) (Mth.lerp(partialTicks, yo, y) - camPos.y());
@@ -218,6 +224,9 @@ public class FXBeamBore extends ArcaneresearchParticle {
     }
     protected void renderImpact(LegacyVertexConsumer buffer, Camera camera, float partialTicks) {
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(PARTICLE_TEXTURE);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         Vec3 camPos = camera.position();
         float tx = (float) (Mth.lerp(partialTicks, prevTargetX, targetX) - camPos.x());
         float ty = (float) (Mth.lerp(partialTicks, prevTargetY, targetY) - camPos.y());

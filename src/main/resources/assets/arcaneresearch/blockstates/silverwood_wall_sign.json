@@ -1,5 +1,19 @@
 {
-  "variants": {
-    "": { "model": "arcaneresearch:block/silverwood_sign" }
-  }
+    "variants":  {
+                     "facing=east":  {
+                                         "model":  "arcaneresearch:block/silverwood_wall_sign",
+                                         "y":  270
+                                     },
+                     "facing=north":  {
+                                          "model":  "arcaneresearch:block/silverwood_wall_sign",
+                                          "y":  180
+                                      },
+                     "facing=south":  {
+                                          "model":  "arcaneresearch:block/silverwood_wall_sign"
+                                      },
+                     "facing=west":  {
+                                         "model":  "arcaneresearch:block/silverwood_wall_sign",
+                                         "y":  90
+                                     }
+                 }
 }

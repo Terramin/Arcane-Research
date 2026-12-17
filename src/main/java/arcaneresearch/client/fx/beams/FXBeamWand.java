@@ -137,6 +137,9 @@ public class FXBeamWand extends ArcaneresearchParticle {
             case 3 -> BEAM3_TEXTURE;
             default -> BEAM_TEXTURE;
         };
+        builder.setTexture(texture);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         Vec3 camPos = camera.position();
         float sx;
         float sy;
@@ -251,6 +254,9 @@ public class FXBeamWand extends ArcaneresearchParticle {
     }
     protected void renderImpact(LegacyVertexConsumer buffer, Camera camera, float partialTicks) {
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(PARTICLE_TEXTURE);
+        builder.setBlend(true);
+        builder.setTriangles(false);
         Vec3 camPos = camera.position();
         float tx = (float) (Mth.lerp(partialTicks, prevTargetX, targetX) - camPos.x());
         float ty = (float) (Mth.lerp(partialTicks, prevTargetY, targetY) - camPos.y());

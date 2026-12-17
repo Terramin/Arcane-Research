@@ -103,6 +103,9 @@ public class FXPlane extends ArcaneresearchParticle {
         if (this.lifetime <= 0) return;
 
         LegacyVertexConsumer builder = buffer;
+        builder.setTexture(PARTICLE_TEXTURE);
+        builder.setBlend(false);
+        builder.setTriangles(false);
 
         Vec3 camPos = camera.position();
 

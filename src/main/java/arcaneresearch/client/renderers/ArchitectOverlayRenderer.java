@@ -71,6 +71,12 @@ public class ArchitectOverlayRenderer {
                     architect.showAxis(stack, level, player, target.getDirection(), IArchitect.EnumAxis.Z),
                     partialTick);
             for (BlockPos pos : blocks) {
+                float r = (float) (0.3 + 0.2 * Math.sin(player.tickCount / 2.0F + pos.getX()));
+                float g = (float) (0.3 + 0.2 * Math.sin(player.tickCount / 3.0F + pos.getY()));
+                float b = (float) (0.8 + 0.2 * Math.sin(player.tickCount / 4.0F + pos.getZ()));
+                arcaneresearch.client.wards.WardRenderHelper.renderBlock(poseStack, collector, pos,
+                        blocks::contains, r, g, b, 0.2F, cameraPos,
+                        TCRenderTypes::additiveTexturedNoCullNoDepth);
                 drawOverlayBlock(poseStack, collector, pos, blocks, cameraPos);
             }
         }
@@ -161,17 +167,19 @@ public class ArchitectOverlayRenderer {
     }
     private static void drawTexturedQuad(PoseStack poseStack, SubmitNodeCollector collector,
                                          Identifier texture, float alpha) {
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
-            Matrix4f matrix = pose.pose();
-            buffer.addVertex(matrix, -0.5F, 0.5F, 0).setColor(1.0F, 1.0F, 1.0F, alpha)
-                    .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5F, 0.5F, 0).setColor(1.0F, 1.0F, 1.0F, alpha)
-                    .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5F, -0.5F, 0).setColor(1.0F, 1.0F, 1.0F, alpha)
-                    .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, -0.5F, -0.5F, 0).setColor(1.0F, 1.0F, 1.0F, alpha)
-                    .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
-        });
+        int tint = net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
+        collector.submitCustomGeometry(poseStack, TCRenderTypes.additiveTexturedNoCullNoDepth(texture),
+                (pose, buffer) -> {
+                    Matrix4f matrix = pose.pose();
+                    buffer.addVertex(matrix, -0.5F, 0.5F, 0).setColor(tint)
+                            .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
+                    buffer.addVertex(matrix, 0.5F, 0.5F, 0).setColor(tint)
+                            .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
+                    buffer.addVertex(matrix, 0.5F, -0.5F, 0).setColor(tint)
+                            .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
+                    buffer.addVertex(matrix, -0.5F, -0.5F, 0).setColor(tint)
+                            .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 0, 1);
+                });
     }
     public static ItemStack getHeldArchitectStack(Player player) {
         ItemStack main = player.getMainHandItem();

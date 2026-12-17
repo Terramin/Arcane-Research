@@ -129,7 +129,7 @@ public final class WandTipHelper {
     private static Vec3 viewToWorld(Player player, InteractionHand hand,
                                     float modelDx, float modelDy, float modelDz) {
         Vector3f view = new Vector3f();
-        if (!WandUseAnimation.projectTip(hand, modelDx, modelDy, modelDz, view)) {
+        if (!WandUseAnimation.projectTip(player, hand, modelDx, modelDy, modelDz, view)) {
             return null;
         }
         return cameraSpaceToWorld(view);
