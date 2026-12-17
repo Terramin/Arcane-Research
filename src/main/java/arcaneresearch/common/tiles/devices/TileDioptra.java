@@ -6,7 +6,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
 import arcaneresearch.common.tiles.TileArcaneresearch;
 import arcaneresearch.common.world.aura.AuraChunk;
 import arcaneresearch.common.world.aura.AuraHandler;
@@ -101,13 +100,6 @@ public class TileDioptra extends TileArcaneresearch {
                 grid_amt = data;
             }
         }
-    }
-
-        public AABB getRenderBoundingBox() {
-        return new AABB(
-                worldPosition.getX() - 0.3, worldPosition.getY() - 0.3, worldPosition.getZ() - 0.3,
-                worldPosition.getX() + 1.3, worldPosition.getY() + 2.3, worldPosition.getZ() + 1.3
-        );
     }
 
     public int getGridValue(int x, int z) {

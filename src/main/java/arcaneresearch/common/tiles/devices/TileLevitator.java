@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
 
 import java.util.List;
 
@@ -97,6 +96,7 @@ public class TileLevitator extends TileArcaneresearch {
                             entity.getDeltaMovement().x,
                             entity.getDeltaMovement().y * 0.9,
                             entity.getDeltaMovement().z);
+                    entity.syncVelocity = true;
                 }
             } else {
                 double mx = entity.getDeltaMovement().x + 0.1 * facing.getStepX();
@@ -112,6 +112,7 @@ public class TileLevitator extends TileArcaneresearch {
                 my = clamp(my);
                 mz = clamp(mz);
                 entity.setDeltaMovement(mx, my, mz);
+                entity.syncVelocity = true;
             }
             entity.fallDistance = 0;
             vis -= cost;

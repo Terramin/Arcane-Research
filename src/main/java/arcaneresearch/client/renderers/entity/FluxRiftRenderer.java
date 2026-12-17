@@ -26,7 +26,7 @@ import arcaneresearch.lib.GLEEmitter;
 import java.util.List;
 public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift, AREntityRenderState> {
     private static final Identifier RIFT_TEXTURE =
-            Identifier.parse("textures/entity/end_portal.png");
+            Identifier.parse("textures/entity/end_portal/end_portal.png");
     private static final RenderType RIFT_HALO = arcaneresearch.client.renderers.RiftRenderTypes.halo();
     private static final RenderType RIFT_HALO_NOFOG = arcaneresearch.client.renderers.RiftRenderTypes.haloNoDepth();
     private static final RenderType RIFT_CORE = arcaneresearch.client.renderers.RiftRenderTypes.core();

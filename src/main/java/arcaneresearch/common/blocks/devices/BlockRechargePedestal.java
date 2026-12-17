@@ -4,7 +4,6 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -73,19 +71,6 @@ public class BlockRechargePedestal extends Block implements EntityBlock {
             }
         }
         return InteractionResult.PASS;
-    }
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof TileRechargePedestal pedestal) {
-                ItemStack stack = pedestal.getItem(0);
-                if (!stack.isEmpty()) {
-                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
-                }
-            }
-        }
-        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }
     @Nullable
     @Override

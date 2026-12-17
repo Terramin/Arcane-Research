@@ -12,8 +12,13 @@
     "praecantatio": 64
   },
   "center": {
-    "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"silverwood\"}"
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "arcaneresearch:wand_rod",
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "silverwood"
+      }
+    }
   },
   "ingredients": [
     {
@@ -23,28 +28,58 @@
       "item": "arcaneresearch:primal_charm"
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"obsidian\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "obsidian"
+        }
+      }
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"ice\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "ice"
+        }
+      }
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"quartz\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "quartz"
+        }
+      }
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"reed\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "reed"
+        }
+      }
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"blaze\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "blaze"
+        }
+      }
     },
     {
-      "item": "arcaneresearch:wand_rod",
-      "nbt": "{rod:\"bone\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "arcaneresearch:wand_rod",
+      "components": {
+        "minecraft:custom_data": {
+          "rod": "bone"
+        }
+      }
     }
   ],
   "result": {

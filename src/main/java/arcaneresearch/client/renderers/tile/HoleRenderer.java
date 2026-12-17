@@ -28,7 +28,7 @@ import arcaneresearch.init.ModBlocks;
 
 public class HoleRenderer implements BlockEntityRenderer<TileHole, ARBlockEntityRenderState<TileHole>> {
     private static final Identifier END_PORTAL_TEXTURE =
-            Identifier.tryParse("textures/entity/end_portal.png");
+            Identifier.tryParse("textures/entity/end_portal/end_portal.png");
 
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Quaternionf[] FACE_ROTATIONS = new Quaternionf[DIRECTIONS.length];

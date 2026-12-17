@@ -12,10 +12,6 @@ import arcaneresearch.api.aura.AuraHelper;
 public class RechargeHelper {
     public static final String NBT_TAG = "tc.charge";
 
-
-
-
-
     public static int getCharge(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRechargable)) {
             return -1;

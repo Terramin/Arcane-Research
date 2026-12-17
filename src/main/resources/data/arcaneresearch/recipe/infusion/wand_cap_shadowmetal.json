@@ -10,8 +10,13 @@
     "vacuos": 55
   },
   "input": {
-    "item": "arcaneresearch:wand_cap",
-    "nbt": "{cap:\"void\"}"
+    "neoforge:ingredient_type": "neoforge:components",
+    "items": "arcaneresearch:wand_cap",
+    "components": {
+      "minecraft:custom_data": {
+        "cap": "void"
+      }
+    }
   },
   "ingredients": [
     {

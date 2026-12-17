@@ -48,6 +48,10 @@
 - **`data/forge/loot_modifiers/global_loot_modifiers.json`** удалён: 26.4 автоматически загружает все файлы из `loot_modifiers/`.
 - **`TaintedMaterials.durability(ArmorType, int)`** — легаси-таблица воспроизведена по ординалам `ArmorType`; при изменении порядка ординалов значения поедут.
 
+## Осталось закрыть
+
+- **10 infusion-рецептов** (ichorcloth/runic/verdant) содержат legacy `"nbt"`-ограничения на зелья, которые кодек 26.4 молча игнорирует; нужно перевести на `minecraft:potion_contents`.
+
 ## Унаследовано от 1.20.1 (не регрессия порта)
 
 - **Нет фолбэк-текстуры `textures/foci/unknown.png`** для неизвестного элемента линзы (`FocusEngine`).

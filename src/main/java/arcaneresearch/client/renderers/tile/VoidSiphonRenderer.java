@@ -34,7 +34,7 @@ import arcaneresearch.common.tiles.crafting.TileVoidSiphon;
 
 public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon, ARBlockEntityRenderState<TileVoidSiphon>> {
     private static final Identifier END_PORTAL_TEXTURE =
-            Identifier.tryParse("textures/entity/end_portal.png");
+            Identifier.tryParse("textures/entity/end_portal/end_portal.png");
     private static final RenderType VOID_TOP = makeVoidType("tc_void_top", true);
     private static final RenderType VOID_BOTTOM = makeVoidType("tc_void_bottom", false);
 

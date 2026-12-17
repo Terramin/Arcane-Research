@@ -9,6 +9,7 @@ import arcaneresearch.client.renderers.compat.ARBlockEntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.AABB;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -25,8 +26,7 @@ public class RechargePedestalRenderer implements BlockEntityRenderer<TileRecharg
     public RechargePedestalRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    
-        @Override
+    @Override
     public ARBlockEntityRenderState<TileRechargePedestal> createRenderState() {
         return new ARBlockEntityRenderState<>();
     }
@@ -44,7 +44,7 @@ public class RechargePedestalRenderer implements BlockEntityRenderer<TileRecharg
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
-public void render(TileRechargePedestal tile, float partialTicks, @NotNull PoseStack poseStack,
+    public void render(TileRechargePedestal tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = tile.getLevel();
         if (level == null) return;
@@ -59,7 +59,8 @@ public void render(TileRechargePedestal tile, float partialTicks, @NotNull PoseS
         ItemStack renderStack = stack.copy();
         renderStack.setCount(1);
         float bob = Mth.sin(ticks / 10.0f) * 0.1f + 0.1f;
-        float lift = bob + 0.25f + 0.05f;
+        float groundScaleY = 0.5f;
+        float lift = bob + 0.25f * groundScaleY + 0.05f;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.75, 0.5);
         poseStack.scale(1.5f, 1.5f, 1.5f);
@@ -67,5 +68,10 @@ public void render(TileRechargePedestal tile, float partialTicks, @NotNull PoseS
         poseStack.translate(0.0, lift, 0.0);
         ARItemRenderHelper.submitItem(buffer, poseStack, renderStack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, level, 0);
         poseStack.popPose();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(TileRechargePedestal blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(2.0);
     }
 }

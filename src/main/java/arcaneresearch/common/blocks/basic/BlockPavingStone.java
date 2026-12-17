@@ -72,13 +72,12 @@ public class BlockPavingStone extends Block implements EntityBlock {
         return SHAPE;
     }
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
-                             net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         if (!level.isClientSide() && type == Type.TRAVEL && entity instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 1, false, false));
             living.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 0, false, false));
         }
-        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
+        super.stepOn(level, pos, state, entity);
     }
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

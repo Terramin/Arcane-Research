@@ -23,7 +23,7 @@ public final class StarfieldShaders {
 
     static {
         TEXTURES.put(BlockStarfieldGlass.Type.RIFT,
-                Identifier.withDefaultNamespace("textures/entity/end_portal.png"));
+                Identifier.withDefaultNamespace("textures/entity/end_portal/end_portal.png"));
         TEXTURES.put(BlockStarfieldGlass.Type.FRACTURE,
                 Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/misc/emptiness_sky.png"));
         TEXTURES.put(BlockStarfieldGlass.Type.MIRROR,

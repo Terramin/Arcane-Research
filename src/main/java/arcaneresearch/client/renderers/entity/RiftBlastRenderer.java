@@ -17,7 +17,7 @@ import arcaneresearch.common.entities.projectile.EntityRiftBlast;
 import java.util.*;
 public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast, AREntityRenderState> {
     private static final Identifier TEXTURE =
-            Identifier.parse("textures/entity/end_portal.png");
+            Identifier.parse("textures/entity/end_portal/end_portal.png");
     private final arcaneresearch.lib.CoreGLE gle =
             new arcaneresearch.lib.CoreGLE();
     public RiftBlastRenderer(EntityRendererProvider.Context context) {

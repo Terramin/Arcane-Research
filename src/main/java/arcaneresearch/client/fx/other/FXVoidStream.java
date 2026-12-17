@@ -15,7 +15,7 @@ import arcaneresearch.client.fx.particles.ArcaneresearchParticle;
 import java.util.ArrayList;
 import java.util.List;
 public class FXVoidStream extends ArcaneresearchParticle {
-    private static final Identifier VOID_TEX = Identifier.parse("textures/entity/end_portal.png");
+    private static final Identifier VOID_TEX = Identifier.parse("textures/entity/end_portal/end_portal.png");
     private final double targetX, targetY, targetZ;
     private final double startX, startY, startZ;
     private final int seed;

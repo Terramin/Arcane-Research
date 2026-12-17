@@ -693,13 +693,16 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         return super.onEntitySwing(stack, entity, hand);
     }
 
-    public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
-        FocusItem focus = getFocus(stack);
-        if (focus != null && !FocusManager.isOnCooldown(player)) {
-            FocusManager.setCooldown(player, focus.getActivationCooldown(getFocusStack(stack)));
-            return focus.onFocusBlockStartBreak(stack, pos, player);
+    @Override
+    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
+        if (entity instanceof Player player) {
+            FocusItem focus = getFocus(stack);
+            if (focus != null && !FocusManager.isOnCooldown(player)) {
+                FocusManager.setCooldown(player, focus.getActivationCooldown(getFocusStack(stack)));
+                focus.onFocusBlockStartBreak(stack, pos, player);
+            }
         }
-        return false;
+        return super.mineBlock(stack, level, state, pos, entity);
     }
 
     @Override

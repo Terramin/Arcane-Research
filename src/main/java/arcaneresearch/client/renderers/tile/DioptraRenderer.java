@@ -1,6 +1,8 @@
 package arcaneresearch.client.renderers.tile;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -36,8 +38,7 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra, ARBlock
     public DioptraRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    
-        @Override
+    @Override
     public ARBlockEntityRenderState<TileDioptra> createRenderState() {
         return new ARBlockEntityRenderState<>();
     }
@@ -55,7 +56,7 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra, ARBlock
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
-public void render(TileDioptra tile, float partialTicks, @NotNull PoseStack poseStack,
+    public void render(TileDioptra tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (tile.getLevel() == null) return;
 
@@ -214,5 +215,13 @@ public void render(TileDioptra tile, float partialTicks, @NotNull PoseStack pose
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(TileDioptra blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        return new AABB(
+                pos.getX() - 0.3, pos.getY() - 0.3, pos.getZ() - 0.3,
+                pos.getX() + 1.3, pos.getY() + 2.3, pos.getZ() + 1.3);
     }
 }

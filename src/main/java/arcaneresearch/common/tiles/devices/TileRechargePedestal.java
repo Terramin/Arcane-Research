@@ -4,7 +4,6 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.aspects.IAspectContainer;
 import arcaneresearch.api.items.IRechargable;
-import arcaneresearch.api.items.RechargeHelper;
 import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.common.items.casters.ItemCaster;
@@ -18,12 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 
 import static arcaneresearch.api.items.RechargeHelper.*;
@@ -31,17 +26,12 @@ import static arcaneresearch.api.items.RechargeHelper.*;
 public class TileRechargePedestal extends TileArcaneresearchInventory implements IAspectContainer, WorldlyContainer {
 
     private static final int[] SLOTS = {0};
-     
     private static final int GENERIC_PERIOD = 10;
     private static final int HAND_PERIOD = 5;
     private static final int HAND_RATE = 1;
-     
     private static final int PEDESTAL_MULTIPLIER = 2;
 
     private int counter = 0;
-
-    @Nullable
-    private AABB renderBox;
 
     public TileRechargePedestal(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 1);
@@ -212,12 +202,4 @@ public class TileRechargePedestal extends TileArcaneresearchInventory implements
                 ox, ny, oz, param);
     }
 
-        public AABB getRenderBoundingBox() {
-        AABB box = renderBox;
-        if (box == null) {
-            box = new AABB(worldPosition).inflate(2.0);
-            renderBox = box;
-        }
-        return box;
-    }
 }
