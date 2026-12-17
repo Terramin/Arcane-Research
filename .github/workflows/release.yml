@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       release_number:
-        description: 'Release number (for example 25)'
+        description: 'Release number (for example 23)'
         required: true
         type: string
 
 concurrency:
-  group: release-forge-1.20.1-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -22,16 +22,27 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Forge branch
+        uses: actions/checkout@v4
+        with:
+          ref: forge/1.20.1
+          path: forge
+      - name: Checkout NeoForge branch
+        uses: actions/checkout@v4
+        with:
+          ref: neoforge/26.4
+          path: neo
       - uses: actions/setup-java@v4
+        id: jdk17
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-java@v4
+        id: jdk25
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Use runner JDK
-        run: sed -i '/org.gradle.java.home/d' gradle.properties
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
       - name: Resolve release version
         id: version
         env:
@@ -47,26 +58,39 @@ jobs:
             exit 1
           fi
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Build
-        run: ./gradlew clean build --console=plain --stacktrace
-      - name: Collect artifact
-        id: artifact
+      - name: Build Forge 1.20.1
+        working-directory: forge
+        env:
+          JAVA_HOME: ${{ steps.jdk17.outputs.java-home }}
         run: |
-          JAR=$(ls -S build/libs/*.jar | head -n1)
-          NAME="Beta.Build.v${{ steps.version.outputs.value }}.Forge.1.20.1.jar"
-          cp "$JAR" "$NAME"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-      - name: Upload to existing release
-        if: github.event_name == 'push'
+          sed -i '/org.gradle.java.home/d' gradle.properties
+          chmod +x gradlew
+          ./gradlew clean build --console=plain --stacktrace
+      - name: Build NeoForge 26.4
+        working-directory: neo
+        env:
+          JAVA_HOME: ${{ steps.jdk25.outputs.java-home }}
+        run: |
+          sed -i '/org.gradle.java.home/d' gradle.properties
+          chmod +x gradlew
+          ./gradlew clean build --console=plain --stacktrace
+      - name: Collect artifacts
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          FORGE_JAR=$(ls -S forge/build/libs/*.jar | head -n1)
+          NEO_JAR=$(ls -S neo/build/libs/*.jar | head -n1)
+          cp "$FORGE_JAR" "Beta.Build.v${VERSION}.Forge.1.20.1.jar"
+          cp "$NEO_JAR" "Beta.Build.v${VERSION}.NeoForge.26.4.jar"
+      - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "Beta_Build_v${{ steps.version.outputs.value }}" "${{ steps.artifact.outputs.name }}" --clobber
-      - name: Create release
-        if: github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: Beta_Build_v${{ steps.version.outputs.value }}
-          name: Beta Build v${{ steps.version.outputs.value }}
-          prerelease: true
-          generate_release_notes: true
-          files: ${{ steps.artifact.outputs.name }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          TAG="Beta_Build_v${VERSION}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Beta Build v${VERSION}" --prerelease --generate-notes
+          gh release upload "$TAG" \
+            "Beta.Build.v${VERSION}.Forge.1.20.1.jar" \
+            "Beta.Build.v${VERSION}.NeoForge.26.4.jar" \
+            --clobber
