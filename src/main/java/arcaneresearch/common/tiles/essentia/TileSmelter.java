@@ -35,7 +35,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -137,7 +136,7 @@ public class TileSmelter extends TileArcaneresearchInventory implements Containe
                     tile.furnaceBurnTime = burnTime;
                     tile.currentItemBurnTime = burnTime;
                     tile.speedBoost = fuel.is(ModItems.ALUMENTUM.get());
-                    ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();
+                    ItemStackTemplate remainder = fuel.getCraftingRemainder();
                     ItemStack containerItem = remainder == null ? ItemStack.EMPTY : remainder.create();
                     fuel.shrink(1);
                     if (fuel.isEmpty()) {
@@ -232,6 +231,14 @@ public class TileSmelter extends TileArcaneresearchInventory implements Containe
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
         furnaceBurnTime = tag.contains("BurnTime") ? tag.getIntOr("BurnTime", 0) : tag.getShortOr("BurnTime", (short)0);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && !level.isClientSide() && vis > 0) {
+            AuraHelper.polluteAura(level, pos, vis, true);
+        }
     }
 
     @Override
@@ -374,8 +381,15 @@ public class TileSmelter extends TileArcaneresearchInventory implements Containe
         bellows = TileBellows.getBellows(level, worldPosition, checkDirs);
     }
 
+    private int effectiveSmelterType() {
+        if (getBlockState().getBlock() instanceof arcaneresearch.common.blocks.essentia.BlockSmelter smelter) {
+            return smelter.getSmelterType();
+        }
+        return smelterType;
+    }
+
     private float getEfficiency() {
-        return switch (smelterType) {
+        return switch (effectiveSmelterType()) {
             case 1 -> 0.9f;
             case 2 -> 0.95f;
             default -> 0.8f;
@@ -383,7 +397,7 @@ public class TileSmelter extends TileArcaneresearchInventory implements Containe
     }
 
     private int getSpeed() {
-        return switch (smelterType) {
+        return switch (effectiveSmelterType()) {
             case 1 -> 10;
             default -> 15;
         };

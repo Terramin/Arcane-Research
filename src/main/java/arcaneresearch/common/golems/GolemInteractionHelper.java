@@ -102,6 +102,9 @@ public class GolemInteractionHelper {
         }
         for (net.minecraft.world.entity.EquipmentSlot slot :
                 net.minecraft.world.entity.EquipmentSlot.values()) {
+            if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) {
+                continue;
+            }
             ItemStack stack = fp.getItemBySlot(slot);
             if (!stack.isEmpty()) {
                 if (golem.canCarry(stack, true)) {

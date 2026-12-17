@@ -460,7 +460,7 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
     @Override
     protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        float bonus = recentlyHit ? 0.15f : 0.0f;
+        float bonus = getLootingLevel(level, source) * 0.15f;
         for (ItemStack stack : getProperties().generateComponents()) {
             if (random.nextFloat() >= 0.3f + bonus) {
                 continue;
@@ -516,6 +516,11 @@ public class EntityArcaneresearchGolem extends EntityOwnedConstruct implements I
     }
 
 
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return super.getDefaultDimensions(pose).withEyeHeight(0.7f);
+    }
 
     @Override
     public LivingEntity getGolemEntity() {

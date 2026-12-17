@@ -87,7 +87,9 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileSmelter>> SMELTER =
             BLOCK_ENTITIES.register("smelter",
                     () -> new BlockEntityType<>(TileSmelter::new,
-                            ModBlocks.SMELTER.get()
+                            ModBlocks.SMELTER.get(),
+                            ModBlocks.SMELTER_THAUMIUM.get(),
+                            ModBlocks.SMELTER_VOID.get()
                     ));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileTube>> TUBE =
             BLOCK_ENTITIES.register("tube",

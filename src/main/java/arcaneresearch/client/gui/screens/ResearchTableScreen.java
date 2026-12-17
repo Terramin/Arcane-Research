@@ -80,7 +80,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         button.setButtonActive(active);
     }
     private static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture, float x, float y) {
-        graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 0, 0, 16, 16, 16, 16);
+        drawTexturedQuadFull(graphics, texture, x, y, -1);
+    }
+    private static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture, float x, float y, int color) {
+        graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 0, 0, 16, 16, 16, 16, color);
     }
     private void syncFromTableChoices() {
         cardChoices.clear();
@@ -239,11 +242,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             if (cardChoices.isEmpty() && var7 >= 0 && var8 >= 0 && var7 < 75 && var8 < 90) {
                 highlight = true;
             }
+            graphics.nextStratum();
             pose.pushMatrix();
             pose.translate(xx + 65, yy + 100);
             float scale = highlight ? 1.75f : 1.5f;
             pose.scale(scale, scale);
-            drawTexturedQuadFull(graphics, TX_QUESTION, -8, -8);
+            drawTexturedQuadFull(graphics, TX_QUESTION, -8, -8,
+                    net.minecraft.util.ARGB.colorFromFloat(highlight ? 1.0f : 0.5f, 1.0f, 1.0f, 1.0f));
             pose.popMatrix();
         }
         int savedSheet = 0;
@@ -264,8 +269,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                            float alpha, float tilt, ResearchTableData.CardChoice cardChoice,
                            float z, float partialTick) {
         Matrix3x2fStack pose = graphics.pose();
-        boolean depthWasOn = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        boolean depthMaskWasOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        if (cardChoice != null) {
+            graphics.nextStratum();
+        }
         pose.pushMatrix();
         pose.translate((float) (x + r.nextGaussian()), (float) (y + r.nextGaussian()));
         pose.scale(scale, scale);
@@ -277,16 +283,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             pose.rotate((float) Math.toRadians(180));
         }
         if (r.nextBoolean()) {
-            
+            pose.scale(-1.0f, 1.0f);
         }
-        drawTexturedQuadFull(graphics, paperTex, -8, -8);
+        drawTexturedQuadFull(graphics, paperTex, -8, -8, net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0f, 1.0f, 1.0f));
         pose.popMatrix();
         if (cardChoice != null && alpha == 1.0f) {
             drawCardContent(graphics, cardChoice, partialTick);
         }
         pose.popMatrix();
-        if (!depthWasOn) {
-        }
     }
     private void drawCardContent(GuiGraphicsExtractor graphics, ResearchTableData.CardChoice cardChoice,
                                  float partialTick) {
@@ -297,7 +301,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             if (rc != null && rc.hasIcon()) {
                 pose.pushMatrix();
                 pose.scale(0.5f, 0.5f);
-                arcaneresearch.client.gui.GuiRenderHelper.renderCategoryIcon(graphics, rc, -8, -8, 16);
+                arcaneresearch.client.gui.GuiRenderHelper.renderCategoryIcon(graphics, rc, -8, -8, 16,
+                        net.minecraft.util.ARGB.colorFromFloat(1.0f / 6.0f, 1.0f, 1.0f, 1.0f));
                 pose.popMatrix();
             }
         }
@@ -322,15 +327,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         ItemStack[] items = card.getRequiredItems();
         if (items != null) {
             pose.pushMatrix();
-            
-            
-            pose.translate(0.0f, 0.0f);
             for (int a = 0; a < items.length; a++) {
                 pose.pushMatrix();
                 pose.scale(0.125f, 0.125f);
                 if (items[a] == null || items[a].isEmpty()) {
                     pose.translate(-9 * items.length + 18 * a, 35);
-                    drawTexturedQuadFull(graphics, TX_QUESTION, 0, 0);
+                    drawTexturedQuadFull(graphics, TX_QUESTION, 0, 0, net.minecraft.util.ARGB.colorFromFloat(1.0f, 0.75f, 0.75f, 0.75f));
                 } else {
                     arcaneresearch.client.gui.GuiRenderHelper.renderItemOnLayer(graphics, items[a], -9 * items.length + 18 * a, 35, 0.25f);
                     try {
@@ -339,13 +341,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                             float bob = (float) Math.sin((player.tickCount + a * 2 + partialTick) / 2.0f) * 0.03f;
                             pose.translate(-2 - 9 * items.length + 18 * a, 45.0f + bob * 10.0f);
                             pose.scale(0.5f, 0.5f + bob);
-                            boolean depthWasOn = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-                            boolean maskWasOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-                            if (depthWasOn) {
-                            }
                             graphics.blit(GuiPipeline.TEXTURED, TX_BASE, 0, 0, 64, 120, 16, 16, 256, 256);
-                            if (depthWasOn) {
-                            }
                             pose.popMatrix();
                         }
                     } catch (Exception ignored) {
@@ -521,7 +517,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                     int x = xx + 128 + 20 * c - side * 10;
                     int y = yy + 85 + 35 * r;
                     if (isHovering(x - xx, y - yy, 16, 16, mouseX, mouseY) && !selectedAids.contains(key)) {
-                        graphics.blit(GuiPipeline.TEXTURED, TX_BASE, x, y, 0, 96, 16, 16, 256, 256);
+                        graphics.blit(GuiPipeline.TEXTURED, TX_BASE, x, y, 0, 96, 16, 16, 256, 256,
+                                net.minecraft.util.ARGB.colorFromFloat(0.2f, 1.0f, 1.0f, 1.0f));
                     }
                     if (++c >= side) {
                         r++;

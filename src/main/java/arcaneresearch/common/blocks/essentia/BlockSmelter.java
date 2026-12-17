@@ -38,6 +38,9 @@ public class BlockSmelter extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private final int smelterType;
+    public int getSmelterType() {
+        return smelterType;
+    }
     public BlockSmelter() {
         this(0);
     }
@@ -118,21 +121,6 @@ public class BlockSmelter extends Block implements EntityBlock {
                     11184810);
         }
         return true;
-    }
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean isMoving) {
-        if (!state.is(level.getBlockState(pos).getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileSmelter smelter) {
-                for (int i = 0; i < smelter.getContainerSize(); i++) {
-                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), smelter.getItem(i));
-                }
-                if (smelter.vis > 0) {
-                    arcaneresearch.api.aura.AuraHelper.polluteAura(level, pos, smelter.vis, true);
-                }
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
-        }
     }
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

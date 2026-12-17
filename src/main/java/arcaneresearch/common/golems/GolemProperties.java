@@ -93,7 +93,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public GolemMaterial getMaterial() {
-        return GolemMaterial.getById((byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_MATERIAL));
+        return GolemMaterial.getById(GolemDataCodec.getByte(data, GolemDataCodec.FIELD_MATERIAL));
     }
 
     @Override
@@ -105,7 +105,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public GolemHead getHead() {
-        return GolemHead.getById((byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_HEAD));
+        return GolemHead.getById(GolemDataCodec.getByte(data, GolemDataCodec.FIELD_HEAD));
     }
 
     @Override
@@ -117,7 +117,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public GolemArm getArms() {
-        return GolemArm.getById((byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_ARMS));
+        return GolemArm.getById(GolemDataCodec.getByte(data, GolemDataCodec.FIELD_ARMS));
     }
 
     @Override
@@ -129,7 +129,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public GolemLeg getLegs() {
-        return GolemLeg.getById((byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_LEGS));
+        return GolemLeg.getById(GolemDataCodec.getByte(data, GolemDataCodec.FIELD_LEGS));
     }
 
     @Override
@@ -141,7 +141,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public GolemAddon getAddon() {
-        return GolemAddon.getById((byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_ADDON));
+        return GolemAddon.getById(GolemDataCodec.getByte(data, GolemDataCodec.FIELD_ADDON));
     }
 
     @Override
@@ -153,7 +153,7 @@ public class GolemProperties implements IGolemProperties {
 
     @Override
     public int getRank() {
-        return (byte) GolemDataCodec.getByte(data, GolemDataCodec.FIELD_RANK);
+        return GolemDataCodec.getByte(data, GolemDataCodec.FIELD_RANK);
     }
 
     @Override

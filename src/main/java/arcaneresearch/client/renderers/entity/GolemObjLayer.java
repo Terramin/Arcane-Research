@@ -149,7 +149,12 @@ public void renderLayer(PoseStack poseStack, MultiBufferSource buffer, int packe
                     flashLight, OverlayTexture.NO_OVERLAY,
                     ghostR * tintR, ghostG * tintG, ghostB * tintB, ghostA);
             if (entity.getGolemColor() > 0) {
-                float[] diffuse = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
+                int dye = net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(
+                        net.minecraft.world.item.DyeColor.byId(entity.getGolemColor() - 1));
+                float[] diffuse = new float[]{
+                        net.minecraft.util.ARGB.redFloat(dye),
+                        net.minecraft.util.ARGB.greenFloat(dye),
+                        net.minecraft.util.ARGB.blueFloat(dye), 1.0F};
                 Color c = new Color(((int) (diffuse[0] * 255.0f) << 16)
                         | ((int) (diffuse[1] * 255.0f) << 8) | (int) (diffuse[2] * 255.0f));
                 base.renderGroup(poseStack, layerBuffer(buffer, matTexture), "flag",

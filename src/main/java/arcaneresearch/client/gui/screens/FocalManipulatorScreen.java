@@ -84,19 +84,17 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             scale *= 2.0f;
         }
         Color color = new Color(FocusEngine.getElementColor(node.getKey()));
-        float r = color.getRed() / 255.0f;
-        float g = color.getGreen() / 255.0f;
-        float b = color.getBlue() / 255.0f;
+        int tint = color.getRGB();
         float actualScale = (scale * 0.9f + (hover ? 2 : 0)) / 32.0f;
         if (node.getType() == IFocusElement.EnumUnitType.EFFECT) {
             graphics.pose().pushMatrix();
             graphics.pose().scale(actualScale, actualScale);
-            graphics.blit(GuiPipeline.TEXTURED, TEX_EFFECT, -16, -16, 0, 0, 32, 32, 32, 32);
+            graphics.blit(GuiPipeline.TEXTURED, TEX_EFFECT, -16, -16, 0, 0, 32, 32, 32, 32, tint);
             graphics.pose().popMatrix();
         } else if (node.getType() == IFocusElement.EnumUnitType.MEDIUM && !isRoot) {
             graphics.pose().pushMatrix();
             graphics.pose().scale(actualScale, actualScale);
-            graphics.blit(GuiPipeline.TEXTURED, TEX_MEDIUM, -16, -16, 0, 0, 32, 32, 32, 32);
+            graphics.blit(GuiPipeline.TEXTURED, TEX_MEDIUM, -16, -16, 0, 0, 32, 32, 32, 32, tint);
             graphics.pose().popMatrix();
         }
         float iconScale = (scale / 2.0f + (hover ? 2 : 0)) / 32.0f;
@@ -223,7 +221,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             }
             assert minecraft != null;
             assert minecraft.player != null;
-            int xpColor = 0xFF000000 | (costXp > minecraft.player.experienceLevel ? 16151160 : 10092429);
+            int xpColor = costXp > minecraft.player.experienceLevel ? 0xFF000000 | 16151160 : 10092429;
             graphics.text(font, String.valueOf(costXp), x + 242, y + 50, xpColor, true);
             AspectList creationCost = getTile().getPreviewCost();
             List<Aspect> costAspects = new ArrayList<>();
@@ -234,7 +232,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             }
             if (!costAspects.isEmpty()) {
                 graphics.text(font, Component.translatable("wandtable.text1").getString(),
-                        x + 234, y + 68, 0xFF9A010D, true);
+                        x + 234, y + 68, 10092429, true);
                 int aspectY = y + 80;
                 for (Aspect aspect : costAspects) {
                     int amount = creationCost.getAmount(aspect);
@@ -246,7 +244,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             }
             if (components != null && components.length > 0) {
                 graphics.text(font, ChatFormatting.GOLD + Component.translatable("wandtable.text4").getString(),
-                        x + 230, y + 132, 0xFF9A010D, true);
+                        x + 230, y + 132, 10092429, true);
             }
             if (!tile.data.isEmpty() && tile.focusName != null) {
                 graphics.blit(GuiPipeline.TEXTURED, TEX_BASE, leftPos + 24, topPos + 8, 192, 224, 8, 14, 256, 256);

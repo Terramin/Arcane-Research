@@ -356,7 +356,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
             int q = 0;
             for (int a = 0; a < components.length; a++) {
                 if (!owns[a]) {
-                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 144 + q * 16, y + 16 + 16 * i, 240, 0, 16, 16, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 144 + q * 16, y + 16 + 16 * i, 240, 0, 16, 16, 256, 256, 0x80FFFFFF);
                 }
                 i++;
                 if (i > 3) {
@@ -423,11 +423,10 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
         }
         @Override
         protected void extractContents(@NotNull GuiGraphicsExtractor graphics) {
-            if (this.active && this.isHovered()) {
-            }
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 216, 64, 24, 16, 256, 256);
+            int tint = this.active && this.isHovered() ? 0xFFFFFFFF : 0xE6E6E6E6;
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 216, 64, 24, 16, 256, 256, tint);
             if (!this.active) {
-                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 216, 40, 24, 16, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 216, 40, 24, 16, 256, 256, tint);
             }
         }
     }

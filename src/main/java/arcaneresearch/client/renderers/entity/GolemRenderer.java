@@ -62,6 +62,10 @@ public class GolemRenderer extends MobRenderer<EntityArcaneresearchGolem, ARLivi
         buffer.endBatch();
         super.submit(state, poseStack, submitNodeCollector, camera);
     }
+    @Override
+    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(EntityArcaneresearchGolem entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(0.6, 1.2, 0.6);
+    }
 public void render(EntityArcaneresearchGolem entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         Player player = Minecraft.getInstance().player;

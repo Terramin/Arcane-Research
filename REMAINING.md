@@ -12,6 +12,7 @@
 - **Таумономикон**: раскладка и цвета книги после перевода тинтов на ARGB; рецепты на страницах появляются после синхронизации рецептов при входе в мир.
 - **HUD**: позиции/альфа слоёв, аддитивные vis/flux и блик уведомлений, warp-vignette, hunger tint, перелёт аспектов в угол, иконки knowledge gain, HUD жезла, радиальное меню, runic/soul hearts, отмена camera-overlays при blur.
 - **Котёл и верстак**: GUI верстака, рендер котла (цвет воды биома, FX/звуки через `triggerEvent`), JEI-категории; у котла GUI нет и в 1.20.1.
+- **Alembic / Smelter / Golem Builder / Focal Manipulator / Research Table / Deconstruction Table**: GUI (тинты, альфы, раскладка), рендеры BE и предметов, частицы/звуки, JEI. Логика и регистрации проверены тестами, картинка вживую — нет.
 
 ## Ограничения API 26.4 (точный эквивалент невозможен)
 
@@ -29,6 +30,7 @@
 - **`CrucibleRecipeType.getId()`** (как и id arcane-рецептов) равен `null`: в 26.4 идентификатор живёт в `RecipeHolder`, а не в объекте рецепта. Мост Thaumatorium имеет fallback на null-ключ; другие потребители `getId()` получат null.
 - **`TileCrucible.getRenderBoundingBox()`** больше не вызывается: в 26.4 этот хук переехал на `IBlockEntityRendererExtension`, а у котла нет BER, которому он нужен.
 - **Оверлей сканирования в руке / `ScanRippleFx`** упрощён до цветного quad: в submit-модели 26.4 недоступны копирование основного фреймбуфера и кастомный шейдер.
+- **`FocalManipulatorRenderer`**: смещения кристаллов вычислялись из GROUND-трансформа item-модели, но `ItemStackRenderState.LayerRenderState` в 26.4 не отдаёт `ItemTransform` — используются константы.
 
 ## Известные предупреждения клиента (не фатальны)
 
