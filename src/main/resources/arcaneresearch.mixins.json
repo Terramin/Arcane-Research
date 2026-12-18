@@ -8,7 +8,8 @@
     "InventoryScanHighlightMixin",
     "InventoryScanLensMixin",
     "ThaumometerItemUsedMixin",
-    "PostChainAccessor"
+    "PostChainAccessor",
+    "PostPassAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

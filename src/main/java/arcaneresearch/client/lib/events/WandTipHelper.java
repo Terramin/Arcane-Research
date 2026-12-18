@@ -135,12 +135,14 @@ public final class WandTipHelper {
         return cameraSpaceToWorld(view);
     }
 
+    static Vec3 viewToWorld(Vector3f view, org.joml.Quaternionf cameraRotation, Vec3 cameraPosition) {
+        Vector3f transformed = new Vector3f(view).rotate(cameraRotation);
+        return cameraPosition.add(transformed.x, transformed.y, transformed.z);
+    }
+
     private static Vec3 cameraSpaceToWorld(Vector3f view) {
         Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-        Vector3f transformed = new Vector3f(-view.x, view.y, -view.z);
-        transformed.rotate(camera.rotation());
-        Vec3 pos = camera.position();
-        return new Vec3(pos.x + transformed.x, pos.y + transformed.y, pos.z + transformed.z);
+        return viewToWorld(view, camera.rotation(), camera.position());
     }
 
     private static Vec3 solveTip(Player player, float partialTicks,
@@ -161,12 +163,12 @@ public final class WandTipHelper {
 
         WandUseAnimation.AnimState state = WandUseAnimation.resolveState(local, handStack, hand, partialTicks);
         PoseStack pose = new PoseStack();
-        WandUseAnimation.applyPoseOffset(pose, mirror);
 
         float bobX = Mth.lerp(partialTicks, local.xBobO, local.xBob);
         float bobY = Mth.lerp(partialTicks, local.yBobO, local.yBob);
         pose.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees((local.getViewXRot(partialTicks) - bobX) * 0.1F)));
         pose.mulPose(new org.joml.Matrix4f().rotation(Axis.YP.rotationDegrees((local.getViewYRot(partialTicks) - bobY) * 0.1F)));
+        WandUseAnimation.applyPoseOffset(pose, mirror);
 
         float equip = hand == InteractionHand.MAIN_HAND ? WandUseAnimation.lastEquipMain : WandUseAnimation.lastEquipOff;
         var swingDescription = player.getCurrentSwing();

@@ -49,6 +49,7 @@ public final class TCRenderPipelines {
     public static final RenderPipeline STARFIELD;
     public static final RenderPipeline PORTAL_WAVE;
     public static final RenderPipeline SCAN_RIPPLE;
+    public static final RenderPipeline PLAYER_GLITCH;
 
     public static final RenderPipeline PARTICLE_ADDITIVE_QUADS;
     public static final RenderPipeline PARTICLE_ADDITIVE_TRIANGLES;
@@ -155,6 +156,18 @@ public final class TCRenderPipelines {
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(false)
+                .build();
+        PLAYER_GLITCH = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withLocation(id("player_glitch"))
+                .withVertexShader(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "core/player_glitch"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "core/player_glitch"))
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withVertexBinding(0, DefaultVertexFormat.ENTITY)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
@@ -285,6 +298,7 @@ public final class TCRenderPipelines {
         event.registerStaticPipeline(STARFIELD, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PORTAL_WAVE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(SCAN_RIPPLE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(PLAYER_GLITCH, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PARTICLE_ADDITIVE_QUADS, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PARTICLE_ADDITIVE_TRIANGLES, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PARTICLE_ADDITIVE_NO_DEPTH_QUADS, RenderPassLayouts.COLOR_DEPTH);

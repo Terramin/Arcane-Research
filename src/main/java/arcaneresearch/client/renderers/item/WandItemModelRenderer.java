@@ -343,24 +343,23 @@ public final class WandItemModelRenderer {
         return player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
-    public static float tipModelY(WandArg arg) {
-        boolean isStaff = arg.rod().isStaff();
-        if (arg.hasFocus()) {
-            return isStaff ? TIP_FOCUS_STAFF : TIP_FOCUS_PLAIN;
+    public static float tipModelY(boolean staff, boolean sceptre, boolean hasFocus) {
+        if (hasFocus) {
+            return staff ? TIP_FOCUS_STAFF : TIP_FOCUS_PLAIN;
         }
-        if (isStaff) {
+        if (staff) {
             return TIP_STAFF;
         }
-        return arg.sceptre() ? TIP_SCEPTRE : TIP_PLAIN;
+        return sceptre ? TIP_SCEPTRE : TIP_PLAIN;
+    }
+
+    public static float tipModelY(WandArg arg) {
+        return tipModelY(arg.rod().isStaff(), arg.sceptre(), arg.hasFocus());
     }
 
     public static void captureTip(WandArg arg, PoseStack poseStack,
                                   net.minecraft.world.entity.HumanoidArm arm) {
-        float tipY = tipModelY(arg);
-        if (arg.rod().isStaff()) {
-            tipY -= STAFF_GROUP_Y;
-        }
-        WandUseAnimation.captureModelTip(poseStack.last().pose(), tipY, arm);
+        WandUseAnimation.captureModelTip(poseStack.last().pose(), tipModelY(arg), arm);
     }
 
     public record WandArg(ItemStack stack, WandCap cap, WandRod rod, boolean sceptre,

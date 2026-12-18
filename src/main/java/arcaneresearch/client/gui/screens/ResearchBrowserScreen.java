@@ -444,6 +444,10 @@ public class ResearchBrowserScreen extends Screen {
         searchResults.sort(Comparator.comparing(Pair::getLeft));
     }
     @Override
+    public boolean isInGameUi() {
+        return this.minecraft != null && this.minecraft.level != null;
+    }
+    @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();

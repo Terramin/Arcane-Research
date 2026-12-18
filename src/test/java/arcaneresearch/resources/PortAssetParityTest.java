@@ -212,8 +212,8 @@ class PortAssetParityTest {
         assertTrue(armor.contains("model.rightLeg.visible = true"));
 
         String goggles = source("arcaneresearch/client/renderers/entity/GogglesCurioLayer.java");
-        assertTrue(goggles.contains("new Vector3f(mesh.normals.get(idx[2]))"),
-                "goggles normals must be copied: the cached OBJ vector is shared and would drift every frame");
+        assertTrue(goggles.contains("transformedNormal(source, normal.normal())"),
+                "goggles normals must be transformed from a copy: the cached OBJ vector is shared");
         assertFalse(goggles.contains("n = mesh.normals.get(idx[2]);"));
 
         String architect = source("arcaneresearch/client/renderers/ArchitectOverlayRenderer.java");

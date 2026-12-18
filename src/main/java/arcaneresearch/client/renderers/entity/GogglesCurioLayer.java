@@ -160,10 +160,10 @@ public void renderLayer(@NotNull PoseStack poseStack, @NotNull MultiBufferSource
                 }
                 List<int[]> indices = part.indices;
                 for (int i = 0; i + 3 < indices.size(); i += 4) {
-                    emitVertex(consumer, pose, normal, mesh, indices.get(i), packedLight);
-                    emitVertex(consumer, pose, normal, mesh, indices.get(i + 1), packedLight);
-                    emitVertex(consumer, pose, normal, mesh, indices.get(i + 2), packedLight);
                     emitVertex(consumer, pose, normal, mesh, indices.get(i + 3), packedLight);
+                    emitVertex(consumer, pose, normal, mesh, indices.get(i + 2), packedLight);
+                    emitVertex(consumer, pose, normal, mesh, indices.get(i + 1), packedLight);
+                    emitVertex(consumer, pose, normal, mesh, indices.get(i), packedLight);
                 }
             }
         } finally {
@@ -186,16 +186,19 @@ public void renderLayer(@NotNull PoseStack poseStack, @NotNull MultiBufferSource
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLight);
 
-        Vector3f n;
+        Vector3f source;
         if (mesh.normals != null && idx.length >= 3) {
-            n = new Vector3f(mesh.normals.get(idx[2]));
+            source = mesh.normals.get(idx[2]);
         } else {
-            n = new Vector3f(0.0F, 1.0F, 0.0F);
+            source = new Vector3f(0.0F, 1.0F, 0.0F);
         }
-        n.mul(normal.normal());
-        n.normalize();
+        Vector3f n = transformedNormal(source, normal.normal());
 
         consumer.setNormal(n.x, n.y, n.z);
+    }
+
+    static Vector3f transformedNormal(Vector3f source, Matrix3f poseNormal) {
+        return new Vector3f(source).mul(poseNormal).normalize();
     }
 
     @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)

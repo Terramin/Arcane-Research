@@ -34,7 +34,7 @@ public class BlueprintPreviewRenderState extends EntityRenderState {
                 for (int w = 0; w < state.zSize; ++w) {
                     BlockPos pos = new BlockPos(l, h, w);
                     BlockState blockState = access.getBlockState(pos);
-                    Part part = bookmark || parts == null
+                    Part part = bookmark || parts == null || access.isHiddenBySlice(h)
                             ? null
                             : parts[state.ySize - 1 - h][l][w];
                     if (blockState.isAir() && part == null) {

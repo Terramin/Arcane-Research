@@ -47,7 +47,7 @@ import java.util.function.Function;
 
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
 public final class ArmorClientExtensions {
-    private static final Map<ModelLayerLocation, Model> BAKED = new HashMap<>();
+    private static final SlotModels<Model> BAKED = new SlotModels<>();
     private static final Map<ModelLayerLocation, Function<ModelPart, Model>> FACTORIES = new HashMap<>();
 
     static {
@@ -145,7 +145,10 @@ public final class ArmorClientExtensions {
                                                Model original) {
                 boolean inner = layerType == EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS;
                 ModelLayerLocation layer = inner && innerLayer != null ? innerLayer : outerLayer;
-                return layer == null ? original : BAKED.computeIfAbsent(layer, ArmorClientExtensions::bake);
+                if (layer == null || !(original instanceof HumanoidModel<?> humanoid)) {
+                    return original;
+                }
+                return baked(layer, slot(humanoid));
             }
 
             @Override
@@ -169,7 +172,20 @@ public final class ArmorClientExtensions {
         };
     }
 
-    private static void applySlotVisibility(HumanoidModel<?> original, HumanoidModel<?> model) {
+    static int slot(HumanoidModel<?> model) {
+        if (!model.head.isEmpty()) {
+            return 0;
+        }
+        if (!model.body.isEmpty() && (!model.rightArm.isEmpty() || !model.leftArm.isEmpty())) {
+            return 1;
+        }
+        if (!model.body.isEmpty()) {
+            return 2;
+        }
+        return 3;
+    }
+
+    static void applySlotVisibility(HumanoidModel<?> original, HumanoidModel<?> model) {
         model.head.visible = false;
         model.hat.visible = false;
         model.body.visible = false;
@@ -177,20 +193,25 @@ public final class ArmorClientExtensions {
         model.leftArm.visible = false;
         model.rightLeg.visible = false;
         model.leftLeg.visible = false;
-        if (!original.head.isEmpty()) {
-            model.head.visible = true;
-            model.hat.visible = true;
-        } else if (!original.body.isEmpty() && (!original.rightArm.isEmpty() || !original.leftArm.isEmpty())) {
-            model.body.visible = true;
-            model.rightArm.visible = true;
-            model.leftArm.visible = true;
-        } else if (!original.body.isEmpty() && (!original.rightLeg.isEmpty() || !original.leftLeg.isEmpty())) {
-            model.body.visible = true;
-            model.rightLeg.visible = true;
-            model.leftLeg.visible = true;
-        } else if (!original.rightLeg.isEmpty() || !original.leftLeg.isEmpty()) {
-            model.rightLeg.visible = true;
-            model.leftLeg.visible = true;
+        switch (slot(original)) {
+            case 0 -> {
+                model.head.visible = true;
+                model.hat.visible = true;
+            }
+            case 1 -> {
+                model.body.visible = true;
+                model.rightArm.visible = true;
+                model.leftArm.visible = true;
+            }
+            case 2 -> {
+                model.body.visible = true;
+                model.rightLeg.visible = true;
+                model.leftLeg.visible = true;
+            }
+            default -> {
+                model.rightLeg.visible = true;
+                model.leftLeg.visible = true;
+            }
         }
     }
 
@@ -206,8 +227,17 @@ public final class ArmorClientExtensions {
                 "textures/entity/armor/" + textureId.getPath() + ".png");
     }
 
-    private static Model bake(ModelLayerLocation layer) {
-        ModelPart part = Minecraft.getInstance().getEntityModels().bakeLayer(layer);
-        return FACTORIES.get(layer).apply(part);
+    private static Model baked(ModelLayerLocation layer, int slot) {
+        return BAKED.get(layer, slot,
+                l -> FACTORIES.get(l).apply(Minecraft.getInstance().getEntityModels().bakeLayer(l)));
+    }
+
+    static final class SlotModels<T> {
+        private final Map<ModelLayerLocation, Map<Integer, T>> models = new HashMap<>();
+
+        T get(ModelLayerLocation layer, int slot, Function<ModelLayerLocation, T> factory) {
+            return this.models.computeIfAbsent(layer, ignored -> new HashMap<>())
+                    .computeIfAbsent(slot, ignored -> factory.apply(layer));
+        }
     }
 }

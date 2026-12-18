@@ -291,8 +291,9 @@ class CrucibleWiringTest {
         assertTrue(tooltip.contains("ArcaneresearchCraftingManager.OBJECT_ASPECT_CAP"));
         int start = tooltip.indexOf("onGatherTooltipComponents(");
         String method = tooltip.substring(start, start + 700);
-        assertTrue(method.contains("ArcaneresearchCraftingManager.getObjectTags(stack)"));
-        assertFalse(method.contains("ignoreContainedAspects()"));
+        assertTrue(method.contains("resolveTooltipAspects("));
+        assertTrue(tooltip.contains("ArcaneresearchCraftingManager.getObjectTags(stack)"));
+        assertFalse(tooltip.contains("ignoreContainedAspects()"));
     }
 
     @Test

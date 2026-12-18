@@ -4,7 +4,6 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.renderers.TCRenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
@@ -37,6 +36,10 @@ public final class FxWaveShaders {
                     .setTextureTransform(SCAN_TRANSFORM)
                     .createRenderSetup());
 
+    private static final RenderType PLAYER_GLITCH = RenderType.create(
+            "arcaneresearch_player_glitch",
+            RenderSetup.nonOitBuilder(TCRenderPipelines.PLAYER_GLITCH).createRenderSetup());
+
     private FxWaveShaders() {
     }
 
@@ -56,7 +59,7 @@ public final class FxWaveShaders {
         scanProgress = progress;
     }
 
-    public static RenderType playerGlitchType(Identifier texture) {
-        return RenderTypes.entityTranslucent(texture, true);
+    public static RenderType playerGlitchType() {
+        return PLAYER_GLITCH;
     }
 }

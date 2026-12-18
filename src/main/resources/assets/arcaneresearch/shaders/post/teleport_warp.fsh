@@ -5,6 +5,11 @@
 
 uniform sampler2D InSampler;
 
+layout(std140) uniform WarpConfig {
+    float WarpTime;
+    float WarpStrength;
+};
+
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
     vec2 InSize;
@@ -14,28 +19,9 @@ layout(location = 0) in vec2 texCoord;
 
 layout(location = 0) out vec4 fragColor;
 
-const float RAMP_IN_MS = 150.0;
-const float HOLD_MS = 900.0;
-const float RAMP_OUT_MS = 700.0;
-const float TOTAL_MS = RAMP_IN_MS + HOLD_MS + RAMP_OUT_MS;
-
-float warpStrengthAt(float cycleMs) {
-    float value;
-    if (cycleMs <= RAMP_IN_MS) {
-        value = cycleMs / RAMP_IN_MS;
-    } else if (cycleMs <= RAMP_IN_MS + HOLD_MS) {
-        value = 1.0;
-    } else {
-        value = 1.0 - (cycleMs - RAMP_IN_MS - HOLD_MS) / RAMP_OUT_MS;
-    }
-    value = clamp(value, 0.0, 1.0);
-    return value * value * (3.0 - 2.0 * value);
-}
-
 void main() {
-    float cycleMs = mod(GameTime * 1200000.0, TOTAL_MS);
-    float warpStrength = warpStrengthAt(cycleMs);
-    float warpTime = GameTime * 1200.0;
+    float warpStrength = clamp(WarpStrength, 0.0, 1.0);
+    float warpTime = WarpTime;
     float aspect = InSize.x / max(InSize.y, 1.0);
     vec2 centered = texCoord - vec2(0.5);
     centered.x *= aspect;

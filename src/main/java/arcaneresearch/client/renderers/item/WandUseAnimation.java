@@ -111,23 +111,25 @@ public final class WandUseAnimation {
         } else if (stack.getItem() instanceof IFocusHost focusHost) {
             hasFocus = focusHost.getFocus(stack) != null;
         }
-        if (hasFocus) {
-            return staff ? 0.5546875F : 0.6875F;
-        }
-        if (staff) {
-            return 0.36875F;
-        }
-        return sceptre ? 0.58125F : 0.5625F;
+        return handProbeY(staff, sceptre, hasFocus);
+    }
+
+    public static float handProbeY(boolean staff, boolean sceptre, boolean hasFocus) {
+        return 0.5F - WandItemModelRenderer.tipModelY(staff, sceptre, hasFocus);
     }
 
     private static void captureTip(PoseStack pose, HumanoidArm arm, ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
             return;
         }
+        captureHandTip(pose.last().pose(), tipModelY(stack), arm);
+    }
+
+    static void captureHandTip(org.joml.Matrix4fc matrix, float probeY, HumanoidArm arm) {
         Tip target = tip(arm);
-        target.matrix.set(pose.last().pose());
+        target.matrix.set(matrix);
         target.probeX = arm == HumanoidArm.RIGHT ? 0.5F : -0.5F;
-        target.probeY = tipModelY(stack);
+        target.probeY = probeY;
         target.probeZ = 0.5F;
         target.stamp = System.nanoTime();
         target.valid = true;

@@ -3,11 +3,13 @@ package arcaneresearch.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.datafixers.util.Either;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.gui.BlueprintProjection;
@@ -16,6 +18,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
@@ -157,7 +162,7 @@ class RenderRegressionTest {
         int xSize = 5;
         int ySize = 3;
         int zSize = 4;
-        Matrix4f page = BlueprintProjection.page(xSize, ySize, zSize, 1.0F);
+        Matrix4f page = BlueprintProjection.page(xSize, ySize, zSize);
 
         Vector3f center = page.transformPosition(
                 new Vector3f(xSize / 2.0F, ySize / 2.0F, zSize / 2.0F), new Vector3f());
@@ -168,19 +173,34 @@ class RenderRegressionTest {
         Vector3f right = page.transformPosition(
                 new Vector3f(xSize / 2.0F + 1.0F, ySize / 2.0F, zSize / 2.0F), new Vector3f());
         assertTrue(right.x > 0.0F, "+X must go to the right");
-        assertTrue(right.y < 0.0F, "+X must go down on screen");
+        assertTrue(right.y > 0.0F, "+X must go down in GUI space");
 
         Vector3f up = page.transformPosition(
                 new Vector3f(xSize / 2.0F, ySize / 2.0F + 1.0F, zSize / 2.0F), new Vector3f());
-        assertTrue(up.y > 0.0F, "+Y must go up on screen");
+        assertTrue(up.y < 0.0F, "+Y must go up in GUI space");
 
         Vector3f back = page.transformPosition(
                 new Vector3f(xSize / 2.0F, ySize / 2.0F, zSize / 2.0F + 1.0F), new Vector3f());
         assertTrue(back.x < 0.0F, "+Z must go to the left");
-        assertTrue(back.y < 0.0F, "+Z must go down on screen");
+        assertTrue(back.y > 0.0F, "+Z must go down in GUI space");
 
         assertEquals(38.0F - 5.0F * 2.0F, BlueprintProjection.pageScale(xSize, ySize, zSize), 1.0E-4F);
-        assertEquals(0.0F, BlueprintProjection.pageScale(1, 1, 1) - 36.0F, 1.0E-4F);
+        assertEquals(36.0F, BlueprintProjection.pageScale(1, 1, 1), 1.0E-4F);
+
+        float[] bounds = BlueprintProjection.bounds(page, xSize, ySize, zSize);
+        assertTrue(bounds[2] - bounds[0] > 0.0F, "projected width must be positive");
+        assertTrue(bounds[3] - bounds[1] > 0.0F, "projected height must be positive");
+        assertTrue(bounds[0] < 0.0F && bounds[2] > 0.0F, "structure must be centered horizontally");
+        assertTrue(bounds[1] < 0.0F && bounds[3] > 0.0F, "structure must be centered vertically");
+
+        float[] unitBounds = BlueprintProjection.bounds(BlueprintProjection.page(1, 1, 1), 1, 1, 1);
+        assertEquals((1 + 1) * 0.70710678F * 36.0F, unitBounds[2] - unitBounds[0], 0.01F);
+        assertEquals((float) (((1 + 1) * 0.70710678F * Math.sin(Math.toRadians(25.0)))
+                + Math.cos(Math.toRadians(25.0))) * 36.0F, unitBounds[3] - unitBounds[1], 0.01F);
+
+        Matrix4f bookmark = BlueprintProjection.bookmark(xSize, ySize, zSize);
+        float[] bookmarkBounds = BlueprintProjection.bounds(bookmark, xSize, ySize, zSize);
+        assertTrue(bookmarkBounds[3] - bookmarkBounds[1] > 0.0F);
     }
 
     @Test
@@ -207,6 +227,26 @@ class RenderRegressionTest {
         assertTrue(empty.isEmpty());
         AspectTooltipEvents.appendAspectLines(null, empty);
         assertTrue(empty.isEmpty());
+    }
+
+    @Test
+    @DisplayName("aspect tooltip: аспекты восстанавливаются, когда GatherComponents пришёл без предмета")
+    void aspectTooltipRecoversItemStack() {
+        AspectList aspects = new AspectList();
+        aspects.add(Aspect.AIR, 5);
+        Component title = Component.literal("Aspect Jar");
+        AspectTooltipEvents.rememberTooltipAspects(aspects, title.getString());
+
+        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
+        elements.add(Either.left(title));
+        AspectList resolved = AspectTooltipEvents.resolveTooltipAspects(ItemStack.EMPTY, elements);
+        assertNotNull(resolved, "aspects of the hovered item must be recovered");
+        assertEquals(5, resolved.getAmount(Aspect.AIR));
+
+        List<Either<FormattedText, TooltipComponent>> other = new ArrayList<>();
+        other.add(Either.left(Component.literal("Something else")));
+        assertNull(AspectTooltipEvents.resolveTooltipAspects(ItemStack.EMPTY, other),
+                "a stale aspect list must not leak onto another tooltip");
     }
 
     private record RecordedVertex(float x, float y, float z, float u, float v,

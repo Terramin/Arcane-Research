@@ -46,6 +46,21 @@ final class GuiSources {
         return Files.isRegularFile(JAVA.resolve(relativePath));
     }
 
+    static List<String> javaNames(String packagePath) {
+        Path directory = JAVA.resolve(packagePath);
+        List<String> names = new ArrayList<>();
+        try (var files = Files.list(directory)) {
+            files.filter(Files::isRegularFile)
+                    .map(file -> file.getFileName().toString())
+                    .filter(name -> name.endsWith(".java"))
+                    .map(name -> name.substring(0, name.length() - ".java".length()))
+                    .forEach(names::add);
+        } catch (IOException e) {
+            fail("Cannot list sources " + packagePath, e);
+        }
+        return names;
+    }
+
     static String tileSource(String simpleName) {
         for (String directory : List.of("aura", "crafting", "devices", "essentia", "misc")) {
             Path file = JAVA.resolve("arcaneresearch/common/tiles/" + directory + "/" + simpleName + ".java");

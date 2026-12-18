@@ -33,15 +33,38 @@ import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 import arcaneresearch.common.lib.events.PlayerEvents;
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
 public class AspectTooltipEvents {
+    private static AspectList lastTooltipAspects = null;
+    private static String lastTooltipName = "";
     static boolean shouldShowTags() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() == null || !(mc.gui.screen() instanceof AbstractContainerScreen)) {
             return false;
         }
-        if (mc.mouseHandler.isMouseGrabbed()) {
-            return false;
-        }
         return Minecraft.getInstance().hasShiftDown() != ModConfig.CONFIG_GRAPHICS.showTags;
+    }
+    public static void rememberTooltipItem(ItemStack stack, java.util.List<Component> tooltip) {
+        rememberTooltipAspects(ArcaneresearchCraftingManager.getObjectTags(stack),
+                tooltip == null || tooltip.isEmpty() ? "" : tooltip.get(0).getString());
+    }
+    public static void rememberTooltipAspects(AspectList aspects, String title) {
+        lastTooltipAspects = aspects;
+        lastTooltipName = title == null ? "" : title;
+    }
+    public static AspectList resolveTooltipAspects(
+            ItemStack stack,
+            java.util.List<com.mojang.datafixers.util.Either<net.minecraft.network.chat.FormattedText,
+                    TooltipComponent>> elements) {
+        if (stack != null && !stack.isEmpty()) {
+            return ArcaneresearchCraftingManager.getObjectTags(stack);
+        }
+        AspectList cached = lastTooltipAspects;
+        if (cached == null || elements.isEmpty()) {
+            return null;
+        }
+        boolean sameTitle = elements.get(0).left()
+                .map(text -> text.getString(256).equals(lastTooltipName))
+                .orElse(false);
+        return sameTitle ? cached : null;
     }
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
@@ -49,6 +72,7 @@ public class AspectTooltipEvents {
         if (stack == null || stack.isEmpty()) {
             return;
         }
+        rememberTooltipItem(stack, event.getToolTip());
         try {
             int charge = PlayerEvents.getRunicCharge(stack);
             if (charge > 0) {
@@ -113,14 +137,8 @@ public class AspectTooltipEvents {
         if (!shouldShowTags()) {
             return;
         }
-        ItemStack stack = event.getItemStack();
-        if (stack == null || stack.isEmpty()) {
-            return;
-        }
         try {
-            
-            
-            AspectList tags = ArcaneresearchCraftingManager.getObjectTags(stack);
+            AspectList tags = resolveTooltipAspects(event.getItemStack(), event.getTooltipElements());
             if (tags == null || tags.size() == 0) {
                 return;
             }

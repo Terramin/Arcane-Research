@@ -54,8 +54,9 @@ public class BlueprintPreviewRenderer
         }
         float unit = 1.0F / poseScale;
         Matrix4f transform = state.bookmark
-                ? BlueprintProjection.bookmark(state.xSize, state.ySize, state.zSize, unit)
-                : BlueprintProjection.page(state.xSize, state.ySize, state.zSize, unit);
+                ? BlueprintProjection.bookmark(state.xSize, state.ySize, state.zSize)
+                : BlueprintProjection.page(state.xSize, state.ySize, state.zSize);
+        transform = new Matrix4f().scale(unit).mul(transform);
         poseStack.pushPose();
         try {
             poseStack.mulPose(transform);
@@ -75,6 +76,7 @@ public class BlueprintPreviewRenderer
             try {
                 poseStack.translate(entry.x(), entry.y(), entry.z());
                 renderBlock(state, entry, poseStack, collector, camera, random, parts, buffer);
+            } catch (Exception ignored) {
             } finally {
                 poseStack.popPose();
             }

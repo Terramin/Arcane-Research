@@ -53,4 +53,50 @@ class WandTipProbeTest {
         assertEquals(5.5F, out.y, EPS);
         assertEquals(-6.0F, out.z, EPS);
     }
+
+    @Test
+    @DisplayName("проба предмета совпадает с пробой руки для жезла, посоха и скипетра")
+    void itemProbeMatchesHandProbeForEveryWandVariant() {
+        Matrix4f hand = new Matrix4f()
+                .translate(0.2F, -0.3F, -0.8F)
+                .rotateY((float) Math.toRadians(35.0F))
+                .rotateX((float) Math.toRadians(-12.0F))
+                .scale(0.4F, 0.4F, 0.4F);
+
+        for (boolean staff : new boolean[]{false, true}) {
+            for (boolean sceptre : new boolean[]{false, true}) {
+                for (boolean focus : new boolean[]{false, true}) {
+                    float modelTipY = WandItemModelRenderer.tipModelY(staff, sceptre, focus);
+                    float handProbeY = WandUseAnimation.handProbeY(staff, sceptre, focus);
+                    String variant = "staff=" + staff + " sceptre=" + sceptre + " focus=" + focus;
+
+                    for (HumanoidArm arm : HumanoidArm.values()) {
+                        float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+
+                        WandUseAnimation.captureHandTip(hand, handProbeY, arm);
+                        Vector3f fromHand = new Vector3f();
+                        assertTrue(WandUseAnimation.projectTip(arm, 0.0F, 0.0F, 0.0F, fromHand));
+
+                        Matrix4f item = new Matrix4f(hand)
+                                .translate(mirror * 0.5F, 0.5F, 0.5F)
+                                .translate(-0.5F, -0.5F, -0.5F)
+                                .translate(0.5F, 0.5F, 0.5F)
+                                .rotateX((float) Math.PI);
+                        WandUseAnimation.captureModelTip(item, modelTipY, arm);
+                        Vector3f fromItem = new Vector3f();
+                        assertTrue(WandUseAnimation.projectTip(arm, 0.0F, 0.0F, 0.0F, fromItem));
+
+                        Vector3f expected = hand.transformPosition(
+                                new Vector3f(mirror * 0.5F, handProbeY, 0.5F));
+                        assertEquals(expected.x, fromHand.x, EPS, variant + " hand x");
+                        assertEquals(expected.y, fromHand.y, EPS, variant + " hand y");
+                        assertEquals(expected.z, fromHand.z, EPS, variant + " hand z");
+                        assertEquals(fromHand.x, fromItem.x, EPS, variant + " item x");
+                        assertEquals(fromHand.y, fromItem.y, EPS, variant + " item y");
+                        assertEquals(fromHand.z, fromItem.z, EPS, variant + " item z");
+                    }
+                }
+            }
+        }
+    }
 }

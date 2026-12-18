@@ -544,11 +544,21 @@ public class RecipeRenderer {
         if (state.entries.isEmpty()) {
             return;
         }
-        int halfWidth = bookmark ? 12 : 60;
-        int halfHeight = bookmark ? 12 : 60;
+        org.joml.Matrix4f transform = bookmark
+                ? BlueprintProjection.bookmark(state.xSize, state.ySize, state.zSize)
+                : BlueprintProjection.page(state.xSize, state.ySize, state.zSize);
+        float[] bounds = BlueprintProjection.bounds(transform, state.xSize, state.ySize, state.zSize);
+        float extent = Math.max(Math.max(Math.abs(bounds[0]), Math.abs(bounds[2])),
+                Math.max(Math.abs(bounds[1]), Math.abs(bounds[3])));
+        int half = Math.max(bookmark ? 8 : 32, (int) Math.ceil(extent) + 4);
+        int centerX = bookmark
+                ? x - state.xSize / 2
+                : x;
+        int centerY = y - (int) (Math.sqrt(state.ySize * state.ySize
+                + state.xSize * state.xSize + state.zSize * state.zSize) / 2.0f);
         graphics.entity(state, 1.0f, new org.joml.Vector3f(0.0F, 0.0F, 0.0F),
                 new org.joml.Quaternionf(), null,
-                x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
+                centerX - half, centerY - half, centerX + half, centerY + half);
     }
 
     public static void renderBlueprintBookmark(GuiGraphicsExtractor graphics,

@@ -79,6 +79,45 @@ class ShaderResourcesTest {
         assertAttributes("portal_wave", "vec3 Position", "vec2 UV0", "vec4 Color");
         assertAttributes("scan_ripple", "vec3 Position", "vec2 UV0", "vec4 Color");
         assertAttributes("starfield", "vec3 Position", "vec4 Color");
+        assertAttributes("player_glitch", "vec3 Position", "vec4 Color", "vec2 UV0", "ivec2 UV1", "ivec2 UV2", "vec3 Normal");
+    }
+
+    @Test
+    @DisplayName("player glitch uses its dedicated shader and carries its parameters in vertex data")
+    void playerGlitchUsesDedicatedShader() {
+        assertTrue(RenderSources.resourceExists(CORE + "/player_glitch.vsh"));
+        assertTrue(RenderSources.resourceExists(CORE + "/player_glitch.fsh"));
+        String vsh = RenderSources.text(CORE + "/player_glitch.vsh");
+        assertTrue(vsh.contains("UV1.x"));
+        assertTrue(vsh.contains("UV2.x"));
+        assertTrue(vsh.contains("UV2.y"));
+        String layer = RenderSources.source("arcaneresearch/client/fx/PlayerGlitchLayer.java");
+        assertTrue(layer.contains("FxWaveShaders.playerGlitchType()"));
+        assertFalse(layer.contains("entityTranslucent"));
+        String pipelines = RenderSources.source("arcaneresearch/client/renderers/TCRenderPipelines.java");
+        assertTrue(pipelines.contains("core/player_glitch"));
+    }
+
+    @Test
+    @DisplayName("teleport warp uniforms are declared in json and written from java")
+    void teleportWarpReceivesJavaUniforms() {
+        JsonObject json = RenderSources.json(POST_EFFECT + "/teleport_warp.json");
+        JsonElement uniforms = json.getAsJsonArray("passes").get(0).getAsJsonObject()
+                .getAsJsonObject("uniforms").getAsJsonArray("WarpConfig");
+        assertEquals(2, uniforms.getAsJsonArray().size());
+        assertEquals("WarpTime", uniforms.getAsJsonArray().get(0).getAsJsonObject().get("name").getAsString());
+        assertEquals("WarpStrength", uniforms.getAsJsonArray().get(1).getAsJsonObject().get("name").getAsString());
+
+        String fsh = RenderSources.text("assets/arcaneresearch/shaders/post/teleport_warp.fsh");
+        assertTrue(fsh.contains("uniform WarpConfig"));
+        assertTrue(fsh.contains("WarpTime"));
+        assertTrue(fsh.contains("WarpStrength"));
+        assertFalse(fsh.contains("GameTime * 1200000.0"));
+
+        String portal = RenderSources.source("arcaneresearch/client/lib/events/PortalWarpFx.java");
+        assertTrue(portal.contains("WarpConfig"));
+        assertTrue(portal.contains("writeToBuffer"));
+        assertTrue(portal.contains("strengthAt("));
     }
 
     private static void assertAttributes(String shader, String... attributes) {

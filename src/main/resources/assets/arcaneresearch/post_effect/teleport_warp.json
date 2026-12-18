@@ -12,7 +12,21 @@
                     "target": "minecraft:main"
                 }
             ],
-            "output": "swap"
+            "output": "swap",
+            "uniforms": {
+                "WarpConfig": [
+                    {
+                        "name": "WarpTime",
+                        "type": "float",
+                        "value": 0.0
+                    },
+                    {
+                        "name": "WarpStrength",
+                        "type": "float",
+                        "value": 0.0
+                    }
+                ]
+            }
         },
         {
             "vertex_shader": "minecraft:core/screentriangle",
