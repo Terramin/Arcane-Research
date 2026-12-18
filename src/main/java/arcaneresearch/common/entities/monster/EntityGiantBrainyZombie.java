@@ -70,12 +70,15 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-
         return super.getDefaultDimensions(pose).withEyeHeight(isBaby() ? 0.93f : 1.74f);
     }
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         setAnger(Math.min(2.0f, getAnger() + 0.1f));
+        var scaleAttribute = getAttribute(Attributes.SCALE);
+        if (scaleAttribute != null) {
+            scaleAttribute.setBaseValue(getAngerScale());
+        }
         refreshDimensions();
         return super.hurtServer(level, source, amount);
     }

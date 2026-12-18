@@ -33,6 +33,13 @@ public class EldritchWardenRenderer extends MobRenderer<EntityEldritchWarden, AR
         EntityEldritchWarden entity = (EntityEldritchWarden) state.entity;
         poseStack.scale(1.5F, 1.5F, 1.5F);
     }
+    @Override
+    protected int getModelTint(ARLivingEntityRenderState state) {
+        EntityEldritchWarden entity = (EntityEldritchWarden) state.entity;
+        float alpha = arcaneresearch.common.world.maze.MazeFeature.DIMENSION.equals(entity.level().dimension())
+                ? 1.0f : EldritchGuardianRenderer.ghostAlpha(entity);
+        return net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0f, 1.0f, 1.0f);
+    }
     
         @Override
     public ARLivingEntityRenderState createRenderState() {

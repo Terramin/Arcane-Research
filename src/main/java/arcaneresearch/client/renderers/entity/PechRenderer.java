@@ -3,7 +3,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.ARLivingEntityRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
@@ -45,19 +44,14 @@ public class PechRenderer extends MobRenderer<EntityPech, ARLivingEntityRenderSt
     }
     @Override
     public void submit(ARLivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
-        this.render((EntityPech) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords);
-        buffer.endBatch();
-        super.submit(state, poseStack, submitNodeCollector, camera);
-    }
-public void render(EntityPech entity, float entityYaw, float partialTicks,
-                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        EntityPech entity = (EntityPech) state.entity;
         double yOffset = 0.0;
         if (entity.isShiftKeyDown()) {
             yOffset = -0.125;
         }
         poseStack.pushPose();
         poseStack.translate(0.0, yOffset, 0.0);
+        super.submit(state, poseStack, submitNodeCollector, camera);
         poseStack.popPose();
     }
 }

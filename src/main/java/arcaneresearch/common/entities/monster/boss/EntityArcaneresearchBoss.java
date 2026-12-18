@@ -40,7 +40,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
     public EntityArcaneresearchBoss(EntityType<? extends EntityArcaneresearchBoss> type, Level level) {
         super(type, level);
         this.xpReward = 50;
-        this.bossEvent = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random),
+        this.bossEvent = new ServerBossEvent(getUUID(),
                 getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
         this.bossEvent.setDarkenScreen(true);
     }

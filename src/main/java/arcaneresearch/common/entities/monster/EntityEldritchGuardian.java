@@ -239,6 +239,11 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     protected float getSoundVolume() {
         return 1.5f;
     }
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        return super.getDefaultDimensions(pose).withEyeHeight(2.1f);
+    }
+
     public void setHomePos(BlockPos pos, int distance) {
         this.homePos = pos;
         this.homeDistance = distance;

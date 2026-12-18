@@ -27,21 +27,24 @@ public class TaintacleRenderer extends MobRenderer<EntityTaintacle, ARLivingEnti
 
     @Override
     public void extractRenderState(EntityTaintacle entity, ARLivingEntityRenderState state, float partialTicks) {
-        super.extractRenderState(entity, state, partialTicks);
         state.entity = entity;
         state.partialTick = partialTicks;
+        super.extractRenderState(entity, state, partialTicks);
+    }
+
+    @Override
+    protected float getShadowRadius(ARLivingEntityRenderState state) {
+        if (state.entity instanceof arcaneresearch.common.entities.monster.boss.EntityTaintacleGiant) {
+            return 1.0F;
+        } else if (state.entity instanceof arcaneresearch.common.entities.monster.tainted.EntityTaintacleSmall) {
+            return 0.2F;
+        }
+        return 0.6F;
     }
 
     @Override
     protected void scale(ARLivingEntityRenderState state, PoseStack poseStack) {
         EntityTaintacle entity = (EntityTaintacle) state.entity;
-        if (entity instanceof arcaneresearch.common.entities.monster.boss.EntityTaintacleGiant) {
-            this.shadowRadius = 1.0F;
-        } else if (entity instanceof arcaneresearch.common.entities.monster.tainted.EntityTaintacleSmall) {
-            this.shadowRadius = 0.2F;
-        } else {
-            this.shadowRadius = 0.6F;
-        }
         float height = entity.getBbHeight();
         float hc = height * 10.0f;
         float grow = 0.0f;

@@ -62,7 +62,7 @@ public class EntityEldritchWarden extends EntityArcaneresearchBoss implements Ra
     public EntityEldritchWarden(EntityType<? extends EntityEldritchWarden> type, Level level) {
         super(type, level);
         this.xpReward = 100;
-        this.bossEventShield = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random),
+        this.bossEventShield = new ServerBossEvent(getUUID(),
                 Component.literal(""), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
     }
     public EntityEldritchWarden(Level level) {

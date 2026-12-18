@@ -31,7 +31,7 @@ public class ThaumicSlimeRenderer extends MobRenderer<EntityThaumicSlime, SlimeR
         super.extractRenderState(entity, state, partialTicks);
         state.size = entity.getSize();
         state.squish = Mth.lerp(partialTicks, entity.oSquish, entity.squish);
-        this.shadowRadius = 0.25F * entity.getSize();
+        state.shadowRadius = 0.25F * entity.getSize();
     }
 
     @Override

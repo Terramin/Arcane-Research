@@ -148,16 +148,6 @@ public final class Funnel {
         }
 
         @Override
-        protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean moved) {
-            if (!state.is(level.getBlockState(pos).getBlock()) && level.getBlockEntity(pos) instanceof FunnelBlockEntity holder
-                    && !holder.isEmpty()) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        holder.removeTheItem());
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, moved);
-        }
-
-        @Override
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             if (level.getBlockEntity(pos) instanceof FunnelBlockEntity holder && !holder.isEmpty()) {
                 return Shapes.block();
@@ -272,6 +262,15 @@ public final class Funnel {
 
         public ItemStack getTheItem() {
             return item;
+        }
+
+        @Override
+        public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+            super.preRemoveSideEffects(pos, state);
+            if (!item.isEmpty() && level != null) {
+                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        removeTheItem());
+            }
         }
 
         private void sync() {

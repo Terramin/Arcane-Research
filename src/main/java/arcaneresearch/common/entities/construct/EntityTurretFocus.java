@@ -130,7 +130,7 @@ public class EntityTurretFocus extends EntityOwnedConstruct {
 
     @Override
     public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
-        return super.getVehicleAttachmentPoint(vehicle).add(0.0, 1.0, 0.0);
+        return super.getVehicleAttachmentPoint(vehicle).add(0.0, -1.0, 0.0);
     }
 
     @Override

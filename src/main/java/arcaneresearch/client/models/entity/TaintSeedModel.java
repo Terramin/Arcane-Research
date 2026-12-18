@@ -80,13 +80,20 @@ public class TaintSeedModel<T extends EntityTaintSeed> extends AREntityModel<T> 
                           float ageInTicks, float netHeadYaw, float headPitch) {
         this.age = ageInTicks;
         float ht = entity.hurtTime / 200.0f;
-        float attackAnim = entity.getSwingAnimation(0.0F);
+        float attackAnim = entity.attackAnim;
         float mod = 0.0625f * 0.2f;
         float fi = (0.1f - mod) * 3.0f;
         for (int k = 0; k < SEGMENTS; k++) {
             this.tents[k].xRot = 0.1f / fi * Mth.sin(ageInTicks * 0.06f - k / 2.0f) / 5.0f
                     + ht + attackAnim;
             this.tents[k].zRot = 0.1f / fi * Mth.sin(ageInTicks * 0.05f - k / 2.0f) / 5.0f;
+            float qq = (float) (Math.PI * (k / 7.0f));
+            float s = 1.6f - Mth.sin(qq);
+            float pulse = Mth.sin(ageInTicks / 12.0f - qq) * 0.33f;
+            pulse *= pulse;
+            this.tents[k].xScale = s + pulse;
+            this.tents[k].yScale = s * 0.9f;
+            this.tents[k].zScale = s + pulse;
         }
     }
     

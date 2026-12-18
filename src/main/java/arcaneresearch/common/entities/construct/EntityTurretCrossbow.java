@@ -343,7 +343,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
 
     @Override
     public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
-        return super.getVehicleAttachmentPoint(vehicle).add(0.0, 0.3, 0.0);
+        return super.getVehicleAttachmentPoint(vehicle).add(0.0, -0.3, 0.0);
     }
 
     @Override

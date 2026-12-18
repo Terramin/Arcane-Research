@@ -68,18 +68,19 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ARLivingEn
         super.extractRenderState(entity, state, partialTicks);
         state.entity = entity;
         state.partialTick = partialTicks;
+        float headRot = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
+        state.bodyRot = 0.0F;
+        state.yRot = Mth.wrapDegrees(headRot) * (state.isUpsideDown ? -1.0F : 1.0F);
     }
     @Override
     public void submit(ARLivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        super.submit(state, poseStack, submitNodeCollector, camera);
         MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
         this.render((EntityArcaneBore) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords);
         buffer.endBatch();
-        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 public void render(EntityArcaneBore entity, float entityYaw, float partialTicks,
                        @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
-        entity.yBodyRot = 0.0F;
-        entity.yBodyRotO = 0.0F;
         LOGGER.once("render.bore", LogLevel.DEBUG,
                 "Rendering bore {} (active={}, digging={}, pickaxe={}, target={})",
                 entity.getId(), entity.isActive(), entity.isClientDigging(), entity.hasValidInventory(), entity.getDigTarget());

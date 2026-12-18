@@ -128,7 +128,7 @@ public class ContainerPech extends AbstractContainerMenu {
                 do {
                     pick = table.get(rand.nextInt(table.size()));
                 } while (pick.cost() != am);
-                addStack(pick.stack().copy());
+                addStack(pick.createStack(player.level().registryAccess()));
             }
         }
         inventory.removeItem(0, 1);

@@ -31,6 +31,12 @@ public class EldritchGuardianRenderer extends MobRenderer<EntityEldritchGuardian
                                        boolean translucent, boolean glowing) {
         return RenderTypes.entityTranslucent(getTextureLocation(state));
     }
+    @Override
+    protected int getModelTint(ARLivingEntityRenderState state) {
+        EntityEldritchGuardian entity = (EntityEldritchGuardian) state.entity;
+        return net.minecraft.util.ARGB.colorFromFloat(
+                entity.isTransparent() ? ghostAlpha(entity) : 1.0f, 1.0f, 1.0f, 1.0f);
+    }
     
         @Override
     public ARLivingEntityRenderState createRenderState() {

@@ -41,7 +41,7 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
         super(type, level);
         this.xpReward = 20;
         this.length = 14;
-        this.bossEvent = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random),
+        this.bossEvent = new ServerBossEvent(getUUID(),
                 getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
         this.bossEvent.setDarkenScreen(true);
     }

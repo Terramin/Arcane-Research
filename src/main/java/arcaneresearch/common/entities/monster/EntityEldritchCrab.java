@@ -90,7 +90,7 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     @Override
     public net.minecraft.world.phys.Vec3 getVehicleAttachmentPoint(Entity vehicle) {
         net.minecraft.world.phys.Vec3 base = super.getVehicleAttachmentPoint(vehicle);
-        return isPassenger() ? base.add(0.0, 0.5, 0.0) : base;
+        return isPassenger() ? base.add(0.0, -0.5, 0.0) : base;
     }
     @Nullable
     @Override

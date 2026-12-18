@@ -1,6 +1,5 @@
 package arcaneresearch.client.renderers.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.monster.zombie.ZombieModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -9,7 +8,6 @@ import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.resources.Identifier;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.common.entities.monster.EntityBrainyZombie;
-import arcaneresearch.common.entities.monster.EntityGiantBrainyZombie;
 
 public class BrainyZombieRenderer extends HumanoidMobRenderer<EntityBrainyZombie, BrainyZombieRenderer.State, ZombieModel<BrainyZombieRenderer.State>> {
     private static final Identifier TEXTURE =
@@ -39,15 +37,5 @@ public class BrainyZombieRenderer extends HumanoidMobRenderer<EntityBrainyZombie
     @Override
     public Identifier getTextureLocation(State state) {
         return TEXTURE;
-    }
-
-    @Override
-    protected void scale(State state, PoseStack poseStack) {
-        EntityBrainyZombie entity = state.entity;
-        if (entity instanceof EntityGiantBrainyZombie giant) {
-            float s = giant.getScale();
-            poseStack.scale(s, s, s);
-        }
-        super.scale(state, poseStack);
     }
 }

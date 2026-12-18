@@ -487,45 +487,45 @@ public class ModItems {
     public static final RegistryObject<Item> GOLEM_MODULE_VISION = RegistryObject.of(RegistrationId.register(ITEMS, "golem_module_vision",
             ItemMaterial::uncommon));
     public static final RegistryObject<Item> INHABITED_ZOMBIE_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "inhabited_zombie_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.INHABITED_ZOMBIE.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.INHABITED_ZOMBIE.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> ELDRITCH_GUARDIAN_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "eldritch_guardian_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_GUARDIAN.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_GUARDIAN.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> WISP_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "wisp_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.WISP.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.WISP.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> FIRE_BAT_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "fire_bat_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.FIRE_BAT.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.FIRE_BAT.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> BRAINY_ZOMBIE_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "brainy_zombie_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.BRAINY_ZOMBIE.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.BRAINY_ZOMBIE.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> MIND_SPIDER_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "mind_spider_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.MIND_SPIDER.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.MIND_SPIDER.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> THAUMIC_SLIME_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "thaumic_slime_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.THAUMIC_SLIME.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.THAUMIC_SLIME.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> GIANT_BRAINY_ZOMBIE_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "giant_brainy_zombie_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.GIANT_BRAINY_ZOMBIE.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.GIANT_BRAINY_ZOMBIE.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> ELDRITCH_CRAB_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "eldritch_crab_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_CRAB.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_CRAB.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> SPELL_BAT_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "spell_bat_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.SPELL_BAT.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.SPELL_BAT.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> CULTIST_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "cultist_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> CULTIST_KNIGHT_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "cultist_knight_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_KNIGHT.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_KNIGHT.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> CULTIST_CLERIC_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "cultist_cleric_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_CLERIC.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_CLERIC.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> PECH_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "pech_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.PECH.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.PECH.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> TAINT_CRAWLER_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "taint_crawler_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINT_CRAWLER.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINT_CRAWLER.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> TAINT_SWARM_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "taint_swarm_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINT_SWARM.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINT_SWARM.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> CULTIST_LEADER_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "cultist_leader_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_LEADER.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.CULTIST_LEADER.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> TAINTACLE_GIANT_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "taintacle_giant_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINTACLE_GIANT.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.TAINTACLE_GIANT.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> ELDRITCH_GOLEM_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "eldritch_golem_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_GOLEM.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_GOLEM.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> ELDRITCH_WARDEN_SPAWN_EGG = RegistryObject.of(RegistrationId.register(ITEMS, "eldritch_warden_spawn_egg",
-            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_WARDEN.get()))));
+            () -> new SpawnEggItem(RegistrationId.item(new Item.Properties()).spawns(ModEntities.ELDRITCH_WARDEN.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG))));
     public static final RegistryObject<Item> CREATIVE_PLACER = RegistryObject.of(RegistrationId.register(ITEMS, "creative_placer",
             ItemCreativePlacer::new));
     public static final RegistryObject<Item> CREATIVE_FLUX_SPONGE = RegistryObject.of(RegistrationId.register(ITEMS, "creative_flux_sponge",

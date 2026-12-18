@@ -89,7 +89,7 @@ public class ConfigEntities {
         }
         forArc.add(entry(2, new ItemStack(Items.GHAST_TEAR)));
         forInv.add(entry(2, new ItemStack(Items.COMPASS)));
-        forArc.add(entry(2, new ItemStack(Items.ENCHANTED_BOOK)));
+        forArc.add(enchantedBookEntry(2, net.minecraft.world.item.enchantment.Enchantments.POWER));
         forArc.add(entry(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         forArc.add(entry(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         forArc.add(entry(3, new ItemStack(Items.GOLDEN_APPLE)));
@@ -99,8 +99,8 @@ public class ConfigEntities {
         forInv.add(entry(4, new ItemStack(Items.SPECTRAL_ARROW)));
         forArc.add(entry(5, new ItemStack(ModItems.CURIOS_RING_APPRENTICE.get())));
         forArc.add(entry(5, new ItemStack(ModItems.RUNIC_RING_LESSER.get())));
-        forArc.add(entry(5, new ItemStack(Items.ENCHANTED_BOOK)));
-        forArc.add(entry(5, new ItemStack(Items.ENCHANTED_BOOK)));
+        forArc.add(enchantedBookEntry(5, net.minecraft.world.item.enchantment.Enchantments.FLAME));
+        forArc.add(enchantedBookEntry(5, net.minecraft.world.item.enchantment.Enchantments.INFINITY));
         forArc.add(entry(5, new ItemStack(ModItems.CURIO_KNOWLEDGE.get())));
         tradeInventory.put(2, forArc);
         Arcaneresearch.LOGGER.info("Registered pech trade tables ({} miner, {} mage, {} forager entries)",
@@ -108,6 +108,9 @@ public class ConfigEntities {
     }
     private static TradeEntry entry(int cost, ItemStack stack) {
         return new TradeEntry(cost, stack);
+    }
+    private static TradeEntry enchantedBookEntry(int cost, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
+        return new TradeEntry(cost, new ItemStack(Items.ENCHANTED_BOOK), enchantment);
     }
     public static void postInitEntitySpawns() {
         ModConfig.updateHalloweenFlag();
@@ -133,6 +136,21 @@ public class ConfigEntities {
             Arcaneresearch.LOGGER.error("Failed to whitelist [{}:{}] with level {}.", namespace, path, level);
         }
     }
-    public record TradeEntry(int cost, ItemStack stack) {
+    public record TradeEntry(int cost, ItemStack stack, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
+        public TradeEntry(int cost, ItemStack stack) {
+            this(cost, stack, null);
+        }
+        public ItemStack createStack(net.minecraft.core.RegistryAccess registryAccess) {
+            ItemStack result = stack.copy();
+            if (enchantment != null) {
+                registryAccess.get(enchantment).ifPresent(holder -> {
+                    net.minecraft.world.item.enchantment.ItemEnchantments.Mutable mutable =
+                            new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+                    mutable.set(holder, 1);
+                    result.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, mutable.toImmutable());
+                });
+            }
+            return result;
+        }
     }
 }

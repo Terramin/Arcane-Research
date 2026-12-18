@@ -39,7 +39,7 @@ public class EntityCultistPortalGreater extends Monster {
         super(type, level);
         this.xpReward = 30;
         this.setNoGravity(true);
-        this.bossEvent = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random),
+        this.bossEvent = new ServerBossEvent(getUUID(),
                 getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
         this.bossEvent.setDarkenScreen(true);
     }

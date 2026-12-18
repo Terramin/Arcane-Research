@@ -1,6 +1,5 @@
 package arcaneresearch.common.entities.monster;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,14 +12,16 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.common.items.resources.ItemWispEssence;
 import arcaneresearch.client.fx.FXDispatcher;
@@ -29,7 +30,6 @@ import arcaneresearch.common.lib.network.fx.PacketFXWispZap;
 import arcaneresearch.init.ModEntities;
 import arcaneresearch.init.ModItems;
 import arcaneresearch.init.ModSounds;
-import java.util.ArrayList;
 import java.util.List;
 public class EntityWisp extends Mob implements Enemy {
     private static final EntityDataAccessor<String> DATA_TYPE =
@@ -51,8 +51,15 @@ public class EntityWisp extends Mob implements Enemy {
         this.moveControl = new net.minecraft.world.entity.ai.control.FlyingMoveControl(this, 20, true);
     }
     @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new FlyingPathNavigation(this, level);
+    }
+    @Override
     public void travel(Vec3 input) {
         this.travelFlying(input, 0.02F);
+    }
+    @Override
+    protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()

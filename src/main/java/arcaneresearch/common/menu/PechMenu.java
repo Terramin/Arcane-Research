@@ -129,7 +129,7 @@ public class PechMenu extends AbstractContainerMenu {
                 if (am >= 4 && rand.nextBoolean()) continue;
                 ConfigEntities.TradeEntry pick = pickRandomByCost(table, am, rand);
                 if (pick == null) continue;
-                addStack(pick.stack().copy());
+                addStack(pick.createStack(player.level().registryAccess()));
             }
         }
 
