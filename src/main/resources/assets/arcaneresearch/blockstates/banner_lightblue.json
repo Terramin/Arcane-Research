@@ -1,7 +1,5 @@
 {
   "variants": {
-    "": {
-      "model": "arcaneresearch:item/banner_light_blue"
-    }
+    "": { "model": "arcaneresearch:block/banner" }
   }
 }

@@ -91,14 +91,22 @@ public class SpaScreen extends AbstractContainerScreen<SpaMenu> {
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 106, y + 11, 232, 0, 10, 55, 256, 256);
     }
     private void renderFluid(GuiGraphicsExtractor graphics, int x, int y, net.neoforged.neoforge.fluids.FluidStack stack) {
-        
-        
-        int tint = 0x803F76E4;
+        net.minecraft.world.level.material.FluidState fluidState = stack.getFluid().defaultFluidState();
+        net.minecraft.client.renderer.block.FluidModel model = net.minecraft.client.Minecraft.getInstance()
+                .getModelManager().getFluidStateModelSet().get(fluidState);
+        TextureAtlasSprite sprite = model.stillMaterial().sprite();
+        net.minecraft.client.color.block.BlockTintSource tintSource = model.tintSource();
+        int tint = tintSource instanceof net.neoforged.neoforge.client.fluid.FluidTintSource fluidTint
+                ? fluidTint.color(fluidState)
+                : tintSource != null ? tintSource.color(fluidState.createLegacyBlock()) : 0xFFFFFFFF;
+        tint |= 0xFF000000;
         graphics.pose().pushMatrix();
         graphics.pose().scale(0.5f, 0.5f);
         for (int a = 0; a < 6; a++) {
-            graphics.fill((x + 107) * 2, (y + 15) * 2 + a * 16,
-                    (x + 107) * 2 + 16, (y + 15) * 2 + a * 16 + 16, tint);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, (x + 107) * 2, (y + 15) * 2 + a * 16, 16, 16, tint);
         }
         graphics.pose().popMatrix();
+    }
+    @Override
+    protected void extractLabels(@NotNull GuiGraphicsExtractor graphics) {
     }}

@@ -69,7 +69,8 @@ public final class ClientWardOverlay {
             float alpha = owner ? 0.5F : 0.25F;
             WardRenderHelper.renderBlock(pose, collector, pos,
                     other -> isConnected(snapshot, other, entry),
-                    r, g, b, alpha, cameraPos);
+                    r, g, b, alpha, cameraPos,
+                    arcaneresearch.client.renderers.TCRenderTypes::additiveTexturedNoCullNoDepth);
         }
     }
 

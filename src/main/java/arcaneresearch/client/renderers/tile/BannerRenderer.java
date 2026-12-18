@@ -62,6 +62,14 @@ public class BannerRenderer implements BlockEntityRenderer<TileBanner, ARBlockEn
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TileBanner blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(
+                pos.getX(), pos.getY() - 1, pos.getZ(),
+                pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1);
+    }
 public void render(TileBanner banner, float partialTicks, PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Aspect bannerAspect = banner.getAspect();

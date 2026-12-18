@@ -210,13 +210,8 @@ public class TileSpa extends TileArcaneresearch implements WorldlyContainer {
         super.readSyncNBT(tag);
         mixMode = tag.contains("mix") ? tag.getBooleanOr("mix", false)
                 : (!tag.contains("MixMode") || tag.getBooleanOr("MixMode", false));
+        tank.readFromNBT(tag);
         bathSalts = tag.read("BathSalts", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-    }
-
-    @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
-        super.loadAdditional(input);
-        tank.setFluid(input.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
     }
 
 

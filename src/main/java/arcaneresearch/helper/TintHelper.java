@@ -166,8 +166,7 @@ public final class TintHelper {
             } catch (Exception ignored) {
             }
         }
-        int dyeColor = dye != null ? CommonColors.TEXTURE_TINT_COLORS.pick(dye)
-                : net.minecraft.world.level.material.MapColor.COLOR_RED.col;
+        int dyeColor = dye != null ? CommonColors.TEXTURE_TINT_COLORS.pick(dye) : WHITE;
         if (tintIndex == 1) {
             return dyeColor;
         }
