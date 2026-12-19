@@ -58,13 +58,18 @@ public class AspectTooltipEvents {
             return ArcaneresearchCraftingManager.getObjectTags(stack);
         }
         AspectList cached = lastTooltipAspects;
-        if (cached == null || elements.isEmpty()) {
+        if (cached == null || cached.size() == 0) {
             return null;
         }
-        boolean sameTitle = elements.get(0).left()
-                .map(text -> text.getString(256).equals(lastTooltipName))
-                .orElse(false);
-        return sameTitle ? cached : null;
+        if (elements == null || elements.isEmpty()) {
+            return cached;
+        }
+        // 26.4 may drop the stack from GatherComponents; use the cache set by
+        // ItemTooltipEvent. If we can't read a title to compare, trust the cache
+        // (the events are fired for the same tooltip render).
+        return elements.get(0).left()
+                .map(text -> text.getString(256).equals(lastTooltipName) ? cached : null)
+                .orElse(cached);
     }
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
