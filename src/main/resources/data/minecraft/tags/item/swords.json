@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:thaumium_sword",
+    "arcaneresearch:void_sword",
+    "arcaneresearch:elemental_sword",
+    "arcaneresearch:crimson_blade",
+    "arcaneresearch:crimson_cult_blade",
+    "arcaneresearch:shadowmetal_sword",
+    "arcaneresearch:hollow_dagger",
+    "arcaneresearch:blood_sword",
+    "arcaneresearch:ichorium_sword",
+    "arcaneresearch:awakened_ichorium_sword"
+  ]
+}

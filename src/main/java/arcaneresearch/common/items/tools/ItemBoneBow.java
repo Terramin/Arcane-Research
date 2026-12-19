@@ -74,12 +74,9 @@ public class ItemBoneBow extends BowItem {
             ArrowItem arrowItem = ammo.getItem() instanceof ArrowItem arrow ? arrow : (ArrowItem) Items.ARROW;
             AbstractArrow arrow = arrowItem.createArrow(level, ammo, player, stack);
             arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, power * 2.5F, 1.0F);
-            double baseDamage = 2.5D;
-            int powerLevel = enchantLevel(level, Enchantments.POWER, stack);
-            if (powerLevel > 0) {
-                baseDamage += (double) powerLevel * 0.5D + 0.5D;
-            }
-            arrow.setBaseDamage(baseDamage);
+            // 1.20.1 added 0.5 to the arrow's own base damage; Power is applied by the
+            // arrow from its firing weapon in 26.4, so it must not be added twice.
+            arrow.setBaseDamage(2.5D);
             if (enchantLevel(level, Enchantments.FLAME, stack) > 0) {
                 arrow.igniteForSeconds(100.0F);
             }

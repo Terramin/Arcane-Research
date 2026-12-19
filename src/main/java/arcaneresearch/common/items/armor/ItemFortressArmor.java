@@ -202,7 +202,7 @@ public class ItemFortressArmor extends ArcaneArmorItem implements IGoggles, IRev
         double remaining = 1.0D;
 
         for (ItemStack piece : arcaneresearch.common.items.EquipmentHelper.getArmorSlots(living)) {
-            if (piece.isEmpty() || !(piece.getItem() instanceof ArcaneArmorItem armor)) {
+            if (piece.isEmpty() || !(piece.getItem() instanceof ItemFortressArmor armor)) {
                 continue;
             }
             fortArmor += armor.getDefense();

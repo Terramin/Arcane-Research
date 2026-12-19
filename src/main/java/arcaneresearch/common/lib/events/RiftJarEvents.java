@@ -58,6 +58,31 @@ public final class RiftJarEvents {
         }
         Level level = event.getWorld();
         net.minecraft.core.BlockPos pos = event.getPosition();
+        net.neoforged.neoforge.transfer.transaction.TransactionContext transaction = event.getTransaction();
+        if (transaction == null) {
+            destroyJar(level, pos);
+            return;
+        }
+        // The insert may still be rolled back (a simulated probe), so the
+        // destructive part is deferred to the commit of the root transaction.
+        new net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Void>() {
+            @Override
+            protected Void createSnapshot() {
+                return null;
+            }
+
+            @Override
+            protected void revertToSnapshot(Void snapshot) {
+            }
+
+            @Override
+            protected void onRootCommit(Void originalState) {
+                destroyJar(level, pos);
+            }
+        }.updateSnapshots(transaction);
+    }
+
+    private static void destroyJar(Level level, net.minecraft.core.BlockPos pos) {
         level.destroyBlock(pos, false);
         level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 3.0f, Level.ExplosionInteraction.NONE);

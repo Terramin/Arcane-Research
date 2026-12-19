@@ -81,7 +81,8 @@ public final class WandTipHelper {
     }
 
     private static boolean holdsCaster(Player player) {
-        return isCaster(player.getMainHandItem()) || isCaster(player.getOffhandItem());
+        InteractionHand hand = resolveHeldWandHand(player);
+        return hand != null && isCaster(player.getItemInHand(hand));
     }
 
     private static boolean isCaster(ItemStack stack) {
@@ -89,6 +90,15 @@ public final class WandTipHelper {
     }
 
     private static InteractionHand resolveHeldWandHand(Player player) {
+        // The hand actually using the focus wins: with a wand in the off hand and
+        // another focus host (or caster) in the main hand, the old main-hand-first
+        // order anchored the off-hand beam to the wrong hand.
+        if (player.isUsingItem()) {
+            InteractionHand useHand = player.getUsedItemHand();
+            if (player.getItemInHand(useHand).getItem() instanceof IFocusHost) {
+                return useHand;
+            }
+        }
         if (player.getMainHandItem().getItem() instanceof IFocusHost) {
             return InteractionHand.MAIN_HAND;
         }
@@ -116,14 +126,9 @@ public final class WandTipHelper {
         if (hand == null) {
             return null;
         }
-
-        Vec3 world = viewToWorld(player, hand, modelDx, modelDy, modelDz);
-        if (world != null) {
-            return world;
-        }
-
-        InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        return viewToWorld(player, other, modelDx, modelDy, modelDz);
+        // Never borrow the opposite hand's cached tip: it is half a block away and
+        // made the off-hand (left) beam start beside the wand.
+        return viewToWorld(player, hand, modelDx, modelDy, modelDz);
     }
 
     private static Vec3 viewToWorld(Player player, InteractionHand hand,

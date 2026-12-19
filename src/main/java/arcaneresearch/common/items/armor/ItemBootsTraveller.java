@@ -115,4 +115,53 @@ public class ItemBootsTraveller extends ArcaneArmorItem implements IRechargable,
     public EnumChargeDisplay showInHud(ItemStack stack, LivingEntity entity) {
         return EnumChargeDisplay.PERIODIC;
     }
+
+    /**
+     * The movement assist is input-driven and therefore has to run on the client.
+     * {@code Item#inventoryTick} only fires server-side in 26.4, so it is applied
+     * from the client player tick exactly like the 1.20.1 inventory tick did.
+     */
+    @net.neoforged.fml.common.EventBusSubscriber(modid = arcaneresearch.Arcaneresearch.MODID,
+            value = net.neoforged.api.distmarker.Dist.CLIENT)
+    public static final class ClientMotion {
+        private ClientMotion() {
+        }
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre event) {
+            Player player = event.getEntity();
+            if (!player.level().isClientSide() || !player.isLocalPlayer()) {
+                return;
+            }
+            ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+            if (boots.getItem() instanceof ItemBootsTraveller
+                    && RechargeHelper.getCharge(boots) > 0) {
+                applyMovementAssist(player);
+            }
+        }
+
+        private static void applyMovementAssist(Player player) {
+            if (player.getAbilities().flying || player.zza <= 0.0F) {
+                return;
+            }
+            if (player.onGround()) {
+                float bonus = 0.05F;
+                if (player.isInWater()) {
+                    bonus /= 4.0F;
+                }
+                player.moveRelative(1.0F, new Vec3(0.0D, 0.0D, bonus));
+            } else {
+                if (player.isInWater()) {
+                    player.moveRelative(1.0F, new Vec3(0.0D, 0.0D, 0.025F));
+                }
+                Vec3 look = player.getLookAngle();
+                Vec3 flat = new Vec3(look.x, 0.0D, look.z);
+                if (flat.lengthSqr() > 1.0E-6) {
+                    Vec3 motion = player.getDeltaMovement();
+                    player.setDeltaMovement(motion.add(
+                            flat.normalize().scale(player.zza * 0.03D)));
+                }
+            }
+        }
+    }
 }

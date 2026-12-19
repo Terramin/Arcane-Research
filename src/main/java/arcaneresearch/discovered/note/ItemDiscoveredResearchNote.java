@@ -23,7 +23,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class ItemDiscoveredResearchNote extends Item {
     public ItemDiscoveredResearchNote() {
-        super(RegistrationId.item(new Properties()).stacksTo(1));
+        super(RegistrationId.item(new Properties()).stacksTo(1)
+                .rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     }
 
     @Override

@@ -161,7 +161,7 @@ public class MsgPlaceAspect implements CustomPacketPayload {
             ItemStack tools = menu.getSlot(0).getItem();
             if (HexResearchTableMenu.isInkStack(tools)) {
                 tools.hurtAndBreak(1, player.level(), player, p -> { });
-                if (tools.getDamageValue() >= tools.getMaxDamage()) {
+                if (!tools.isEmpty() && tools.getDamageValue() >= tools.getMaxDamage()) {
                     tools.shrink(1);
                 }
             }

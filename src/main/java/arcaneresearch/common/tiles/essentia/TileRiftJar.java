@@ -11,11 +11,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.capabilities.IRiftJar;
@@ -49,6 +49,7 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
         }
     };
     protected final ResourceHandler<ItemResource> voidInventory = new VoidInventory();
+    protected final StabilityJournal stabilityJournal = new StabilityJournal();
     protected int stability;
     protected long lastStabilityUpdate;
 
@@ -123,7 +124,7 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     public void readRiftFromItem(ItemStack stack) {
         CompoundTag stackTag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-        if (stackTag.contains("seed")) {
+        if (stackTag.getInt("seed").isPresent()) {
             rift.setRift(new FluxRiftReconstructor(
                     BlockRiftJarItem.getRiftSeed(stack), BlockRiftJarItem.getRiftSize(stack)));
         }
@@ -202,22 +203,18 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
         return null;
     }
 
-    public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(0.5);
-    }
-
     protected class VoidInventory implements ResourceHandler<ItemResource> {
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
             ItemStack stack = resource.toStack(amount);
 
-            boolean simulate = transaction != null;
             RiftJarVoidItemEvent event = new RiftJarVoidItemEvent(
-                    stack, rift, level, worldPosition, simulate);
+                    stack, rift, level, worldPosition, false, transaction);
             if (!RiftJarVoidItemEvent.BUS.post(event)) {
-                if (!simulate) {
-                    setRiftStability(Math.max(stability - amount * 3, -200));
+                if (transaction != null) {
+                    stabilityJournal.updateSnapshots(transaction);
                 }
+                setRiftStability(Math.max(stability - amount * 3, -200));
                 return amount;
             }
             return 0;
@@ -251,6 +248,24 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
         @Override
         public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
             return 0;
+        }
+    }
+
+    /**
+     * Makes the stability drained by voided items transactional: when the
+     * insertion is aborted (a simulated probe), the stability is restored.
+     */
+    protected class StabilityJournal extends SnapshotJournal<Integer> {
+        @Override
+        protected Integer createSnapshot() {
+            return stability;
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            long previousUpdate = lastStabilityUpdate;
+            setRiftStability(snapshot);
+            lastStabilityUpdate = previousUpdate;
         }
     }
 }

@@ -24,7 +24,10 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.TCRenderPipelines;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 
 import java.util.Random;
 
@@ -47,19 +50,35 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
             Identifier.fromNamespaceAndPath("arcaneresearch", "textures/models/obelisk_cap_2.png");
 
     // 1.20.1 used RenderType.entityTranslucent for the field layers, the side sheets and the
-    // far LOD quad. That shard was TRANSLUCENT + NO_CULL + COLOR_WRITE (no depth write); the
-    // 26.4 RenderTypes.entityTranslucent pipeline writes depth (DepthStencilState.DEFAULT),
-    // which makes the layers occlude each other and z-fight with the cap. The no-depth
-    // no-cull variants reproduce the original write mask. The caps keep golemGhost, whose
-    // 1.20.1 counterpart was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE.
-    private static final RenderType TUNNEL_TYPE = TCRenderTypes.translucentTexturedNoCull(TUNNEL);
+    // far LOD quad. That shard was TRANSLUCENT + NO_CULL + COLOR_WRITE (no depth write) and
+    // sortOnUpload. 26.4's RenderTypes.entityTranslucent writes depth (DepthStencilState.DEFAULT),
+    // which makes the layers occlude each other and z-fight with the cap, so the field uses the
+    // no-depth no-cull pipeline instead. Sorting must be kept: the particlefield/tunnel textures
+    // are fully opaque, so without back-to-front sorting every layer just overwrites the
+    // previous one and an arbitrary wall wins. The caps keep golemGhost, whose 1.20.1
+    // counterpart was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE.
+    private static final RenderType TUNNEL_TYPE = sortedNoDepthNoCull("obelisk_tunnel", TUNNEL);
     private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD_TRANSLUCENT = TCRenderTypes.translucentTexturedNoCull(PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD32_TYPE = TCRenderTypes.translucentTexturedNoCull(PARTICLEFIELD32);
-    private static final RenderType SIDE_INNER_TYPE = TCRenderTypes.translucentTexturedNoCull(SIDE);
-    private static final RenderType SIDE_OUTER_TYPE = TCRenderTypes.translucentTexturedNoCull(SIDE_OUTER);
+    private static final RenderType PARTICLEFIELD_TRANSLUCENT = sortedNoDepthNoCull("obelisk_particlefield", PARTICLEFIELD);
+    private static final RenderType PARTICLEFIELD32_TYPE = sortedNoDepthNoCull("obelisk_particlefield32", PARTICLEFIELD32);
+    private static final RenderType SIDE_INNER_TYPE = sortedNoDepthNoCull("obelisk_side", SIDE);
+    private static final RenderType SIDE_OUTER_TYPE = sortedNoDepthNoCull("obelisk_side_outer", SIDE_OUTER);
     private static final RenderType CAP_INNER_TYPE = TCRenderTypes.golemGhost(CAP);
     private static final RenderType CAP_OUTER_TYPE = TCRenderTypes.golemGhost(CAP_OUTER);
+
+    private static RenderType sortedNoDepthNoCull(String name, Identifier texture) {
+        RenderSetup setup = RenderSetup.builder(
+                        stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
+                                TCRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT, stage)))
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .useOverlay()
+                .affectsCrumbling()
+                .sortOnUpload()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+        return RenderType.create(name, setup);
+    }
 
     private static final Quaternionf[] YAW_ROTATIONS = new Quaternionf[4];
     private static final Quaternionf ROT_XP_90 = Axis.XP.rotationDegrees(90.0F);

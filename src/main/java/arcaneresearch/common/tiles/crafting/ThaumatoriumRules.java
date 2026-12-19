@@ -143,7 +143,9 @@ public final class ThaumatoriumRules {
         if (slot < 28) {
             return new int[][]{{0, 1}, {28, total}};
         }
-        return new int[][]{{0, 1}, {1, 28}, {1, total}};
+        // Never include the source hotbar slot in a move range: moveItemStackTo would
+        // merge the stack into itself and double its count.
+        return new int[][]{{0, 1}, {1, 28}};
     }
 
      

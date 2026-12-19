@@ -166,8 +166,9 @@ public class TaintedFortressArmor extends ArcaneArmorItem implements IVisDiscoun
 
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return repair.is(getMaterial().repairIngredient())
-                || super.isValidRepairItem(toRepair, repair);
+        // 1.20.1 repaired these only with the set's own ingot (shadowmetal / void metal);
+        // the material's generic iron tag must not leak in as an extra repair option.
+        return super.isValidRepairItem(toRepair, repair);
     }
 
     @Override

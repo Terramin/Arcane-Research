@@ -1,5 +1,4 @@
 package arcaneresearch.client.renderers.tile;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.phys.Vec3;
@@ -16,6 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.common.tiles.aura.EldritchPortalTile;
 
 public class EldritchPortalRenderer implements BlockEntityRenderer<EldritchPortalTile, ARBlockEntityRenderState<EldritchPortalTile>> {
@@ -73,8 +73,15 @@ public void render(EldritchPortalTile tile, float partialTicks, PoseStack poseSt
         };
         float[] us = {u0, u1, u1, u0};
         float[] vs = {1.0F, 1.0F, 0.0F, 0.0F};
+        // 26.4's RenderTypes.entityTranslucent uses the PER_FACE lighting variant, which flips
+        // the light for back faces. This quad is wound clockwise (back-facing from the camera),
+        // so it took the -light branch: max(0, -0.808) on both lights leaves only the 0.4
+        // ambient term, i.e. it rendered at 40% brightness. 1.20.1's entity_translucent shader
+        // used minecraft_mix_light with the plain vertex normal and no face flip.
+        // translucentPortal keeps that cardinal lighting (Lighting.DEFAULT) and, like TC
+        // 1.7.10's glDepthMask(false), does not write depth.
         com.mojang.blaze3d.vertex.VertexConsumer builder =
-                buffer.getBuffer(RenderTypes.entityTranslucent(PORTAL_TEX));
+                buffer.getBuffer(TCRenderTypes.translucentPortal(PORTAL_TEX));
         for (int i = 0; i < 4; i++) {
             Vector3f corner = corners[i];
             builder.addVertex(poseStack.last().pose(), corner.x() * scale, corner.y() * scaley, corner.z() * scale)

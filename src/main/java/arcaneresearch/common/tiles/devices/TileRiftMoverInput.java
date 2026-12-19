@@ -212,7 +212,7 @@ public class TileRiftMoverInput extends TileArcaneresearch implements IInteractW
             if (level instanceof ServerLevel server) {
                 PacketHandler.sendToAllTrackingChunk(
                         new PacketFXBlockBamf(rift.getX(), rift.getY(), rift.getZ(),
-                                0x8844FF, false, true, null),
+                                0xFF8844FF, false, true, null),
                         server, rift.blockPosition());
             }
             rift = null;
@@ -232,7 +232,7 @@ public class TileRiftMoverInput extends TileArcaneresearch implements IInteractW
         PacketHandler.sendToAllTrackingChunk(new PacketFXVisDrain(
                 worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                 (int) target.x, (int) target.y, (int) target.z,
-                success ? Aspect.ELDRITCH.getColor() : 0x404080), server, worldPosition);
+                success ? Aspect.ELDRITCH.getColor() : 0xFF404080), server, worldPosition);
     }
 
     @Override
@@ -266,9 +266,5 @@ public class TileRiftMoverInput extends TileArcaneresearch implements IInteractW
         oldSize = tag.getIntOr("size", 0);
         oldSeed = tag.getIntOr("seed", 0);
         oldStability = tag.getFloatOr("stab", 0F);
-    }
-
-        public AABB getRenderBoundingBox() {
-        return AABB.encapsulatingFullBlocks(worldPosition.offset(-1, -1, -1), worldPosition.offset(2, 7, 2));
     }
 }

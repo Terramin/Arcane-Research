@@ -118,7 +118,7 @@ public class EntityFluxRift extends Entity {
                             Component msg = Component.translatable("tc.fluxevent.3")
                                     .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
                             StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
-                                    0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
+                                    0xFFFFFFFF, 0xFFFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                         }
                         ArcaneresearchApi.internalMethods.completeResearch(target, "f_toomuchflux");
                     }
@@ -440,7 +440,7 @@ public class EntityFluxRift extends Entity {
                                 Component msg = Component.translatable("tc.fluxevent.2")
                                         .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
                                 StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
-                                        0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
+                                        0xFFFFFFFF, 0xFFFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
                             }
                         }
                         MobEffectInstance pe = new MobEffectInstance(
@@ -540,6 +540,9 @@ public class EntityFluxRift extends Entity {
     }
     @Override
     public void push(double x, double y, double z) {
+    }
+    @Override
+    public void igniteForTicks(int ticks) {
     }
     @Override
     public boolean isOnFire() {

@@ -80,6 +80,9 @@ public class EldritchGuardianModel<T extends LivingEntity> extends AREntityModel
         this.beltL = root.getChild("belt_l");
         this.chestplate = root.getChild("chestplate");
         this.hoodEye = root.getChild("hood_eye");
+        // The eye is drawn separately by renderEye() (as in 1.20.1); hide it
+        // from the normal model pass.
+        this.hoodEye.visible = false;
         this.hood1 = root.getChild("hood1");
         this.hood2 = this.hood1.getChild("hood2");
         this.hood3 = this.hood1.getChild("hood3");

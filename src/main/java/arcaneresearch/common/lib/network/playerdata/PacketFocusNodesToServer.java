@@ -43,7 +43,7 @@ public class PacketFocusNodesToServer implements net.minecraft.network.protocol.
 
     public static void encode(PacketFocusNodesToServer packet, RegistryFriendlyByteBuf buf) {
         buf.writeLong(packet.pos);
-        buf.writeByte(packet.data.size());
+        buf.writeVarInt(packet.data.size());
         for (FocusElementNode node : packet.data.values()) {
             CompoundTag nodeTag = node.serialize();
             buf.writeNbt(nodeTag);
@@ -53,7 +53,7 @@ public class PacketFocusNodesToServer implements net.minecraft.network.protocol.
 
     public static PacketFocusNodesToServer decode(RegistryFriendlyByteBuf buf) {
         long pos = buf.readLong();
-        int count = buf.readByte();
+        int count = buf.readVarInt();
         HashMap<Integer, FocusElementNode> data = new HashMap<>();
         for (int i = 0; i < count; i++) {
             CompoundTag nodeTag = buf.readNbt();

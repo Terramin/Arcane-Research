@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
-import net.minecraft.world.phys.AABB;
 import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.lib.utils.EntityUtils;
 import arcaneresearch.common.tiles.TileArcaneresearch;
@@ -234,11 +233,5 @@ public class TileRiftMonitor extends TileArcaneresearch {
 
     private void portLoadExtra(CompoundTag tag) {
         serverTargetID = tag.getString("target").map(UUID::fromString).orElse(null);
-    }
-
-        public AABB getRenderBoundingBox() {
-        return new AABB(
-                worldPosition.getX() - 1, worldPosition.getY() - 1, worldPosition.getZ() - 1,
-                worldPosition.getX() + 2, worldPosition.getY() + 3, worldPosition.getZ() + 2);
     }
 }

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
@@ -97,5 +98,10 @@ public void render(@NotNull TileRiftJar tile, float partialTicks, @NotNull PoseS
             return 3;
         }
         return 6;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(TileRiftJar blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(0.5);
     }
 }

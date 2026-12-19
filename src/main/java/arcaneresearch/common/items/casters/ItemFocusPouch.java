@@ -7,6 +7,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -62,6 +63,13 @@ public class ItemFocusPouch extends Item implements ICurioItem {
                 public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player menuPlayer) {
                     return new FocusPouchMenu(containerId, playerInventory, usedHand);
                 }
+
+                @Override
+                public void writeClientSideData(@NotNull AbstractContainerMenu menu, @NotNull RegistryFriendlyByteBuf buffer) {
+                    // The client-side menu is built from this data, so it must carry the hand
+                    // that was actually used (main or off hand).
+                    buffer.writeEnum(usedHand);
+                }
             });
         }
 
@@ -84,6 +92,8 @@ public class ItemFocusPouch extends Item implements ICurioItem {
             return;
         }
         TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        // Keep unrelated custom data already present on the pouch and only replace the item list.
+        output.store(item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
         ContainerHelper.saveAllItems(output, stackList);
         CustomData.set(DataComponents.CUSTOM_DATA, item, output.buildResult());
     }

@@ -19,14 +19,25 @@ import arcaneresearch.init.ModItems;
 public class EntityPrimalArrow extends AbstractArrow {
     private static final EntityDataAccessor<Integer> PRIMAL_TYPE =
             SynchedEntityData.defineId(EntityPrimalArrow.class, EntityDataSerializers.INT);
+    public int punchLevel = 0;
     public EntityPrimalArrow(EntityType<? extends EntityPrimalArrow> type, Level level) {
         super(type, level);
     }
     public EntityPrimalArrow(Level level, LivingEntity owner, float chargeFactor, int type) {
-        super(ModEntities.PRIMAL_ARROW.get(), owner, level, ItemStack.EMPTY, null);
+        super(ModEntities.PRIMAL_ARROW.get(), owner, level, pickupStackFor(type), null);
         this.setPrimalType(type);
         this.setBaseDamage(2.1D * damageMult(type));
         this.shootFromRotation(owner, owner.getXRot(), owner.getYRot(), 0.0F, chargeFactor * 1.5F, 1.0F);
+    }
+    private static ItemStack pickupStackFor(int type) {
+        return switch (type) {
+            case ItemPrimalArrow.FIRE -> new ItemStack(ModItems.PRIMAL_ARROW_FIRE.get());
+            case ItemPrimalArrow.WATER -> new ItemStack(ModItems.PRIMAL_ARROW_WATER.get());
+            case ItemPrimalArrow.EARTH -> new ItemStack(ModItems.PRIMAL_ARROW_EARTH.get());
+            case ItemPrimalArrow.ORDER -> new ItemStack(ModItems.PRIMAL_ARROW_ORDER.get());
+            case ItemPrimalArrow.ENTROPY -> new ItemStack(ModItems.PRIMAL_ARROW_ENTROPY.get());
+            default -> new ItemStack(ModItems.PRIMAL_ARROW_AIR.get());
+        };
     }
     public static double damageMult(int type) {
         return switch (type) {
@@ -68,14 +79,7 @@ public class EntityPrimalArrow extends AbstractArrow {
     }
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return switch (this.getPrimalType()) {
-            case ItemPrimalArrow.FIRE -> new ItemStack(ModItems.PRIMAL_ARROW_FIRE.get());
-            case ItemPrimalArrow.WATER -> new ItemStack(ModItems.PRIMAL_ARROW_WATER.get());
-            case ItemPrimalArrow.EARTH -> new ItemStack(ModItems.PRIMAL_ARROW_EARTH.get());
-            case ItemPrimalArrow.ORDER -> new ItemStack(ModItems.PRIMAL_ARROW_ORDER.get());
-            case ItemPrimalArrow.ENTROPY -> new ItemStack(ModItems.PRIMAL_ARROW_ENTROPY.get());
-            default -> new ItemStack(ModItems.PRIMAL_ARROW_AIR.get());
-        };
+        return pickupStackFor(this.getPrimalType());
     }
     @Override
     public void tick() {
@@ -106,5 +110,18 @@ public class EntityPrimalArrow extends AbstractArrow {
             }
         }
         super.onHitEntity(result);
+    }
+    @Override
+    protected void doKnockback(LivingEntity mob, net.minecraft.world.damagesource.DamageSource damageSource) {
+        super.doKnockback(mob, damageSource);
+        if (punchLevel > 0) {
+            double resist = Math.max(0.0D, 1.0D - mob.getAttributeValue(
+                    net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
+            net.minecraft.world.phys.Vec3 push = this.getDeltaMovement().multiply(1.0D, 0.0D, 1.0D).normalize()
+                    .scale((double) punchLevel * 0.6D * resist);
+            if (push.lengthSqr() > 0.0D) {
+                mob.push(push.x, 0.1D, push.z);
+            }
+        }
     }
 }

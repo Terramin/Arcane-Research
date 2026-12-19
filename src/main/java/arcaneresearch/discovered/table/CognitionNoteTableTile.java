@@ -60,6 +60,12 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
     }
 
     @Override
+    public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu,
+                                    net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+
+    @Override
     public int getContainerSize() {
         return SIZE;
     }
@@ -175,6 +181,7 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
         net.minecraft.world.level.storage.ValueInput in =
                 net.minecraft.world.level.storage.TagValueInput.create(
                         net.minecraft.util.ProblemReporter.DISCARDING, registries(), tag);
+        items.clear();
         ContainerHelper.loadAllItems(in, items);
         safe = !tag.contains("Safe") || tag.getBooleanOr("Safe", false);
         recalc = true;

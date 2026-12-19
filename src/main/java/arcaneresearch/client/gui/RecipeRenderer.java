@@ -561,6 +561,9 @@ public class RecipeRenderer {
         renderBlueprintPreview(graphics, blueprintAccess, blueprint.getParts(), x, y, false);
         boolean hoverToggle = mouseX >= x + 80 && mouseY >= y + 100
                 && mouseX < x + 88 && mouseY < y + 108;
+        // The slice toggle is a button on top of the preview: a new stratum
+        // keeps it above the picture-in-picture blit regardless of batching.
+        graphics.nextStratum();
         graphics.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, x + 80, y + 100,
                 cycleMultiblockLines ? 168 : 160, 224, 8, 8, 256, 256,
                 hoverToggle ? 0xFFFFFFFF : 0xBFFFFFFF);

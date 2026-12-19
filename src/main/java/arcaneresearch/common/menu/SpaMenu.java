@@ -50,6 +50,7 @@ public class SpaMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(@NotNull Player player, int button) {
         if (button != 1 || blockEntity == null) return false;
         blockEntity.toggleMix();
+        blockEntity.syncTile(false);
         return true;
     }
 

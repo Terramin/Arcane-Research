@@ -24,7 +24,7 @@ public class BlockRiftJarItem extends BlockItem {
     public static boolean hasRift(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-        return tag.contains("seed") && tag.getIntOr("size", 0) > 0;
+        return tag.getInt("seed").isPresent() && tag.getIntOr("size", 0) > 0;
     }
 
     public static int getRiftSeed(ItemStack stack) {

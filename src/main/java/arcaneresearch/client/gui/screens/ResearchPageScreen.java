@@ -914,6 +914,12 @@ public class ResearchPageScreen extends Screen {
             List<net.minecraft.network.chat.Component> rightTooltip = drawPageContent(graphics, pages.get(page + 1), sw - 15 + 152, rightY, mouseX, mouseY, 1);
             if (tooltip == null) tooltip = rightTooltip;
         }
+        // 1.20.1 drew the page body first and the widgets/buttons/overlays after
+        // it (depth test off for the overlays). GuiGraphicsExtractor batches by
+        // pipeline+texture inside a stratum, so painter order is only kept
+        // across strata: start a new one for everything that must sit above the
+        // page body.
+        graphics.nextStratum();
         if (!recipeLists.isEmpty()) {
             allowWithPagePopup = true;
             List<net.minecraft.network.chat.Component> bmTip =
@@ -953,6 +959,11 @@ public class ResearchPageScreen extends Screen {
                             "tc.knowledge.name", showingKnowledge);
             if (tooltip == null) tooltip = tabTip;
         }
+        // The paper overlays (aspects, knowledge, recipe) cover the whole book:
+        // they were drawn after every page element in 1.20.1, so they need their
+        // own stratum to stay above the tabs/buttons regardless of texture
+        // batching order.
+        graphics.nextStratum();
         if (showingAspects) {
             List<net.minecraft.network.chat.Component> overlayTip =
                     drawAspectsOverlay(graphics, mouseX, mouseY);
@@ -1072,6 +1083,10 @@ public class ResearchPageScreen extends Screen {
             int x = (width - 256) / 2;
             int y = (height - 256) / 2;
             graphics.blit(GuiPipeline.TEXTURED, PAPER_TEX, x, y, 0, 0, 255, 255, 256, 256);
+            // The paper is the page background of the recipe page: everything
+            // below (slot backdrops, items, arrows, text) must be a later
+            // stratum so texture batching can never draw it underneath.
+            graphics.nextStratum();
             List<net.minecraft.network.chat.Component> tip = null;
             List<Object> list = recipeLists.get(shownRecipe);
             if (list == null || list.isEmpty()) {
@@ -1099,6 +1114,10 @@ public class ResearchPageScreen extends Screen {
                 }
                 tip = RecipeRenderer.renderRecipeObject(graphics, recipe, x + 128, y + 128, mx, my, font);
                 if (hasRecipePages) {
+                    // Page arrows are buttons drawn after the recipe itself:
+                    // keep them in a later stratum so item stacks or slot
+                    // overlays can never batch over them.
+                    graphics.nextStratum();
                     float bob = (float) Math.sin(playerTick() / 3.0) * 0.2f + 0.1f;
                     if (recipePage > 0) {
                         drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
@@ -1626,6 +1645,7 @@ public class ResearchPageScreen extends Screen {
         int x = (width - 256) / 2;
         int y = (height - 256) / 2;
         graphics.blit(GuiPipeline.TEXTURED, PAPER_TEX, x, y, 0, 0, 255, 255, 256, 256);
+        graphics.nextStratum();
         allowWithPagePopup = true;
         List<net.minecraft.network.chat.Component> tooltip = drawAspectPage(graphics, x + 60, y + 24, mouseX, mouseY);
         allowWithPagePopup = false;
@@ -1709,6 +1729,7 @@ public class ResearchPageScreen extends Screen {
         int x = (width - 256) / 2;
         int y = (height - 256) / 2;
         graphics.blit(GuiPipeline.TEXTURED, PAPER_TEX, x, y, 0, 0, 255, 255, 256, 256);
+        graphics.nextStratum();
         allowWithPagePopup = true;
         int knowY = (height - PANE_HEIGHT) / 2 + 75;
         List<net.minecraft.network.chat.Component> tip =

@@ -47,31 +47,32 @@ public class PrimalArrowEvents {
             power = 1.0F;
         }
         float dam = bonebow ? 2.5F : 2.0F;
-        double baseDamage = power * dam;
-        EntityPrimalArrow shot = new EntityPrimalArrow(level, player, (float) baseDamage, type);
+        EntityPrimalArrow shot = new EntityPrimalArrow(level, player, power * dam, type);
         if (debugFires < 5) {
             debugFires++;
             Arcaneresearch.LOGGER.info("[PrimalFire] side={} type={} power={} dam={}",
                     level.isClientSide() ? "client" : "server", type, power, dam);
         }
+        double base = 2.1D * EntityPrimalArrow.damageMult(type);
         if (bonebow) {
-            shot.setBaseDamage(baseDamage + 0.5D);
+            base += 0.5D;
         } else if (power == 1.0F) {
             shot.setCritArrow(true);
         }
         int powerLevel = enchantLevel(level, bow, Enchantments.POWER);
         if (powerLevel > 0) {
-            shot.setBaseDamage(baseDamage + (double) powerLevel * 0.5D + 0.5D);
+            base += (double) powerLevel * 0.5D + 0.5D;
         }
+        shot.setBaseDamage(base);
         int punchLevel = enchantLevel(level, bow, Enchantments.PUNCH);
         if (type == ItemPrimalArrow.EARTH) {
             punchLevel++;
         }
         if (punchLevel > 0) {
-
+            shot.punchLevel = punchLevel;
         }
         if (enchantLevel(level, bow, Enchantments.FLAME) > 0) {
-            shot.igniteForSeconds(5.0F);
+            shot.igniteForSeconds(100.0F);
         }
         bow.hurtAndBreak(1, player, player.getUsedItemHand());
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT,
@@ -107,6 +108,21 @@ public class PrimalArrowEvents {
         }
         player.startUsingItem(event.getHand());
         event.setAction(net.minecraft.world.InteractionResult.CONSUME);
+    }
+
+    @SubscribeEvent
+    public static void onGetProjectile(net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent event) {
+        if (!event.getProjectileItemStack().isEmpty()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof Player player)
+                || !(event.getProjectileWeaponItemStack().getItem() instanceof net.minecraft.world.item.BowItem)) {
+            return;
+        }
+        ItemStack primal = findPrimalArrow(player);
+        if (primal != null) {
+            event.setProjectileItemStack(primal);
+        }
     }
 
     private static int enchantLevel(Level level, ItemStack stack, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key) {

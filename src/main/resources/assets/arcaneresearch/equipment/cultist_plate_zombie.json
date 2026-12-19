@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "arcaneresearch:zombie_plate_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "arcaneresearch:zombie_plate_armor"
+      }
+    ]
+  }
+}

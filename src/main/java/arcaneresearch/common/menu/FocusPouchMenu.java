@@ -29,7 +29,9 @@ public class FocusPouchMenu extends AbstractContainerMenu {
     private final SimpleContainer pouchInventory;
 
     public FocusPouchMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(containerId, playerInventory, extraData.readEnum(InteractionHand.class));
+        this(containerId, playerInventory, extraData != null && extraData.readableBytes() > 0
+                ? extraData.readEnum(InteractionHand.class)
+                : playerInventory.player.getUsedItemHand());
     }
 
     public FocusPouchMenu(int containerId, Inventory playerInventory, InteractionHand hand) {

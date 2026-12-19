@@ -462,6 +462,10 @@ public class ResearchBrowserScreen extends Screen {
             renderSearchResults(graphics, mouseX, mouseY);
         }
         renderFrame(graphics);
+        // Widgets (category buttons, search field, scroll buttons) were drawn by
+        // super.render() after the map and frame in 1.20.1; a new stratum keeps
+        // them above the batched map content in 26.4.
+        graphics.nextStratum();
         super.extractRenderState(graphics);
         if (currentHighlight != null && !searching) {
             renderResearchTooltip(graphics, mouseX, mouseY);

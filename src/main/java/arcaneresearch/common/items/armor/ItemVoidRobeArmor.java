@@ -131,7 +131,7 @@ public class ItemVoidRobeArmor extends ArcaneArmorItem
                     clearColor(stack);
                     LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                 }
-                return InteractionResult.SUCCESS;
+                return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
             }
         }
         return super.useOn(context);

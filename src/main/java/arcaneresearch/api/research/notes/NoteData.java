@@ -186,6 +186,9 @@ public class NoteData implements INoteData {
             }
         }
         root.put("fail", fail);
+        stack.set(net.minecraft.core.component.DataComponents.RARITY,
+                data.isComplete() ? net.minecraft.world.item.Rarity.RARE
+                        : net.minecraft.world.item.Rarity.UNCOMMON);
     }
 
     public static NoteData create(String key, AspectList required) {

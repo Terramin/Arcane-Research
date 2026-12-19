@@ -161,7 +161,7 @@ public class EntityRiftJarItem extends ItemEntity {
                     ModSounds.WISP_DEAD.get(), SoundSource.HOSTILE, 1.0f, 0.75f);
             if (level instanceof ServerLevel serverLevel) {
                 PacketHandler.sendToAllTrackingChunk(
-                        new PacketFXBlockBamf(pos.x, pos.y, pos.z, 0x8844FF, false, true, null),
+                        new PacketFXBlockBamf(pos.x, pos.y, pos.z, 0xFF8844FF, false, true, null),
                         serverLevel, blockPosOf(pos));
             }
         }

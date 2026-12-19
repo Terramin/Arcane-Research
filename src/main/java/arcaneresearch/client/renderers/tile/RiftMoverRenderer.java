@@ -90,4 +90,12 @@ public void render(@NotNull TileArcaneresearch tile, float partialTicks, @NotNul
             }
         }
     }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TileArcaneresearch blockEntity) {
+        net.minecraft.core.BlockPos pos = blockEntity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(-1, -1, -1)),
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(2, 7, 2)));
+    }
 }

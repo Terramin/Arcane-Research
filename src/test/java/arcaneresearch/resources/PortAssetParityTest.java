@@ -163,15 +163,25 @@ class PortAssetParityTest {
     }
 
     @Test
-    @DisplayName("жидкости: ARGB тинтов совпадает с 1.20.1 (альфа тинта шла в вершины)")
-    void fluidTintsMatch1201() throws IOException {
+    @DisplayName("жидкости: 26.4 отбрасывает альфу тинта, прозрачность liquid aspect запечена в текстуру")
+    void fluidTintAlphaIsBakedIntoTexture() throws IOException {
         String src = source("arcaneresearch/client/ClientFluidModels.java");
-        assertTrue(src.contains("FluidTintSources.constant(0xF0440099)"),
-                "liquid_death tint must keep the 1.20.1 ARGB");
-        assertTrue(src.contains("FluidTintSources.constant(0x77FFCCAA)"),
-                "purifying fluid tint must keep the 1.20.1 ARGB");
-        assertTrue(src.contains("0xCCFFFFFF"));
-        assertTrue(src.contains("0xCC000000 | aspect.getColor()"));
+        assertTrue(src.contains("FluidTintSources.constant(0xFF440099)"),
+                "liquid_death tint must keep the 1.20.1 RGB");
+        assertTrue(src.contains("FluidTintSources.constant(0xFFFFCCAA)"),
+                "purifying fluid tint must keep the 1.20.1 RGB");
+        assertTrue(src.contains("0xFFFFFFFF"));
+        assertTrue(src.contains("0xFF000000 | aspect.getColor()"));
+        for (String sprite : List.of("block/liquid_aspect_still", "block/liquid_aspect_flow")) {
+            BufferedImage image = ImageIO.read(texture(sprite).toFile());
+            assertNotNull(image, "unreadable " + sprite);
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    assertEquals(0xCC, image.getRGB(x, y) >>> 24,
+                            sprite + " alpha at " + x + "," + y);
+                }
+            }
+        }
     }
 
     @Test

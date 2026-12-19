@@ -301,8 +301,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> {
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + middleX + 17, topPos + middleY + 3, 2, 18, 12, 12, 256, 256);
         int color = menu.getColor();
         if (color >= 1 && color <= 16) {
-            Color c = new Color(DYE_COLORS[(color - 1) % DYE_COLORS.length]);
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + middleX + 20, topPos + middleY + 6, 74, 31, 6, 6, 256, 256);
+            int tint = 0xFF000000 | DYE_COLORS[(color - 1) % DYE_COLORS.length];
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + middleX + 20, topPos + middleY + 6, 74, 31, 6, 6, 256, 256, tint);
         }
         int mx = mouseX - leftPos;
         int my = mouseY - topPos;

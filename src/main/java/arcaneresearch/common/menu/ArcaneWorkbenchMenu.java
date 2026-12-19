@@ -281,36 +281,37 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
         ItemStack result = stackInSlot.copy();
 
         if (index == OUTPUT_SLOT) {
-            result = ItemStack.EMPTY;
-            for (int n = 0; n < 64; n++) {
-                ItemStack out = slot.getItem();
-                if (out.isEmpty()) break;
+            ItemStack craftedResult = ItemStack.EMPTY;
+            ItemStack out = slot.getItem();
+            int craftsLeft = 64;
+            while (!out.isEmpty() && craftsLeft-- > 0) {
+                ItemStack before = out.copy();
+                if (!moveItemStackTo(out, PLAYER_INV_START, total, true)) break;
 
-                int before = out.getCount();
-                ItemStack moved = out.copy();
-                if (!moveItemStackTo(moved, PLAYER_INV_START, total, true)) break;
-
-                int craftedNow = before - moved.getCount();
+                int craftedNow = before.getCount() - out.getCount();
                 if (craftedNow <= 0) break;
 
-                if (result.isEmpty()) {
-                    result = out.copy();
-                    result.setCount(0);
+                if (craftedResult.isEmpty()) {
+                    craftedResult = before.copyWithCount(craftedNow);
+                } else {
+                    craftedResult.grow(craftedNow);
                 }
-                result.grow(craftedNow);
-                slot.onQuickCraft(out, result);
+
+                slot.onQuickCraft(out, before);
                 slot.onTake(player, out);
 
-                if (!moved.isEmpty()) break;
-            }
-            if (!result.isEmpty()) {
-                if (slot.getItem().isEmpty()) {
-                    slot.setByPlayer(ItemStack.EMPTY);
-                } else {
-                    slot.setChanged();
+                if (!out.isEmpty()) {
+                    // Only part of the output fit into the inventory. onTake has already
+                    // consumed the ingredients and recalculated the result slot, so the
+                    // leftover must be dropped instead of duplicated by the new result.
+                    if (slot.getItem() != out) {
+                        player.drop(out, false, net.minecraft.util.Prediction.PREDICTED);
+                    }
+                    break;
                 }
+                out = slot.getItem();
             }
-            return result;
+            return craftedResult;
         } else if (index >= PLAYER_INV_START) {
             for (int i = 0; i < 6; i++) {
                 if (CrystalSlot.isValidCrystal(stackInSlot, PRIMAL_ASPECTS[i])) {

@@ -58,6 +58,24 @@ public class BlockRiftMonitor extends Block implements EntityBlock {
 
     @Override
     public InteractionResult useItemOn(net.minecraft.world.item.ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        InteractionResult monitorResult = this.useMonitor(level, pos, player);
+        if (monitorResult != null) {
+            return monitorResult;
+        }
+        return super.useItemOn(itemStack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        InteractionResult monitorResult = this.useMonitor(level, pos, player);
+        if (monitorResult != null) {
+            return monitorResult;
+        }
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
+
+    @Nullable
+    private InteractionResult useMonitor(Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -70,7 +88,7 @@ public class BlockRiftMonitor extends Block implements EntityBlock {
             }
             return InteractionResult.CONSUME;
         }
-        return super.useItemOn(itemStack, state, level, pos, player, hand, hit);
+        return null;
     }
 
     @Nullable

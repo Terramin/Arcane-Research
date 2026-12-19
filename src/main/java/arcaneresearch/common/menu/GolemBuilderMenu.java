@@ -110,8 +110,11 @@ public class GolemBuilderMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (blockEntity != null) {
-            data.set(0, blockEntity.cost);
-            data.set(1, blockEntity.maxCost);
+            Level level = blockEntity.getLevel();
+            if (level != null && !level.isClientSide()) {
+                data.set(0, blockEntity.cost);
+                data.set(1, blockEntity.maxCost);
+            }
         }
         super.broadcastChanges();
     }

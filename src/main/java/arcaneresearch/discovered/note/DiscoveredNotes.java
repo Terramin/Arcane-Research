@@ -117,6 +117,8 @@ public final class DiscoveredNotes {
         }
         ItemStack out = new ItemStack(DiscoveredNoteSetup.getDiscoveryItem(), note.getCount());
         StackNbtHelper.copyStackTag(note, out);
+        out.set(net.minecraft.core.component.DataComponents.RARITY,
+                net.minecraft.world.item.Rarity.RARE);
         return out;
     }
 

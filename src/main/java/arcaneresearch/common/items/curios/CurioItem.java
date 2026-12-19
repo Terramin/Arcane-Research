@@ -15,8 +15,13 @@ public class CurioItem extends EquippableCurioItem implements IVisDiscountGear, 
     private final int visDiscount;
 
     public CurioItem(String variant, CurioSlot slot, Rarity rarity, int visDiscount) {
+        this(variant, slot, rarity, visDiscount, "item.arcaneresearch.curios." + variant);
+    }
+
+    protected CurioItem(String variant, CurioSlot slot, Rarity rarity, int visDiscount,
+                        String descriptionId) {
         super(RegistrationId.item(new Item.Properties()).rarity(rarity)
-                .overrideDescription("item.arcaneresearch.curios." + variant), slot);
+                .overrideDescription(descriptionId), slot);
         this.variant = variant;
         this.slot = slot;
         this.visDiscount = visDiscount;

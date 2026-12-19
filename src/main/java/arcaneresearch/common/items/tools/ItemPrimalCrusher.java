@@ -37,7 +37,9 @@ public class ItemPrimalCrusher extends Item implements IWarpingGear {
                 || state.is(BlockTags.REPLACEABLE_BY_TREES)) {
             return false;
         }
-        return super.isCorrectToolForDrops(stack, state);
+        // 1.20.1 used TierSortingRegistry with level 5, so every block the tier
+        // could harvest dropped, not only pickaxe-tagged ones (e.g. shovel blocks).
+        return !state.is(PRIMAL_VOID_TIER.incorrectBlocksForDrops());
     }
 
     @Override

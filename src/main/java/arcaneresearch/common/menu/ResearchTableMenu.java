@@ -58,12 +58,12 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 77 + col * 18, 190 + row * 18, Slot.Section.CONTAINER));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 77 + col * 18, 190 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                addSlot(new Slot(playerInventory, i + j * 3, 20 + i * 18, 190 + j * 18, Slot.Section.CONTAINER));
+                addSlot(new Slot(playerInventory, i + j * 3, 20 + i * 18, 190 + j * 18, Slot.Section.HOTBAR));
             }
         }
     }

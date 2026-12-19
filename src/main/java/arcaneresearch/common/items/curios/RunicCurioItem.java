@@ -19,7 +19,7 @@ public class RunicCurioItem extends CurioItem {
     private final String id;
 
     public RunicCurioItem(String id, CurioSlot slot, Rarity rarity, int charge, Proc proc) {
-        super(id, slot, rarity, 0);
+        super(id, slot, rarity, 0, "item.arcaneresearch." + id);
         this.id = id;
         this.charge = charge;
         this.proc = proc;

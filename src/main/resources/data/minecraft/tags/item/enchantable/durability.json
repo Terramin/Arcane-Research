@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:primal_crusher",
+    "arcaneresearch:bone_bow",
+    "arcaneresearch:thaumium_shield",
+    "arcaneresearch:void_shield"
+  ]
+}

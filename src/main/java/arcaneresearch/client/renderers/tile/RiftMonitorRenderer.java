@@ -48,9 +48,9 @@ public class RiftMonitorRenderer implements BlockEntityRenderer<TileRiftMonitor,
     
     
     private static final RenderType SIDE_TYPE =
-            TCRenderTypes.hologramTextured(SIDE);
+            TCRenderTypes.translucentTexturedNoCull(SIDE);
     private static final RenderType GRID_TYPE =
-            TCRenderTypes.hologramTextured(GRID);
+            TCRenderTypes.translucentTexturedNoCull(GRID);
     private static final RenderType RIFT_TYPE =
             TCRenderTypes.translucentTexturedNoCullDepth(GRID);
 
@@ -360,5 +360,12 @@ public void render(@NotNull TileRiftMonitor tile, float partialTicks, @NotNull P
     @Override
     public boolean shouldRenderOffScreen() {
         return false;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(TileRiftMonitor blockEntity) {
+        net.minecraft.core.BlockPos pos = blockEntity.getBlockPos();
+        return new AABB(pos.getX() - 1, pos.getY() - 1, pos.getZ() - 1,
+                pos.getX() + 2, pos.getY() + 3, pos.getZ() + 2);
     }
 }

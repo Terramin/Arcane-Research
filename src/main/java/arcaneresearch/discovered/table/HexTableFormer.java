@@ -46,7 +46,7 @@ public final class HexTableFormer {
                     .lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK_SOUND_SET)
                     .getOrThrow(BlockSoundSets.WOOD).value();
             set.placeSound().ifPresent(holder ->
-                    level.playSound(null, pos, holder.value(), SoundSource.BLOCKS, set.volume(), set.pitch()));
+                    level.playSound(null, pos, holder.value(), SoundSource.BLOCKS, 1.0F, 0.9F));
         } catch (Exception ignored) {
         }
     }

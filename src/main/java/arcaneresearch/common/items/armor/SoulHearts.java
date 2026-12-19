@@ -82,7 +82,9 @@ public final class SoulHearts {
         private ServerEvents() {
         }
 
-        @SubscribeEvent
+        // 1.20.1 handled fortress-set reduction on LivingHurtEvent (before this post-armor
+        // event), so soul hearts always absorbed what the fortress bonus left over.
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
         public static void onDamage(LivingDamageEvent.Pre event) {
             if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
                 return;

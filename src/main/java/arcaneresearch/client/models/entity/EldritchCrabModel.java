@@ -107,6 +107,10 @@ public class EldritchCrabModel extends AREntityModel<EntityEldritchCrab> {
     public void setupAnim(EntityEldritchCrab entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
         this.showHelm = entity.hasHelm();
+        // 26.4 renders the model tree directly (Model#renderToBuffer is final),
+        // so the helmet tail selection has to be done through visibility.
+        this.tailHelm.visible = this.showHelm;
+        this.tailBare.visible = !this.showHelm;
         setRot(this.rrLeg1, 0.0f, 0.2094395f, 0.4363323f);
         setRot(this.rfLeg1, 0.0f, -0.2094395f, 0.4363323f);
         setRot(this.lrLeg1, 0.0f, -0.2094395f, -0.4363323f);

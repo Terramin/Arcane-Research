@@ -57,12 +57,6 @@ public class PortalRenderer extends MobRenderer<EntityPortal, ARLivingEntityRend
     }
 
     @Override
-    protected void setupRotations(@NotNull ARLivingEntityRenderState state,
-                                  @NotNull PoseStack poseStack, float bodyRot, float entityScale) {
-        super.setupRotations(state, poseStack, bodyRot, entityScale);
-    }
-
-    @Override
     public @NotNull Identifier getTextureLocation(@NotNull ARLivingEntityRenderState state) {
         return TEXTURE;
     }
@@ -77,6 +71,9 @@ public class PortalRenderer extends MobRenderer<EntityPortal, ARLivingEntityRend
         super.extractRenderState(entity, state, partialTicks);
         state.entity = entity;
         state.partialTick = partialTicks;
+        // The portal is rendered with its own yaw (as in 1.20.1); yBodyRot lags behind and
+        // gets clamped to 50 degrees from yRot, which would rotate the plane away from its hitbox.
+        state.bodyRot = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
     }
 
     @Override

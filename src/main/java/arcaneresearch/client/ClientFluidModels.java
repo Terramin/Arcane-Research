@@ -21,10 +21,10 @@ public final class ClientFluidModels {
 
     public static void register(RegisterFluidModelsEvent event) {
         event.register(ModFluids.LIQUID_DEATH,
-                model(id("block/animatedglow"), id("block/animatedglow"), FluidTintSources.constant(0xF0440099)));
+                model(id("block/animatedglow"), id("block/animatedglow"), FluidTintSources.constant(0xFF440099)));
         event.register(ModFluids.PURIFYING_FLUID,
                 model(Identifier.withDefaultNamespace("block/water_still"),
-                        Identifier.withDefaultNamespace("block/water_flow"), FluidTintSources.constant(0x77FFCCAA)));
+                        Identifier.withDefaultNamespace("block/water_flow"), FluidTintSources.constant(0xFFFFCCAA)));
         event.register(ModFluids.FLUX_GOO,
                 model(id("block/flux_goo"), id("block/flux_goo"), FluidTintSources.constant(-1)));
         event.register(ModFluids.LIQUID_ASPECT,
@@ -46,14 +46,15 @@ public final class ClientFluidModels {
     private record LiquidAspectTint() implements FluidTintSource {
         @Override
         public int color(FluidState state) {
-            // 0xCC alpha: translucent, but less transparent than water.
-            return 0xCCFFFFFF;
+            // The 26.4 terrain shader forces vertex alpha to 1, so the 0xCC alpha
+            // of the 1.20.1 tint is baked into the liquid textures instead.
+            return 0xFFFFFFFF;
         }
 
         @Override
         public int colorInWorld(FluidState fluidState, BlockState blockState, BlockAndTintGetter level, BlockPos pos) {
             Aspect aspect = LiquidAspectState.getAspect(blockState);
-            return aspect == null ? 0xCCFFFFFF : 0xCC000000 | aspect.getColor();
+            return aspect == null ? 0xFFFFFFFF : 0xFF000000 | aspect.getColor();
         }
     }
 }

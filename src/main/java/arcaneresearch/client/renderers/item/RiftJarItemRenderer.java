@@ -3,18 +3,11 @@ package arcaneresearch.client.renderers.item;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import arcaneresearch.api.util.FluxRiftReconstructor;
 import arcaneresearch.client.renderers.RiftGeometry;
 import arcaneresearch.common.blocks.essentia.BlockRiftJarItem;
-
-import java.util.ArrayList;
-import java.util.List;
 
  
 

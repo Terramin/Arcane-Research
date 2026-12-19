@@ -139,7 +139,7 @@ public final class AwakenedArmor {
                 serverPlayer.sendOverlayMessage(
                         Component.translatable("arcaneresearch.misc.awakenedArmor" + (disabled ? 1 : 0)));
             }
-            return InteractionResult.SUCCESS;
+            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
 
         @Override

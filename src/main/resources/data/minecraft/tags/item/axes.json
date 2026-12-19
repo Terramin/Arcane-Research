@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneresearch:thaumium_axe",
+    "arcaneresearch:void_axe",
+    "arcaneresearch:elemental_axe",
+    "arcaneresearch:shadowmetal_axe",
+    "arcaneresearch:ichorium_axe",
+    "arcaneresearch:awakened_ichorium_axe"
+  ]
+}

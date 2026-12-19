@@ -312,7 +312,7 @@ public class HexTableDraw {
             graphics.pose().pushMatrix();
             graphics.pose().translate((float) (baseX + pix.x), (float) (baseY + pix.y));
             graphics.pose().rotate(-(float) Math.PI / 2.0F);
-            GuiBlitHelper.blit(graphics, SCRIPT, -5, -5, rune.idx * 16, 0, 10, 10, 256, 16, ((int) (Math.max(0.0F, alpha) * 255.0F) << 24) | 0xFFFFFFFF);
+            GuiBlitHelper.blit(graphics, SCRIPT, -5, -5, rune.idx * 16, 0, 10, 10, 256, 16, (int) (Math.max(0.0F, alpha) * 255.0F) << 24);
             graphics.pose().popMatrix();
         }
     }
@@ -366,7 +366,7 @@ public class HexTableDraw {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x1, y1);
         graphics.pose().rotate((float) Math.atan2(dy, dx));
-        graphics.fill(0, -1, (int) len, 2, (alpha << 24) | 0xFF0099CC);
+        graphics.fill(0, -1, (int) len, 2, (alpha << 24) | 0x0099CC);
         graphics.pose().popMatrix();
     }
 
