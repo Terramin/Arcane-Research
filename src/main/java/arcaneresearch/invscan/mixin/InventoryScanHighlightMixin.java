@@ -42,13 +42,24 @@ public abstract class InventoryScanHighlightMixin {
             )
     )
     private void invscan$highlightItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed) {
-        invscan$drawItem(graphics, stack, x, y, seed, this.slot);
+        invscan$drawItem(graphics, stack, x, y, seed, this.slot, false);
+    }
+
+    @Redirect(
+            method = "extractWidgetRenderState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fakeItem(Lnet/minecraft/world/item/ItemStack;III)V"
+            )
+    )
+    private void invscan$highlightFakeItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed) {
+        invscan$drawItem(graphics, stack, x, y, seed, this.slot, true);
     }
 
     @Unique
     private void invscan$drawItem(GuiGraphicsExtractor g, ItemStack stack,
                                   int x, int y, int seed,
-                                  Slot slot) {
+                                  Slot slot, boolean fake) {
         AbstractContainerScreen<?> screen = Minecraft.getInstance().gui.screen()
                 instanceof AbstractContainerScreen<?> s ? s : null;
         Player player = Minecraft.getInstance().player;
@@ -86,7 +97,11 @@ public abstract class InventoryScanHighlightMixin {
         }
 
         try {
-            g.item(stack, x, y, seed);
+            if (fake) {
+                g.fakeItem(stack, x, y, seed);
+            } else {
+                g.item(stack, x, y, seed);
+            }
         } finally {
             if (sway) {
                 g.pose().popMatrix();

@@ -113,7 +113,11 @@ public class ItemLiquidAspectBucket extends Item implements IEssentiaContainerIt
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.remove(TAG_ASPECT);
             tag.remove(TAG_AMOUNT);
-            CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            if (tag.isEmpty()) {
+                stack.remove(DataComponents.CUSTOM_DATA);
+            } else {
+                CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            }
             return;
         }
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

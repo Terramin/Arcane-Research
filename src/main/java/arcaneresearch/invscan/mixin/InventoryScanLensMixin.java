@@ -72,16 +72,14 @@ public abstract class InventoryScanLensMixin {
             this.invscan$lensMotion = new ScanLensMotion();
         }
 
-        double slotX = slot == null ? x + 8.0D : slot.x + 8.0D;
-        double slotY = slot == null ? y + 8.0D : slot.y + 8.0D;
-        double localMouseX = mouseX - screen.getLeftPos();
-        double localMouseY = mouseY - screen.getTopPos();
+        double slotX = slot == null ? x + 8.0D : screen.getLeftPos() + slot.x + 8.0D;
+        double slotY = slot == null ? y + 8.0D : screen.getTopPos() + slot.y + 8.0D;
 
         ScanLensMotion.Pose pose = this.invscan$lensMotion.update(
                 slot, ticks, System.nanoTime(),
                 x + 8.0D, y + 8.0D,
                 slotX, slotY,
-                localMouseX, localMouseY);
+                mouseX, mouseY);
 
         Matrix3x2fStack poseStack = g.pose();
         poseStack.pushMatrix();

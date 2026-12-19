@@ -163,17 +163,15 @@ class PortAssetParityTest {
     }
 
     @Test
-    @DisplayName("жидкости: тинты непрозрачные, как в 1.20.1 (альфа тинта там игнорировалась)")
-    void fluidTintsAreOpaque() throws IOException {
+    @DisplayName("жидкости: ARGB тинтов совпадает с 1.20.1 (альфа тинта шла в вершины)")
+    void fluidTintsMatch1201() throws IOException {
         String src = source("arcaneresearch/client/ClientFluidModels.java");
-        assertTrue(src.contains("FluidTintSources.constant(0xFF440099)"),
-                "liquid_death tint must keep the 1.20.1 RGB with an opaque alpha");
-        assertTrue(src.contains("FluidTintSources.constant(0xFFFFCCAA)"),
-                "purifying fluid tint must keep the 1.20.1 RGB with an opaque alpha");
-        assertTrue(src.contains("0xFFFFFFFF"));
-        assertTrue(src.contains("0xFF000000 | aspect.getColor()"));
-        assertFalse(src.contains("0xCCFFFFFF"));
-        assertFalse(src.contains("0xCC000000"));
+        assertTrue(src.contains("FluidTintSources.constant(0xF0440099)"),
+                "liquid_death tint must keep the 1.20.1 ARGB");
+        assertTrue(src.contains("FluidTintSources.constant(0x77FFCCAA)"),
+                "purifying fluid tint must keep the 1.20.1 ARGB");
+        assertTrue(src.contains("0xCCFFFFFF"));
+        assertTrue(src.contains("0xCC000000 | aspect.getColor()"));
     }
 
     @Test

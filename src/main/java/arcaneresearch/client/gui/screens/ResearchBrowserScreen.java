@@ -18,9 +18,6 @@ import arcaneresearch.api.capabilities.IPlayerKnowledge;
 import arcaneresearch.api.casters.FocusEngine;
 import arcaneresearch.api.casters.FocusNode;
 import arcaneresearch.api.casters.IFocusElement;
-import arcaneresearch.api.crafting.CrucibleRecipe;
-import arcaneresearch.api.crafting.InfusionRecipe;
-import arcaneresearch.api.internal.CommonInternals;
 import arcaneresearch.api.research.ResearchCategories;
 import arcaneresearch.api.research.ResearchCategory;
 import arcaneresearch.api.research.ResearchEntry;
@@ -32,6 +29,7 @@ import arcaneresearch.common.lib.network.playerdata.PacketSyncProgressToServer;
 import arcaneresearch.common.lib.network.playerdata.PacketSyncResearchFlagsToServer;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.lib.utils.InventoryUtils;
+import arcaneresearch.client.gui.RecipeRenderer;
 import java.util.*;
 public class ResearchBrowserScreen extends Screen {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/gui/gui_research_browser.png");
@@ -131,17 +129,6 @@ public class ResearchBrowserScreen extends Screen {
         int v = (frame / 32) * cell;
         graphics.blit(GuiPipeline.TEXTURED, NODE_TEXTURE, -45, -45, u, v, 90, 90, cell, cell, 2048, 2048, 0xE5540070);
         graphics.pose().popMatrix();
-    }
-    private static ItemStack firstResult(net.minecraft.world.item.crafting.Recipe<?> recipe) {
-        try {
-            if (!recipe.display().isEmpty()) {
-                var context = net.minecraft.world.item.crafting.display.SlotDisplayContext
-                        .fromLevel(Minecraft.getInstance().level);
-                return recipe.display().get(0).result().resolveForFirstStack(context);
-            }
-        } catch (Exception ignored) {
-        }
-        return ItemStack.EMPTY;
     }
 
     private static boolean hasWarp(ResearchEntry entry) {
@@ -417,20 +404,8 @@ public class ResearchBrowserScreen extends Screen {
                                     continue;
                                 }
                                 dupCheck.add(rec);
-                                Object recipeObject = CommonInternals.getCatalogRecipe(rec);
-                                if (recipeObject == null) {
-                                    recipeObject = CommonInternals.getCatalogRecipeFake(rec);
-                                }
-                                ItemStack ro = null;
-                                if (recipeObject instanceof net.minecraft.world.item.crafting.Recipe<?> vanilla) {
-                                    ro = firstResult(vanilla);
-                                } else if (recipeObject instanceof InfusionRecipe infusion
-                                        && infusion.getRecipeOutput() instanceof ItemStack out) {
-                                    ro = out;
-                                } else if (recipeObject instanceof CrucibleRecipe crucible) {
-                                    ro = crucible.getRecipeOutput();
-                                }
-                                if (ro != null && !ro.isEmpty() && ro.getHoverName().getString()
+                                ItemStack ro = RecipeRenderer.getRecipeOutput(rec);
+                                if (!ro.isEmpty() && ro.getHoverName().getString()
                                         .toLowerCase().contains(searchText)) {
                                     searchResults.add(Pair.of(ro.getHoverName().getString(),
                                             new SearchResult(resKey, rec, false)));

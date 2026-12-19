@@ -203,7 +203,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
 
     @Override
     public boolean isPushable() {
-        return !isInvulnerableToBase(damageSources().starve());
+        return spawnTimer <= 0 && !isInvulnerableToBase(damageSources().starve());
     }
 
     @Override

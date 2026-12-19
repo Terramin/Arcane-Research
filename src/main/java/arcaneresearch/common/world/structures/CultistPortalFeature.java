@@ -50,9 +50,7 @@ public class CultistPortalFeature implements Feature {
                 portal.snapTo(at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5,
                         random.nextFloat() * 360.0f, 0.0f);
                 DifficultyInstance difficulty = level.getCurrentDifficultyAt(at);
-
-
-                portal.finalizeSpawn(serverLevel, difficulty,
+                net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(portal, serverLevel, difficulty,
                         EntitySpawnReason.CHUNK_GENERATION, null);
 
                 level.addFreshEntityWithPassengers(portal);

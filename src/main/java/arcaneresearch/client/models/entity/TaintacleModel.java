@@ -136,24 +136,9 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
         float fs = (flail > 1.0f) ? 3.0f : (1.0f - mod);
         float fi = flail + ((ht > 0.0f) ? mod : (-mod));
         this.base.xRot = 0.0f;
-        for (int k = 0; k < MAX_SEGMENTS; k++) {
-            float scale = k <= tipIndex ? 0.88F : 1.0F;
-            this.segments[k].xScale = scale;
-            this.segments[k].yScale = scale;
-            this.segments[k].zScale = scale;
-            if (k <= tipIndex) {
-                this.segments[k].xRot = 0.15f * fi * Mth.sin(ageInTicks * 0.1f * fs - k / 2.0f);
-                this.segments[k].zRot = 0.1f / fi * Mth.sin(ageInTicks * 0.15f - k / 2.0f);
-            }
-        }
-        for (int tip : new int[]{SMALL_TIP, NORMAL_TIP, GIANT_TIP}) {
-            float scale = tip == anchor && tip == tipIndex ? 0.88F : 1.0F;
-            this.orbs[tip].xScale = scale;
-            this.orbs[tip].yScale = scale;
-            this.orbs[tip].zScale = scale;
-            this.heads[tip].xScale = scale;
-            this.heads[tip].yScale = scale;
-            this.heads[tip].zScale = scale;
+        for (int k = 0; k <= tipIndex; k++) {
+            this.segments[k].xRot = 0.15f * fi * Mth.sin(ageInTicks * 0.1f * fs - k / 2.0f);
+            this.segments[k].zRot = 0.1f / fi * Mth.sin(ageInTicks * 0.15f - k / 2.0f);
         }
     }
     

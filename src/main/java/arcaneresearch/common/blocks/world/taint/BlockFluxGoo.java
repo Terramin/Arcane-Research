@@ -136,6 +136,15 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
+        // In 1.20.1 onRemove ran for every state change, including the level-only
+        // updates below (flag 2). 26.4 gates affectNeighborsAfterRemoval on flag 1,
+        // so same-block transitions release their lost quanta here instead.
+        if (!level.isClientSide() && oldState.getBlock() == this && !COLLECTED_INTO_CONTAINER.get()) {
+            int lost = oldState.getValue(LEVEL) - state.getValue(LEVEL);
+            if (lost > 0) {
+                AuraHelper.polluteAura(level, pos, lost, true);
+            }
+        }
         if (!oldState.is(this)) {
             level.scheduleTick(pos, this, TICK_RATE);
         }
@@ -149,14 +158,12 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     }
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
-
-
-
-
-        if (!level.isClientSide() && !COLLECTED_INTO_CONTAINER.get()) {
-            int oldQuanta = state.getValue(LEVEL) + 1;
-            int newQuanta = level.getBlockState(pos).getBlock() == this ? level.getBlockState(pos).getValue(LEVEL) + 1 : 0;
-            int lost = oldQuanta - newQuanta;
+        // Same-block level changes are handled by onPlace, which also runs for
+        // flag-2 updates; only a real removal/replacement is left here.
+        // Block snapshots are replayed later, so skip them like 1.20.1 did.
+        if (!COLLECTED_INTO_CONTAINER.get() && !level.captureBlockSnapshots
+                && level.getBlockState(pos).getBlock() != this) {
+            int lost = state.getValue(LEVEL) + 1;
             if (lost > 0) {
                 AuraHelper.polluteAura(level, pos, lost, true);
             }

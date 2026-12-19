@@ -131,7 +131,37 @@ public class RecipeRenderer {
         } catch (Exception ignored) {
         }
         return ItemStack.EMPTY;
-    }    private static void updateCycle() {
+    }
+    /**
+     * Resolves the result of an arcane recipe. 26.4's Recipe API no longer has
+     * getResultItem and the mod's arcane recipes do not provide a RecipeDisplay,
+     * so the concrete implementations' own result accessors are used instead of
+     * the (always empty) display().
+     */
+    public static ItemStack getArcaneResult(IArcaneRecipe recipe) {
+        if (recipe == null) {
+            return ItemStack.EMPTY;
+        }
+        var level = Minecraft.getInstance().level;
+        net.minecraft.core.RegistryAccess access = level != null ? level.registryAccess() : null;
+        if (recipe instanceof arcaneresearch.api.crafting.ShapedArcaneRecipe shaped) {
+            return shaped.getResultItem(access);
+        }
+        if (recipe instanceof arcaneresearch.api.crafting.ShapelessArcaneRecipe shapeless) {
+            return shapeless.getResultItem(access);
+        }
+        if (recipe instanceof arcaneresearch.common.lib.crafting.ShapedArcaneRecipe shaped) {
+            return shaped.getResultItem();
+        }
+        if (recipe instanceof arcaneresearch.common.lib.crafting.ShapelessArcaneRecipe shapeless) {
+            return shapeless.getResultItem();
+        }
+        if (recipe instanceof arcaneresearch.common.lib.crafting.ArcaneWandDynamicRecipe wand) {
+            return wand.getResultItem(access);
+        }
+        return firstResult(recipe);
+    }
+    private static void updateCycle() {
         long now = System.currentTimeMillis();
         if (now - lastCycleTime > 1000) {
             cycleIndex++;
@@ -155,23 +185,20 @@ public class RecipeRenderer {
         ItemStack output = firstResult(recipe);
         renderItem(graphics, output, x - 8, y - 84);
         tooltip = checkItemTooltip(output, x - 8, y - 84, mouseX, mouseY, false, tooltip);
-        List<Ingredient> ingredients = recipe.placementInfo().ingredients();
+        net.minecraft.world.item.crafting.PlacementInfo placement = recipe.placementInfo();
+        List<Ingredient> ingredients = placement.ingredients();
+        it.unimi.dsi.fastutil.ints.IntList slotToIngredient = placement.slotsToIngredientIndex();
         int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
-        int height = recipe instanceof ShapedRecipe shaped ? shaped.getHeight() : (ingredients.size() + 2) / 3;
-        for (int i = 0; i < ingredients.size(); i++) {
-            Ingredient ing = ingredients.get(i);
-            if (ing.isEmpty()) continue;
-            int gridX, gridY;
-            if (recipe instanceof ShapedRecipe) {
-                gridX = i % width;
-                gridY = i / width;
-            } else {
-                gridX = i % 3;
-                gridY = i / 3;
-            }
+        for (int slot = 0; slot < slotToIngredient.size(); slot++) {
+            int idx = slotToIngredient.getInt(slot);
+            if (idx < 0 || idx >= ingredients.size()) continue;
+            Ingredient ing = ingredients.get(idx);
+            if (ing == null || ing.isEmpty()) continue;
+            int gridX = slot % width;
+            int gridY = slot / width;
             int itemX = x - 40 + gridX * 32;
             int itemY = y - 40 + gridY * 32;
-            ItemStack stack = cycleIngredient(ing, i);
+            ItemStack stack = cycleIngredient(ing, slot);
             renderItem(graphics, stack, itemX, itemY);
             tooltip = checkItemTooltip(stack, itemX, itemY, mouseX, mouseY, true, tooltip);
         }
@@ -207,7 +234,7 @@ public class RecipeRenderer {
         // 1.20.1 drew this vis icon at 40% alpha.
         graphics.blit(GuiPipeline.TEXTURED, OVERLAY_TEXTURE, -6, 40, 68, 76, 12, 12, 256, 256, 0x66FFFFFF);
         graphics.pose().popMatrix();
-        ItemStack output = firstResult(recipe);
+        ItemStack output = getArcaneResult(recipe);
         renderItem(graphics, output, x - 8, y - 84);
         tooltip = checkItemTooltip(output, x - 8, y - 84, mouseX, mouseY, false, tooltip);
         int visCost = recipe.getVis();
@@ -224,9 +251,8 @@ public class RecipeRenderer {
                 int amount = crystals.getAmount(aspect);
                 ItemStack crystal = arcaneresearch.api.ArcaneresearchApiHelper.makeCrystal(aspect, amount);
                 if (!crystal.isEmpty()) {
-                    ItemStack stack = cycleIngredient(Ingredient.of(crystal.getItem()), a);
-                    renderItem(graphics, stack, x + 4 - sz * 10 + a * 20, y + 59);
-                    tooltip = checkItemTooltip(stack, x + 4 - sz * 10 + a * 20, y + 59, mouseX, mouseY, true, tooltip);
+                    renderItem(graphics, crystal, x + 4 - sz * 10 + a * 20, y + 59);
+                    tooltip = checkItemTooltip(crystal, x + 4 - sz * 10 + a * 20, y + 59, mouseX, mouseY, true, tooltip);
                 }
                 a++;
             }
@@ -266,14 +292,16 @@ public class RecipeRenderer {
                 }
             }
         } else {
-            for (int i = 0; i < ingredients.size() && i < 9; i++) {
-                Ingredient ing = ingredients.get(i);
-                if (ing.isEmpty()) continue;
-                int gridX = i % 3;
-                int gridY = i / 3;
+            for (int slot = 0; slot < slotToIngredient.size() && slot < 9; slot++) {
+                int idx = slotToIngredient.getInt(slot);
+                if (idx < 0 || idx >= ingredients.size()) continue;
+                Ingredient ing = ingredients.get(idx);
+                if (ing == null || ing.isEmpty()) continue;
+                int gridX = slot % 3;
+                int gridY = slot / 3;
                 int itemX = x - 40 + gridX * 32;
                 int itemY = y - 40 + gridY * 32;
-                ItemStack stack = cycleIngredient(ing, i);
+                ItemStack stack = cycleIngredient(ing, slot);
                 renderItem(graphics, stack, itemX, itemY);
                 tooltip = checkItemTooltip(stack, itemX, itemY, mouseX, mouseY, true, tooltip);
             }
@@ -363,9 +391,8 @@ public class RecipeRenderer {
         } catch (Exception ignored) {
         }
         if (outputObj instanceof ItemStack output) {
-            ItemStack disp = cycleIngredient(Ingredient.of(output.getItem()), 0);
-            renderItem(graphics, disp, x - 8, y - 85);
-            tooltip = checkItemTooltip(disp, x - 8, y - 85, mouseX, mouseY, false, tooltip);
+            renderItem(graphics, output, x - 8, y - 85);
+            tooltip = checkItemTooltip(output, x - 8, y - 85, mouseX, mouseY, false, tooltip);
         } else if (outputObj != null) {
             ItemStack disp = cycleIngredient(recipe.getRecipeInput(), 0).copy();
             try {
@@ -603,10 +630,12 @@ public class RecipeRenderer {
             } else if (recipe instanceof InfusionRecipe infusion
                     && infusion.getRecipeOutput() instanceof ItemStack out) {
                 return out;
-            } else if (recipe instanceof IArcaneRecipe arcane && level != null) {
-                return firstResult(arcane);
+            } else if (recipe instanceof IArcaneRecipe arcane) {
+                return getArcaneResult(arcane);
             } else if (recipe instanceof CraftingRecipe crafting && level != null) {
                 return firstResult(crafting);
+            } else if (recipe instanceof arcaneresearch.api.crafting.RecipeMisc misc) {
+                return misc.getOutput();
             }
         } catch (Exception ignored) {
         }

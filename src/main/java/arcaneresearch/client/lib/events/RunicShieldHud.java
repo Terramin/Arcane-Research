@@ -34,7 +34,14 @@ public class RunicShieldHud {
         }
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || !player.isAlive()) {
+        // RenderHudLayerEvent.Post still fires for layers that are not drawn (F1, spectator...),
+        // so mirror ForgeGui.shouldDrawSurvivalElements() from 1.20.1 here.
+        boolean survival = false;
+        try {
+            survival = mc.gameMode != null && mc.gameMode.canHurtPlayer();
+        } catch (Exception ignored) {
+        }
+        if (player == null || !player.isAlive() || mc.gui.hud.isHidden() || !survival) {
             return;
         }
         Integer id = player.getId();

@@ -156,10 +156,18 @@ public final class WandUseAnimation {
 
     public static void captureModelTip(org.joml.Matrix4fc matrix, float tipY, HumanoidArm arm) {
         Tip target = tip(arm);
-        target.matrix.set(matrix);
-        target.probeX = 0.0F;
-        target.probeY = tipY;
-        target.probeZ = 0.0F;
+        float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        // The wand model is submitted through WandItemModelRenderer.applySubmitTransform, a
+        // 180 degree X flip after the hand pose's centering translate. Normalize the matrix back
+        // into the hand frame so this probe and the hand probe share the 1.20.1 WandTipHelper
+        // space (mirror * 0.5, 0.5 - tipY, 0.5); otherwise the beam offsets
+        // (TIP_DX/DY/DZ_BEAM) get their Y and Z applied in the opposite direction.
+        target.matrix.set(matrix)
+                .rotateX((float) Math.PI)
+                .translate(-mirror * 0.5F, -0.5F, -0.5F);
+        target.probeX = mirror * 0.5F;
+        target.probeY = 0.5F - tipY;
+        target.probeZ = 0.5F;
         target.stamp = System.nanoTime();
         target.valid = true;
     }

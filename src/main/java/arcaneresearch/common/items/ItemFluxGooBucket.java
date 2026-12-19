@@ -62,7 +62,11 @@ public class ItemFluxGooBucket extends Item {
         if (clamped <= 0) {
             tag.remove(TAG_AMOUNT);
             tag.remove(TAG_MODEL);
-            CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            if (tag.isEmpty()) {
+                stack.remove(DataComponents.CUSTOM_DATA);
+            } else {
+                CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+            }
             stack.remove(DataComponents.CUSTOM_MODEL_DATA);
         } else {
             tag.putInt(TAG_AMOUNT, clamped);

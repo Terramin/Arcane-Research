@@ -49,18 +49,6 @@ public class EldritchGuardianRenderer extends MobRenderer<EntityEldritchGuardian
         state.entity = entity;
         state.partialTick = partialTicks;
     }
-    @Override
-    public void submit(ARLivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
-        this.render((EntityEldritchGuardian) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords);
-        buffer.endBatch();
-        super.submit(state, poseStack, submitNodeCollector, camera);
-    }
-public void render(EntityEldritchGuardian entity, float entityYaw, float partialTicks,
-                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        this.model.renderAlpha = entity.isTransparent() ? ghostAlpha(entity) : 1.0f;
-    }
-     
 
 
 

@@ -1,5 +1,4 @@
 package arcaneresearch.client.renderers.tile;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -47,12 +46,18 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     private static final Identifier CAP_OUTER =
             Identifier.fromNamespaceAndPath("arcaneresearch", "textures/models/obelisk_cap_2.png");
 
-    private static final RenderType TUNNEL_TYPE = RenderTypes.entityTranslucent(TUNNEL);
+    // 1.20.1 used RenderType.entityTranslucent for the field layers, the side sheets and the
+    // far LOD quad. That shard was TRANSLUCENT + NO_CULL + COLOR_WRITE (no depth write); the
+    // 26.4 RenderTypes.entityTranslucent pipeline writes depth (DepthStencilState.DEFAULT),
+    // which makes the layers occlude each other and z-fight with the cap. The no-depth
+    // no-cull variants reproduce the original write mask. The caps keep golemGhost, whose
+    // 1.20.1 counterpart was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE.
+    private static final RenderType TUNNEL_TYPE = TCRenderTypes.translucentTexturedNoCull(TUNNEL);
     private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD_TRANSLUCENT = RenderTypes.entityTranslucent(PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD32_TYPE = RenderTypes.entityTranslucent(PARTICLEFIELD32);
-    private static final RenderType SIDE_INNER_TYPE = RenderTypes.entityTranslucent(SIDE);
-    private static final RenderType SIDE_OUTER_TYPE = RenderTypes.entityTranslucent(SIDE_OUTER);
+    private static final RenderType PARTICLEFIELD_TRANSLUCENT = TCRenderTypes.translucentTexturedNoCull(PARTICLEFIELD);
+    private static final RenderType PARTICLEFIELD32_TYPE = TCRenderTypes.translucentTexturedNoCull(PARTICLEFIELD32);
+    private static final RenderType SIDE_INNER_TYPE = TCRenderTypes.translucentTexturedNoCull(SIDE);
+    private static final RenderType SIDE_OUTER_TYPE = TCRenderTypes.translucentTexturedNoCull(SIDE_OUTER);
     private static final RenderType CAP_INNER_TYPE = TCRenderTypes.golemGhost(CAP);
     private static final RenderType CAP_OUTER_TYPE = TCRenderTypes.golemGhost(CAP_OUTER);
 

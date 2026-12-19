@@ -106,6 +106,13 @@ public class ResearchPageScreen extends Screen {
         this.highlightRecipe = highlightRecipe;
         this.returnX = returnX;
         this.returnY = returnY;
+        // A fresh page must not inherit the recipe/bookmark modal (or drilldown
+        // history) of the previously viewed entry: those statics outlive the
+        // screen, and a stale recipe id that is not part of this entry renders
+        // as an empty paper page.
+        shownRecipe = highlightRecipe;
+        recipePage = 0;
+        history.clear();
     }
     private static List<String> splitKeep(String text, String delim) {
         List<String> out = new ArrayList<>();
@@ -194,7 +201,7 @@ public class ResearchPageScreen extends Screen {
             return gateByResearch(player, infusionType.getResearch());
         }
         if (recipe instanceof IArcaneRecipe arcane && level != null) {
-            if (!firstResult(arcane, level.registryAccess()).is(stack.getItem())) {
+            if (!RecipeRenderer.getArcaneResult(arcane).is(stack.getItem())) {
                 return -1;
             }
             return gateByResearch(player, arcane.getResearch());
@@ -279,19 +286,77 @@ public class ResearchPageScreen extends Screen {
         if (highlightRecipe != null) {
             shownRecipe = highlightRecipe;
             recipePage = 0;
+            ensureRecipeList(highlightRecipe);
+        }
+    }
+    /**
+     * The browser search offers recipes from every stage of an entry (it looks
+     * at the stage after the current one), while the page only builds recipe
+     * lists for the stage being read. If the highlighted recipe is not part of
+     * that stage, open it with an empty recipe page. Resolve it against all of
+     * the entry's stages (+ addenda) so the page always has its content.
+     */
+    private void ensureRecipeList(Identifier recipeKey) {
+        if (recipeKey == null || recipeLists.containsKey(recipeKey)) {
+            return;
+        }
+        ResearchStage[] allStages = research.getStages();
+        if (allStages != null) {
+            for (ResearchStage st : allStages) {
+                if (st == null || st.getRecipes() == null) {
+                    continue;
+                }
+                for (Identifier rk : st.getRecipes()) {
+                    if (recipeKey.equals(rk)) {
+                        addRecipesToList(rk, recipeLists, recipeOutputs, rk);
+                        if (recipeLists.containsKey(recipeKey)) {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        ResearchAddendum[] allAddenda = research.getAddenda();
+        if (allAddenda != null) {
+            for (ResearchAddendum addendum : allAddenda) {
+                if (addendum == null || addendum.getRecipes() == null
+                        || !knowsAllResearch(addendum.getResearch())) {
+                    continue;
+                }
+                for (Identifier rk : addendum.getRecipes()) {
+                    if (recipeKey.equals(rk)) {
+                        addRecipesToList(rk, recipeLists, recipeOutputs, rk);
+                        if (recipeLists.containsKey(recipeKey)) {
+                            return;
+                        }
+                    }
+                }
+            }
         }
     }
     private void parsePages() {
         pages.clear();
-        if (playerKnowledge == null) {
-            return;
-        }
         ResearchStage[] stages = research.getStages();
         if (stages == null || stages.length == 0) {
             Page titlePage = new Page();
             titlePage.contents.add(Component.translatable("tc.research.nostages").getString());
             pages.add(titlePage);
             maxPages = 1;
+            return;
+        }
+        if (playerKnowledge == null) {
+            // No knowledge available (capability missing on this side): still
+            // show the entry's first stage instead of a blank book page.
+            ResearchStage stage = stages[0];
+            String text = stage == null || stage.getText() == null ? ""
+                    : Component.translatable(stage.getText()).getString();
+            pages.addAll(parseTextPages(text));
+            if (pages.isEmpty()) {
+                Page emptyPage = new Page();
+                emptyPage.contents.add(Component.translatable("tc.research.empty").getString());
+                pages.add(emptyPage);
+            }
+            maxPages = pages.size();
             return;
         }
         currentStage = playerKnowledge.getResearchStage(research.getKey()) - 1;
@@ -467,11 +532,11 @@ public class ResearchPageScreen extends Screen {
                 outs.add(is);
             }
         } else if (recipe instanceof IArcaneRecipe arcane && minecraft != null && minecraft.level != null) {
-            ItemStack is = InventoryUtils.cycleItemStack(
-                    firstResult(arcane, minecraft.level.registryAccess()), 0);
+            ItemStack arcaneResult = RecipeRenderer.getArcaneResult(arcane);
+            ItemStack is = InventoryUtils.cycleItemStack(arcaneResult, 0);
             if (is != null && !is.isEmpty() && !isGated(arcane.getResearch())) {
                 list.add(arcane);
-                outs.add(firstResult(arcane, minecraft.level.registryAccess()));
+                outs.add(arcaneResult);
             }
         } else if (recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe crafting
                 && minecraft != null && minecraft.level != null) {
@@ -561,7 +626,7 @@ public class ResearchPageScreen extends Screen {
         
         int heightRemaining = 182 - (isComplete ? 0 : 18);
         int dividerSpace = 0;
-        if (research.getKey().equals("KNOWLEDGETYPES")) {
+        if (research.getKey().equals("KNOWLEDGETYPES") && playerKnowledge != null) {
             heightRemaining -= 2;
             int tc = 0;
             for (IPlayerKnowledge.EnumKnowledgeType type : IPlayerKnowledge.EnumKnowledgeType.values()) {
@@ -1010,6 +1075,13 @@ public class ResearchPageScreen extends Screen {
             List<net.minecraft.network.chat.Component> tip = null;
             List<Object> list = recipeLists.get(shownRecipe);
             if (list == null || list.isEmpty()) {
+                list = drilldownLists.get(shownRecipe);
+            }
+            if ((list == null || list.isEmpty()) && shownRecipe != null) {
+                // The shown recipe may come from another stage (search result,
+                // clickthrough) - resolve it on demand instead of leaving the
+                // paper page blank.
+                addRecipesToList(shownRecipe, drilldownLists, new LinkedHashMap<>(), shownRecipe);
                 list = drilldownLists.get(shownRecipe);
             }
             if (list != null && !list.isEmpty()) {

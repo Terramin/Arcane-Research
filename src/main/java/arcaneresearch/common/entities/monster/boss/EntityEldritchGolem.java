@@ -74,7 +74,17 @@ public class EntityEldritchGolem extends EntityArcaneresearchBoss implements IEl
         return this.entityData.get(DATA_HEADLESS);
     }
     public void setHeadless(boolean headless) {
-        this.entityData.set(DATA_HEADLESS, headless);
+        if (isHeadless() != headless) {
+            this.entityData.set(DATA_HEADLESS, headless);
+            refreshDimensions();
+        }
+    }
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_HEADLESS.equals(key)) {
+            refreshDimensions();
+        }
     }
     private void makeHeadless() {
         this.goalSelector.addGoal(2, new arcaneresearch.common.entities.ai.combat.AILongRangeAttack(this, 3.0, 1.0, 5, 5, 24.0f));
