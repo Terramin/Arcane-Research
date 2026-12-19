@@ -88,9 +88,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           TAG="Beta_Build_v${VERSION}"
-          gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "Beta Build v${VERSION}" --prerelease --generate-notes
-          gh release upload "$TAG" \
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Beta Build v${VERSION}" --prerelease --generate-notes
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
             "Beta.Build.v${VERSION}.Forge.1.20.1.jar" \
             "Beta.Build.v${VERSION}.NeoForge.26.4.jar" \
             --clobber
