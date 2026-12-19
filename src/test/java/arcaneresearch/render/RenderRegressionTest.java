@@ -3,24 +3,25 @@ package arcaneresearch.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.datafixers.util.Either;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.gui.BlueprintProjection;
 import arcaneresearch.client.lib.events.AspectTooltipEvents;
+import arcaneresearch.client.lib.events.TooltipText;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
@@ -140,20 +141,28 @@ class RenderRegressionTest {
                 "the blueprint page must draw the multiblock");
         assertTrue(source.contains("renderBlueprintPreview(graphics,ba,parts,x,y,true)"),
                 "the blueprint bookmark must draw a miniature");
-        assertTrue(source.contains("graphics.entity(state,1.0f,"),
+        assertTrue(source.contains("BlueprintPipState.submit(graphics,state)"),
                 "the preview must go through the GUI picture-in-picture pipeline");
 
-        String renderer = flat("arcaneresearch/client/renderers/gui/BlueprintPreviewRenderer.java");
-        assertTrue(renderer.contains("collector.submitBlockModel("),
-                "the preview must submit real block model quads");
-        assertTrue(renderer.contains("model.collectParts(state.access,pos,blockState,random,parts)"),
-                "block parts must be collected with the blueprint level context");
-        assertTrue(renderer.contains("BlueprintBlockAccess.renderNodeOverlay("),
+        String pip = flat("arcaneresearch/client/renderers/gui/BlueprintPipRenderer.java");
+        assertTrue(pip.contains("getBlockModelSet()"),
+                "blocks must be rendered as real block models");
+        assertTrue(pip.contains("blockModel.submit(poseStack,submitNodeCollector,"),
+                "the block model render state must be submitted");
+        assertTrue(pip.contains("rotateDegrees(Axis.XP,BlueprintProjection.ROT_X)"),
+                "the original 25 degree tilt must be applied");
+        assertTrue(pip.contains("rotateDegrees(Axis.YP,BlueprintProjection.ROT_Y)"),
+                "the original -45 degree yaw must be applied");
+        assertTrue(pip.contains("poseStack.scale(1.0f,-1.0f,-1.0f)"),
+                "the PiP pose space needs the same Y/Z flip as the 26.3 port");
+        assertTrue(pip.contains("BlueprintBlockAccess.renderNodeOverlay(poseStack,submitNodeCollector,"),
                 "aura nodes must be drawn as an overlay like in 1.20.1");
 
         String access = flat("arcaneresearch/client/gui/BlueprintBlockAccess.java");
         assertTrue(access.contains("publicstaticvoidrenderNodeOverlay("),
                 "BlueprintBlockAccess must expose the node overlay port");
+        assertTrue(access.contains("publicstaticbooleanisBerRendered("),
+                "invisible entity blocks must be routed through their BER");
     }
 
     @Test
@@ -230,23 +239,109 @@ class RenderRegressionTest {
     }
 
     @Test
-    @DisplayName("aspect tooltip: аспекты восстанавливаются, когда GatherComponents пришёл без предмета")
-    void aspectTooltipRecoversItemStack() {
-        AspectList aspects = new AspectList();
-        aspects.add(Aspect.AIR, 5);
-        Component title = Component.literal("Aspect Jar");
-        AspectTooltipEvents.rememberTooltipAspects(aspects, title.getString());
+    @DisplayName("aspect tooltip: строка аспектов добавляется из GatherComponents без кеша")
+    void aspectTooltipRowComesFromGatherEvent() {
+        String tooltip = flat("arcaneresearch/client/lib/events/AspectTooltipEvents.java");
+        assertFalse(tooltip.contains("resolveTooltipAspects("));
+        assertFalse(tooltip.contains("rememberTooltip"));
+        assertFalse(tooltip.contains("lastTooltipAspects"));
 
-        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
-        elements.add(Either.left(title));
-        AspectList resolved = AspectTooltipEvents.resolveTooltipAspects(ItemStack.EMPTY, elements);
-        assertNotNull(resolved, "aspects of the hovered item must be recovered");
-        assertEquals(5, resolved.getAmount(Aspect.AIR));
+        int start = tooltip.indexOf("onGatherTooltipComponents(");
+        assertTrue(start >= 0);
+        int end = tooltip.indexOf("publicstaticvoidregisterFactory(", start);
+        assertTrue(end > start);
+        String method = tooltip.substring(start, end);
+        assertTrue(method.contains("ItemStackstack=event.getItemStack();"),
+                "the gather handler must use the event stack");
+        assertTrue(method.contains("if(stack==null||stack.isEmpty()){return;}"),
+                "an empty stack must not produce an aspect row");
+        assertTrue(method.contains("AspectIconRow.class::isInstance"),
+                "an already gathered aspect row must not be added twice");
+        assertTrue(method.contains("AspectListtags=tooltipAspects(stack);"),
+                "the gather handler must resolve through the memoized tooltip aspects");
+        assertTrue(tooltip.contains("ArcaneresearchCraftingManager::getObjectTags"),
+                "the memoized path must still use the capped aspect lookup");
+        assertTrue(method.contains("event.getTooltipElements().add(Either.right(newAspectIconRow(tags)));"));
+    }
 
-        List<Either<FormattedText, TooltipComponent>> other = new ArrayList<>();
-        other.add(Either.left(Component.literal("Something else")));
-        assertNull(AspectTooltipEvents.resolveTooltipAspects(ItemStack.EMPTY, other),
-                "a stale aspect list must not leak onto another tooltip");
+    @Test
+    @DisplayName("aspect tooltip: строки тултипа конвертируются в FormattedText с сохранением стилей")
+    void tooltipLinesKeepStyles() {
+        FormattedCharSequence sequence = FormattedCharSequence.composite(
+                FormattedCharSequence.forward("Aer ", Style.EMPTY.withColor(TextColor.fromRgb(0xFFAA00))),
+                FormattedCharSequence.forward("x5", Style.EMPTY.withColor(TextColor.fromRgb(0x00AAFF))));
+        FormattedText text = TooltipText.of(sequence);
+        assertEquals("Aer x5", text.getString(256));
+
+        List<Integer> colors = new ArrayList<>();
+        text.visitWithoutResult((style, contents) -> {
+            colors.add(style.getColor().getValue());
+            return Optional.empty();
+        }, Style.EMPTY);
+        assertEquals(List.of(0xFFAA00, 0x00AAFF), colors);
+    }
+
+    @Test
+    @DisplayName("aspect tooltip: gather-миксин зарегистрирован и идёт через ClientHooks")
+    void aspectTooltipMixinRestoresGatherComponents() {
+        JsonObject config = RenderSources.json("arcaneresearch.mixins.json");
+        List<String> clientMixins = new ArrayList<>();
+        config.getAsJsonArray("client").forEach(element -> clientMixins.add(element.getAsString()));
+        assertTrue(clientMixins.contains("GuiGraphicsExtractorTooltipMixin"),
+                "the tooltip mixin must be registered in the client list");
+
+        String mixin = flat("arcaneresearch/invscan/mixin/GuiGraphicsExtractorTooltipMixin.java");
+        assertTrue(mixin.contains("method=\"setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;"
+                        + "Ljava/util/Optional;Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;"
+                        + "IIZLnet/minecraft/resources/Identifier;I)V\""),
+                "the injection must target the tooltip overload that lost GatherComponents");
+        assertTrue(mixin.contains("ClientHooks.gatherTooltipComponentsFromElements(this.tooltipStack,elements,xo"),
+                "the handler must rebuild the tooltip through the NeoForge gather hook");
+        assertTrue(mixin.contains("this.setTooltipForNextFrameInternal(font,components,xo,yo,positioner,style,"
+                + "replaceExisting,linesBeforeExtraSpace);"));
+        assertTrue(mixin.contains("ci.cancel();"));
+    }
+
+    @Test
+    @DisplayName("blueprint: матрица совпадает с буквальной последовательностью 1.20.1")
+    void blueprintProjectionEqualsLiteral1201Sequence() {
+        for (int[] dims : new int[][]{{1, 1, 1}, {3, 2, 5}, {5, 5, 5}}) {
+            int xSize = dims[0];
+            int ySize = dims[1];
+            int zSize = dims[2];
+            float scale = 38.0F - Math.max(ySize, Math.max(xSize, zSize)) * 2.0F;
+            PoseStack reference = new PoseStack();
+            reference.scale(scale, -scale, scale);
+            reference.rotate(com.mojang.math.Axis.XP.rotationDegrees(25.0F));
+            reference.rotate(com.mojang.math.Axis.YP.rotationDegrees(-45.0F));
+            reference.translate(-xSize / 2.0F, -ySize / 2.0F, -zSize / 2.0F);
+            Matrix4f expected = reference.last().pose();
+            Matrix4f actual = BlueprintProjection.page(xSize, ySize, zSize);
+            for (int x = 0; x <= xSize; x++) {
+                for (int y = 0; y <= ySize; y++) {
+                    for (int z = 0; z <= zSize; z++) {
+                        Vector3f e = expected.transformPosition(new Vector3f(x, y, z), new Vector3f());
+                        Vector3f a = actual.transformPosition(new Vector3f(x, y, z), new Vector3f());
+                        String corner = dims[0] + "x" + dims[1] + "x" + dims[2]
+                                + " corner(" + x + "," + y + "," + z + ")";
+                        assertEquals(e.x, a.x, 1.0E-4F, corner + " x");
+                        assertEquals(e.y, a.y, 1.0E-4F, corner + " y");
+                        assertEquals(e.z, a.z, 1.0E-4F, corner + " z");
+                    }
+                }
+            }
+        }
+
+        Matrix4f unit = BlueprintProjection.page(1, 1, 1);
+        Vector3f center = unit.transformPosition(new Vector3f(0.5F, 0.5F, 0.5F), new Vector3f());
+        assertEquals(0.0F, center.x, 1.0E-4F);
+        assertEquals(0.0F, center.y, 1.0E-4F);
+        Vector3f corner = unit.transformPosition(new Vector3f(0.0F, 0.0F, 0.0F), new Vector3f());
+        assertEquals(0.0F, corner.x, 1.0E-3F);
+        assertEquals(5.5555F, corner.y, 1.0E-3F);
+        Vector3f right = unit.transformPosition(new Vector3f(1.5F, 0.5F, 0.5F), new Vector3f());
+        assertEquals(25.4558F, right.x, 1.0E-3F);
+        assertEquals(10.7581F, right.y, 1.0E-3F);
     }
 
     private record RecordedVertex(float x, float y, float z, float u, float v,

@@ -117,14 +117,25 @@ public class AuraNodeRenderHelper {
     public static void renderNode(PoseStack poseStack, MultiBufferSource buffer, AspectList aspects,
                                   NodeType type, NodeModifier mod, BlockPos pos, LivingEntity viewer, Vector3f center,
                                   float size, Visibility vis, float partialTicks) {
+        renderNode(poseStack, buffer, aspects, type, mod, pos, viewer, center, size, vis,
+                partialTicks, null);
+    }
+
+    public static void renderNode(PoseStack poseStack, MultiBufferSource buffer, AspectList aspects,
+                                  NodeType type, NodeModifier mod, BlockPos pos, LivingEntity viewer, Vector3f center,
+                                  float size, Visibility vis, float partialTicks, @Nullable Quaternionf camOverride) {
         if (aspects == null || vis == null || center == null) return;
 
         Quaternionf cam = new Quaternionf();
 
-        try {
-            cam.set(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-        } catch (Exception ignored) {
-            cam.identity();
+        if (camOverride != null) {
+            cam.set(camOverride);
+        } else {
+            try {
+                cam.set(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+            } catch (Exception ignored) {
+                cam.identity();
+            }
         }
 
         long nano = System.nanoTime();

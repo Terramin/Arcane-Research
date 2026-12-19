@@ -17,13 +17,18 @@ class ShaderCompilationTest {
     @DisplayName("every mod core shader compiles for both stages")
     void coreShadersCompile() throws IOException {
         for (String name : List.of("portal_wave", "scan_ripple", "starfield", "player_glitch")) {
-            compile(name, ".vsh", Shaderc.shaderc_vertex_shader);
-            compile(name, ".fsh", Shaderc.shaderc_fragment_shader);
+            compile("assets/arcaneresearch/shaders/core/" + name + ".vsh", Shaderc.shaderc_vertex_shader);
+            compile("assets/arcaneresearch/shaders/core/" + name + ".fsh", Shaderc.shaderc_fragment_shader);
         }
     }
 
-    private static void compile(String name, String extension, int kind) throws IOException {
-        String path = "assets/arcaneresearch/shaders/core/" + name + extension;
+    @Test
+    @DisplayName("mod post shaders compile")
+    void postShadersCompile() throws IOException {
+        compile("assets/arcaneresearch/shaders/post/teleport_warp.fsh", Shaderc.shaderc_fragment_shader);
+    }
+
+    private static void compile(String path, int kind) throws IOException {
         String source = expand(read(path), 0);
         long compiler = Shaderc.shaderc_compiler_initialize();
         long options = Shaderc.shaderc_compile_options_initialize();

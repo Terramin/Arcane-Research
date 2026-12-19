@@ -93,7 +93,7 @@ public class ArcaneresearchOreFeature implements Feature {
             int py = switch (oreType) {
                 case CINNABAR -> DEEP_MIN_Y + random.nextInt(51 - DEEP_MIN_Y);
                 case QUARTZ   -> DEEP_MIN_Y + random.nextInt(64 - DEEP_MIN_Y);
-                case AMBER    -> level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, px, pz)
+                case AMBER    -> level.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz)
                         - random.nextInt(25);
                 case VISNERITE -> ANCIENT_DEBRIS_MIN_Y + random.nextInt(ANCIENT_DEBRIS_MAX_Y - ANCIENT_DEBRIS_MIN_Y + 1);
             };

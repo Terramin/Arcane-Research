@@ -165,7 +165,7 @@ public class ObsidianTotemFeature implements Feature {
     }
 
     private static boolean isTotemGround(BlockState state) {
-        return state.is(BlockTags.DIRT)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD)
                 || state.is(BlockTags.SAND)
                 || state.is(Blocks.STONE)
                 || state.is(Blocks.SANDSTONE)

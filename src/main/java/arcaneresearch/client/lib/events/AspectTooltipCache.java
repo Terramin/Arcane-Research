@@ -1,0 +1,146 @@
+package arcaneresearch.client.lib.events;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
+
+import arcaneresearch.api.aspects.AspectList;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Bounded memo for the aspect lists shown in item tooltips.
+ *
+ * <p>Tooltips are rebuilt on every rendered frame, so the aspect lookup runs
+ * dozens of times per second for the same hovered stack. The full lookup
+ * ({@code ArcaneresearchCraftingManager.getObjectTags}) may walk recipes and
+ * ingredients, which is far too expensive for that cadence. This cache keeps
+ * the result per item + component set so the work happens once.</p>
+ *
+ * <p>The cache never computes anything ahead of time and never waits for a
+ * background result: a miss resolves synchronously and stores the outcome, so
+ * the first tooltip always shows the complete, correct aspect list. Entries are
+ * dropped when the aspect registry changes (the generation supplied by
+ * {@link arcaneresearch.api.aspects.AspectHelper#aspectGeneration()}), and the
+ * owner also invalidates it on session, tag and recipe changes. Empty results
+ * are cached too - otherwise unregistered items would be re-resolved forever -
+ * but a generation change forces them to be resolved again, so a late
+ * registration can never be hidden by a stale empty entry.</p>
+ */
+final class AspectTooltipCache {
+
+    private static final int DEFAULT_LIMIT = 512;
+
+    private record Entry(ItemStack stack, AspectList aspects, int hash) {
+    }
+
+    private final int limit;
+    private final Map<Integer, List<Entry>> byHash = new HashMap<>();
+    private final ArrayDeque<Entry> insertionOrder = new ArrayDeque<>();
+    private long generation = Long.MIN_VALUE;
+    private int size;
+
+    AspectTooltipCache() {
+        this(DEFAULT_LIMIT);
+    }
+
+    AspectTooltipCache(int limit) {
+        this.limit = Math.max(1, limit);
+    }
+
+    /**
+     * Returns the aspects for {@code stack}, resolving them synchronously on a
+     * miss.
+     *
+     * @param stack              stack to inspect, must not be empty
+     * @param generationSupplier current aspect-registry generation
+     * @param resolver           full aspect lookup
+     * @return resolved aspects, never null
+     */
+    synchronized AspectList get(ItemStack stack, LongSupplier generationSupplier,
+                                Function<ItemStack, AspectList> resolver) {
+        if (stack == null || stack.isEmpty()) {
+            AspectList direct = resolver.apply(stack);
+            return direct == null ? new AspectList() : direct;
+        }
+        long current = generationSupplier.getAsLong();
+        if (current != generation) {
+            clearLocked();
+            generation = current;
+        }
+        int hash = ItemStack.hashItemAndComponents(stack);
+        List<Entry> bucket = byHash.get(hash);
+        if (bucket != null) {
+            for (Entry entry : bucket) {
+                if (ItemStack.isSameItemSameComponents(entry.stack(), stack)) {
+                    return entry.aspects().copy();
+                }
+            }
+        }
+        AspectList resolved = resolver.apply(stack);
+        if (resolved == null) {
+            resolved = new AspectList();
+        }
+        // Resolving may register new aspects as a side effect (recipe fallback
+        // caches its result). Anything cached before that point can be stale,
+        // so restart from the post-resolution generation instead of keeping
+        // entries that would be invalidated on the next call anyway.
+        long afterResolution = generationSupplier.getAsLong();
+        if (afterResolution != generation) {
+            clearLocked();
+            generation = afterResolution;
+        }
+        insert(stack, hash, resolved.copy());
+        return resolved;
+    }
+
+    synchronized void invalidate() {
+        clearLocked();
+        generation = Long.MIN_VALUE;
+    }
+
+    synchronized int size() {
+        return size;
+    }
+
+    private void insert(ItemStack stack, int hash, AspectList aspects) {
+        while (size >= limit && !insertionOrder.isEmpty()) {
+            evictOldest();
+        }
+        Entry entry = new Entry(stack.copyWithCount(1), aspects, hash);
+        byHash.computeIfAbsent(hash, key -> new ArrayList<>(2)).add(entry);
+        insertionOrder.addLast(entry);
+        size++;
+    }
+
+    private void evictOldest() {
+        Entry oldest = insertionOrder.pollFirst();
+        if (oldest == null) {
+            return;
+        }
+        List<Entry> bucket = byHash.get(oldest.hash());
+        if (bucket != null) {
+            Iterator<Entry> iterator = bucket.iterator();
+            while (iterator.hasNext()) {
+                if (iterator.next() == oldest) {
+                    iterator.remove();
+                    break;
+                }
+            }
+            if (bucket.isEmpty()) {
+                byHash.remove(oldest.hash());
+            }
+        }
+        size--;
+    }
+
+    private void clearLocked() {
+        byHash.clear();
+        insertionOrder.clear();
+        size = 0;
+    }
+}

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
@@ -23,6 +24,20 @@ public class AspectHelper {
     private static final Map<String, AspectList> objectTags = new ConcurrentHashMap<>();
     private static final Map<String, AspectList> entityTags = new ConcurrentHashMap<>();
     private static final Map<String, List<EntityVariant>> entityVariants = new ConcurrentHashMap<>();
+    private static final AtomicLong GENERATION = new AtomicLong();
+
+    /**
+     * Monotonic counter bumped whenever registered aspects change. Client-side
+     * caches (such as the tooltip aspect cache) use it to drop stale entries
+     * without polling the whole registry.
+     */
+    public static long aspectGeneration() {
+        return GENERATION.get();
+    }
+
+    private static void bumpGeneration() {
+        GENERATION.incrementAndGet();
+    }
 
      
     private record EntityVariant(List<EntityTagRules.Condition> conditions, AspectList aspects) {
@@ -131,6 +146,7 @@ public class AspectHelper {
             return;
         }
         objectTags.put(AspectLookupRules.key(itemId, tag), aspects.copy());
+        bumpGeneration();
     }
 
 
@@ -156,6 +172,7 @@ public class AspectHelper {
             }
             return merged;
         });
+        bumpGeneration();
     }
 
      
@@ -297,6 +314,7 @@ public class AspectHelper {
         objectTags.clear();
         entityTags.clear();
         entityVariants.clear();
+        bumpGeneration();
     }
 
 

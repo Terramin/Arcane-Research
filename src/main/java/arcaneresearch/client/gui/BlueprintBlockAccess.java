@@ -175,23 +175,36 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
     }
     private static arcaneresearch.api.aspects.AspectList blueprintNodeAspects = null;
 
-    public static void renderNodeOverlay(com.mojang.blaze3d.vertex.PoseStack pose,
-                                         arcaneresearch.client.renderers.compat.MultiBufferSource buffer,
-                                         @Nullable Part part) {
+    public static boolean hasNodeOverlay(@Nullable Part part) {
         if (part == null) {
-            return;
+            return false;
         }
         Object source = part.getSource();
-        Block block = null;
-        if (source instanceof Block b) {
-            block = b;
-        } else if (source instanceof ItemStack stack) {
-            Block byItem = Block.byItem(stack.getItem());
-            if (byItem != Blocks.AIR) {
-                block = byItem;
-            }
+        if (source instanceof Block block) {
+            return isAuraNode(block);
         }
-        if (block == null || !isAuraNode(block)) {
+        if (source instanceof ItemStack stack) {
+            return isAuraNode(Block.byItem(stack.getItem()));
+        }
+        return false;
+    }
+
+    public static boolean isBerRendered(BlockState state) {
+        return state.getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE
+                && state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock;
+    }
+
+    public static void renderNodeOverlay(com.mojang.blaze3d.vertex.PoseStack pose,
+                                         net.minecraft.client.renderer.SubmitNodeCollector buffer,
+                                         @Nullable Part part) {
+        renderNodeOverlay(pose, buffer, part, null);
+    }
+
+    public static void renderNodeOverlay(com.mojang.blaze3d.vertex.PoseStack pose,
+                                         net.minecraft.client.renderer.SubmitNodeCollector buffer,
+                                         @Nullable Part part,
+                                         @Nullable org.joml.Quaternionf billboard) {
+        if (!hasNodeOverlay(part)) {
             return;
         }
         try {
@@ -208,11 +221,14 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
             if (type == null) {
                 type = NodeType.NORMAL;
             }
-            arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.renderNode(pose, buffer,
+            arcaneresearch.client.renderers.compat.MultiBufferSource.BufferSource source =
+                    new arcaneresearch.client.renderers.compat.MultiBufferSource.BufferSource(pose, buffer);
+            arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.renderNode(pose, source,
                     blueprintNodeAspects, type, null, BlockPos.ZERO, null,
                     new org.joml.Vector3f(0.5F, 0.5F, 0.5F), 0.9F,
                     new arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.Visibility(true, true, 64.0D),
-                    0.0F);
+                    0.0F, billboard);
+            source.endBatch();
         } catch (Exception ignored) {
         }
     }

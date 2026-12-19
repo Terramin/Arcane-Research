@@ -14,6 +14,7 @@ import arcaneresearch.ingametest.PlayerDeathPersistenceSimulationTest;
 import arcaneresearch.ingametest.SealSimulationTest;
 import arcaneresearch.ingametest.SignPersistenceSimulationTest;
 import arcaneresearch.ingametest.SilverwoodSaplingSimulationTest;
+import arcaneresearch.ingametest.StructureFeaturesGameTest;
 import arcaneresearch.ingametest.StructuresGameTest;
 import arcaneresearch.ingametest.VisRelaySimulationTest;
 import arcaneresearch.ingametest.WarpSimulationTest;
@@ -111,6 +112,10 @@ public final class ModGameTests {
 
 
         test(event, "structures_and_templates_are_wired", StructuresGameTest::structuresAndTemplatesAreWired);
+        test(event, "altar_feature_places_template_and_spawns_cultists",
+                StructureFeaturesGameTest::altarFeaturePlacesTemplateAndSpawnsCultists);
+        test(event, "totem_feature_places_totem_with_node",
+                StructureFeaturesGameTest::totemFeaturePlacesTotemWithNode);
     }
 
     private static void test(RegisterEvent event, String name, Consumer<GameTestHelper> function) {

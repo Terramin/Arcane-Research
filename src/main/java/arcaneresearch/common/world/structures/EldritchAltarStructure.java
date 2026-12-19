@@ -8,7 +8,10 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -79,6 +82,10 @@ public final class EldritchAltarStructure {
         if (level == null || center == null || random == null) {
             return false;
         }
+        // Procedural fallback is not chunk-clipped; only run it once from the origin chunk.
+        if (!FeatureStructurePiece.isOriginChunk()) {
+            return true;
+        }
         int i = center.getX();
         int j = center.getY();
         int k = center.getZ();
@@ -147,8 +154,12 @@ public final class EldritchAltarStructure {
         if (level == null || altar == null) {
             return;
         }
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
         for (int[] side : BANNER_SIDES) {
             BlockPos pos = altar.offset(side[0], 0, side[1]);
+            if (clip != null && !clip.isInside(pos)) {
+                continue;
+            }
             if (level.getBlockState(pos).isAir()) {
                 BlockState bannerState = ModBlocks.BANNER_CRIMSON_CULT.get().defaultBlockState()
                         .setValue(BlockStateProperties.ROTATION_16, side[2]);
@@ -170,10 +181,14 @@ public final class EldritchAltarStructure {
 
     private static void configureGeneratedAltars(LevelAccessor level, BlockPos origin, Vec3i size, RandomSource random) {
         if (level == null || origin == null || size == null || random == null) return;
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
         for (int x = 0; x < size.getX(); x++) {
             for (int y = 0; y < size.getY(); y++) {
                 for (int z = 0; z < size.getZ(); z++) {
                     BlockPos pos = origin.offset(x, y, z);
+                    if (clip != null && !clip.isInside(pos)) {
+                        continue;
+                    }
                     if (level.getBlockEntity(pos) instanceof EldritchAltarTile altar && !altar.isSpawner()) {
                         int r = random.nextInt(10);
                         if (r >= 1 && r <= 4) {
@@ -198,7 +213,7 @@ public final class EldritchAltarStructure {
             Holder<Biome> eerie = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
             int rSq = radius * radius;
             int minQY = QuartPos.fromBlock(level.getMinY());
-            int maxQY = QuartPos.fromBlock(level.getMaxY() - 1);
+            int maxQY = QuartPos.fromBlock(level.getMaxY());
             int minX = center.getX() - radius;
             int maxX = center.getX() + radius;
             int minZ = center.getZ() - radius;
@@ -247,8 +262,12 @@ public final class EldritchAltarStructure {
             int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG,
                     origin.getX(), origin.getZ());
             BlockPos base = new BlockPos(origin.getX(), y, origin.getZ());
-            boolean placed = placeFromTemplate(level, base, random) || generate(level, base, random);
-            if (placed) {
+            boolean placed = placeFromTemplate(level, base, random);
+            if (!placed) {
+                // Template missing/broken: last-resort procedural stub so the structure is not absent.
+                placed = generate(level, base, random);
+            }
+            if (placed && FeatureStructurePiece.isOriginChunk()) {
                 applyEerieBiome(level, base, 15);
             }
             return placed;
@@ -271,11 +290,17 @@ public final class EldritchAltarStructure {
             StructurePlaceSettings settings = new StructurePlaceSettings()
                     .setMirror(Mirror.NONE)
                     .setIgnoreEntities(true);
+            net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
+            if (clip != null) {
+                settings.setBoundingBox(clip);
+            }
             boolean placed = template.placeInWorld(level, origin, BlockPos.ZERO, settings, random,
                     Block.UPDATE_CLIENTS);
             if (placed) {
                 configureGeneratedAltars(level, origin, size, random);
                 fillFoundation(level, origin, size.getX(), size.getZ(), random);
+            } else {
+                Arcaneresearch.LOGGER.warn("Eldritch altar template placeInWorld returned false at {}", base);
             }
             return placed;
         } catch (Exception e) {
@@ -287,10 +312,14 @@ public final class EldritchAltarStructure {
     private static void fillFoundation(LevelAccessor level, BlockPos origin, int sizeX, int sizeZ, RandomSource random) {
         BlockState support = StructureHelper.state("arcaneresearch:eldritch_stone_tile");
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
         for (int x = 0; x < sizeX; x++) {
             for (int z = 0; z < sizeZ; z++) {
                 int wx = origin.getX() + x;
                 int wz = origin.getZ() + z;
+                if (clip != null && (wx < clip.minX() || wx > clip.maxX() || wz < clip.minZ() || wz > clip.maxZ())) {
+                    continue;
+                }
                 int y = origin.getY() - 1;
                 int depth = 0;
                 while (y > level.getMinY() + 2 && depth < 64) {
@@ -311,10 +340,19 @@ public final class EldritchAltarStructure {
     private static void clearPlace(WorldGenLevel level, BlockPos origin, Vec3i size) {
         final int headroom = 3;
         int maxY = origin.getY() + size.getY() + headroom;
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
         for (int x = 0; x < size.getX(); x++) {
             for (int z = 0; z < size.getZ(); z++) {
+                int wx = origin.getX() + x;
+                int wz = origin.getZ() + z;
+                if (clip != null && (wx < clip.minX() || wx > clip.maxX() || wz < clip.minZ() || wz > clip.maxZ())) {
+                    continue;
+                }
                 for (int y = origin.getY(); y < maxY; y++) {
-                    BlockPos pos = new BlockPos(origin.getX() + x, y, origin.getZ() + z);
+                    if (clip != null && (y < clip.minY() || y > clip.maxY())) {
+                        continue;
+                    }
+                    BlockPos pos = new BlockPos(wx, y, wz);
                     if (!level.getBlockState(pos).isAir()) {
                         level.removeBlock(pos, false);
                     }
@@ -325,25 +363,87 @@ public final class EldritchAltarStructure {
 
     private static StructureTemplate loadTemplate(WorldGenLevel level) {
         StructureTemplate cached = templateCache;
-        if (cached == null) {
-            synchronized (EldritchAltarStructure.class) {
-                if (templateCache == null) {
-                    templateCache = readTemplate(level);
-                }
-                cached = templateCache;
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (EldritchAltarStructure.class) {
+            if (templateCache != null) {
+                return templateCache;
+            }
+            StructureTemplate loaded = readTemplate(level);
+            if (loaded != null) {
+                templateCache = loaded;
+            }
+            return loaded;
+        }
+    }
+
+    /**
+     * Minecraft 26.x parses structure-template palettes through
+     * {@link net.minecraft.nbt.NbtUtils#readBlockState}, which expects the modern
+     * {@code id}/{@code properties} keys. Templates saved on 1.20.x use
+     * {@code Name}/{@code Properties} (DataVersion 3465) and would silently turn into AIR,
+     * because this class loads the template directly instead of going through the
+     * StructureTemplateManager's data fixers. Convert the legacy keys in place.
+     */
+    private static void upgradeLegacyPaletteKeys(CompoundTag root) {
+        convertLegacyPaletteList(root.getListOrEmpty("palette"));
+        for (Tag sub : root.getListOrEmpty("palettes")) {
+            if (sub instanceof ListTag subList) {
+                convertLegacyPaletteList(subList);
             }
         }
-        return cached;
+    }
+
+    private static void convertLegacyPaletteList(ListTag palette) {
+        for (int i = 0; i < palette.size(); i++) {
+            CompoundTag entry = palette.getCompoundOrEmpty(i);
+            String name = entry.getStringOr("Name", "");
+            if (name.isEmpty() || entry.contains("id")) {
+                continue;
+            }
+            entry.putString("id", name);
+            entry.remove("Name");
+            if (entry.contains("Properties")) {
+                entry.put("properties", entry.getCompoundOrEmpty("Properties"));
+                entry.remove("Properties");
+            }
+        }
     }
 
     private static StructureTemplate readTemplate(WorldGenLevel level) {
+        // Direct classpath load is primary: we must convert legacy 1.20.x palette keys
+        // (Name/Properties -> id/properties) before parsing, otherwise blocks resolve to AIR.
+        StructureTemplate direct = readTemplateFromClasspath(level);
+        if (direct != null && !direct.getSize().equals(Vec3i.ZERO)) {
+            return direct;
+        }
+
+        // Fallback to StructureTemplateManager (in case resource packaging differs).
+        try {
+            var server = level.getLevel().getServer();
+            if (server != null) {
+                var opt = server.getStructureTemplateManager()
+                        .get(Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "eldritch_altar_structure"));
+                if (opt.isPresent() && !opt.get().getSize().equals(Vec3i.ZERO)) {
+                    return opt.get();
+                }
+            }
+        } catch (Exception e) {
+            Arcaneresearch.LOGGER.debug("StructureTemplateManager lookup failed for eldritch altar template", e);
+        }
+        return null;
+    }
+
+    private static StructureTemplate readTemplateFromClasspath(WorldGenLevel level) {
         String path = "data/" + Arcaneresearch.MODID + "/structure/eldritch_altar_structure.nbt";
         try (InputStream in = EldritchAltarStructure.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {
                 Arcaneresearch.LOGGER.warn("Eldritch altar structure template not found: {}", path);
                 return null;
             }
-            CompoundTag tag = NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            upgradeLegacyPaletteKeys(tag);
             HolderGetter<Block> blockLookup = level.registryAccess()
                     .lookupOrThrow(Registries.BLOCK);
             return StructureTemplate.load(blockLookup, tag);

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,39 @@ class WandTipProbeTest {
         assertEquals(-4.0F, out.x, EPS);
         assertEquals(5.5F, out.y, EPS);
         assertEquals(-6.0F, out.z, EPS);
+    }
+
+    @Test
+    @DisplayName("поза руки приводится к пространству камеры перед захватом кончика")
+    void capturedPoseIsNormalizedToCameraSpace() {
+        Quaternionf camera = new Quaternionf().rotationYXZ(0.7F, -0.35F, 0.2F);
+        Matrix4f hand = new Matrix4f()
+                .translate(0.2F, -0.3F, -0.8F)
+                .rotateY((float) Math.toRadians(35.0F))
+                .scale(0.4F, 0.4F, 0.4F);
+        // The 26.4 hand renderer passes inverse(cameraRotation) * hand to the item pose.
+        Matrix4f rendered = new Matrix4f().rotation(camera).mul(hand);
+        Vector3f probe = new Vector3f(0.5F, 0.5625F, 0.5F);
+
+        Vector3f expected = hand.transformPosition(new Vector3f(probe));
+        Vector3f actual = WandUseAnimation.toCameraSpace(rendered, camera)
+                .transformPosition(new Vector3f(probe));
+        assertEquals(expected.x, actual.x, EPS);
+        assertEquals(expected.y, actual.y, EPS);
+        assertEquals(expected.z, actual.z, EPS);
+    }
+
+    @Test
+    @DisplayName("кончик учитывает все нарисованные части: скипетр на посохе длиннее посоха")
+    void tipCoversEveryDrawnPart() {
+        assertTrue(WandItemModelRenderer.tipModelY(true, true, false)
+                < WandItemModelRenderer.tipModelY(true, false, false));
+        assertTrue(WandItemModelRenderer.tipModelY(false, true, false)
+                < WandItemModelRenderer.tipModelY(false, false, false));
+        assertTrue(WandItemModelRenderer.tipModelY(false, false, true)
+                < WandItemModelRenderer.tipModelY(false, false, false));
+        assertTrue(WandItemModelRenderer.tipModelY(true, false, true)
+                < WandItemModelRenderer.tipModelY(true, false, false));
     }
 
     @Test

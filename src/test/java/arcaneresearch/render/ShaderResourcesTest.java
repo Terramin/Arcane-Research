@@ -104,20 +104,32 @@ class ShaderResourcesTest {
         JsonObject json = RenderSources.json(POST_EFFECT + "/teleport_warp.json");
         JsonElement uniforms = json.getAsJsonArray("passes").get(0).getAsJsonObject()
                 .getAsJsonObject("uniforms").getAsJsonArray("WarpConfig");
-        assertEquals(2, uniforms.getAsJsonArray().size());
+        assertEquals(4, uniforms.getAsJsonArray().size());
         assertEquals("WarpTime", uniforms.getAsJsonArray().get(0).getAsJsonObject().get("name").getAsString());
         assertEquals("WarpStrength", uniforms.getAsJsonArray().get(1).getAsJsonObject().get("name").getAsString());
+        assertEquals("WarpCenter", uniforms.getAsJsonArray().get(2).getAsJsonObject().get("name").getAsString());
+        assertEquals("WarpAspect", uniforms.getAsJsonArray().get(3).getAsJsonObject().get("name").getAsString());
 
         String fsh = RenderSources.text("assets/arcaneresearch/shaders/post/teleport_warp.fsh");
         assertTrue(fsh.contains("uniform WarpConfig"));
         assertTrue(fsh.contains("WarpTime"));
         assertTrue(fsh.contains("WarpStrength"));
+        assertTrue(fsh.contains("WarpCenter"));
+        assertTrue(fsh.contains("WarpAspect"));
         assertFalse(fsh.contains("GameTime * 1200000.0"));
+        assertTrue(fsh.contains("vec2 centered = texCoord - center"));
+        assertTrue(fsh.contains("centered.x *= aspect"));
+        assertTrue(fsh.contains("warped.x /= aspect"));
+        assertTrue(fsh.contains("clamp(warped + center"));
+        assertTrue(fsh.contains("0.05 * warpStrength * pulse"));
+        assertTrue(fsh.contains("0.045 * warpStrength"));
 
         String portal = RenderSources.source("arcaneresearch/client/lib/events/PortalWarpFx.java");
         assertTrue(portal.contains("WarpConfig"));
         assertTrue(portal.contains("writeToBuffer"));
         assertTrue(portal.contains("strengthAt("));
+        assertTrue(portal.contains(".putVec2(0.5F, 0.5F)"));
+        assertTrue(portal.contains("mainRenderTarget().width"));
     }
 
     private static void assertAttributes(String shader, String... attributes) {

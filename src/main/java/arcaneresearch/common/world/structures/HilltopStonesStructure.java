@@ -148,7 +148,7 @@ public final class HilltopStonesStructure {
         @Override
         public boolean place(@NotNull WorldGenLevel level, @NotNull ChunkGenerator chunkGenerator,
                              @NotNull RandomSource random, @NotNull BlockPos origin) {
-            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG,
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE,
                     origin.getX(), origin.getZ());
             return generate(level, new BlockPos(origin.getX(), y, origin.getZ()), random);
         }

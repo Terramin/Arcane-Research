@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:altar_feature_places_template_and_spawns_cultists",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:warp_arena"
+}

@@ -9,12 +9,16 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -33,53 +37,56 @@ import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 import arcaneresearch.common.lib.events.PlayerEvents;
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
 public class AspectTooltipEvents {
-    private static AspectList lastTooltipAspects = null;
-    private static String lastTooltipName = "";
+    /**
+     * Tooltips are rebuilt every frame; resolving aspects for the hovered stack
+     * from scratch each time made hovering stall. The cache resolves
+     * synchronously on a miss (so the first tooltip is complete) and serves
+     * later frames from memory.
+     */
+    private static final AspectTooltipCache TOOLTIP_ASPECTS = new AspectTooltipCache();
+
     static boolean shouldShowTags() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() == null || !(mc.gui.screen() instanceof AbstractContainerScreen)) {
             return false;
         }
+        if (mc.mouseHandler.isMouseGrabbed()) {
+            return false;
+        }
         return Minecraft.getInstance().hasShiftDown() != ModConfig.CONFIG_GRAPHICS.showTags;
     }
-    public static void rememberTooltipItem(ItemStack stack, java.util.List<Component> tooltip) {
-        rememberTooltipAspects(ArcaneresearchCraftingManager.getObjectTags(stack),
-                tooltip == null || tooltip.isEmpty() ? "" : tooltip.get(0).getString());
+
+    private static AspectList tooltipAspects(ItemStack stack) {
+        return TOOLTIP_ASPECTS.get(stack, AspectHelper::aspectGeneration,
+                ArcaneresearchCraftingManager::getObjectTags);
     }
-    public static void rememberTooltipAspects(AspectList aspects, String title) {
-        lastTooltipAspects = aspects;
-        lastTooltipName = title == null ? "" : title;
+
+    @SubscribeEvent
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        TOOLTIP_ASPECTS.invalidate();
     }
-    public static AspectList resolveTooltipAspects(
-            ItemStack stack,
-            java.util.List<com.mojang.datafixers.util.Either<net.minecraft.network.chat.FormattedText,
-                    TooltipComponent>> elements) {
-        if (stack != null && !stack.isEmpty()) {
-            AspectList tags = ArcaneresearchCraftingManager.getObjectTags(stack);
-            rememberTooltipAspects(tags, lastTooltipName);
-            return tags;
-        }
-        AspectList cached = lastTooltipAspects;
-        if (cached == null || cached.size() == 0) {
-            return null;
-        }
-        if (elements == null || elements.isEmpty()) {
-            return cached;
-        }
-        // 26.4 may drop the stack from GatherComponents; use the cache set by
-        // ItemTooltipEvent. If we can't read a title to compare, trust the cache
-        // (the events are fired for the same tooltip render).
-        return elements.get(0).left()
-                .map(text -> text.getString(256).equals(lastTooltipName) ? cached : null)
-                .orElse(cached);
+
+    @SubscribeEvent
+    public static void onRecipesReceived(RecipesReceivedEvent event) {
+        TOOLTIP_ASPECTS.invalidate();
     }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        TOOLTIP_ASPECTS.invalidate();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(ClientPlayerNetworkEvent.Clone event) {
+        TOOLTIP_ASPECTS.invalidate();
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        rememberTooltipItem(stack, event.getToolTip());
         try {
             int charge = PlayerEvents.getRunicCharge(stack);
             if (charge > 0) {
@@ -144,8 +151,17 @@ public class AspectTooltipEvents {
         if (!shouldShowTags()) {
             return;
         }
+        ItemStack stack = event.getItemStack();
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
         try {
-            AspectList tags = resolveTooltipAspects(event.getItemStack(), event.getTooltipElements());
+            for (Either<FormattedText, TooltipComponent> element : event.getTooltipElements()) {
+                if (element.right().filter(AspectIconRow.class::isInstance).isPresent()) {
+                    return;
+                }
+            }
+            AspectList tags = tooltipAspects(stack);
             if (tags == null || tags.size() == 0) {
                 return;
             }

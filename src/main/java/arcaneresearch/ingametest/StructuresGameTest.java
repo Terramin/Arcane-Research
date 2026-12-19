@@ -99,10 +99,40 @@ public final class StructuresGameTest {
             add(problems, "loot table is empty: " + BuiltInLootTables.SIMPLE_DUNGEON.identifier());
         }
 
+        checkBiomeInjection(access, problems);
+
         if (!problems.isEmpty()) {
             helper.fail(String.join("; ", problems));
         }
         helper.succeed();
+    }
+
+    private static void checkBiomeInjection(RegistryAccess access, List<String> problems) {
+        Registry<net.minecraft.world.level.biome.Biome> biomes = access.lookupOrThrow(Registries.BIOME);
+        Registry<net.minecraft.world.level.levelgen.placement.PlacedFeature> placed =
+                access.lookupOrThrow(Registries.PLACED_FEATURE);
+        Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> totem =
+                placed.get(id("obsidian_totem")).orElse(null);
+        if (totem == null) {
+            add(problems, "placed feature not registered: " + id("obsidian_totem"));
+            return;
+        }
+        boolean plainsHasTotem = biomes.get(Identifier.withDefaultNamespace("plains"))
+                .map(biome -> hasFeature(biome.value(), totem)).orElse(false);
+        if (!plainsHasTotem) {
+            add(problems, "obsidian totem is not injected into minecraft:plains");
+        }
+        boolean netherHasTotem = biomes.get(Identifier.withDefaultNamespace("nether_wastes"))
+                .map(biome -> hasFeature(biome.value(), totem)).orElse(false);
+        if (netherHasTotem) {
+            add(problems, "obsidian totem leaked into minecraft:nether_wastes");
+        }
+    }
+
+    private static boolean hasFeature(net.minecraft.world.level.biome.Biome biome,
+                                      Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature) {
+        return biome.getGenerationSettings().features().stream()
+                .anyMatch(set -> set.contains(feature));
     }
 
     private static void checkTemplateNbt(String name, ServerLevel level, List<String> problems) {

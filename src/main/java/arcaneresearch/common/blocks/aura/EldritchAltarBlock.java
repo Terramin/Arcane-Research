@@ -1,29 +1,32 @@
 package arcaneresearch.common.blocks.aura;
-import arcaneresearch.common.lib.utils.RegistrationId;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.common.lib.aura.EldritchOculusRitual;
+import arcaneresearch.common.lib.utils.RegistrationId;
 import arcaneresearch.common.tiles.aura.EldritchAltarTile;
+import arcaneresearch.init.ModItems;
+import arcaneresearch.init.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import arcaneresearch.init.ModSounds;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
+
 public class EldritchAltarBlock extends BaseEntityBlock {
     public EldritchAltarBlock() {
         super(RegistrationId.block(BlockBehaviour.Properties.of())
@@ -34,26 +37,25 @@ public class EldritchAltarBlock extends BaseEntityBlock {
                 .noLootTable()
                 .isValidSpawn((state, level, pos, type) -> false)
                 .isRedstoneConductor((state, level, pos) -> false)
-                .isViewBlocking((state, level, pos, aabb) -> false));
+                .isViewBlocking((state, level, pos, nearPlane) -> false));
     }
+
     @Override
     public int getLightDampening(BlockState state) {
         return 0;
     }
+
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean moving) {
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moving) {
         super.affectNeighborsAfterRemoval(state, level, pos, moving);
-        if (level.isClientSide()) {
-            return;
-        }
         try {
             if (level.getBlockState(pos).is(state.getBlock())) {
                 return;
             }
-            Block altar = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_ALTAR.get();
-            Block obelisk = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_OBELISK.get();
-            Block body = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_OBELISK_BODY.get();
-            Block cap = arcaneresearch.common.blocks.aura.AuraBlocks.ELDRITCH_CAP.get();
+            Block altar = AuraBlocks.ELDRITCH_ALTAR.get();
+            Block obelisk = AuraBlocks.ELDRITCH_OBELISK.get();
+            Block body = AuraBlocks.ELDRITCH_OBELISK_BODY.get();
+            Block cap = AuraBlocks.ELDRITCH_CAP.get();
             for (int x = -3; x <= 3; x++) {
                 for (int y = -2; y <= 2; y++) {
                     for (int z = -3; z <= 3; z++) {
@@ -71,17 +73,20 @@ public class EldritchAltarBlock extends BaseEntityBlock {
         } catch (Exception ignored) {
         }
     }
+
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
     }
+
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacentState,
-                                 net.minecraft.core.Direction side) {
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
         return false;
     }
+
     @Override
-    public InteractionResult useItemOn(net.minecraft.world.item.ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos,
+                                       Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -101,7 +106,7 @@ public class EldritchAltarBlock extends BaseEntityBlock {
                 }
                 return InteractionResult.PASS;
             }
-            if (!player.isCrouching() && held.is(arcaneresearch.init.ModItems.ELDRITCH_EYE.get())
+            if (!player.isCrouching() && held.is(ModItems.ELDRITCH_EYE.get())
                     && !altar.isOpen() && altar.getEyes() < 4) {
                 if (altar.getEyes() >= 2) {
                     altar.setSpawner(true);
@@ -122,6 +127,7 @@ public class EldritchAltarBlock extends BaseEntityBlock {
         }
         return InteractionResult.PASS;
     }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -131,6 +137,7 @@ public class EldritchAltarBlock extends BaseEntityBlock {
             return null;
         }
     }
+
     @Nullable
     @Override
     @SuppressWarnings("unchecked")

@@ -204,7 +204,8 @@ public class RecipeRenderer {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(2f, 2f);
-        graphics.blit(GuiPipeline.TEXTURED, OVERLAY_TEXTURE, -6, 40, 68, 76, 12, 12, 256, 256);
+        // 1.20.1 drew this vis icon at 40% alpha.
+        graphics.blit(GuiPipeline.TEXTURED, OVERLAY_TEXTURE, -6, 40, 68, 76, 12, 12, 256, 256, 0x66FFFFFF);
         graphics.pose().popMatrix();
         ItemStack output = firstResult(recipe);
         renderItem(graphics, output, x - 8, y - 84);
@@ -230,29 +231,36 @@ public class RecipeRenderer {
                 a++;
             }
         }
-        NonNullList<Ingredient> ingredients = NonNullList.create();
+        net.minecraft.world.item.crafting.PlacementInfo placement = recipe.placementInfo();
+        java.util.List<Ingredient> ingredients = placement.ingredients();
+        it.unimi.dsi.fastutil.ints.IntList slotToIngredient = placement.slotsToIngredientIndex();
         int rw = 3;
         int rh = 3;
+        int slotWidth = 3;
         try {
             if (recipe instanceof arcaneresearch.api.crafting.ShapedArcaneRecipe shapedArc) {
                 rw = Math.min(3, shapedArc.getWidth());
                 rh = Math.min(3, shapedArc.getHeight());
+                slotWidth = Math.max(1, shapedArc.getWidth());
             } else if (recipe instanceof arcaneresearch.common.lib.crafting.ShapedArcaneRecipe shapedArc2) {
                 rw = Math.min(3, shapedArc2.getWidth());
                 rh = Math.min(3, shapedArc2.getHeight());
+                slotWidth = Math.max(1, shapedArc2.getWidth());
             }
         } catch (Exception ignored) {
         }
         if (shaped) {
             for (int i = 0; i < rw; i++) {
                 for (int j = 0; j < rh; j++) {
-                    int idx = i + j * rw;
-                    if (idx >= ingredients.size()) continue;
+                    int slot = i + j * slotWidth;
+                    if (slot >= slotToIngredient.size()) continue;
+                    int idx = slotToIngredient.getInt(slot);
+                    if (idx < 0 || idx >= ingredients.size()) continue;
                     Ingredient ing = ingredients.get(idx);
                     if (ing == null || ing.isEmpty()) continue;
                     int itemX = x - 40 + i * 32;
                     int itemY = y - 40 + j * 32;
-                    ItemStack stack = cycleIngredient(ing, idx);
+                    ItemStack stack = cycleIngredient(ing, slot);
                     renderItem(graphics, stack, itemX, itemY);
                     tooltip = checkItemTooltip(stack, itemX, itemY, mouseX, mouseY, true, tooltip);
                 }
@@ -509,9 +517,15 @@ public class RecipeRenderer {
             blueprintAccessKey = key;
         }
         long now = System.currentTimeMillis();
-        if (cycleMultiblockLines && now - blueprintLastSlice > 1000L) {
-            blueprintLastSlice = now;
-            blueprintAccess.sliceLine++;
+        if (cycleMultiblockLines) {
+            if (now - blueprintLastSlice > 1000L) {
+                blueprintLastSlice = now;
+                blueprintAccess.sliceLine++;
+            }
+        } else if (blueprintAccess.sliceLine != 0) {
+            // Turning the slice animation off must show the whole structure
+            // again; otherwise the last hidden layers stay invisible.
+            blueprintAccess.sliceLine = 0;
         }
         graphics.centeredText(font,
                 net.minecraft.network.chat.Component.translatable("recipe.type.construct").getString(),
@@ -520,7 +534,9 @@ public class RecipeRenderer {
         renderBlueprintPreview(graphics, blueprintAccess, blueprint.getParts(), x, y, false);
         boolean hoverToggle = mouseX >= x + 80 && mouseY >= y + 100
                 && mouseX < x + 88 && mouseY < y + 108;
-        graphics.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, x + 80, y + 100, cycleMultiblockLines ? 168 : 160, 224, 8, 8, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BOOK_TEXTURE, x + 80, y + 100,
+                cycleMultiblockLines ? 168 : 160, 224, 8, 8, 256, 256,
+                hoverToggle ? 0xFFFFFFFF : 0xBFFFFFFF);
         ItemStack[] ingredients = blueprint.getIngredientList();
         if (ingredients != null) {
             for (int a = 0; a < ingredients.length; a++) {
@@ -539,26 +555,18 @@ public class RecipeRenderer {
                                                BlueprintBlockAccess access,
                                                arcaneresearch.api.crafting.Part[][][] parts,
                                                int x, int y, boolean bookmark) {
-        arcaneresearch.client.renderers.gui.BlueprintPreviewRenderState state =
-                arcaneresearch.client.renderers.gui.BlueprintPreviewRenderState.create(access, parts, bookmark);
-        if (state.entries.isEmpty()) {
-            return;
+        int centerX = bookmark ? x - access.getXSize() / 2 : x;
+        int centerY = y - (int) (Math.sqrt(access.getHeight() * access.getHeight()
+                + access.getXSize() * access.getXSize()
+                + access.getZSize() * access.getZSize()) / 2.0f);
+        arcaneresearch.client.renderers.gui.BlueprintPipState state =
+                arcaneresearch.client.renderers.gui.BlueprintPipState.create(access, parts,
+                        centerX, centerY, bookmark);
+        if (state != null) {
+            // GuiGraphicsExtractor has no generic PiP entry point; the render
+            // state is where vanilla's own PiP helpers submit theirs.
+            arcaneresearch.client.renderers.gui.BlueprintPipState.submit(graphics, state);
         }
-        org.joml.Matrix4f transform = bookmark
-                ? BlueprintProjection.bookmark(state.xSize, state.ySize, state.zSize)
-                : BlueprintProjection.page(state.xSize, state.ySize, state.zSize);
-        float[] bounds = BlueprintProjection.bounds(transform, state.xSize, state.ySize, state.zSize);
-        float extent = Math.max(Math.max(Math.abs(bounds[0]), Math.abs(bounds[2])),
-                Math.max(Math.abs(bounds[1]), Math.abs(bounds[3])));
-        int half = Math.max(bookmark ? 8 : 32, (int) Math.ceil(extent) + 4);
-        int centerX = bookmark
-                ? x - state.xSize / 2
-                : x;
-        int centerY = y - (int) (Math.sqrt(state.ySize * state.ySize
-                + state.xSize * state.xSize + state.zSize * state.zSize) / 2.0f);
-        graphics.entity(state, 1.0f, new org.joml.Vector3f(0.0F, 0.0F, 0.0F),
-                new org.joml.Quaternionf(), null,
-                centerX - half, centerY - half, centerX + half, centerY + half);
     }
 
     public static void renderBlueprintBookmark(GuiGraphicsExtractor graphics,

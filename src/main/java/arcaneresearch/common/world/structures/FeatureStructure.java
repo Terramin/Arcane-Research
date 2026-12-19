@@ -56,7 +56,7 @@ public class FeatureStructure extends Structure {
         int x = chunkPos.getMiddleBlockX();
         int z = chunkPos.getMiddleBlockZ();
         int min = heightAccessor.getMinY();
-        int max = heightAccessor.getMaxY();
+        int max = heightAccessor.getMaxY() + 1;
 
         int y = chunkGenerator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
                 heightAccessor, randomState);

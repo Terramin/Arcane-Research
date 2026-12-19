@@ -21,6 +21,28 @@ import arcaneresearch.init.ModStructures;
 import org.jetbrains.annotations.NotNull;
 
 public class FeatureStructurePiece extends StructurePiece {
+    private static final ThreadLocal<BoundingBox> CURRENT_CHUNK_BOX = new ThreadLocal<>();
+    private static final ThreadLocal<BlockPos> CURRENT_ORIGIN = new ThreadLocal<>();
+
+    /**
+     * The chunk-intersection bounding box for the currently running {@link #postProcess} call.
+     * Features that place blocks across multiple chunks should clip to this box so they only
+     * write blocks the current WorldGenRegion allows.
+     */
+    public static BoundingBox currentChunkBox() {
+        return CURRENT_CHUNK_BOX.get();
+    }
+
+    /**
+     * True when the current postProcess call is for the chunk that contains the structure origin.
+     * Use this to run one-time side effects (biome painting, loot/spawner setup) once per structure.
+     */
+    public static boolean isOriginChunk() {
+        BoundingBox box = CURRENT_CHUNK_BOX.get();
+        BlockPos origin = CURRENT_ORIGIN.get();
+        return box == null || origin == null || box.isInside(origin);
+    }
+
     private final ResourceKey<PlacedFeature> featureKey;
     private final BlockPos genPos;
 
@@ -72,9 +94,24 @@ public class FeatureStructurePiece extends StructurePiece {
                         this.featureKey.identifier());
                 return;
             }
-            placed.place(level, generator,
-                    RandomSource.create(this.genPos.asLong() ^ ((long) this.featureKey.identifier().hashCode() << 32)),
-                    this.genPos);
+            BoundingBox previousBox = CURRENT_CHUNK_BOX.get();
+            BlockPos previousOrigin = CURRENT_ORIGIN.get();
+            CURRENT_CHUNK_BOX.set(box);
+            CURRENT_ORIGIN.set(this.genPos);
+            try {
+                placed.place(level, generator, random, this.genPos);
+            } finally {
+                if (previousBox == null) {
+                    CURRENT_CHUNK_BOX.remove();
+                } else {
+                    CURRENT_CHUNK_BOX.set(previousBox);
+                }
+                if (previousOrigin == null) {
+                    CURRENT_ORIGIN.remove();
+                } else {
+                    CURRENT_ORIGIN.set(previousOrigin);
+                }
+            }
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("FeatureStructurePiece: failed to place {}", this.featureKey, e);
         }

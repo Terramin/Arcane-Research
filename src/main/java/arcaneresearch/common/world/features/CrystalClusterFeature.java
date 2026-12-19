@@ -107,7 +107,7 @@ public class CrystalClusterFeature implements Feature {
             int px = baseX + random.nextInt(BIOME_RANGE) - BIOME_BIAS;
             int pz = baseZ + random.nextInt(BIOME_RANGE) - BIOME_BIAS;
 
-            int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, px, pz);
+            int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz);
             int yRange   = Math.max(5, surfaceY - 5 - minY);
             int py       = minY + random.nextInt(yRange);
 

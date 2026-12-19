@@ -103,11 +103,15 @@ public final class AspectLookupRules {
     public static List<String> candidates(Identifier itemId, @Nullable CompoundTag tag) {
         List<String> result = new ArrayList<>(3);
         if (tag != null && !tag.isEmpty()) {
-            result.add(key(itemId, tag));
-            if (tag.contains(DAMAGE)) {
-                CompoundTag stripped = withoutDamage(tag);
+            // Canonicalize once: key() would canonicalize again for every
+            // candidate, and this runs for every tooltip lookup.
+            CompoundTag canonical = canonical(tag);
+            result.add(itemId + "#" + canonical);
+            if (canonical.contains(DAMAGE)) {
+                CompoundTag stripped = canonical.copy();
+                stripped.remove(DAMAGE);
                 if (!stripped.isEmpty()) {
-                    result.add(key(itemId, stripped));
+                    result.add(itemId + "#" + stripped);
                 }
             }
         }

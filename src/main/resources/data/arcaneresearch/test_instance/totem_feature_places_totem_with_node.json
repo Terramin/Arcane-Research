@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:totem_feature_places_totem_with_node",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:warp_arena"
+}

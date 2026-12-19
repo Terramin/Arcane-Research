@@ -11,12 +11,23 @@ public final class BlueprintProjection {
     private BlueprintProjection() {
     }
 
+    // The book page uses the original 1.20.1 formula with no lower bound.
     public static float pageScale(int xSize, int ySize, int zSize) {
         return 38.0f - Math.max(ySize, Math.max(xSize, zSize)) * 2.0f;
     }
 
+    // JEI's multiblock page used a slightly smaller formula with a floor.
+    public static float jeiScale(int xSize, int ySize, int zSize) {
+        return Math.max(6.0f, 26.0f - Math.max(ySize, Math.max(xSize, zSize)) * 2.0f);
+    }
+
     public static Matrix4f page(int xSize, int ySize, int zSize) {
         float scale = pageScale(xSize, ySize, zSize);
+        return transform(scale, -scale, scale, xSize, ySize, zSize);
+    }
+
+    public static Matrix4f jei(int xSize, int ySize, int zSize) {
+        float scale = jeiScale(xSize, ySize, zSize);
         return transform(scale, -scale, scale, xSize, ySize, zSize);
     }
 

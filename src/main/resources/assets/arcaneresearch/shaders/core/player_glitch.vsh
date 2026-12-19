@@ -18,8 +18,10 @@ layout(location = 3) out float vAmount;
 layout(location = 4) out float vTime;
 
 void main() {
-    float glitchAmount = float(UV1.x) / 65535.0;
-    float glitchTime = (float(UV2.x) + float(UV2.y) * 65536.0) / 1000.0;
+    uint amountBits = uint(UV1.x) & 0xFFFFu;
+    uint timeBits = (uint(UV2.y) << 16) | (uint(UV2.x) & 0xFFFFu);
+    float glitchAmount = float(amountBits) / 65535.0;
+    float glitchTime = float(timeBits) / 1000.0;
     float slice = floor(Position.y * 9.0 - glitchTime * 5.0);
     float h = fract(sin(slice * 91.1734) * 43758.5453);
     float gate = step(1.0 - glitchAmount * 0.8, h);

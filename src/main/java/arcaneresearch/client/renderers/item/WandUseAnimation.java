@@ -5,6 +5,7 @@ import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.api.wands.IFocusHostWand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -122,7 +123,25 @@ public final class WandUseAnimation {
         if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
             return;
         }
-        captureHandTip(pose.last().pose(), tipModelY(stack), arm);
+        captureHandTip(toCameraSpace(pose.last().pose(), cameraRotation()),
+                tipModelY(stack), arm);
+    }
+
+    /**
+     * The 26.4 first-person renderer pre-multiplies the hand pose with the inverse camera
+     * rotation ({@code GameRenderer.renderItemInHand}), while the projection helpers expect
+     * the 1.20.1 camera-relative pose. Undo that rotation so the captured matrix and the
+     * probe offsets live in the same space as {@code WandTipHelper.solveTip}.
+     */
+    public static org.joml.Matrix4f toCameraSpace(org.joml.Matrix4fc pose,
+                                                  org.joml.Quaternionfc cameraRotation) {
+        return new org.joml.Matrix4f()
+                .rotation(cameraRotation.conjugate(new org.joml.Quaternionf()))
+                .mul(pose);
+    }
+
+    private static org.joml.Quaternionf cameraRotation() {
+        return Minecraft.getInstance().gameRenderer.mainCamera().rotation();
     }
 
     static void captureHandTip(org.joml.Matrix4fc matrix, float probeY, HumanoidArm arm) {

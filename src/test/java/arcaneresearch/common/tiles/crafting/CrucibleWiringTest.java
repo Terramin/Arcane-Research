@@ -290,9 +290,14 @@ class CrucibleWiringTest {
         assertTrue(tooltip.contains("AspectHelper.cullTags(essentiaItem.getAspects(stack),"));
         assertTrue(tooltip.contains("ArcaneresearchCraftingManager.OBJECT_ASPECT_CAP"));
         int start = tooltip.indexOf("onGatherTooltipComponents(");
-        String method = tooltip.substring(start, start + 700);
-        assertTrue(method.contains("resolveTooltipAspects("));
-        assertTrue(tooltip.contains("ArcaneresearchCraftingManager.getObjectTags(stack)"));
+        int end = tooltip.indexOf("publicstaticvoidregisterFactory(", start);
+        assertTrue(start >= 0 && end > start);
+        String method = tooltip.substring(start, end);
+        assertTrue(method.contains("event.getItemStack()"));
+        assertTrue(method.contains("AspectIconRow"));
+        assertFalse(method.contains("resolveTooltipAspects("));
+        assertTrue(tooltip.contains("ArcaneresearchCraftingManager::getObjectTags"),
+                "the tooltip path must resolve through the same capped aspect lookup");
         assertFalse(tooltip.contains("ignoreContainedAspects()"));
     }
 

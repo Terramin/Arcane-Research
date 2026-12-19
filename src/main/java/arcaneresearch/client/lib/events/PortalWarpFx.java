@@ -122,6 +122,9 @@ public final class PortalWarpFx {
         }
         float time = (Util.getMillis() % 1000000000L) / 1000.0F;
         float strength = strengthAt(elapsed);
+        int width = mc.gameRenderer.mainRenderTarget().width;
+        int height = mc.gameRenderer.mainRenderTarget().height;
+        float aspect = width / (float) Math.max(height, 1);
         for (PostPass pass : ((PostChainAccessor) chain).arcaneresearch$getPasses()) {
             Map<String, GpuBuffer> uniforms = ((PostPassAccessor) pass).arcaneresearch$getCustomUniforms();
             GpuBuffer current = uniforms.get("WarpConfig");
@@ -138,13 +141,15 @@ public final class PortalWarpFx {
                 ByteBuffer data = Std140Builder.onStack(stack, (int) warpUniforms.size())
                         .putFloat(time)
                         .putFloat(strength)
+                        .putVec2(0.5F, 0.5F)
+                        .putFloat(aspect)
                         .get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(warpUniforms.slice(), data);
             }
         }
     }
 
-    private static float strengthAt(long elapsed) {
+    static float strengthAt(long elapsed) {
         float value;
         if (elapsed <= RAMP_IN_MS) {
             value = elapsed / (float) RAMP_IN_MS;

@@ -3,7 +3,9 @@ package arcaneresearch.client.lib.events;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import arcaneresearch.client.renderers.item.WandUseAnimation;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
@@ -53,6 +55,28 @@ class WandTipWorldTest {
         assertEquals(9.0D, world.x, EPS);
         assertEquals(64.0D, world.y, EPS);
         assertEquals(-3.0D, world.z, EPS);
+    }
+
+    @Test
+    @DisplayName("захваченная поза после нормализации даёт кончик у жезла в мире")
+    void normalizedCaptureRoundTripsToTheWandTip() {
+        Quaternionf camera = cameraRotation(37.0F);
+        Matrix4f hand = new Matrix4f()
+                .translate(0.15F, -0.35F, -0.9F)
+                .rotateY((float) Math.toRadians(45.0F))
+                .scale(0.4F, 0.4F, 0.4F);
+        // Captured during the 26.4 hand render: inverse(cameraRotation) * hand.
+        Matrix4f captured = new Matrix4f().rotation(camera).mul(hand);
+        Vector3f probe = new Vector3f(0.5F, 0.5625F, 0.5F);
+        Vector3f cameraSpace = WandUseAnimation.toCameraSpace(captured, camera)
+                .transformPosition(new Vector3f(probe));
+
+        Vec3 cameraPos = new Vec3(10.0D, 64.0D, -3.0D);
+        Vec3 world = WandTipHelper.viewToWorld(cameraSpace, camera, cameraPos);
+        Vector3f expected = hand.transformPosition(new Vector3f(probe)).rotate(camera);
+        assertEquals(cameraPos.x + expected.x, world.x, EPS);
+        assertEquals(cameraPos.y + expected.y, world.y, EPS);
+        assertEquals(cameraPos.z + expected.z, world.z, EPS);
     }
 
     @Test

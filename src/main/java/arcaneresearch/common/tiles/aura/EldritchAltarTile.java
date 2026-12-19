@@ -1,7 +1,4 @@
 package arcaneresearch.common.tiles.aura;
-import arcaneresearch.common.lib.utils.WholeTagCodec;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +21,6 @@ import arcaneresearch.common.world.maze.MazeFeature;
 import arcaneresearch.common.world.maze.MazeHandler;
 import arcaneresearch.common.world.maze.TeleporterArcaneresearch;
 import arcaneresearch.init.ModEntities;
-import org.jetbrains.annotations.NotNull;
 
 public class EldritchAltarTile extends TileArcaneresearch {
     private static final int SPAWN_BOX_XZ = 24;
@@ -53,12 +49,18 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
     protected void serverTick() {
         Level level = getLevel();
-        if (level == null || level.isClientSide()) return;
-        if (!isSpawner()) return;
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        if (!isSpawner()) {
+            return;
+        }
 
         int tick = this.counter++;
 
-        if (tick < 80 || this.counter % 40 != 0) return;
+        if (tick < 80 || this.counter % 40 != 0) {
+            return;
+        }
 
         if (this.spawnType == 0) {
             if (!this.spawnedClerics) {
@@ -75,13 +77,14 @@ public class EldritchAltarTile extends TileArcaneresearch {
         if (spawnBox == null) {
             spawnBox = new AABB(this.worldPosition).inflate(SPAWN_BOX_XZ, SPAWN_BOX_Y, SPAWN_BOX_XZ);
         }
-
         return spawnBox;
     }
 
     private void spawnGuards() {
         Level level = getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
 
         AABB box = spawnBox();
 
@@ -90,7 +93,9 @@ public class EldritchAltarTile extends TileArcaneresearch {
             return;
         }
 
-        if (level.getEntitiesOfClass(EntityCultist.class, box).size() >= 8) return;
+        if (level.getEntitiesOfClass(EntityCultist.class, box).size() >= 8) {
+            return;
+        }
 
         EntityCultistKnight knight = new EntityCultistKnight(ModEntities.CULTIST_KNIGHT.get(), serverLevel);
 
@@ -103,7 +108,9 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
         BlockPos at = new BlockPos(x, y, z);
 
-        if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) return;
+        if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+            return;
+        }
 
         knight.snapTo(x + 0.5D, y, z + 0.5D);
 
@@ -121,12 +128,18 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
     private void spawnGuardian() {
         Level level = getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) return;
-        if (this.spawnedGuardian) return;
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (this.spawnedGuardian) {
+            return;
+        }
 
         AABB box = spawnBox();
 
-        if (!level.getEntitiesOfClass(EntityEldritchGuardian.class, box).isEmpty()) return;
+        if (!level.getEntitiesOfClass(EntityEldritchGuardian.class, box).isEmpty()) {
+            return;
+        }
 
         EntityEldritchGuardian guardian =
                 new EntityEldritchGuardian(ModEntities.ELDRITCH_GUARDIAN.get(), serverLevel);
@@ -140,7 +153,9 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
         BlockPos at = new BlockPos(x, y, z);
 
-        if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) return;
+        if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+            return;
+        }
 
         guardian.snapTo(x + 0.5D, y, z + 0.5D);
 
@@ -162,22 +177,26 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
     private void spawnClerics() {
         Level level = getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
 
         int success = 0;
 
         for (int[] corner : CLERIC_CORNERS) {
             BlockPos at = this.worldPosition.offset(corner[0], 0, corner[1]);
 
-            if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) continue;
+            if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+                continue;
+            }
 
             EntityCultistCleric cleric =
                     new EntityCultistCleric(ModEntities.CULTIST_CLERIC.get(), serverLevel);
 
             cleric.snapTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
 
-
-
+            // Face the altar from this corner right away, instead of spawning every
+            // ritualist with the default yaw and only rotating on the client later.
             float yaw = (float) (Math.atan2(-corner[1], -corner[0]) * Mth.RAD_TO_DEG) - 90.0F;
             cleric.setYRot(yaw);
             cleric.setYBodyRot(yaw);
@@ -242,7 +261,9 @@ public class EldritchAltarTile extends TileArcaneresearch {
     }
 
     public boolean checkForMaze() {
-        if (!(getLevel() instanceof ServerLevel server)) return false;
+        if (!(getLevel() instanceof ServerLevel server)) {
+            return false;
+        }
 
         MazeFeature.ensureMaze(server);
 
@@ -254,14 +275,13 @@ public class EldritchAltarTile extends TileArcaneresearch {
         return arrival != null && arrival.feature == 1;
     }
 
-        public AABB getRenderBoundingBox() {
+    public AABB getRenderBoundingBox() {
         if (renderBox == null) {
             renderBox = new AABB(
                     this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(),
                     this.worldPosition.getX() + 1, this.worldPosition.getY() + 1, this.worldPosition.getZ() + 1
             );
         }
-
         return renderBox;
     }
 
@@ -277,28 +297,6 @@ public class EldritchAltarTile extends TileArcaneresearch {
         readAltar(tag);
     }
 
-    @Override
-    protected void saveAdditional(@NotNull ValueOutput output) {
-        super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        portSaveExtra(tag);
-        output.store(WholeTagCodec.MAP_CODEC, tag);
-    }
-
-    private void portSaveExtra(CompoundTag tag) {
-        writeAltar(tag);
-    }
-
-    @Override
-    protected void loadAdditional(@NotNull ValueInput input) {
-        super.loadAdditional(input);
-        input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
-    }
-
-    private void portLoadExtra(CompoundTag tag) {
-        readAltar(tag);
-    }
-
     protected void writeAltar(CompoundTag tag) {
         tag.putBoolean("spawner", this.spawner);
         tag.putByte("spawntype", this.spawnType);
@@ -310,10 +308,10 @@ public class EldritchAltarTile extends TileArcaneresearch {
 
     protected void readAltar(CompoundTag tag) {
         this.spawner = tag.getBooleanOr("spawner", false);
-        this.spawnType = tag.getByteOr("spawntype", (byte)0);
+        this.spawnType = tag.getByteOr("spawntype", (byte) 0);
         this.spawnedClerics = tag.getBooleanOr("spawnedClerics", false);
         this.spawnedGuardian = tag.getBooleanOr("spawnedGuardian", false);
-        this.eyes = tag.getByteOr("eyes", (byte)0);
+        this.eyes = tag.getByteOr("eyes", (byte) 0);
         this.open = tag.getBooleanOr("open", false);
     }
 }

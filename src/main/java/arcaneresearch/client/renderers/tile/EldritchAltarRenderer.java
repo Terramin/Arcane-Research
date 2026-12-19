@@ -1,29 +1,28 @@
 package arcaneresearch.client.renderers.tile;
-import arcaneresearch.client.renderers.compat.ARItemRenderHelper;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import arcaneresearch.client.renderers.compat.ARBlockEntityRenderState;
 
+import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.tiles.aura.EldritchAltarTile;
+import arcaneresearch.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import arcaneresearch.client.renderers.compat.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import arcaneresearch.init.ModItems;
 
-public class EldritchAltarRenderer implements BlockEntityRenderer<EldritchAltarTile, ARBlockEntityRenderState<EldritchAltarTile>> {
+public class EldritchAltarRenderer implements BlockEntityRenderer<EldritchAltarTile, EldritchAltarRenderer.State> {
     private static final Identifier CAP_ALTAR =
             Identifier.fromNamespaceAndPath("arcaneresearch", "textures/block/obelisk_cap_altar.png");
     private static final Identifier CAP_OUTER =
@@ -31,6 +30,7 @@ public class EldritchAltarRenderer implements BlockEntityRenderer<EldritchAltarT
 
     private static final Quaternionf ROT_YP_90 = Axis.YP.rotationDegrees(90.0F);
     private static final Quaternionf ROT_XP_NEG_18 = Axis.XP.rotationDegrees(-18.0F);
+    private static final Quaternionf ROT_XN_90 = Axis.XN.rotationDegrees(90.0F);
     private static final Quaternionf[] EYE_ROTATIONS = new Quaternionf[4];
 
     static {
@@ -40,84 +40,97 @@ public class EldritchAltarRenderer implements BlockEntityRenderer<EldritchAltarT
         EYE_ROTATIONS[3] = Axis.YP.rotationDegrees(270.0F);
     }
 
+    public static class State extends BlockEntityRenderState {
+        public final ItemStackRenderState eye = new ItemStackRenderState();
+        public int eyes;
+        public boolean capOuter;
+    }
+
+    private final ItemModelResolver itemModelResolver;
+
     public EldritchAltarRenderer(BlockEntityRendererProvider.Context context) {
-    }
-
-    
-        @Override
-    public ARBlockEntityRenderState<EldritchAltarTile> createRenderState() {
-        return new ARBlockEntityRenderState<>();
+        this.itemModelResolver = context.itemModelResolver();
     }
 
     @Override
-    public void extractRenderState(EldritchAltarTile blockEntity, ARBlockEntityRenderState<EldritchAltarTile> state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
-        state.blockEntity = blockEntity;
-        state.partialTick = partialTicks;
+    public State createRenderState() {
+        return new State();
     }
 
     @Override
-    public void submit(ARBlockEntityRenderState<EldritchAltarTile> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
-        this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
-        buffer.endBatch();
-    }
-public void render(@NotNull EldritchAltarTile tile, float partialTicks, @NotNull PoseStack poseStack,
-                       @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        Level level = tile.getLevel();
+    public void extractRenderState(EldritchAltarTile tile, State state, float partialTicks,
+                                   Vec3 cameraPosition, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(tile, state, partialTicks, cameraPosition, breakProgress);
 
-        Identifier capTexture = CAP_ALTAR;
-        if (level != null) {
-            try {
-                Identifier dimLoc = level.dimension().identifier();
-                if (dimLoc.getPath().contains("outer")) {
-                    capTexture = CAP_OUTER;
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        ObeliskCapModels.renderCap(poseStack, buffer, capTexture, packedLight, packedOverlay);
-
-        if (level == null) return;
-
-        int eyes;
+        int eyes = 0;
         try {
             eyes = tile.getEyes();
         } catch (Exception ignored) {
-            return;
         }
-        if (eyes <= 0) return;
-
-        if (ModItems.ELDRITCH_EYE == null) return;
-        Item eyeItem;
-        try {
-            eyeItem = ModItems.ELDRITCH_EYE.get();
-        } catch (Exception ignored) {
-            return;
-        }
-        ItemStack eye = new ItemStack(eyeItem);
-        if (eye.isEmpty()) return;
-
-        Minecraft mc = Minecraft.getInstance();
-
-        int count = Math.min(eyes, 4);
-        for (int a = 0; a < count; a++) {
-            poseStack.pushPose();
+        state.eyes = eyes;
+        if (eyes > 0) {
             try {
-                poseStack.translate(0.5D, 0.0D, 0.5D);
-                Quaternionf rot = EYE_ROTATIONS[a];
-                if (a != 0) {
-                    poseStack.rotate(rot);
-                }
-                poseStack.translate(0.46D, 0.2D, 0.0D);
-                poseStack.rotate(ROT_YP_90);
-                poseStack.rotate(ROT_XP_NEG_18);
-                poseStack.scale(0.5F, 0.5F, 0.5F);
-                ARItemRenderHelper.submitItem(buffer, poseStack, eye, ItemDisplayContext.FIXED, packedLight, packedOverlay, level, 0);
-            } catch (Throwable ignored) {
-            } finally {
-                poseStack.popPose();
+                ItemStack eye = new ItemStack(ModItems.ELDRITCH_EYE.get());
+                this.itemModelResolver.updateForTopItem(state.eye, eye, ItemDisplayContext.FIXED,
+                        tile.getLevel(), null, 0);
+            } catch (Exception ignored) {
+                state.eyes = 0;
             }
+        }
+
+        boolean outer = false;
+        try {
+            if (tile.getLevel() != null
+                    && tile.getLevel().dimension().identifier().getPath().contains("outer")) {
+                outer = true;
+            }
+        } catch (Exception ignored) {
+        }
+        state.capOuter = outer;
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
+                       CameraRenderState cameraState) {
+        Identifier capTexture = state.capOuter ? CAP_OUTER : CAP_ALTAR;
+        TurretObjModel resolvedCap;
+        try {
+            resolvedCap = ObeliskCapModels.get();
+        } catch (Throwable ignored) {
+            resolvedCap = null;
+        }
+        final TurretObjModel cap = resolvedCap;
+        if (cap != null) {
+            poseStack.pushPose();
+            poseStack.translate(0.5D, 0.0D, 0.5D);
+            poseStack.rotate(ROT_XN_90);
+            RenderType type = TCRenderTypes.objSolidCulled(capTexture);
+            collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
+                PoseStack work = new PoseStack();
+                work.last().pose().set(pose.pose());
+                work.last().normal().set(pose.normal());
+                cap.renderGroup(work, consumer, "Cap", state.lightCoords, OverlayTexture.NO_OVERLAY,
+                        1.0F, 1.0F, 1.0F, 1.0F);
+            });
+            poseStack.popPose();
+        }
+
+        if (state.eyes <= 0) {
+            return;
+        }
+        for (int a = 0; a < Math.min(state.eyes, 4); a++) {
+            poseStack.pushPose();
+            poseStack.translate(0.5D, 0.0D, 0.5D);
+            Quaternionf rot = EYE_ROTATIONS[a];
+            if (a != 0) {
+                poseStack.rotate(rot);
+            }
+            poseStack.translate(0.46D, 0.2D, 0.0D);
+            poseStack.rotate(ROT_YP_90);
+            poseStack.rotate(ROT_XP_NEG_18);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            state.eye.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
         }
     }
 }

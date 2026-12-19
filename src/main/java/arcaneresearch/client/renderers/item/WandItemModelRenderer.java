@@ -102,12 +102,6 @@ public final class WandItemModelRenderer {
     private static final float[] RUNE_CORNER_X = {-1.0F, 1.0F, 1.0F, -1.0F};
     private static final float[] RUNE_CORNER_Y = {-1.0F, -1.0F, 1.0F, 1.0F};
 
-    private static final float TIP_PLAIN = -PIXEL;
-    private static final float TIP_SCEPTRE = -PIXEL * 1.3F;
-    private static final float TIP_STAFF = STAFF_GROUP_Y - PIXEL * 1.1F;
-    private static final float TIP_FOCUS_PLAIN = -(6.0F / 16.0F) * WAND_FOCUS_SCALE;
-    private static final float TIP_FOCUS_STAFF = STAFF_GROUP_Y + STAFF_FOCUS_Y - (6.0F / 16.0F) * STAFF_FOCUS_Y_SCALE;
-
     private WandItemModelRenderer() {
     }
 
@@ -343,14 +337,33 @@ public final class WandItemModelRenderer {
         return player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
+    /**
+     * Most negative model-space Y of everything {@link #draw} emits for this wand form:
+     * the visual tip of the head once {@link #applySubmitTransform} flips the model.
+     * Derived from the same fits and boxes as the drawing code, so every rod/cap/focus
+     * combination is covered instead of a hardcoded subset.
+     */
     public static float tipModelY(boolean staff, boolean sceptre, boolean hasFocus) {
+        float tip = rodTipY(staff);
+        float capOuterY = staff ? STAFF_CAP_OUTER_Y : WAND_CAP_OUTER_Y;
+        for (CapSlot slot : CAP_SLOTS) {
+            if (slot.presence().test(sceptre, staff)) {
+                tip = Math.min(tip, capOuterY * (slot.offsetY()
+                        + slot.scaleY() * (slot.pivotPixels() * PIXEL + CAP_BOX.minY() * PIXEL)));
+            }
+        }
         if (hasFocus) {
-            return staff ? TIP_FOCUS_STAFF : TIP_FOCUS_PLAIN;
+            Fit focus = Fit.of(staff, FOCUS_STAFF_FIT, FOCUS_PLAIN_FIT);
+            tip = Math.min(tip, focus.offsetY() + focus.scaleY() * FOCUS_BOX.minY() * PIXEL);
         }
-        if (staff) {
-            return TIP_STAFF;
+        return (staff ? STAFF_GROUP_Y : 0.0F) + tip;
+    }
+
+    private static float rodTipY(boolean staff) {
+        if (!staff) {
+            return ROD_BOX.minY() * PIXEL;
         }
-        return sceptre ? TIP_SCEPTRE : TIP_PLAIN;
+        return STAFF_ROD_Y + STAFF_ROD_LENGTH * ROD_BOX.minY() * PIXEL;
     }
 
     public static float tipModelY(WandArg arg) {
@@ -359,7 +372,10 @@ public final class WandItemModelRenderer {
 
     public static void captureTip(WandArg arg, PoseStack poseStack,
                                   net.minecraft.world.entity.HumanoidArm arm) {
-        WandUseAnimation.captureModelTip(poseStack.last().pose(), tipModelY(arg), arm);
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        WandUseAnimation.captureModelTip(
+                WandUseAnimation.toCameraSpace(poseStack.last().pose(), camera.rotation()),
+                tipModelY(arg), arm);
     }
 
     public record WandArg(ItemStack stack, WandCap cap, WandRod rod, boolean sceptre,

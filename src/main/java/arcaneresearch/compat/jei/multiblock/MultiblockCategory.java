@@ -10,11 +10,9 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.crafting.Part;
@@ -40,8 +38,6 @@ public class MultiblockCategory implements IRecipeCategory<ArcaneresearchApi.Blu
     private static final int HEIGHT = 150;
     private static final int CX = 75;
     private static final int CY = 62;
-    private static final float ROT_X = 25.0f;
-    private static final float ROT_Y = -45.0f;
     private static final int PARTS_Y = 124;
 
      
@@ -185,24 +181,11 @@ public class MultiblockCategory implements IRecipeCategory<ArcaneresearchApi.Blu
         }
         access.sliceLine = (int) ((System.currentTimeMillis() / 1000L) % (ySize + 1L));
 
-        
-        
-        int cell = Math.max(8, Math.min(20, Math.min((WIDTH - 20) / xSize, (HEIGHT - 40) / zSize)));
-        int x0 = CX - xSize * cell / 2;
-        int y0 = CY - zSize * cell / 2;
-        int layer = Math.min(access.sliceLine, ySize - 1);
-        for (int l = 0; l < xSize; l++) {
-            for (int w = 0; w < zSize; w++) {
-                BlockState state = access.getBlockState(new BlockPos(l, layer, w));
-                if (state.isAir()) {
-                    continue;
-                }
-                ItemStack stack = new ItemStack(state.getBlock().asItem());
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                guiGraphics.item(stack, x0 + l * cell, y0 + w * cell);
-            }
+        // Same isometric projection as the original 1.20.1 JEI page.
+        arcaneresearch.client.renderers.gui.BlueprintPipState state =
+                arcaneresearch.client.renderers.gui.BlueprintPipState.createJei(access, parts, CX, CY);
+        if (state != null) {
+            arcaneresearch.client.renderers.gui.BlueprintPipState.submit(guiGraphics, state);
         }
 
         JeiResearch.drawTopRight(guiGraphics, recipe.getResearch(), WIDTH);

@@ -60,9 +60,12 @@ public class MoundFeature implements Feature {
         StructureTemplate template = templateOpt.get();
 
 
-        int i = origin.getX() - 9;
+        // Original generator expects j as base Y (surface is around j+9); the
+        // template is placed with its minimum corner at the structure origin,
+        // exactly like the 1.20.1 WorldGenMound.
+        int i = origin.getX();
         int j = origin.getY() - 9;
-        int k = origin.getZ() - 9;
+        int k = origin.getZ();
         BlockPos placePos = new BlockPos(i, j, k);
 
         StructurePlaceSettings settings = new StructurePlaceSettings()
@@ -70,6 +73,10 @@ public class MoundFeature implements Feature {
                 .setMirror(Mirror.NONE)
                 .setIgnoreEntities(true)
                 .setKnownShape(false);
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
+        if (clip != null) {
+            settings.setBoundingBox(clip);
+        }
 
         template.placeInWorld(level, placePos, placePos, settings, rand, 2);
 
@@ -86,12 +93,18 @@ public class MoundFeature implements Feature {
 
     private static void fillFoundation(WorldGenLevel level, int i, int j, int k) {
         int minBuild = level.getMinY();
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
         for (int dx = 0; dx <= 18; dx++) {
             for (int dz = 0; dz <= 18; dz++) {
+                int wx = i + dx;
+                int wz = k + dz;
+                if (clip != null && (wx < clip.minX() || wx > clip.maxX() || wz < clip.minZ() || wz > clip.maxZ())) {
+                    continue;
+                }
 
                 int lowest = Integer.MAX_VALUE;
                 for (int dy = 0; dy <= 15; dy++) {
-                    BlockPos p = new BlockPos(i + dx, j + dy, k + dz);
+                    BlockPos p = new BlockPos(wx, j + dy, wz);
                     if (!level.getBlockState(p).isAir()) {
                         if (dy < lowest) {
                             lowest = dy;
@@ -107,10 +120,10 @@ public class MoundFeature implements Feature {
                 if (lowest > 10) {
                     continue;
                 }
-                BlockPos below = new BlockPos(i + dx, j + lowest - 1, k + dz);
+                BlockPos below = new BlockPos(wx, j + lowest - 1, wz);
                 int y = below.getY();
-                while (y >= minBuild && canBeReplacedByFoundation(level, new BlockPos(i + dx, y, k + dz))) {
-                    level.setBlock(new BlockPos(i + dx, y, k + dz), Blocks.DIRT.defaultBlockState(), 2);
+                while (y >= minBuild && canBeReplacedByFoundation(level, new BlockPos(wx, y, wz))) {
+                    level.setBlock(new BlockPos(wx, y, wz), Blocks.DIRT.defaultBlockState(), 2);
                     y--;
                 }
             }
@@ -136,35 +149,48 @@ public class MoundFeature implements Feature {
 
 
         BlockPos chestPos = new BlockPos(i + 10, j + 1, k + 9);
-        if (rand.nextInt(3) == 0) {
-            level.setBlock(chestPos, Blocks.CHEST.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.WEST), 2);
-            level.setBlock(new BlockPos(i + 10, j - 1, k + 9), Blocks.TNT.defaultBlockState(), 2);
-            BlockEntity be = level.getBlockEntity(chestPos);
-            if (be instanceof RandomizableContainerBlockEntity chest) {
-                chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
-                chest.setLootTableSeed(rand.nextLong());
-                if (rand.nextInt(5) == 0) {
+        if (canPlace(chestPos)) {
+            if (rand.nextInt(3) == 0) {
+                level.setBlock(chestPos, Blocks.CHEST.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+                BlockPos tntPos = new BlockPos(i + 10, j - 1, k + 9);
+                if (canPlace(tntPos)) {
+                    level.setBlock(tntPos, Blocks.TNT.defaultBlockState(), 2);
+                }
+                BlockEntity be = level.getBlockEntity(chestPos);
+                if (be instanceof RandomizableContainerBlockEntity chest) {
                     chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
                     chest.setLootTableSeed(rand.nextLong());
+                    if (rand.nextInt(5) == 0) {
+                        chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
+                        chest.setLootTableSeed(rand.nextLong());
+                    }
                 }
+            } else {
+                level.setBlock(chestPos, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 2);
             }
-        } else {
-            level.setBlock(chestPos, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 2);
         }
 
         setSpawner(level, rand, i + 4, j + 5, k + 4, EntityTypes.SKELETON);
         setSpawner(level, rand, i + 4, j + 5, k + 14, EntityTypes.ZOMBIE);
     }
 
+    private static boolean canPlace(BlockPos pos) {
+        net.minecraft.world.level.levelgen.structure.BoundingBox clip = FeatureStructurePiece.currentChunkBox();
+        return clip == null || clip.isInside(pos);
+    }
+
     private static void placeLootContainer(WorldGenLevel level, RandomSource rand, int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (!canPlace(pos)) return;
         float rr = rand.nextFloat();
         int rarity = (rr < 0.1F) ? 2 : ((rr < 0.33F) ? 1 : 0);
-        level.setBlock(new BlockPos(x, y, z), lootBlock(rand, rarity), 2);
+        level.setBlock(pos, lootBlock(rand, rarity), 2);
     }
 
     private static void setSpawner(WorldGenLevel level, RandomSource rand, int x, int y, int z, EntityType<?> type) {
         BlockPos pos = new BlockPos(x, y, z);
+        if (!canPlace(pos)) return;
         if (!level.getBlockState(pos).is(Blocks.SPAWNER)) {
             level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 2);
         }

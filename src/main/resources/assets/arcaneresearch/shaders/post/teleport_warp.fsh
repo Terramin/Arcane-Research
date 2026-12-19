@@ -8,6 +8,8 @@ uniform sampler2D InSampler;
 layout(std140) uniform WarpConfig {
     float WarpTime;
     float WarpStrength;
+    vec2 WarpCenter;
+    float WarpAspect;
 };
 
 layout(std140) uniform SamplerInfo {
@@ -22,8 +24,9 @@ layout(location = 0) out vec4 fragColor;
 void main() {
     float warpStrength = clamp(WarpStrength, 0.0, 1.0);
     float warpTime = WarpTime;
-    float aspect = InSize.x / max(InSize.y, 1.0);
-    vec2 centered = texCoord - vec2(0.5);
+    vec2 center = WarpCenter;
+    float aspect = WarpAspect > 0.0 ? WarpAspect : InSize.x / max(InSize.y, 1.0);
+    vec2 centered = texCoord - center;
     centered.x *= aspect;
 
     float r = length(centered);
@@ -41,7 +44,7 @@ void main() {
 
     vec2 warped = vec2(cos(ang), sin(ang)) * rr;
     warped.x /= aspect;
-    vec2 uv = clamp(warped + vec2(0.5), vec2(0.0), vec2(1.0));
+    vec2 uv = clamp(warped + center, vec2(0.0), vec2(1.0));
 
     float chroma = 0.006 * warpStrength * sin(warpTime * 5.0 + r * 10.0);
     vec2 uvR = clamp(uv + dir * chroma, vec2(0.0), vec2(1.0));
