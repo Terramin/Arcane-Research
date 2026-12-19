@@ -55,7 +55,9 @@ public class AspectTooltipEvents {
             java.util.List<com.mojang.datafixers.util.Either<net.minecraft.network.chat.FormattedText,
                     TooltipComponent>> elements) {
         if (stack != null && !stack.isEmpty()) {
-            return ArcaneresearchCraftingManager.getObjectTags(stack);
+            AspectList tags = ArcaneresearchCraftingManager.getObjectTags(stack);
+            rememberTooltipAspects(tags, lastTooltipName);
+            return tags;
         }
         AspectList cached = lastTooltipAspects;
         if (cached == null || cached.size() == 0) {
