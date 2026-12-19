@@ -43,10 +43,17 @@ class InfusedGrainIngredientResourcesTest {
             if (!INGREDIENT_TYPE.equals(type)) {
                 problems.add(name + ": type=" + type);
             }
-            String resultNbt = recipe.getAsJsonObject("result").has("nbt")
-                    ? recipe.getAsJsonObject("result").get("nbt").getAsString() : "";
-            if (aspect == null || !resultNbt.contains("key:\"" + aspect + "\"")) {
-                problems.add(name + ": in=" + aspect + " out=" + resultNbt);
+            JsonObject result = recipe.getAsJsonObject("result");
+            JsonObject components = result.has("components") ? result.getAsJsonObject("components") : null;
+            JsonObject custom = components != null && components.has("minecraft:custom_data")
+                    ? components.getAsJsonObject("minecraft:custom_data") : null;
+            String outputAspect = "";
+            if (custom != null && custom.has("Aspects") && !custom.getAsJsonArray("Aspects").isEmpty()) {
+                outputAspect = custom.getAsJsonArray("Aspects").get(0).getAsJsonObject()
+                        .get("key").getAsString();
+            }
+            if (aspect == null || !aspect.equals(outputAspect)) {
+                problems.add(name + ": in=" + aspect + " out=" + outputAspect);
             }
         }
         assertTrue(found > 0, "no wisp_essence_from_fruit_* recipes found");

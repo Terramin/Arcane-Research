@@ -84,6 +84,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"primal_staff\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "primal_staff"
+      }
+    }
   }
 }

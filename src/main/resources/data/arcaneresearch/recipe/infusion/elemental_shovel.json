@@ -39,6 +39,15 @@
   },
   "result": {
     "item": "arcaneresearch:elemental_shovel",
-    "nbt": "{infench:[{id:1s,lvl:1s}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "infench": [
+          {
+            "id": 1,
+            "lvl": 1
+          }
+        ]
+      }
+    }
   }
 }

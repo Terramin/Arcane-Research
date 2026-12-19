@@ -32,6 +32,10 @@
   },
   "result": {
     "item": "arcaneresearch:fortress_helm",
-    "nbt": "{mask:1}"
+    "components": {
+      "minecraft:custom_data": {
+        "mask": 1
+      }
+    }
   }
 }

@@ -39,6 +39,19 @@
   },
   "result": {
     "item": "arcaneresearch:elemental_axe",
-    "nbt": "{infench:[{id:0s,lvl:1s},{id:2s,lvl:1s}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "infench": [
+          {
+            "id": 0,
+            "lvl": 1
+          },
+          {
+            "id": 2,
+            "lvl": 1
+          }
+        ]
+      }
+    }
   }
 }

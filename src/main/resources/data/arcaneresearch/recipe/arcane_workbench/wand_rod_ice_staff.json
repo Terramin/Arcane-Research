@@ -26,6 +26,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"ice_staff\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "ice_staff"
+      }
+    }
   }
 }

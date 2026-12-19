@@ -17,6 +17,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_cap",
-    "nbt": "{cap:\"crimsoncloth\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "cap": "crimsoncloth"
+      }
+    }
   }
 }

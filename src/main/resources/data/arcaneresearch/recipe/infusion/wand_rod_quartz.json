@@ -24,6 +24,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"quartz\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "quartz"
+      }
+    }
   }
 }

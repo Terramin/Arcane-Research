@@ -23,6 +23,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"warpwood\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "warpwood"
+      }
+    }
   }
 }

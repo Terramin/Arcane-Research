@@ -26,6 +26,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"greatwood_staff\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "greatwood_staff"
+      }
+    }
   }
 }

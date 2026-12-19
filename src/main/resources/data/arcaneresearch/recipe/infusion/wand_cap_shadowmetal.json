@@ -46,6 +46,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_cap",
-    "nbt": "{cap:\"shadowmetal\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "cap": "shadowmetal"
+      }
+    }
   }
 }

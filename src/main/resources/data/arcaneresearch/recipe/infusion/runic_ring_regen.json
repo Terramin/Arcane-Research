@@ -19,8 +19,13 @@
       "aspect": "aqua"
     },
     {
-      "item": "minecraft:potion",
-      "nbt": "{Potion:\"minecraft:long_regeneration\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:long_regeneration"
+        }
+      }
     },
     {
       "neoforge:ingredient_type": "arcaneresearch:crystal",

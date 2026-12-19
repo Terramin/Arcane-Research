@@ -26,6 +26,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"obsidian_staff\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "obsidian_staff"
+      }
+    }
   }
 }

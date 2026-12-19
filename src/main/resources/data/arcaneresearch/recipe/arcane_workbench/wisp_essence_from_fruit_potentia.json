@@ -15,6 +15,15 @@
   "result": {
     "item": "arcaneresearch:wisp_essence",
     "count": 4,
-    "nbt": "{Aspects:[{key:\"potentia\",amount:2}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "Aspects": [
+          {
+            "key": "potentia",
+            "amount": 2
+          }
+        ]
+      }
+    }
   }
 }

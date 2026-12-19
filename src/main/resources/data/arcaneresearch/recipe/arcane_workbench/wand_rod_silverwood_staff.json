@@ -26,6 +26,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"silverwood_staff\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "silverwood_staff"
+      }
+    }
   }
 }

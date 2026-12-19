@@ -29,6 +29,20 @@
   ],
   "result": {
     "item": "arcaneresearch:infused_seeds",
-    "nbt": "{mainAspect:{Aspects:[{key:\"lux\",amount:1}]},aspectTendencies:{Aspects:[]}}"
+    "components": {
+      "minecraft:custom_data": {
+        "mainAspect": {
+          "Aspects": [
+            {
+              "key": "lux",
+              "amount": 1
+            }
+          ]
+        },
+        "aspectTendencies": {
+          "Aspects": []
+        }
+      }
+    }
   }
 }

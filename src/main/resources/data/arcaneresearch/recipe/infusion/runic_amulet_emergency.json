@@ -19,8 +19,13 @@
       "aspect": "terra"
     },
     {
-      "item": "minecraft:potion",
-      "nbt": "{Potion:\"minecraft:strong_strength\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_strength"
+        }
+      }
     },
     {
       "neoforge:ingredient_type": "arcaneresearch:crystal",

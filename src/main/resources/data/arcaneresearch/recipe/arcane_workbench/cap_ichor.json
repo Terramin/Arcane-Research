@@ -34,6 +34,10 @@
   },
   "result": {
     "item": "arcaneresearch:wand_cap",
-    "nbt": "{cap:\"ichor\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "cap": "ichor"
+      }
+    }
   }
 }

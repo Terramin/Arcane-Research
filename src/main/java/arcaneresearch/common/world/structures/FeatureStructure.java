@@ -111,7 +111,7 @@ public class FeatureStructure extends Structure {
             } catch (Exception ignored) {
                 return Optional.empty();
             }
-            if (!topState.getFluidState().isEmpty() || topState.isAir()) {
+            if (topState != null && (!topState.getFluidState().isEmpty() || topState.isAir())) {
                 return Optional.empty();
             }
         }

@@ -19,8 +19,13 @@
       "aspect": "aer"
     },
     {
-      "item": "minecraft:splash_potion",
-      "nbt": "{Potion:\"minecraft:strong_harming\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:splash_potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_harming"
+        }
+      }
     },
     {
       "neoforge:ingredient_type": "arcaneresearch:crystal",

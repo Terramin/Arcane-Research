@@ -40,6 +40,19 @@
   },
   "result": {
     "item": "arcaneresearch:elemental_pick",
-    "nbt": "{infench:[{id:4s,lvl:1s},{id:3s,lvl:2s}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "infench": [
+          {
+            "id": 4,
+            "lvl": 1
+          },
+          {
+            "id": 3,
+            "lvl": 2
+          }
+        ]
+      }
+    }
   }
 }

@@ -23,6 +23,11 @@
   },
   "result": {
     "item": "arcaneresearch:wand",
-    "nbt": "{rod:\"wood\",cap:\"iron\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "wood",
+        "cap": "iron"
+      }
+    }
   }
 }

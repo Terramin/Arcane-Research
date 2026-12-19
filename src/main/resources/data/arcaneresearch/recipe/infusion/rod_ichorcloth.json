@@ -32,6 +32,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"ichorcloth\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "ichorcloth"
+      }
+    }
   }
 }

@@ -79,7 +79,7 @@ public class PoolStructure extends Structure {
 
         NoiseColumn column = chunkGenerator.getBaseColumn(x, z, heightAccessor, randomState);
         BlockState topState = column.getBlock(groundY);
-        if (!topState.getFluidState().isEmpty() || !topState.canOcclude()) {
+        if (topState != null && (!topState.getFluidState().isEmpty() || !topState.canOcclude())) {
             return Optional.empty();
         }
 

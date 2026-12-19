@@ -30,6 +30,19 @@
   },
   "result": {
     "item": "arcaneresearch:primal_crusher",
-    "nbt": "{infench:[{id:1s,lvl:1s},{id:4s,lvl:1s}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "infench": [
+          {
+            "id": 1,
+            "lvl": 1
+          },
+          {
+            "id": 4,
+            "lvl": 1
+          }
+        ]
+      }
+    }
   }
 }

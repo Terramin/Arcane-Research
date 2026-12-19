@@ -40,6 +40,15 @@
   },
   "result": {
     "item": "arcaneresearch:elemental_sword",
-    "nbt": "{infench:[{id:5s,lvl:2s}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "infench": [
+          {
+            "id": 5,
+            "lvl": 2
+          }
+        ]
+      }
+    }
   }
 }

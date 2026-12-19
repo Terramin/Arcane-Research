@@ -9,6 +9,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_cap",
-    "nbt": "{cap:\"silver\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "cap": "silver"
+      }
+    }
   }
 }

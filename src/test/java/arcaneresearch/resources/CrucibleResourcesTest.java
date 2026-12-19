@@ -152,9 +152,11 @@ class CrucibleResourcesTest {
             if (!file.getFileName().toString().startsWith("vis_crystal_")) continue;
             count++;
             JsonObject result = read(file).getAsJsonObject("result");
-            String crystalNbt = result.has("nbt") ? result.get("nbt").getAsString() : "";
-            assertTrue(crystalNbt.contains("Aspects"), file.toString());
-            assertTrue(nbt.add(crystalNbt), "duplicate crystal NBT in " + file.getFileName());
+            JsonObject components = result.has("components") ? result.getAsJsonObject("components") : null;
+            JsonObject custom = components != null && components.has("minecraft:custom_data")
+                    ? components.getAsJsonObject("minecraft:custom_data") : null;
+            assertTrue(custom != null && custom.has("Aspects"), file.toString());
+            assertTrue(nbt.add(custom.toString()), "duplicate crystal NBT in " + file.getFileName());
         }
         assertEquals(37, count);
     }

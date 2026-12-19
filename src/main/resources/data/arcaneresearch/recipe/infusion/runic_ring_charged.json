@@ -19,8 +19,13 @@
       "aspect": "ignis"
     },
     {
-      "item": "minecraft:potion",
-      "nbt": "{Potion:\"minecraft:strong_swiftness\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_swiftness"
+        }
+      }
     },
     {
       "neoforge:ingredient_type": "arcaneresearch:crystal",

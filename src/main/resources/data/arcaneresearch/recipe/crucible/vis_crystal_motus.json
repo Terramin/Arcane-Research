@@ -10,7 +10,16 @@
   "result": {
     "item": "arcaneresearch:crystal_essence",
     "count": 1,
-    "nbt": "{Aspects:[{key:\"motus\",amount:1}]}"
+    "components": {
+      "minecraft:custom_data": {
+        "Aspects": [
+          {
+            "key": "motus",
+            "amount": 1
+          }
+        ]
+      }
+    }
   },
   "group": "arcaneresearch:vis_crystal"
 }

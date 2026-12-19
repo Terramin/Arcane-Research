@@ -34,8 +34,13 @@
       "item": "minecraft:golden_chestplate"
     },
     {
-      "item": "minecraft:potion",
-      "nbt": "{Potion:\"minecraft:fire_resistance\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:fire_resistance"
+        }
+      }
     },
     {
       "item": "arcaneresearch:wand_focus_smelt"

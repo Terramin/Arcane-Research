@@ -34,8 +34,13 @@
       "item": "minecraft:golden_helmet"
     },
     {
-      "item": "minecraft:potion",
-      "nbt": "{Potion:\"minecraft:night_vision\"}"
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:night_vision"
+        }
+      }
     },
     {
       "item": "arcaneresearch:goggles"

@@ -24,6 +24,10 @@
   ],
   "result": {
     "item": "arcaneresearch:wand_rod",
-    "nbt": "{rod:\"obsidian\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "rod": "obsidian"
+      }
+    }
   }
 }
