@@ -14,6 +14,7 @@ import arcaneresearch.ingametest.PlayerDeathPersistenceSimulationTest;
 import arcaneresearch.ingametest.SealSimulationTest;
 import arcaneresearch.ingametest.SignPersistenceSimulationTest;
 import arcaneresearch.ingametest.SilverwoodSaplingSimulationTest;
+import arcaneresearch.ingametest.StructuresGameTest;
 import arcaneresearch.ingametest.VisRelaySimulationTest;
 import arcaneresearch.ingametest.WarpSimulationTest;
 import arcaneresearch.ingametest.WarpSpawnSimulationTest;
@@ -107,6 +108,9 @@ public final class ModGameTests {
         test(event, "warp_event_spawns_cultist_portal", WarpSpawnSimulationTest::warpEventSpawnsCultistPortal);
         test(event, "warp_event_spawns_deep_mist_guardians", WarpSpawnSimulationTest::warpEventSpawnsDeepMistGuardians);
         test(event, "warp_event_roll_spawns_someone", WarpSpawnSimulationTest::warpEventRollSpawnsSomeone);
+
+
+        test(event, "structures_and_templates_are_wired", StructuresGameTest::structuresAndTemplatesAreWired);
     }
 
     private static void test(RegisterEvent event, String name, Consumer<GameTestHelper> function) {

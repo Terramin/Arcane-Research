@@ -60,9 +60,9 @@ public class MoundFeature implements Feature {
         StructureTemplate template = templateOpt.get();
 
 
-        int i = origin.getX();
+        int i = origin.getX() - 9;
         int j = origin.getY() - 9;
-        int k = origin.getZ();
+        int k = origin.getZ() - 9;
         BlockPos placePos = new BlockPos(i, j, k);
 
         StructurePlaceSettings settings = new StructurePlaceSettings()

@@ -72,7 +72,9 @@ public class FeatureStructurePiece extends StructurePiece {
                         this.featureKey.identifier());
                 return;
             }
-            placed.place(level, generator, random, this.genPos);
+            placed.place(level, generator,
+                    RandomSource.create(this.genPos.asLong() ^ ((long) this.featureKey.identifier().hashCode() << 32)),
+                    this.genPos);
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("FeatureStructurePiece: failed to place {}", this.featureKey, e);
         }

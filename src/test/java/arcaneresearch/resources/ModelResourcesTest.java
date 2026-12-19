@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import arcaneresearch.init.ModWoodTypes;
+import arcaneresearch.testutil.TestGame;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.awt.image.BufferedImage;
@@ -15,6 +17,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.imageio.ImageIO;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -97,6 +101,127 @@ class ModelResourcesTest {
                 }
             }
         }
+    }
+
+    private static final List<String> SIGN_WOODS = List.of("greatwood", "silverwood", "warpwood");
+
+    @Test
+    void signGuiTexturesResolveForEveryWoodType() throws IOException {
+        TestGame.ensureBootstrapped();
+        for (WoodType woodType : List.of(ModWoodTypes.GREATWOOD, ModWoodTypes.SILVERWOOD, ModWoodTypes.WARPWOOD)) {
+            Identifier texture = Identifier.parse(woodType.name() + ".png").withPrefix("textures/gui/signs/");
+            Path png = ResourceFiles.file("assets/" + texture.getNamespace() + "/" + texture.getPath());
+            assertTrue(Files.isRegularFile(png), woodType.name() + " sign edit texture is missing: " + texture);
+            BufferedImage image = ImageIO.read(png.toFile());
+            assertEquals(24, image.getWidth(), texture + " width");
+            assertEquals(26, image.getHeight(), texture + " height");
+            assertTrue(visiblePixels(image, 0, 0, 24, 12) > 0, texture + " has no sign board");
+            assertTrue(visiblePixels(image, 11, 12, 2, 14) > 0, texture + " has no sign post");
+        }
+    }
+
+    @Test
+    void signItemDefinitionsResolveToSprites() throws IOException {
+        for (String wood : SIGN_WOODS) {
+            String item = wood + "_sign";
+            Path definition = ResourceFiles.file("assets/arcaneresearch/items/" + item + ".json");
+            assertTrue(Files.isRegularFile(definition), "missing item definition " + item);
+            List<String> models = new ArrayList<>();
+            collectModelNames(ResourceFiles.readJson(definition), models);
+            assertEquals(List.of("arcaneresearch:item/" + item), models, item + " item definition models");
+            JsonObject model = ResourceFiles.readJson(MODELS + "item/" + item + ".json").getAsJsonObject();
+            assertEquals("minecraft:item/generated", model.get("parent").getAsString(), item + " parent");
+            assertEquals("arcaneresearch:item/" + item,
+                    model.getAsJsonObject("textures").get("layer0").getAsString(), item + " layer0");
+            Path sprite = ResourceFiles.file(TEXTURES + "item/" + item + ".png");
+            assertTrue(Files.isRegularFile(sprite), "missing item sprite " + sprite);
+            BufferedImage image = ImageIO.read(sprite.toFile());
+            assertEquals(16, image.getWidth(), item + " sprite width");
+            assertEquals(16, image.getHeight(), item + " sprite height");
+            assertTrue(visiblePixels(image, 0, 0, 16, 16) > 0, item + " item sprite is fully transparent");
+        }
+    }
+
+    @Test
+    void signBlockModelsReferenceExistingTextures() {
+        for (String wood : SIGN_WOODS) {
+            JsonObject standing = ResourceFiles.readJson(BLOCKSTATES + wood + "_sign.json").getAsJsonObject();
+            for (int rotation = 0; rotation < 16; rotation++) {
+                JsonObject variant = standing.getAsJsonObject("variants").getAsJsonObject("rotation=" + rotation);
+                int part = rotation % 4;
+                assertEquals("arcaneresearch:block/" + wood + "_sign_rot_" + part,
+                        variant.get("model").getAsString(), wood + " sign rotation " + rotation);
+                JsonObject model = ResourceFiles.readJson(
+                        MODELS + "block/" + wood + "_sign_rot_" + part + ".json").getAsJsonObject();
+                assertEquals("minecraft:block/template_sign_rot_" + part,
+                        model.get("parent").getAsString(), wood + " sign rotation parent " + part);
+                assertModTextureExists(wood + " sign rotation " + part,
+                        model.getAsJsonObject("textures").get("all").getAsString());
+            }
+            JsonObject wall = ResourceFiles.readJson(BLOCKSTATES + wood + "_wall_sign.json").getAsJsonObject();
+            for (String facing : List.of("east", "north", "south", "west")) {
+                JsonObject variant = wall.getAsJsonObject("variants").getAsJsonObject("facing=" + facing);
+                assertEquals("arcaneresearch:block/" + wood + "_wall_sign",
+                        variant.get("model").getAsString(), wood + " wall sign " + facing);
+            }
+            JsonObject wallModel = ResourceFiles.readJson(
+                    MODELS + "block/" + wood + "_wall_sign.json").getAsJsonObject();
+            assertEquals("minecraft:block/template_wall_sign",
+                    wallModel.get("parent").getAsString(), wood + " wall sign parent");
+            assertModTextureExists(wood + " wall sign",
+                    wallModel.getAsJsonObject("textures").get("all").getAsString());
+        }
+    }
+
+    @Test
+    void hungryChestGuiTransformMatchesVanillaChest() {
+        List<String> models = new ArrayList<>();
+        collectModelNames(ResourceFiles.readJson("assets/arcaneresearch/items/hungry_chest.json"), models);
+        assertEquals(List.of("arcaneresearch:item/hungry_chest"), models);
+        JsonObject display = ResourceFiles.readJson(MODELS + "item/hungry_chest.json")
+                .getAsJsonObject().getAsJsonObject("display");
+        assertTransform(display, "gui", 30, 45, 0, 0.0F, 0.0F, 0.0F, 0.625F);
+        assertTransform(display, "ground", 0, 0, 0, 0.0F, 3.0F, 0.0F, 0.25F);
+        assertTransform(display, "fixed", 0, 180, 0, 0.0F, 0.0F, 0.0F, 0.5F);
+        assertTransform(display, "thirdperson_righthand", 75, 315, 0, 0.0F, 2.5F, 0.0F, 0.375F);
+        assertTransform(display, "firstperson_righthand", 0, 315, 0, 0.0F, 0.0F, 0.0F, 0.4F);
+    }
+
+    private static void assertTransform(JsonObject display, String context, int rotationX, int rotationY,
+                                        int rotationZ, float translationX, float translationY,
+                                        float translationZ, float scale) {
+        JsonObject transform = display.getAsJsonObject(context);
+        assertTrue(transform != null, context + " transform is missing");
+        var rotation = transform.getAsJsonArray("rotation");
+        assertEquals(rotationX, rotation.get(0).getAsInt(), context + " rotation x");
+        assertEquals(rotationY, rotation.get(1).getAsInt(), context + " rotation y");
+        assertEquals(rotationZ, rotation.get(2).getAsInt(), context + " rotation z");
+        var translation = transform.getAsJsonArray("translation");
+        assertEquals(translationX, translation.get(0).getAsFloat(), 1.0E-6F, context + " translation x");
+        assertEquals(translationY, translation.get(1).getAsFloat(), 1.0E-6F, context + " translation y");
+        assertEquals(translationZ, translation.get(2).getAsFloat(), 1.0E-6F, context + " translation z");
+        var scaleArray = transform.getAsJsonArray("scale");
+        assertEquals(scale, scaleArray.get(0).getAsFloat(), 1.0E-6F, context + " scale x");
+        assertEquals(scale, scaleArray.get(1).getAsFloat(), 1.0E-6F, context + " scale y");
+        assertEquals(scale, scaleArray.get(2).getAsFloat(), 1.0E-6F, context + " scale z");
+    }
+
+    private static void assertModTextureExists(String owner, String reference) {
+        String path = arcaneresearchPath(reference);
+        assertTrue(path != null, owner + " uses a non-mod texture " + reference);
+        assertTrue(ResourceFiles.exists(TEXTURES + path + ".png"), owner + " references missing texture " + reference);
+    }
+
+    private static int visiblePixels(BufferedImage image, int startX, int startY, int width, int height) {
+        int visible = 0;
+        for (int y = startY; y < startY + height; y++) {
+            for (int x = startX; x < startX + width; x++) {
+                if ((image.getRGB(x, y) >>> 24) != 0) {
+                    visible++;
+                }
+            }
+        }
+        return visible;
     }
 
     private static final List<String> CRYSTAL_BLOCKS = List.of(

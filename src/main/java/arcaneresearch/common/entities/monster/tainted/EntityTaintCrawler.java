@@ -120,7 +120,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                     && bs.getFluidState().isEmpty()
                     && !(bs.getBlock() instanceof ITaintBlock)
                     && (level().isEmptyBlock(pos) || bs.canBeReplaced()
-                    || bs.getBlock() instanceof net.minecraft.world.level.block.FlowerBlock)
+                    || isPlantable(bs.getBlock()))
                     && BlockUtils.isAdjacentToSolidBlock(level(), pos)
                     && !BlockTaintFibre.isOnlyAdjacentToTaint(level(), pos)) {
                 level().setBlockAndUpdate(pos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
@@ -152,5 +152,13 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
         if (random.nextInt(8) == 0) {
             this.spawnAtLocation(level, ArcaneresearchApiHelper.makeCrystal(Aspect.FLUX), getBbHeight() / 2.0f);
         }
+    }
+    private static boolean isPlantable(net.minecraft.world.level.block.Block block) {
+        return block instanceof net.minecraft.world.level.block.VegetationBlock
+                || block instanceof net.minecraft.world.level.block.SugarCaneBlock
+                || block instanceof net.minecraft.world.level.block.CactusBlock
+                || block instanceof net.minecraft.world.level.block.BambooStalkBlock
+                || block instanceof net.minecraft.world.level.block.PumpkinBlock
+                || block == net.minecraft.world.level.block.Blocks.MELON;
     }
 }

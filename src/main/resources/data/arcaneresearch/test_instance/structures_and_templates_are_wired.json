@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:structures_and_templates_are_wired",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:default_3x3x3"
+}
