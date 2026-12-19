@@ -348,8 +348,17 @@ public class EntityEvents {
         DamageSource source = event.getSource();
         if (source == null) return;
         boolean fakePlayer = source.getEntity() instanceof FakePlayer;
+        int lootingLevel = 0;
+        if (source.getEntity() instanceof LivingEntity killer) {
+            lootingLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
+                    entity.level().registryAccess()
+                            .lookupOrThrow(Registries.ENCHANTMENT)
+                            .get(net.minecraft.world.item.enchantment.Enchantments.LOOTING)
+                            .orElseThrow(),
+                    killer);
+        }
         if (entity instanceof Zombie && !entity.getType().getDescriptionId().contains("brainy")) {
-            if (event.isRecentlyHit() && entity.level().getRandom().nextInt(10) - 0 < 1) {
+            if (event.isRecentlyHit() && entity.level().getRandom().nextInt(10) - lootingLevel < 1) {
                 if (ModItems.ZOMBIE_BRAIN != null) {
                     ItemEntity brainDrop = new ItemEntity(
                             entity.level(),
@@ -414,7 +423,7 @@ public class EntityEvents {
         if (champId >= 0 && champId != 13 && event.isRecentlyHit()
                 && !(entity instanceof arcaneresearch.common.entities.monster.boss.EntityArcaneresearchBoss)
                 && !(source.getEntity() instanceof FakePlayer)) {
-            int lb = Math.min(2, (entity.level().getRandom().nextInt(9) + 0) / 5);
+            int lb = Math.min(2, (entity.level().getRandom().nextInt(9) + lootingLevel) / 5);
             ItemStack bag = switch (lb) {
                 case 2 ->
                         ModItems.LOOT_BAG_RARE != null ? new ItemStack(ModItems.LOOT_BAG_RARE.get()) : ItemStack.EMPTY;

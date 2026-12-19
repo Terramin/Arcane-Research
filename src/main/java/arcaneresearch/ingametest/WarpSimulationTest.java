@@ -36,7 +36,6 @@ public final class WarpSimulationTest {
 
         MobEffectInstance hunger = WarpRules.applyWarpCuratives(
                 new MobEffectInstance(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.UNNATURAL_HUNGER.get()), 100, 0), true);
-        
         if (hunger == null || hunger.getEffect().value() != ModEffects.UNNATURAL_HUNGER.get()) {
             helper.fail("Unnatural Hunger effect must survive warp curatives");
             return;
@@ -46,6 +45,14 @@ public final class WarpSimulationTest {
                 new MobEffectInstance(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.DEATH_GAZE.get()), 100, 0), false);
         if (gaze == null) {
             helper.fail("Death Gaze must survive warp curatives");
+            return;
+        }
+
+        if (!WarpRules.isMilkImmune(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.UNNATURAL_HUNGER.get()))
+                || !WarpRules.isMilkImmune(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.DEATH_GAZE.get()))
+                || !WarpRules.isMilkImmune(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.VIS_EXHAUST.get()))
+                || WarpRules.isMilkImmune(net.minecraft.world.effect.MobEffects.SPEED)) {
+            helper.fail("warp effects must resist milk while ordinary effects do not");
             return;
         }
         helper.succeed();

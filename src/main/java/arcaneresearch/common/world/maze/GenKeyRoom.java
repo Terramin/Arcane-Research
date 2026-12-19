@@ -120,7 +120,7 @@ public final class GenKeyRoom {
         key.setDeltaMovement(0.0D, 0.0D, 0.0D);
         key.setNoGravity(true);
         key.setUnlimitedLifetime();
-        key.setInvulnerableTime(Integer.MAX_VALUE);
+        key.setPermanentlyInvulnerable(true);
         spawnDuringGeneration(world, key);
 
 

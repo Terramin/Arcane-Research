@@ -166,10 +166,8 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
         BlockPos above = pos.above();
 
         addCapped(Aspect.getAspect("tenebrae"), level.getMaxLocalRawBrightness(pos) < 9 ? 2 : 0);
-        long timeOfDay = level.getOverworldClockTime() % 24000L;
-        boolean day = timeOfDay >= 0L && timeOfDay < 12000L;
         addCapped(Aspect.getAspect("lux"),
-                day && level.canSeeSky(above) ? 2 : 0);
+                level.isBrightOutside() && level.canSeeSky(above) ? 2 : 0);
         if (pos.getY() > 100) {
             addCapped(Aspect.getAspect("aer"), 3);
         }

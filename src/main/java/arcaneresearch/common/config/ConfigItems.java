@@ -36,16 +36,20 @@ public class ConfigItems {
     }
     public static ItemStack createStartBook() {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        net.minecraft.nbt.CompoundTag contents = new net.minecraft.nbt.CompoundTag();
-        contents.putInt("generation", 3);
-        contents.putString("title", Component.translatable("book.start.title").getString());
-        net.minecraft.nbt.ListTag pages = new net.minecraft.nbt.ListTag();
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.1").getString()));
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.2").getString()));
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.3").getString()));
-        contents.put("pages", pages);
-        net.minecraft.world.item.component.CustomData.set(
-                net.minecraft.core.component.DataComponents.CUSTOM_DATA, book, contents);
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WrittenBookContent(
+                        net.minecraft.server.network.Filterable.passThrough(
+                                Component.translatable("book.start.title").getString()),
+                        "",
+                        3,
+                        java.util.List.of(
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.1")),
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.2")),
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.3"))),
+                        true));
         return book;
     }
     public static void init() {

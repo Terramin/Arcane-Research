@@ -326,9 +326,7 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
         }
         BlockPos pos = worldPosition;
         addBonus("tenebrae", level.getMaxLocalRawBrightness(pos) < 9 ? 2 : 0);
-        long timeOfDay = level.getOverworldClockTime() % 24000L;
-        boolean day = timeOfDay >= 0L && timeOfDay < 12000L;
-        addBonus("lux", day && level.canSeeSky(pos.above()) ? 2 : 0);
+        addBonus("lux", level.isBrightOutside() && level.canSeeSky(pos.above()) ? 2 : 0);
         if (pos.getY() > 100) {
             addBonus("aer", 3);
         }

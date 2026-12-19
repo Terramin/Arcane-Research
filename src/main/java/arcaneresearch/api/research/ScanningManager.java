@@ -146,8 +146,8 @@ public class ScanningManager {
 
      
     private static void sendMessage(Player player, Component message, boolean overlay) {
-        if (overlay && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(message, true);
+        if (overlay) {
+            player.sendOverlayMessage(message);
         } else {
             player.sendSystemMessage(message);
         }

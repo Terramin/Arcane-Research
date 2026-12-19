@@ -128,7 +128,8 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
                 net.minecraft.world.item.alchemy.PotionContents contents =
                         ammo.get(DataComponents.POTION_CONTENTS);
                 if (contents != null) {
-                    contents.forEachEffect(arrow::addEffect, 1.0f);
+                    float durationScale = ammo.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0f);
+                    contents.forEachEffect(arrow::addEffect, durationScale);
                 }
             }
             Vec3 look = getLookAngle();

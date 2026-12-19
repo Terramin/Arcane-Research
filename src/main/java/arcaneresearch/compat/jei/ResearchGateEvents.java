@@ -11,10 +11,13 @@ import arcaneresearch.api.research.ResearchEvent;
 
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
 public final class ResearchGateEvents {
+    static {
+        ResearchEvent.Research.BUS.addListener(ResearchGateEvents::onResearch);
+    }
+
     private ResearchGateEvents() {
     }
 
-    @SubscribeEvent
     public static void onResearch(ResearchEvent.Research event) {
         if (event.getPlayer() != null && event.getPlayer().level().isClientSide()) {
             ResearchGate.requestRefresh();

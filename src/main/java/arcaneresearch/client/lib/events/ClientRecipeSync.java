@@ -23,10 +23,22 @@ public final class ClientRecipeSync {
     @SubscribeEvent
     public static void onRecipesReceived(RecipesReceivedEvent event) {
         clear();
+        java.util.List<RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe>> brewing = new java.util.ArrayList<>();
         for (RecipeHolder<?> holder : event.getRecipeMap().values()) {
             Identifier id = holder.id().identifier();
             CommonInternals.craftingRecipeCatalogFake.put(id, holder.value());
             SYNCED.add(id);
+            if (holder.value() instanceof net.minecraft.world.item.crafting.BrewingRecipe) {
+                @SuppressWarnings("unchecked")
+                RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe> brewingHolder =
+                        (RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe>) holder;
+                brewing.add(brewingHolder);
+            }
+        }
+        arcaneresearch.common.config.ConfigAspects.registerPotionAspects(brewing);
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level != null) {
+            arcaneresearch.common.config.ConfigResearch.registerScannableEnchantments(mc.level.registryAccess());
         }
     }
 

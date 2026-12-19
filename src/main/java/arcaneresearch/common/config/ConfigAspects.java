@@ -193,9 +193,12 @@ public class ConfigAspects {
         if (recipeManager == null) {
             return;
         }
-        java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe>> brewing =
-                recipeManager.recipeMap().byType(net.minecraft.world.item.crafting.RecipeType.BREWING);
-        if (brewing.isEmpty()) {
+        registerPotionAspects(recipeManager.recipeMap().byType(net.minecraft.world.item.crafting.RecipeType.BREWING));
+    }
+
+    public static void registerPotionAspects(
+            java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe>> brewing) {
+        if (brewing == null || brewing.isEmpty()) {
             return;
         }
         brewingRecipes = brewing;

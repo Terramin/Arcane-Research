@@ -41,14 +41,14 @@ public class ScanSky implements IScanThing {
         if (!ArcaneresearchCapabilities.knowsResearchStrict(player, "CELESTIALSCANNING")) return;
 
         SkyState sky = computeSkyState(player, level);
-        long worldDay = level.getDefaultClockTime() / 24000L;
+        long worldDay = level.getOverworldClockTime() / 24000L;
         String dayPrefix = "CEL_" + worldDay + "_";
 
         if (sky.aligned()) {
-            int moonPhase = (int) (level.getDefaultClockTime() / 24000L % 8L);
+            int moonPhase = (int) (level.getOverworldClockTime() / 24000L % 8L);
             String key = dayPrefix + (sky.isNight() ? ("Moon" + moonPhase) : "Sun");
             if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
-                player.sendSystemMessage(Component.translatable("tc.celestial.fail.1"));
+                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
                 return;
             }
             if (hasScribingTools(player)
@@ -56,14 +56,14 @@ public class ScanSky implements IScanThing {
                 giveNote(player, sky.isNight() ? 5 + moonPhase : 0);
                 ArcaneresearchApi.internalMethods.progressResearch(player, key);
             } else {
-                player.sendSystemMessage(Component.translatable("tc.celestial.fail.2"));
+                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.2"));
             }
             cleanResearch(player, dayPrefix);
         } else if (sky.isNight()) {
             int starDirection = getStarDirection(player);
             String key = dayPrefix + "Star" + starDirection;
             if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
-                player.sendSystemMessage(Component.translatable("tc.celestial.fail.1"));
+                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
                 return;
             }
             if (hasScribingTools(player)
@@ -71,7 +71,7 @@ public class ScanSky implements IScanThing {
                 giveNote(player, 1 + starDirection);
                 ArcaneresearchApi.internalMethods.progressResearch(player, key);
             } else {
-                player.sendSystemMessage(Component.translatable("tc.celestial.fail.2"));
+                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.2"));
             }
             cleanResearch(player, dayPrefix);
         }
@@ -103,7 +103,7 @@ public class ScanSky implements IScanThing {
         int yaw = (int) Mth.wrapDegrees(player.getYRot() + 90.0f);
         int pitch = (int) Math.abs(player.getXRot());
 
-        int celestialAngle = (int) ((level.getDefaultClockTime() % 24000L) * 360.0 / 24000.0) % 360;
+        int celestialAngle = (int) ((level.getOverworldClockTime() % 24000L) * 360.0 / 24000.0) % 360;
         boolean isNight = celestialAngle > 180;
         int bodyAngle = isNight ? celestialAngle - 180 : celestialAngle;
 

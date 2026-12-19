@@ -35,6 +35,7 @@ import arcaneresearch.common.items.resources.ItemCrystalEssence;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.common.lib.utils.CreativeHelper;
 import arcaneresearch.common.lib.utils.PlayerItemHelper;
+import arcaneresearch.common.lib.utils.WarpRules;
 import arcaneresearch.discovered.scan.ScanWallet;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModItems;
@@ -335,17 +336,20 @@ public class PlayerEvents {
         knowledge.addResearch("!gotdream");
         knowledge.sync(player);
         ItemStack book = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
-        CompoundTag contents = new CompoundTag();
-        contents.putInt("generation", 3);
-        contents.putString("title", Component.translatable("book.start.title").getString());
-        net.minecraft.nbt.ListTag pages = new net.minecraft.nbt.ListTag();
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.1").getString()));
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.2").getString()));
-        pages.add(net.minecraft.nbt.StringTag.valueOf(Component.translatable("book.start.3").getString()));
-        contents.put("pages", pages);
-        contents.putString("author", player.getName().getString());
-        net.minecraft.world.item.component.CustomData.set(
-                net.minecraft.core.component.DataComponents.CUSTOM_DATA, book, contents);
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WrittenBookContent(
+                        net.minecraft.server.network.Filterable.passThrough(
+                                Component.translatable("book.start.title").getString()),
+                        player.getName().getString(),
+                        3,
+                        java.util.List.of(
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.1")),
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.2")),
+                                net.minecraft.server.network.Filterable.passThrough(
+                                        Component.translatable("book.start.3"))),
+                        true));
         PlayerItemHelper.give(player, book);
         Component msg = Component.literal("§5" + Component.translatable("got.dream").getString());
         StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
@@ -491,6 +495,19 @@ public class PlayerEvents {
                     effectHolder.holder(), duration, amp, true, false));
         }
         sendStoryMessage(player, Component.translatable("warp.text.hunger.2"));
+    }
+
+    @SubscribeEvent
+    public static void onEffectRemoved(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Remove event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        if (!player.getUseItem().is(net.minecraft.world.item.Items.MILK_BUCKET)) {
+            return;
+        }
+        if (WarpRules.isMilkImmune(event.getEffect())) {
+            event.setCanceled(true);
+        }
     }
 
     private static int[] countRunicProcs(Player player) {
