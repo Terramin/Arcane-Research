@@ -89,15 +89,19 @@ class RenderRegressionTest {
                 new Vector3f(1.0F, 0.0F, 0.0F), new Vector3f(0.0F, 1.0F, 0.0F),
                 new Vector3f(0.0F, 0.0F, 1.0F), 1.0F, 0.85F, 0, 0, 0xFFFF0000);
 
+        // 1.20.1 mapping: bottom-left -> (u1, v1), top-left -> (u1, v0),
+        // top-right -> (u0, v0), bottom-right -> (u0, v1). The node sprites
+        // are authored mirrored, so the left vertices sample the frame's
+        // right edge (u1), not u0.
         float step = 1.0F / 32.0F;
         assertEquals(4, recorder.vertices.size(), "a strip quad must emit exactly four vertices");
-        assertEquals(0.0F, recorder.vertices.get(0).u, 1.0E-6F);
+        assertEquals(step, recorder.vertices.get(0).u, 1.0E-6F);
         assertEquals(step, recorder.vertices.get(0).v, 1.0E-6F);
-        assertEquals(0.0F, recorder.vertices.get(1).u, 1.0E-6F);
+        assertEquals(step, recorder.vertices.get(1).u, 1.0E-6F);
         assertEquals(0.0F, recorder.vertices.get(1).v, 1.0E-6F);
-        assertEquals(step, recorder.vertices.get(2).u, 1.0E-6F);
+        assertEquals(0.0F, recorder.vertices.get(2).u, 1.0E-6F);
         assertEquals(0.0F, recorder.vertices.get(2).v, 1.0E-6F);
-        assertEquals(step, recorder.vertices.get(3).u, 1.0E-6F);
+        assertEquals(0.0F, recorder.vertices.get(3).u, 1.0E-6F);
         assertEquals(step, recorder.vertices.get(3).v, 1.0E-6F);
         for (RecordedVertex vertex : recorder.vertices) {
             assertEquals(255, vertex.r);
@@ -210,6 +214,28 @@ class RenderRegressionTest {
         Matrix4f bookmark = BlueprintProjection.bookmark(xSize, ySize, zSize);
         float[] bookmarkBounds = BlueprintProjection.bounds(bookmark, xSize, ySize, zSize);
         assertTrue(bookmarkBounds[3] - bookmarkBounds[1] > 0.0F);
+
+        // Larger structures must stay on the page: the raw 1.20.1 formula
+        // overflows for 8..11 blocks and turns negative past 19 blocks.
+        float previousScale = Float.MAX_VALUE;
+        for (int size : new int[]{10, 20, 50}) {
+            float largeScale = BlueprintProjection.pageScale(size, size, size);
+            assertTrue(largeScale > 0.0F, size + "-block structure must keep a positive scale");
+            assertTrue(largeScale < previousScale,
+                    "a larger structure must not get a larger scale (" + size + ")");
+            previousScale = largeScale;
+            if (size == 10) {
+                assertTrue(largeScale < 18.0F,
+                        "a 10-block structure must shrink below the raw 1.20.1 scale");
+            }
+            float[] largeBounds = BlueprintProjection.bounds(
+                    BlueprintProjection.page(size, size, size), size, size, size);
+            float diagonal = (float) Math.sqrt(3.0 * size * size) / 2.0F;
+            assertTrue(largeBounds[2] <= BlueprintProjection.PAGE_HALF + 0.01F,
+                    size + "-block preview leaves the page horizontally");
+            assertTrue(largeBounds[3] <= BlueprintProjection.PAGE_HALF - diagonal + 0.01F,
+                    size + "-block preview leaves the Thaumonomicon page vertically");
+        }
     }
 
     @Test

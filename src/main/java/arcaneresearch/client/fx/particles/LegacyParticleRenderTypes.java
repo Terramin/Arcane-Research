@@ -2,6 +2,7 @@ package arcaneresearch.client.fx.particles;
 
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.compat.LayerClass;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -17,19 +18,27 @@ public final class LegacyParticleRenderTypes {
     private LegacyParticleRenderTypes() {
     }
 
-    public static RenderType get(Identifier texture, boolean additive, boolean depthTest, boolean triangles) {
-        return CACHE.computeIfAbsent(new Key(texture, additive, depthTest, triangles), LegacyParticleRenderTypes::create);
+    public static RenderType get(Identifier texture, boolean additive, boolean depthTest,
+                                 boolean depthWrite, boolean triangles) {
+        return CACHE.computeIfAbsent(new Key(texture, additive, depthTest, depthWrite, triangles),
+                LegacyParticleRenderTypes::create);
     }
 
     private static RenderType create(Key key) {
         RenderSetup setup = RenderSetup.builder(stage ->
-                        TCRenderPipelines.legacyParticle(key.additive(), key.depthTest(), key.triangles(), stage))
+                        TCRenderPipelines.legacyParticle(key.additive(), key.depthTest(), key.depthWrite(),
+                                key.triangles(), stage))
                 .withTexture("Sampler0", key.texture())
                 .useLightmap()
                 .createRenderSetup();
-        return RenderType.create("arcaneresearch_particle", setup);
+        RenderType type = RenderType.create("arcaneresearch_particle", setup);
+        LayerClass.register(type, !key.depthTest()
+                ? LayerClass.XRAY
+                : key.additive() ? LayerClass.ADDITIVE : LayerClass.ALPHA);
+        return type;
     }
 
-    public record Key(Identifier texture, boolean additive, boolean depthTest, boolean triangles) {
+    public record Key(Identifier texture, boolean additive, boolean depthTest, boolean depthWrite,
+                      boolean triangles) {
     }
 }

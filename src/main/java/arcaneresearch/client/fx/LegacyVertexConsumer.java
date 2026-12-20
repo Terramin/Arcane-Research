@@ -29,6 +29,9 @@ public interface LegacyVertexConsumer {
     default void setDepthTest(boolean depthTest) {
     }
 
+    default void setDepthWrite(boolean depthWrite) {
+    }
+
     default void setTriangles(boolean triangles) {
     }
 

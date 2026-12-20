@@ -47,13 +47,20 @@ public class CustomRendererItemModel implements ItemModel {
         return this.base;
     }
 
+    /// Lets subclasses reorder or retype baked quads before they reach the
+    /// output layer (the jar uses it to draw its liquid with a separate,
+    /// depth-write-free render type).
+    protected ItemQuads processQuads(ItemQuads quads) {
+        return quads;
+    }
+
     @Override
     public void update(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver,
                        ItemDisplayContext displayContext, @Nullable ClientLevel level,
                        @Nullable ItemOwner owner, int seed) {
         ItemSpecialArg argument = new ItemSpecialArg(item, displayContext);
         if (this.specialFirst) {
-            CapturingState probe = new CapturingState(new ItemStackRenderState());
+            CapturingState probe = new CapturingState(new ItemStackRenderState(), this);
             this.base.update(probe, item, resolver, displayContext, level, owner, seed);
             ItemStackRenderState.LayerRenderState layer = output.newLayer();
             copyTransform(probe.lastLayer(), layer);
@@ -62,7 +69,7 @@ public class CustomRendererItemModel implements ItemModel {
             output.appendModelIdentityElement(argument);
             return;
         }
-        CapturingState capture = new CapturingState(output);
+        CapturingState capture = new CapturingState(output, this);
         this.base.update(capture, item, resolver, displayContext, level, owner, seed);
         output.appendModelIdentityElement(argument);
         CapturingLayer captured = capture.lastLayer();
@@ -97,10 +104,12 @@ public class CustomRendererItemModel implements ItemModel {
 
     private static final class CapturingState extends ItemStackRenderState {
         private final ItemStackRenderState delegate;
+        private final CustomRendererItemModel owner;
         private CapturingLayer last;
 
-        private CapturingState(ItemStackRenderState delegate) {
+        private CapturingState(ItemStackRenderState delegate, CustomRendererItemModel owner) {
             this.delegate = delegate;
+            this.owner = owner;
         }
 
         private CapturingLayer lastLayer() {
@@ -109,7 +118,7 @@ public class CustomRendererItemModel implements ItemModel {
 
         @Override
         public LayerRenderState newLayer() {
-            this.last = new CapturingLayer(this.delegate, this.delegate.newLayer());
+            this.last = new CapturingLayer(this.delegate, this.delegate.newLayer(), this.owner);
             return this.last;
         }
 
@@ -141,6 +150,7 @@ public class CustomRendererItemModel implements ItemModel {
 
     private static final class CapturingLayer extends ItemStackRenderState.LayerRenderState {
         private final ItemStackRenderState.LayerRenderState real;
+        private final CustomRendererItemModel owner;
         private ItemTransform itemTransform;
         private Matrix4fc localTransform;
         private Supplier<Vector3fc[]> extents;
@@ -148,9 +158,11 @@ public class CustomRendererItemModel implements ItemModel {
         private Material.@Nullable Baked particleMaterial;
         private ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.NONE;
 
-        private CapturingLayer(ItemStackRenderState outer, ItemStackRenderState.LayerRenderState real) {
+        private CapturingLayer(ItemStackRenderState outer, ItemStackRenderState.LayerRenderState real,
+                               CustomRendererItemModel owner) {
             outer.super();
             this.real = real;
+            this.owner = owner;
         }
 
         private ItemTransform itemTransform() {
@@ -179,7 +191,7 @@ public class CustomRendererItemModel implements ItemModel {
 
         @Override
         public void setQuads(ItemQuads quads) {
-            this.real.setQuads(quads);
+            this.real.setQuads(this.owner.processQuads(quads));
         }
 
         @Override

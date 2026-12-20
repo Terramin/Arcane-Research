@@ -46,6 +46,7 @@ public final class StarfieldShaders {
             RenderSetup setup = RenderSetup.nonOitBuilder(TCRenderPipelines.STARFIELD)
                     .withTexture("Sampler0", TEXTURES.get(t))
                     .setTextureTransform(TIME_TEXTURING)
+                    .sortOnUpload()
                     .createRenderSetup();
             return RenderType.create("arcaneresearch_starfield_" + t.getName(), setup);
         });

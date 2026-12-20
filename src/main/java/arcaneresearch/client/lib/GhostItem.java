@@ -2,8 +2,10 @@ package arcaneresearch.client.lib;
 
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.ProfileCategory;
+import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.MatrixUtil;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -55,25 +57,34 @@ public final class GhostItem {
             ItemStackRenderState state = new ItemStackRenderState();
             Minecraft.getInstance().getItemModelResolver()
                     .updateForTopItem(state, stack, context, level, null, 0);
-            state.submit(poseStack, new GhostCollector(collector, alpha), packedLight,
+            // Ordered buffer: the ghost quads are recorded as contiguous runs and replayed
+            // in submission order instead of the per-RenderType hash order.
+            MultiBufferSource.BufferSource buffer =
+                    new MultiBufferSource.BufferSource(poseStack, collector);
+            state.submit(poseStack, new GhostCollector(buffer, alpha), packedLight,
                     OverlayTexture.NO_OVERLAY, 0);
+            buffer.endBatch();
         } catch (Throwable t) {
             LOGGER.warn("arcaneresearch: ghost item render failed", t);
         }
     }
 
     private static final class GhostCollector implements SubmitNodeCollector {
-        private final SubmitNodeCollector delegate;
+        private final MultiBufferSource.BufferSource buffer;
         private final float alpha;
 
-        private GhostCollector(SubmitNodeCollector delegate, float alpha) {
-            this.delegate = delegate;
+        private GhostCollector(MultiBufferSource.BufferSource buffer, float alpha) {
+            this.buffer = buffer;
             this.alpha = alpha;
         }
 
         @Override
         public OrderedSubmitNodeCollector order(int order) {
-            return this.delegate.order(order);
+            return this.buffer.collector().order(order);
+        }
+
+        private SubmitNodeCollector delegate() {
+            return this.buffer.collector();
         }
 
         @Override
@@ -91,22 +102,23 @@ public final class GhostItem {
                 grouped.computeIfAbsent(renderType, ignored -> new ArrayList<>())
                         .add(new GhostQuad(quad, tint));
             }
-            grouped.forEach((renderType, batch) -> this.delegate.submitCustomGeometry(
-                    poseStack, renderType, (pose, buffer) -> {
-                        QuadInstance instance = new QuadInstance();
-                        instance.setLightCoords(lightCoords);
-                        instance.setOverlayCoords(overlayCoords);
-                        PoseStack.Pose decalPose = foilType == ItemStackRenderState.FoilType.SPECIAL
-                                ? foilDecalPose(displayContext, pose) : null;
-                        for (GhostQuad ghostQuad : batch) {
-                            instance.setColor(GhostTint.color(ghostQuad.tint(), this.alpha));
-                            if (decalPose != null) {
-                                buffer.putBakedQuadWithGlint(pose, ghostQuad.quad(), instance, decalPose);
-                            } else {
-                                buffer.putBakedQuad(pose, ghostQuad.quad(), instance);
-                            }
-                        }
-                    }));
+            PoseStack.Pose pose = poseStack.last();
+            PoseStack.Pose decalPose = foilType == ItemStackRenderState.FoilType.SPECIAL
+                    ? foilDecalPose(displayContext, pose) : null;
+            grouped.forEach((renderType, batch) -> {
+                VertexConsumer buffer = this.buffer.getBuffer(renderType);
+                QuadInstance instance = new QuadInstance();
+                instance.setLightCoords(lightCoords);
+                instance.setOverlayCoords(overlayCoords);
+                for (GhostQuad ghostQuad : batch) {
+                    instance.setColor(GhostTint.color(ghostQuad.tint(), this.alpha));
+                    if (decalPose != null) {
+                        buffer.putBakedQuadWithGlint(pose, ghostQuad.quad(), instance, decalPose);
+                    } else {
+                        buffer.putBakedQuad(pose, ghostQuad.quad(), instance);
+                    }
+                }
+            });
         }
 
         private static RenderType ghostRenderType(BakedQuad.MaterialInfo material,
@@ -141,14 +153,14 @@ public final class GhostItem {
 
         @Override
         public void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces) {
-            this.delegate.submitShadow(poseStack, radius, pieces);
+            this.delegate().submitShadow(poseStack, radius, pieces);
         }
 
         @Override
         public void submitNameTag(PoseStack poseStack, @Nullable Vec3 nameTagAttachment, int offset,
                                   Component name, boolean seeThrough, int lightCoords,
                                   CameraRenderState camera) {
-            this.delegate.submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough,
+            this.delegate().submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough,
                     lightCoords, camera);
         }
 
@@ -156,26 +168,26 @@ public final class GhostItem {
         public void submitText(PoseStack poseStack, float x, float y, FormattedCharSequence string,
                                boolean dropShadow, Font.DisplayMode displayMode, int lightCoords,
                                int color, int backgroundColor, int outlineColor) {
-            this.delegate.submitText(poseStack, x, y, string, dropShadow, displayMode, lightCoords,
+            this.delegate().submitText(poseStack, x, y, string, dropShadow, displayMode, lightCoords,
                     color, backgroundColor, outlineColor);
         }
 
         @Override
         public void submitTextBackground(PoseStack poseStack, float x0, float y0, float x1, float y1,
                                          int color, Font.DisplayMode displayMode, int lightCoords) {
-            this.delegate.submitTextBackground(poseStack, x0, y0, x1, y1, color, displayMode,
+            this.delegate().submitTextBackground(poseStack, x0, y0, x1, y1, color, displayMode,
                     lightCoords);
         }
 
         @Override
         public void submitFlame(PoseStack poseStack, EntityRenderState renderState,
                                 Quaternionf rotation) {
-            this.delegate.submitFlame(poseStack, renderState, rotation);
+            this.delegate().submitFlame(poseStack, renderState, rotation);
         }
 
         @Override
         public void submitLeash(PoseStack poseStack, EntityRenderState.LeashState leashState) {
-            this.delegate.submitLeash(poseStack, leashState);
+            this.delegate().submitLeash(poseStack, leashState);
         }
 
         @Override
@@ -183,7 +195,7 @@ public final class GhostItem {
                                     RenderType renderType, int lightCoords, int overlayCoords,
                                     int tintedColor, @Nullable UvMapping uvMapping,
                                     int outlineColor) {
-            this.delegate.submitModel(model, state, poseStack, renderType, lightCoords,
+            this.delegate().submitModel(model, state, poseStack, renderType, lightCoords,
                     overlayCoords, tintedColor, uvMapping, outlineColor);
         }
 
@@ -192,51 +204,51 @@ public final class GhostItem {
                                                RenderType renderType, int lightCoords,
                                                int overlayCoords, int tintedColor,
                                                ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
-            this.delegate.submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords,
+            this.delegate().submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords,
                     overlayCoords, tintedColor, crumblingOverlay);
         }
 
         @Override
         public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState,
                                       int outlineColor) {
-            this.delegate.submitMovingBlock(poseStack, movingBlockRenderState, outlineColor);
+            this.delegate().submitMovingBlock(poseStack, movingBlockRenderState, outlineColor);
         }
 
         @Override
         public void submitBlockModel(PoseStack poseStack, RenderType renderType,
                                      List<BlockStateModelPart> modelParts, int[] tintLayers,
                                      int lightCoords, int overlayCoords, int outlineColor) {
-            this.delegate.submitBlockModel(poseStack, renderType, modelParts, tintLayers, lightCoords,
+            this.delegate().submitBlockModel(poseStack, renderType, modelParts, tintLayers, lightCoords,
                     overlayCoords, outlineColor);
         }
 
         @Override
         public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts,
                                              int progress, boolean isBlockTranslucent) {
-            this.delegate.submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
+            this.delegate().submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
         }
 
         @Override
         public void submitShapeOutline(PoseStack poseStack, VoxelShape shape, RenderType renderType,
                                        int color, float width, boolean afterTerrain) {
-            this.delegate.submitShapeOutline(poseStack, shape, renderType, color, width, afterTerrain);
+            this.delegate().submitShapeOutline(poseStack, shape, renderType, color, width, afterTerrain);
         }
 
         @Override
         public void submitCustomGeometry(PoseStack poseStack, RenderType renderType,
                                          CustomGeometryRenderer customGeometryRenderer) {
-            this.delegate.submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
+            this.delegate().submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
         }
 
         @Override
         public void submitQuadParticleGroup(QuadParticleRenderState particles) {
-            this.delegate.submitQuadParticleGroup(particles);
+            this.delegate().submitQuadParticleGroup(particles);
         }
 
         @Override
         public void submitGizmoPrimitives(DrawableGizmoPrimitives.Group group,
                                           CameraRenderState camera, boolean onTop) {
-            this.delegate.submitGizmoPrimitives(group, camera, onTop);
+            this.delegate().submitGizmoPrimitives(group, camera, onTop);
         }
     }
 

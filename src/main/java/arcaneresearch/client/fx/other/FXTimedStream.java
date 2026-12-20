@@ -125,6 +125,7 @@ public class FXTimedStream extends arcaneresearch.client.fx.particles.Arcanerese
         buffer.setTexture(ESSENTIA_TEX);
         buffer.setBlend(false);
         buffer.setTriangles(false);
+        buffer.setDepthWrite(true);
         double camX = camera.position().x;
         double camY = camera.position().y;
         double camZ = camera.position().z;

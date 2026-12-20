@@ -33,7 +33,8 @@ public class TransducerRenderer implements BlockEntityRenderer<TransducerTile, A
 
     @Override
     public void submit(ARBlockEntityRenderState<TransducerTile> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector,
+                MultiBufferSource.Policy.STRICT_PER_RUN);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

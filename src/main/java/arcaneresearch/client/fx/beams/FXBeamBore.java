@@ -130,6 +130,7 @@ public class FXBeamBore extends ArcaneresearchParticle {
         builder.setTexture(texture);
         builder.setBlend(true);
         builder.setTriangles(false);
+        builder.setDepthWrite(false);
         Vec3 camPos = camera.position();
         float sx = (float) (Mth.lerp(partialTicks, xo, x) - camPos.x());
         float sy = (float) (Mth.lerp(partialTicks, yo, y) - camPos.y());
@@ -180,6 +181,7 @@ public class FXBeamBore extends ArcaneresearchParticle {
         builder.setTexture(NODE_TEXTURE);
         builder.setBlend(true);
         builder.setTriangles(false);
+        builder.setDepthWrite(false);
         Vec3 camPos = camera.position();
         float sx = (float) (Mth.lerp(partialTicks, xo, x) - camPos.x());
         float sy = (float) (Mth.lerp(partialTicks, yo, y) - camPos.y());
@@ -227,6 +229,7 @@ public class FXBeamBore extends ArcaneresearchParticle {
         builder.setTexture(PARTICLE_TEXTURE);
         builder.setBlend(true);
         builder.setTriangles(false);
+        builder.setDepthWrite(false);
         Vec3 camPos = camera.position();
         float tx = (float) (Mth.lerp(partialTicks, prevTargetX, targetX) - camPos.x());
         float ty = (float) (Mth.lerp(partialTicks, prevTargetY, targetY) - camPos.y());

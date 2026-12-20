@@ -173,6 +173,10 @@ public class ArcaneresearchParticle extends SingleQuadParticle {
         return LegacyParticleTypes.GROUP;
     }
 
+    public boolean shouldCull() {
+        return true;
+    }
+
     @Override
     protected SingleQuadParticle.@NotNull Layer getLayer() {
         return this.getRenderType().layer();

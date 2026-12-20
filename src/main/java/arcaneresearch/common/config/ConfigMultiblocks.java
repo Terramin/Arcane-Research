@@ -271,7 +271,9 @@ public class ConfigMultiblocks {
         Part SLAB = new Part(Blocks.OAK_SLAB, ItemStack.EMPTY);
         Part GLASS = new Part(Blocks.GLASS, ItemStack.EMPTY);
         Part NODE = new Part(
-                AuraBlocks.AURA_NODE.get(), ItemStack.EMPTY).setNodeType(NodeType.NORMAL);
+                AuraBlocks.AURA_NODE.get(), ItemStack.EMPTY)
+                .setNodeType(NodeType.NORMAL)
+                .setNodeStack(ItemAuraNode.createStack(NodeType.NORMAL, null, primalDisplayAspects()));
 
         Part[][][] blueprint = {
                 {{SLAB, SLAB, SLAB}, {SLAB, SLAB, SLAB}, {SLAB, SLAB, SLAB}},
@@ -295,7 +297,9 @@ public class ConfigMultiblocks {
     private static void registerEldritchPortal() {
         Part TILE = new Part(ModBlocks.ELDRITCH_STONE_TILE.get(), ItemStack.EMPTY);
         Part ALTAR = new Part(AuraBlocks.ELDRITCH_ALTAR.get(), ItemStack.EMPTY);
-        Part NODE = new Part(AuraBlocks.AURA_NODE.get(), ItemStack.EMPTY).setNodeType(NodeType.DARK);
+        Part NODE = new Part(AuraBlocks.AURA_NODE.get(), ItemStack.EMPTY)
+                .setNodeType(NodeType.DARK)
+                .setNodeStack(ItemAuraNode.createStack(NodeType.DARK, null, primalDisplayAspects()));
 
         Part[][][] blueprint = {
                 {

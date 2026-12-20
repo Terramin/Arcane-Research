@@ -12,6 +12,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
+import arcaneresearch.client.renderers.TCRenderPipelines;
 import arcaneresearch.common.tiles.crafting.TileInfusionMatrix;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
@@ -50,6 +52,8 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
     private static final RenderType EMISSIVE_NORMAL = RenderTypes.entityTranslucentEmissive(TEXTURE_NORMAL);
     private static final RenderType EMISSIVE_ANCIENT = RenderTypes.entityTranslucentEmissive(TEXTURE_ANCIENT);
     private static final RenderType EMISSIVE_ELDRITCH = RenderTypes.entityTranslucentEmissive(TEXTURE_ELDRITCH);
+    private static final RenderType HALO = RenderType.create("arcaneresearch_infusion_halo",
+            RenderSetup.builder(stage -> TCRenderPipelines.halo(stage)).createRenderSetup());
 
     private static final Quaternionf ROT_XP_90 = Axis.XP.rotationDegrees(90.0f);
     private static final Quaternionf ROT_YP_90 = Axis.YP.rotationDegrees(90.0f);
@@ -288,7 +292,7 @@ public void render(@NotNull TileInfusionMatrix tile, float partialTicks, @NotNul
                     float alpha = 1.0f - intensity;
                     
                     
-                    collector.submitCustomGeometry(poseStack, RenderTypes.dragonRays(), (pose, buf) -> {
+                    collector.submitCustomGeometry(poseStack, HALO, (pose, buf) -> {
                         Matrix4f matrix = pose.pose();
                         tri(buf, matrix, 0, 0, 0, 1.0f, 1.0f, 1.0f, alpha,
                                 -0.866f * width, length, -0.5f * width, 1.0f, 0.0f, 1.0f, 0.0f,

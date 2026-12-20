@@ -187,6 +187,7 @@ public class FXEssentiaStream extends ArcaneresearchParticle {
         builder.setTexture(ESSENTIA_TEX);
         builder.setBlend(false);
         builder.setTriangles(false);
+        builder.setDepthWrite(true);
         double camX = camera.position().x;
         double camY = camera.position().y;
         double camZ = camera.position().z;

@@ -36,6 +36,8 @@ public final class TCRenderPipelines {
             "arcaneresearch_translucent_no_depth_cull", BlendFunction.TRANSLUCENT, false, null, true, false);
     public static final EntityRenderPipelineVariant GHOST_XRAY_VARIANT = entityVariant(
             "arcaneresearch_ghost_xray", BlendFunction.TRANSLUCENT, false, CompareOp.ALWAYS_PASS, false, false);
+    public static final EntityRenderPipelineVariant ALPHA_NO_DEPTH_NO_CULL_VARIANT = entityVariant(
+            "arcaneresearch_alpha_no_depth_no_cull", BlendFunction.TRANSLUCENT, false, CompareOp.ALWAYS_PASS, false, false);
 
     public static final RenderPipeline ORB_TENDRILS;
     public static final RenderPipeline MIRROR_ALPHA;
@@ -51,16 +53,11 @@ public final class TCRenderPipelines {
     public static final RenderPipeline SCAN_RIPPLE;
     public static final RenderPipeline PLAYER_GLITCH;
 
-    public static final RenderPipeline PARTICLE_ADDITIVE_QUADS;
-    public static final RenderPipeline PARTICLE_ADDITIVE_TRIANGLES;
-    public static final RenderPipeline PARTICLE_ADDITIVE_NO_DEPTH_QUADS;
-    public static final RenderPipeline PARTICLE_ADDITIVE_NO_DEPTH_TRIANGLES;
-    public static final RenderPipeline PARTICLE_NORMAL_QUADS;
-    public static final RenderPipeline PARTICLE_NORMAL_TRIANGLES;
-    public static final RenderPipeline PARTICLE_NORMAL_NO_DEPTH_QUADS;
-    public static final RenderPipeline PARTICLE_NORMAL_NO_DEPTH_TRIANGLES;
+    public static final RenderPipeline HALO;
 
+    private static final Map<ParticleKey, RenderPipeline> PARTICLE_PIPELINES = new HashMap<>();
     private static final Map<OitKey, RenderPipeline> OIT_CACHE = new HashMap<>();
+    private static final Map<OitStage, RenderPipeline> HALO_OIT = new HashMap<>();
 
     static {
         ORB_TENDRILS = RenderPipelines.additiveVisualEffect(
@@ -173,44 +170,45 @@ public final class TCRenderPipelines {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
                 .build();
-        PARTICLE_ADDITIVE_QUADS = createLegacyParticle(true, true, false, null);
-        PARTICLE_ADDITIVE_TRIANGLES = createLegacyParticle(true, true, true, null);
-        PARTICLE_ADDITIVE_NO_DEPTH_QUADS = createLegacyParticle(true, false, false, null);
-        PARTICLE_ADDITIVE_NO_DEPTH_TRIANGLES = createLegacyParticle(true, false, true, null);
-        PARTICLE_NORMAL_QUADS = createLegacyParticle(false, true, false, null);
-        PARTICLE_NORMAL_TRIANGLES = createLegacyParticle(false, true, true, null);
-        PARTICLE_NORMAL_NO_DEPTH_QUADS = createLegacyParticle(false, false, false, null);
-        PARTICLE_NORMAL_NO_DEPTH_TRIANGLES = createLegacyParticle(false, false, true, null);
+        HALO = createHalo(null);
+
+        for (boolean additive : new boolean[]{true, false}) {
+            for (boolean depthTest : new boolean[]{true, false}) {
+                for (boolean depthWrite : new boolean[]{true, false}) {
+                    for (boolean triangles : new boolean[]{true, false}) {
+                        ParticleKey key = new ParticleKey(additive, depthTest, depthTest && depthWrite, triangles);
+                        PARTICLE_PIPELINES.computeIfAbsent(key, k -> createLegacyParticle(k, null));
+                    }
+                }
+            }
+        }
     }
 
     private TCRenderPipelines() {
     }
 
-    public static RenderPipeline legacyParticle(boolean additive, boolean depthTest, boolean triangles, OitStage stage) {
+    public static RenderPipeline legacyParticle(boolean additive, boolean depthTest, boolean depthWrite,
+                                                boolean triangles, OitStage stage) {
+        ParticleKey key = new ParticleKey(additive, depthTest, depthTest && depthWrite, triangles);
+
         if (stage == null) {
-            if (additive) {
-                if (depthTest) {
-                    return triangles ? PARTICLE_ADDITIVE_TRIANGLES : PARTICLE_ADDITIVE_QUADS;
-                }
-                return triangles ? PARTICLE_ADDITIVE_NO_DEPTH_TRIANGLES : PARTICLE_ADDITIVE_NO_DEPTH_QUADS;
-            }
-            if (depthTest) {
-                return triangles ? PARTICLE_NORMAL_TRIANGLES : PARTICLE_NORMAL_QUADS;
-            }
-            return triangles ? PARTICLE_NORMAL_NO_DEPTH_TRIANGLES : PARTICLE_NORMAL_NO_DEPTH_QUADS;
+            return PARTICLE_PIPELINES.get(key);
         }
-        OitKey key = new OitKey(additive, depthTest, triangles, stage);
-        RenderPipeline cached = OIT_CACHE.get(key);
+
+        OitKey oitKey = new OitKey(key, stage);
+        RenderPipeline cached = OIT_CACHE.get(oitKey);
+
         if (cached != null) {
             return cached;
         }
-        RenderPipeline created = createLegacyParticle(additive, depthTest, triangles, stage);
-        OIT_CACHE.put(key, created);
+
+        RenderPipeline created = createLegacyParticle(key, stage);
+        OIT_CACHE.put(oitKey, created);
         return created;
     }
 
-    private static RenderPipeline createLegacyParticle(boolean additive, boolean depthTest, boolean triangles, OitStage stage) {
-        BlendFunction blend = additive ? BlendFunction.LIGHTNING : BlendFunction.TRANSLUCENT;
+    private static RenderPipeline createLegacyParticle(ParticleKey key, OitStage stage) {
+        BlendFunction blend = key.additive() ? BlendFunction.LIGHTNING : BlendFunction.TRANSLUCENT;
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
@@ -220,11 +218,12 @@ public final class TCRenderPipelines {
                 .withFragmentShader("core/particle")
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
-                .withPrimitiveTopology(triangles ? PrimitiveTopology.TRIANGLES : PrimitiveTopology.QUADS)
+                .withPrimitiveTopology(key.triangles() ? PrimitiveTopology.TRIANGLES : PrimitiveTopology.QUADS)
                 .withCull(false);
-        String suffix = (additive ? "additive" : "normal")
-                + (depthTest ? "_depth" : "_no_depth")
-                + (triangles ? "_triangles" : "_quads");
+        String suffix = (key.additive() ? "additive" : "normal")
+                + (key.depthTest() ? "_depth" : "_no_depth")
+                + (key.depthWrite() ? "_write" : "")
+                + (key.triangles() ? "_triangles" : "_quads");
         return RenderPipelines.finishDynamicPipeline(
                 builder,
                 Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "particles_legacy"),
@@ -232,8 +231,8 @@ public final class TCRenderPipelines {
                 stage,
                 nonOit -> nonOit
                         .withColorTargetState(new ColorTargetState(blend))
-                        .withDepthStencilState(depthTest
-                                ? new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)
+                        .withDepthStencilState(key.depthTest()
+                                ? new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, key.depthWrite())
                                 : new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                         .withBindGroupLayout(BindGroupLayouts.SAMPLER2),
                 null,
@@ -242,7 +241,36 @@ public final class TCRenderPipelines {
                 suffix);
     }
 
-    private record OitKey(boolean additive, boolean depthTest, boolean triangles, OitStage stage) {
+    public static RenderPipeline halo(OitStage stage) {
+        if (stage == null) {
+            return HALO;
+        }
+
+        RenderPipeline cached = HALO_OIT.get(stage);
+
+        if (cached != null) {
+            return cached;
+        }
+
+        RenderPipeline created = createHalo(stage);
+        HALO_OIT.put(stage, created);
+        return created;
+    }
+
+    private static RenderPipeline createHalo(OitStage stage) {
+        return RenderPipelines.additiveVisualEffect(
+                        new RenderPipelines.AdditiveVisualEffectParameters(PrimitiveTopology.TRIANGLES, stage))
+                .toBuilder()
+                .withLocation(id("halo" + (stage == null ? "" : "_" + stage.name().toLowerCase(java.util.Locale.ROOT))))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(false)
+                .build();
+    }
+
+    private record ParticleKey(boolean additive, boolean depthTest, boolean depthWrite, boolean triangles) {
+    }
+
+    private record OitKey(ParticleKey particle, OitStage stage) {
     }
 
     private static Identifier id(String path) {
@@ -277,14 +305,13 @@ public final class TCRenderPipelines {
             registerEntity(registrar, TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT);
             registerEntity(registrar, TRANSLUCENT_NO_DEPTH_CULL_VARIANT);
             registerEntity(registrar, GHOST_XRAY_VARIANT);
-            registrar.registerOit(stage -> legacyParticle(true, true, false, stage));
-            registrar.registerOit(stage -> legacyParticle(true, true, true, stage));
-            registrar.registerOit(stage -> legacyParticle(true, false, false, stage));
-            registrar.registerOit(stage -> legacyParticle(true, false, true, stage));
-            registrar.registerOit(stage -> legacyParticle(false, true, false, stage));
-            registrar.registerOit(stage -> legacyParticle(false, true, true, stage));
-            registrar.registerOit(stage -> legacyParticle(false, false, false, stage));
-            registrar.registerOit(stage -> legacyParticle(false, false, true, stage));
+            registerEntity(registrar, ALPHA_NO_DEPTH_NO_CULL_VARIANT);
+            registrar.registerOit(stage -> halo(stage));
+
+            for (ParticleKey key : PARTICLE_PIPELINES.keySet()) {
+                registrar.registerOit(stage -> legacyParticle(key.additive(), key.depthTest(),
+                        key.depthWrite(), key.triangles(), stage));
+            }
         });
         event.registerStaticPipeline(ORB_TENDRILS, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(MIRROR_ALPHA, RenderPassLayouts.COLOR_DEPTH);
@@ -299,14 +326,11 @@ public final class TCRenderPipelines {
         event.registerStaticPipeline(PORTAL_WAVE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(SCAN_RIPPLE, RenderPassLayouts.COLOR_DEPTH);
         event.registerStaticPipeline(PLAYER_GLITCH, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_ADDITIVE_QUADS, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_ADDITIVE_TRIANGLES, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_ADDITIVE_NO_DEPTH_QUADS, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_ADDITIVE_NO_DEPTH_TRIANGLES, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_NORMAL_QUADS, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_NORMAL_TRIANGLES, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_NORMAL_NO_DEPTH_QUADS, RenderPassLayouts.COLOR_DEPTH);
-        event.registerStaticPipeline(PARTICLE_NORMAL_NO_DEPTH_TRIANGLES, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(HALO, RenderPassLayouts.COLOR_DEPTH);
+
+        for (RenderPipeline pipeline : PARTICLE_PIPELINES.values()) {
+            event.registerStaticPipeline(pipeline, RenderPassLayouts.COLOR_DEPTH);
+        }
     }
 
     private static void registerEntity(RegisterRenderPipelinesEvent.DynamicPipelineRegistrar registrar,

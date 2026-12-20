@@ -7,13 +7,38 @@ public final class BlueprintProjection {
     public static final float ROT_X = 25.0f;
     public static final float ROT_Y = -45.0f;
     public static final float BOOKMARK_SCALE = 4.0f;
+    /**
+     * Half of the usable Thaumonomicon recipe page around the preview anchor.
+     * The paper is 255x255, so 120 keeps a margin to the page border.
+     */
+    public static final float PAGE_HALF = 120.0f;
+    /** Vertical room kept even for structures taller than the page. */
+    private static final float MIN_PAGE_HALF = 8.0f;
 
     private BlueprintProjection() {
     }
 
-    // The book page uses the original 1.20.1 formula with no lower bound.
+    // The book page uses the original 1.20.1 formula with no lower bound (the
+    // floor was removed in 1.20.1's Beta Build v23 so large structures shrink
+    // instead of overflowing). Only when that formula still leaves the page -
+    // 8..11 block structures overflow slightly, and past 19 blocks the scale
+    // turns negative and mirrors the structure - is it reduced further so the
+    // preview always fits the page.
     public static float pageScale(int xSize, int ySize, int zSize) {
-        return 38.0f - Math.max(ySize, Math.max(xSize, zSize)) * 2.0f;
+        float scale = 38.0f - Math.max(ySize, Math.max(xSize, zSize)) * 2.0f;
+        float[] unit = bounds(transform(1.0f, -1.0f, 1.0f, xSize, ySize, zSize),
+                xSize, ySize, zSize);
+        float unitX = Math.max(Math.abs(unit[0]), Math.abs(unit[2]));
+        float unitY = Math.max(Math.abs(unit[1]), Math.abs(unit[3]));
+        // The preview is anchored half the structure diagonal above the page
+        // centre (the 1.20.1 translate), so that offset comes off the vertical room.
+        float diagonal = (float) Math.sqrt(xSize * xSize + ySize * ySize + zSize * zSize) / 2.0f;
+        float fitX = unitX > 1.0E-4f ? PAGE_HALF / unitX : Float.MAX_VALUE;
+        float fitY = unitY > 1.0E-4f
+                ? Math.max(MIN_PAGE_HALF, PAGE_HALF - diagonal) / unitY
+                : Float.MAX_VALUE;
+        float fit = Math.min(fitX, fitY);
+        return scale > 0.0f ? Math.min(scale, fit) : fit;
     }
 
     // JEI's multiblock page used a slightly smaller formula with a floor.

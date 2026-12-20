@@ -426,7 +426,9 @@ public class AuraNodeRenderHelper {
         Vector3f normal = new Vector3f(0.0F, 0.0F, 1.0F).rotate(cam);
 
         float[][] corners = {{-scale, -scale}, {-scale, scale}, {scale, scale}, {scale, -scale}};
-        float[][] uvs = {{u0, v1}, {u0, v0}, {u1, v0}, {u1, v1}};
+        // 1.20.1 orientation: the node sprites are authored with the frame's
+        // right edge on the left vertex, so mirroring U here restores parity.
+        float[][] uvs = {{u1, v1}, {u1, v0}, {u0, v0}, {u0, v1}};
 
         PoseStack.Pose pose = poseStack.last();
 

@@ -58,6 +58,19 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     // are fully opaque, so without back-to-front sorting every layer just overwrites the
     // previous one and an arbitrary wall wins. The caps keep golemGhost, whose 1.20.1
     // counterpart was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE.
+    //
+    // Layer order: 1.20.1's BufferSource flushed each RenderType in submission order
+    // (tunnel, additive, particlefield, side, cap). 26.4 instead batches custom geometry per
+    // RenderType into a HashMap and executes the batches in hash order, so the opaque
+    // particlefield could be drawn after the side sheets and cover the obelisk's front faces.
+    // Each layer group is therefore pinned to its own submit order (SubmitNodeStorage executes
+    // orders ascending) to restore the 1.20.1 sequence. Sorting stays per draw, i.e. per layer
+    // group, so centroid sorting can no longer reorder quads across layers.
+    private static final int CATEGORY_TUNNEL = 0;
+    private static final int CATEGORY_ADDITIVE = 1;
+    private static final int CATEGORY_FIELD = 2;
+    private static final int CATEGORY_SIDE = 3;
+    private static final int CATEGORY_CAP = 4;
     private static final RenderType TUNNEL_TYPE = sortedNoDepthNoCull("obelisk_tunnel", TUNNEL);
     private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
     private static final RenderType PARTICLEFIELD_TRANSLUCENT = sortedNoDepthNoCull("obelisk_particlefield", PARTICLEFIELD);
@@ -79,6 +92,22 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                 .createRenderSetup();
         return RenderType.create(name, setup);
+    }
+
+    private static int categoryFor(RenderType type) {
+        if (type == TUNNEL_TYPE) {
+            return CATEGORY_TUNNEL;
+        }
+        if (type == PARTICLEFIELD_ADDITIVE) {
+            return CATEGORY_ADDITIVE;
+        }
+        if (type == SIDE_INNER_TYPE || type == SIDE_OUTER_TYPE) {
+            return CATEGORY_SIDE;
+        }
+        if (type == CAP_INNER_TYPE || type == CAP_OUTER_TYPE) {
+            return CATEGORY_CAP;
+        }
+        return CATEGORY_FIELD;
     }
 
     private static final Quaternionf[] YAW_ROTATIONS = new Quaternionf[4];
@@ -173,7 +202,8 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
 
     @Override
     public void submit(ARBlockEntityRenderState<EldritchObeliskTile> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector,
+                MultiBufferSource.Policy.BY_CATEGORY, EldritchObeliskRenderer::categoryFor);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

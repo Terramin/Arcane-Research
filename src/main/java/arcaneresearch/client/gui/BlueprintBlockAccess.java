@@ -104,7 +104,7 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
         if (!glassForNodes) {
             return Blocks.AIR.defaultBlockState();
         }
-        NodeType type = part == null ? null : part.getNodeType();
+        NodeType type = nodeTypeStatic(part);
         if (type == null) {
             return Blocks.GLASS.defaultBlockState();
         }
@@ -175,6 +175,30 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
     }
     private static arcaneresearch.api.aspects.AspectList blueprintNodeAspects = null;
 
+    private static arcaneresearch.api.aspects.AspectList blueprintNodeAspects() {
+        if (blueprintNodeAspects == null) {
+            blueprintNodeAspects = new arcaneresearch.api.aspects.AspectList();
+            for (arcaneresearch.api.aspects.Aspect aspect
+                    : arcaneresearch.api.aspects.Aspect.getPrimalAspects()) {
+                if (aspect != null) {
+                    blueprintNodeAspects.add(aspect, 25);
+                }
+            }
+        }
+        return blueprintNodeAspects;
+    }
+
+    private static NodeType nodeTypeStatic(@Nullable Part part) {
+        if (part == null) {
+            return null;
+        }
+        ItemStack nodeStack = part.getNodeStack();
+        if (nodeStack != null && !nodeStack.isEmpty()) {
+            return arcaneresearch.common.lib.aura.NodeStackData.readType(nodeStack);
+        }
+        return part.getNodeType();
+    }
+
     public static boolean hasNodeOverlay(@Nullable Part part) {
         if (part == null) {
             return false;
@@ -208,23 +232,28 @@ public class BlueprintBlockAccess implements BlockAndTintGetter {
             return;
         }
         try {
-            if (blueprintNodeAspects == null) {
-                blueprintNodeAspects = new arcaneresearch.api.aspects.AspectList();
-                for (arcaneresearch.api.aspects.Aspect aspect
-                        : arcaneresearch.api.aspects.Aspect.getPrimalAspects()) {
-                    if (aspect != null) {
-                        blueprintNodeAspects.add(aspect, 25);
-                    }
-                }
-            }
-            NodeType type = part.getNodeType();
+            arcaneresearch.api.aspects.AspectList aspects = blueprintNodeAspects();
+            NodeType type = nodeTypeStatic(part);
             if (type == null) {
                 type = NodeType.NORMAL;
+            }
+            arcaneresearch.common.lib.aura.NodeModifier modifier = null;
+            ItemStack nodeStack = part.getNodeStack();
+            if (nodeStack != null && !nodeStack.isEmpty()) {
+                arcaneresearch.api.aspects.AspectList stackAspects =
+                        arcaneresearch.common.lib.aura.NodeStackData.readAspects(nodeStack);
+                if (stackAspects != null && stackAspects.size() > 0) {
+                    aspects = stackAspects;
+                }
+                net.minecraft.nbt.CompoundTag tag = nodeStack.getOrDefault(
+                        net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+                modifier = arcaneresearch.common.lib.aura.NodeStackData.readModifier(tag);
             }
             arcaneresearch.client.renderers.compat.MultiBufferSource.BufferSource source =
                     new arcaneresearch.client.renderers.compat.MultiBufferSource.BufferSource(pose, buffer);
             arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.renderNode(pose, source,
-                    blueprintNodeAspects, type, null, BlockPos.ZERO, null,
+                    aspects, type, modifier, BlockPos.ZERO, null,
                     new org.joml.Vector3f(0.5F, 0.5F, 0.5F), 0.9F,
                     new arcaneresearch.client.renderers.tile.AuraNodeRenderHelper.Visibility(true, true, 64.0D),
                     0.0F, billboard);

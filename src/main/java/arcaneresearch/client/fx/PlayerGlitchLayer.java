@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.ARGB;
+import arcaneresearch.compat.RenderOrder;
 
  
 
@@ -35,7 +36,8 @@ public class PlayerGlitchLayer extends RenderLayer<AvatarRenderState, PlayerMode
         long timeFixed = ((long) (time * 1000.0F)) & 0xFFFFFFFFL;
         int light = (int) (timeFixed & 0xFFFFL) | ((int) ((timeFixed >>> 16) & 0xFFFFL) << 16);
         int overlay = Math.round(Math.clamp(amount, 0.0F, 1.0F) * 65535.0F);
-        submitNodeCollector.order(1).submitModel(
+        int order = RenderOrder.next(submitNodeCollector, RenderOrder.WORLD);
+        submitNodeCollector.order(order).submitModel(
                 this.getParentModel(), state, poseStack,
                 FxWaveShaders.playerGlitchType(),
                 light, overlay, ARGB.white(1.0F), null, state.outlineColor);

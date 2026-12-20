@@ -1,6 +1,7 @@
 package arcaneresearch.api.crafting;
 
 import arcaneresearch.common.lib.aura.NodeType;
+import net.minecraft.world.item.ItemStack;
 
 public class Part {
 
@@ -12,6 +13,7 @@ public class Part {
     private int priority;
     private boolean applyPlayerFacing;
     private NodeType nodeType;
+    private ItemStack nodeStack = ItemStack.EMPTY;
 
     public Part(Object source, Object target, boolean opp, int priority) {
         this.source = source;
@@ -75,6 +77,19 @@ public class Part {
 
     public Part setNodeType(NodeType nodeType) {
         this.nodeType = nodeType;
+        return this;
+    }
+
+    /**
+     * Full node data for previews: an aura-node item stack carrying the type,
+     * modifier and aspects in its custom NBT, exactly like a real node item.
+     */
+    public ItemStack getNodeStack() {
+        return this.nodeStack;
+    }
+
+    public Part setNodeStack(ItemStack nodeStack) {
+        this.nodeStack = nodeStack == null ? ItemStack.EMPTY : nodeStack;
         return this;
     }
 }

@@ -17,7 +17,8 @@ public class NodeDeviceItemRenderer implements net.minecraft.client.renderer.spe
     public void submit(@org.jetbrains.annotations.Nullable ItemSpecialArg argument, PoseStack poseStack,
                        net.minecraft.client.renderer.SubmitNodeCollector submitNodeCollector,
                        int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector,
+                MultiBufferSource.Policy.STRICT_PER_RUN);
         ItemStack stack = argument == null ? ItemStack.EMPTY : argument.stack();
         ItemDisplayContext context = argument == null ? ItemDisplayContext.NONE : argument.context();
         this.renderByItem(stack, context, poseStack, buffer,

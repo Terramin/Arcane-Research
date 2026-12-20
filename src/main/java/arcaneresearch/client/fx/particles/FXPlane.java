@@ -106,6 +106,7 @@ public class FXPlane extends ArcaneresearchParticle {
         builder.setTexture(PARTICLE_TEXTURE);
         builder.setBlend(false);
         builder.setTriangles(false);
+        builder.setDepthWrite(false);
 
         Vec3 camPos = camera.position();
 

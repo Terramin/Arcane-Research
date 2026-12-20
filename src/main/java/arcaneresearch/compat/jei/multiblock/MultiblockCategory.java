@@ -183,7 +183,8 @@ public class MultiblockCategory implements IRecipeCategory<ArcaneresearchApi.Blu
 
         // Same isometric projection as the original 1.20.1 JEI page.
         arcaneresearch.client.renderers.gui.BlueprintPipState state =
-                arcaneresearch.client.renderers.gui.BlueprintPipState.createJei(access, parts, CX, CY);
+                arcaneresearch.client.renderers.gui.BlueprintPipState.createJei(
+                        access, parts, CX, CY, guiGraphics.pose());
         if (state != null) {
             arcaneresearch.client.renderers.gui.BlueprintPipState.submit(guiGraphics, state);
         }

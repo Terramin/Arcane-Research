@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import arcaneresearch.compat.LayerClass;
 
 public class SealRenderer {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
@@ -155,7 +156,7 @@ public class SealRenderer {
         poseStack.translate(0.0, 0.0, face.getStepZ() < 0 ? -0.51 : 0.51);
         poseStack.rotate(com.mojang.math.Axis.ZP.rotationDegrees(player.tickCount % 360 + partialTick));
         RenderType middleType = seeThrough
-                ? RenderTypes.textSeeThrough(MIDDLE) : RenderTypes.entityTranslucent(MIDDLE);
+                ? seeThroughType(MIDDLE) : RenderTypes.entityTranslucent(MIDDLE);
         UtilsFX.renderQuadCentered(poseStack, buffers.getBuffer(middleType),
                 1, 1, 0, 0.9F, r, g, b, alpha * 0.8f, 200);
         poseStack.popPose();
@@ -188,7 +189,7 @@ public class SealRenderer {
                     GolemRenderHooks.rotateDeg(poseStack, 90.0f, 0.0f, 0.0f, -1.0f);
                     GolemRenderHooks.rotateDeg(poseStack, ROT_MAT[q][w], 0.0f, 0.0f, 1.0f);
                     RenderType frameType = seeThrough
-                            ? RenderTypes.textSeeThrough(CFRAME) : RenderTypes.entityTranslucent(CFRAME);
+                            ? seeThroughType(CFRAME) : RenderTypes.entityTranslucent(CFRAME);
                     UtilsFX.renderQuadCentered(poseStack, buffers.getBuffer(frameType),
                             1, 1, 0, 1.0F, r, g, b, alpha * 0.7f, 200);
                     poseStack.popPose();
@@ -198,6 +199,17 @@ public class SealRenderer {
                 q++;
             }
         }
+    }
+
+    /**
+     * See-through seal quads are overlays: they ignore depth and must be drawn last.
+     * The vanilla text-see-through type is registered as an XRAY layer so the shared
+     * buffer order routes it to {@code RenderOrder.ALWAYS_ON_TOP}.
+     */
+    private static RenderType seeThroughType(Identifier texture) {
+        RenderType type = RenderTypes.textSeeThrough(texture);
+        LayerClass.register(type, LayerClass.XRAY);
+        return type;
     }
 
     private static void applyFaceRotation(PoseStack poseStack, Direction face) {
@@ -236,7 +248,7 @@ public class SealRenderer {
         
         
         VertexConsumer consumer = buffers.getBuffer(seeThrough
-                ? RenderTypes.textSeeThrough(actualTexture)
+                ? seeThroughType(actualTexture)
                 : RenderTypes.entityTranslucent(actualTexture));
         Matrix4f matrix = poseStack.last().pose();
         float size = 0.5f;

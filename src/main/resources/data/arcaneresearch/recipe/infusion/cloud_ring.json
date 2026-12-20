@@ -7,8 +7,7 @@
   },
   "ingredients": [
     {
-      "neoforge:ingredient_type": "arcaneresearch:crystal",
-      "aspect": "aer"
+      "item": "arcaneresearch:crystal_air"
     },
     {
       "item": "minecraft:feather"

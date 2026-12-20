@@ -121,7 +121,10 @@ public class WorldAspectRenderer {
     }
 
     private static void drawAspectQuad(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, int color) {
-        collector.submitCustomGeometry(poseStack, TCRenderTypes.translucentTexturedNoCull(texture), (pose, buffer) -> {
+        // 1.20.1 disabled the depth test for the aspect tag pass; alphaNoDepth is the
+        // pipeline equivalent (ALWAYS_PASS, no depth write) instead of the depth-tested
+        // translucent type. The amount text stays in the global see-through band.
+        collector.submitCustomGeometry(poseStack, TCRenderTypes.alphaNoDepth(texture), (pose, buffer) -> {
             Matrix4f matrix = pose.pose();
             int r = (color >> 16) & 0xFF;
             int g = (color >> 8) & 0xFF;

@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.common.entities.monster.EntityThaumicSlime;
+import arcaneresearch.compat.RenderOrder;
 
 public class ThaumicSlimeRenderer extends MobRenderer<EntityThaumicSlime, SlimeRenderState, SlimeModel> {
     private static final Identifier TEXTURE =
@@ -73,7 +74,8 @@ public class ThaumicSlimeRenderer extends MobRenderer<EntityThaumicSlime, SlimeR
             boolean appearsGlowingWithInvisibility = state.appearsGlowing() && state.isInvisible;
             if (!state.isInvisible || appearsGlowingWithInvisibility) {
                 int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
-                submitNodeCollector.order(1)
+                int order = RenderOrder.next(submitNodeCollector, RenderOrder.WORLD);
+                submitNodeCollector.order(order)
                         .submitModel(
                                 this.model,
                                 state,

@@ -66,7 +66,10 @@ public class NodeConverterRenderer implements BlockEntityRenderer<NodeConverterT
 
     @Override
     public void submit(ARBlockEntityRenderState<NodeConverterTile> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        // Base and over-layer share identical geometry with depth write; one bucket per run
+        // keeps the over-layer strictly after the base layer instead of hash-order z-fighting.
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector,
+                MultiBufferSource.Policy.STRICT_PER_RUN);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

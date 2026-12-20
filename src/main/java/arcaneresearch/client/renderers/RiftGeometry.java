@@ -1,8 +1,6 @@
 package arcaneresearch.client.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -52,13 +50,10 @@ public final class RiftGeometry {
 
     public void render(PoseStack poseStack, MultiBufferSource buffer,
                        FluxRiftReconstructor rift, float stability, float time, int tessLevel) {
-        // 1.20.1 drew the three additive halo layers before the core. Custom
-        // geometry is batched per render type into a hash map in 26.4, which
-        // loses that source order, so the halo and the core are pinned to
-        // separate submit orders (executed ascending) to keep the core drawn
-        // over the halo.
-        SubmitNodeCollector collector = buffer instanceof MultiBufferSource.BufferSource source
-                ? source.collector() : null;
+        // 1.20.1 drew the three additive halo layers before the core. The shared
+        // BufferSource keeps contiguous runs of one RenderType together and gives
+        // every blended run its own submit order (executed ascending), so the core
+        // still composites over the halo without a local order constant here.
         for (int layer = 0; layer < 4; layer++) {
             double layerScale = layer < 3 ? 1.25 + 0.5 * layer : 1.0;
             LayerData data = prepare(rift, stability, time, layerScale, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -66,13 +61,7 @@ public final class RiftGeometry {
                 return;
             }
             RenderType type = layer < 3 ? RiftRenderTypes.halo() : RiftRenderTypes.core();
-            if (collector == null) {
-                draw(poseStack, buffer, type, true, tessLevel, data);
-            } else {
-                int order = layer < 3 ? 0 : 1;
-                collector.order(order).submitCustomGeometry(poseStack, type,
-                        (pose, builder) -> drawFrozen(pose, builder, tessLevel, data));
-            }
+            draw(poseStack, buffer, type, true, tessLevel, data);
         }
     }
 
@@ -126,13 +115,6 @@ public final class RiftGeometry {
                       boolean positionOnly, int tessLevel, LayerData data) {
         GLEEmitter emitter = new GLEEmitter(poseStack, buffer.getBuffer(type), FULL_LIGHT, positionOnly);
         emit(emitter, tessLevel, data);
-    }
-
-    private void drawFrozen(PoseStack.Pose pose, VertexConsumer builder, int tessLevel, LayerData data) {
-        PoseStack frozen = new PoseStack();
-        frozen.last().pose().set(pose.pose());
-        frozen.last().normal().set(pose.normal());
-        emit(new GLEEmitter(frozen, builder, FULL_LIGHT, true), tessLevel, data);
     }
 
     private void emit(GLEEmitter emitter, int tessLevel, LayerData data) {

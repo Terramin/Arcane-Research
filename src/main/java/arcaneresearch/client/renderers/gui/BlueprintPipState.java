@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
@@ -27,9 +29,11 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
     private final int y0;
     private final int x1;
     private final int y1;
+    private final Matrix3x2f pose;
 
     private BlueprintPipState(BlueprintBlockAccess access, Part[][][] parts, Kind kind,
-                              int xSize, int ySize, int zSize, int x0, int y0, int x1, int y1) {
+                              int xSize, int ySize, int zSize, int x0, int y0, int x1, int y1,
+                              Matrix3x2fc pose) {
         this.access = access;
         this.parts = parts;
         this.kind = kind;
@@ -40,20 +44,27 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
+        this.pose = new Matrix3x2f(pose);
     }
 
     public static @Nullable BlueprintPipState create(BlueprintBlockAccess access, Part[][][] parts,
                                                      int cx, int cy, boolean bookmark) {
-        return create(access, parts, cx, cy, bookmark ? Kind.BOOKMARK : Kind.PAGE);
+        return create(access, parts, cx, cy, bookmark ? Kind.BOOKMARK : Kind.PAGE,
+                PictureInPictureRenderState.IDENTITY_POSE);
     }
 
+    /**
+     * JEI draws recipes inside a translated pose: recipe coordinates start at
+     * the recipe area, not at the screen corner. The blit must carry that pose
+     * or the blueprint lands at the top-left of the screen.
+     */
     public static @Nullable BlueprintPipState createJei(BlueprintBlockAccess access, Part[][][] parts,
-                                                        int cx, int cy) {
-        return create(access, parts, cx, cy, Kind.JEI);
+                                                        int cx, int cy, Matrix3x2fc pose) {
+        return create(access, parts, cx, cy, Kind.JEI, pose);
     }
 
     private static @Nullable BlueprintPipState create(BlueprintBlockAccess access, Part[][][] parts,
-                                                      int cx, int cy, Kind kind) {
+                                                      int cx, int cy, Kind kind, Matrix3x2fc pose) {
         if (access == null) {
             return null;
         }
@@ -73,7 +84,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
                 Math.max(Math.abs(bounds[1]), Math.abs(bounds[3])));
         int half = Math.max(kind == Kind.BOOKMARK ? 8 : 24, (int) Math.ceil(extent) + 4);
         return new BlueprintPipState(access, parts, kind, xSize, ySize, zSize,
-                cx - half, cy - half, cx + half, cy + half);
+                cx - half, cy - half, cx + half, cy + half, pose);
     }
 
     public BlueprintBlockAccess access() {
@@ -125,6 +136,11 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
     }
 
     @Override
+    public Matrix3x2fc pose() {
+        return this.pose;
+    }
+
+    @Override
     public float scale() {
         return 1.0f;
     }
@@ -136,7 +152,8 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
 
     @Override
     public @Nullable ScreenRectangle bounds() {
-        return PictureInPictureRenderState.getBounds(this.x0, this.y0, this.x1, this.y1, this.scissorArea());
+        return PictureInPictureRenderState.getBounds(
+                this.x0, this.y0, this.x1, this.y1, this.pose, this.scissorArea());
     }
 
     @Override
@@ -156,7 +173,8 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
                 && this.x0 == other.x0
                 && this.y0 == other.y0
                 && this.x1 == other.x1
-                && this.y1 == other.y1;
+                && this.y1 == other.y1
+                && this.pose.equals(other.pose);
     }
 
     @Override
@@ -171,6 +189,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
         hash = 31 * hash + this.y0;
         hash = 31 * hash + this.x1;
         hash = 31 * hash + this.y1;
+        hash = 31 * hash + this.pose.hashCode();
         return hash;
     }
 

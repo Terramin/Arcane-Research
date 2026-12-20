@@ -79,9 +79,10 @@ public class FXBoreParticles extends ArcaneresearchParticle {
                 net.minecraft.world.item.ItemDisplayContext.GROUND, level, null, 0);
         net.minecraft.client.resources.model.sprite.Material.Baked material =
                 renderState.pickParticleMaterial(this.random);
-        if (material != null) {
-            this.setSprite(material.sprite());
-        }
+        this.setSprite(material != null
+                ? material.sprite()
+                : Minecraft.getInstance().getAtlasManager()
+                        .getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS).missingSprite());
 
         this.rCol = 0.6f;
         this.gCol = 0.6f;

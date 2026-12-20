@@ -67,6 +67,7 @@ public class FXSonic extends ArcaneresearchParticle {
         builder.setTexture(RIPPLE_TEXTURES[Math.max(0, frame - 1)]);
         builder.setBlend(false);
         builder.setTriangles(true);
+        builder.setDepthWrite(false);
         float px = (float)(Mth.lerp(partialTicks, this.xo, this.x) - camera.position().x);
         float py = (float)(Mth.lerp(partialTicks, this.yo, this.y) - camera.position().y);
         float pz = (float)(Mth.lerp(partialTicks, this.zo, this.z) - camera.position().z);

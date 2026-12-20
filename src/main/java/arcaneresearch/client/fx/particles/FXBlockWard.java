@@ -149,6 +149,7 @@ public class FXBlockWard extends ArcaneresearchParticle {
         builder.setTexture(TEXTURES[frame]);
         builder.setBlend(true);
         builder.setTriangles(false);
+        builder.setDepthWrite(false);
 
         Vec3 camPos = camera.position();
 

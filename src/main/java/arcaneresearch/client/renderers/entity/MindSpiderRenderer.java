@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import arcaneresearch.common.entities.monster.EntityMindSpider;
+import arcaneresearch.compat.RenderOrder;
 
 public class MindSpiderRenderer extends MobRenderer<EntityMindSpider, MindSpiderRenderer.State, SpiderModel> {
     private static final Identifier TEXTURE =
@@ -83,7 +84,7 @@ public class MindSpiderRenderer extends MobRenderer<EntityMindSpider, MindSpider
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
                            State state, float yRot, float xRot) {
-            submitNodeCollector.order(1)
+            submitNodeCollector.order(RenderOrder.next(submitNodeCollector, RenderOrder.WORLD))
                     .submitModel(getParentModel(), state, poseStack, SPIDER_EYES, lightCoords,
                             OverlayTexture.NO_OVERLAY,
                             ARGB.colorFromFloat(state.alpha, 1.0F, 1.0F, 1.0F), null, state.outlineColor);

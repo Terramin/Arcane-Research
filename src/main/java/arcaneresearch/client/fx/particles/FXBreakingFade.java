@@ -45,9 +45,10 @@ public class FXBreakingFade extends ArcaneresearchParticle {
                 net.minecraft.world.item.ItemDisplayContext.GROUND, level, null, 0);
         net.minecraft.client.resources.model.sprite.Material.Baked material =
                 renderState.pickParticleMaterial(this.random);
-        if (material != null) {
-            this.setSprite(material.sprite());
-        }
+        this.setSprite(material != null
+                ? material.sprite()
+                : Minecraft.getInstance().getAtlasManager()
+                        .getAtlasOrThrow(net.minecraft.data.AtlasIds.ITEMS).missingSprite());
 
         this.gravity = 1.0f;
         this.quadSize = 0.1f;

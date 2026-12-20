@@ -338,6 +338,7 @@ public class FXLightning extends ArcaneresearchParticle {
             builder.setTexture(pass == 0 ? LARGE : SMALL);
             builder.setBlend(!normalBlend);
             builder.setTriangles(false);
+            builder.setDepthWrite(false);
             for (Segment seg : segments) {
                 if (seg.segmentno > renderlength) {
                     continue;

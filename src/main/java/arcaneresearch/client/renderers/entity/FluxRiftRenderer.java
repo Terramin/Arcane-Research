@@ -2,6 +2,7 @@ package arcaneresearch.client.renderers.entity;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.AREntityRenderState;
+import arcaneresearch.compat.RenderOrder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -64,6 +65,8 @@ public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
         boolean goggles = Minecraft.getInstance().player != null
                 && EntityUtils.hasGoggles(Minecraft.getInstance().player);
         int n = points.size();
+        int haloOrder = -1;
+        int coreOrder = -1;
         for (int q = 0; q <= 3; q++) {
             float widthScale = (q < 3) ? (1.25f + 0.5f * q) : 1.0f;
             double[][] pp = new double[n][3];
@@ -92,10 +95,21 @@ public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
                     : (goggles ? RIFT_CORE_NOFOG : RIFT_CORE);
             // 1.20.1 drew the three additive halo layers before the core. In
             // 26.4 custom geometry is batched per render type into a hash map,
-            // so source order is lost; pin the halo and the core to separate
+            // so source order is lost; the shared allocator hands out increasing
             // submit orders (Int2ObjectAVLTreeMap executes them ascending) to
             // keep the core composited over the halo exactly as before.
-            int order = (q < 3) ? 0 : 1;
+            int order;
+            if (q < 3) {
+                if (haloOrder < 0) {
+                    haloOrder = RenderOrder.next(collector, RenderOrder.WORLD);
+                }
+                order = haloOrder;
+            } else {
+                if (coreOrder < 0) {
+                    coreOrder = RenderOrder.next(collector, RenderOrder.WORLD);
+                }
+                order = coreOrder;
+            }
             collector.order(order).submitCustomGeometry(poseStack, type, (pose, builder) ->
                     drawLayer(pose, builder, pp, colours, radii));
         }

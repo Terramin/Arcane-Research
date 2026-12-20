@@ -1,7 +1,9 @@
 package arcaneresearch.client.fx.particles;
 
 import arcaneresearch.client.fx.LegacyVertexConsumer;
+import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,19 +26,27 @@ public final class LegacyParticleRenderState implements ParticleGroupRenderState
 
     @Override
     public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        this.batches.forEach((key, quads) -> submitNodeCollector.submitCustomGeometry(
-                IDENTITY,
-                LegacyParticleRenderTypes.get(key.texture(), key.additive(), key.depthTest(), key.triangles()),
-                (pose, buffer) -> {
-                    for (Quad quad : quads) {
-                        for (int i = 0; i < quad.count; i++) {
-                            buffer.addVertex(pose.pose(), quad.x[i], quad.y[i], quad.z[i])
-                                    .setUv(quad.u[i], quad.v[i])
-                                    .setColor(quad.color[i])
-                                    .setLight(quad.light[i]);
-                        }
-                    }
-                }));
+        if (this.batches.isEmpty()) {
+            return;
+        }
+        // A BufferSource keeps the legacy "flush on type change" order: each batch is one
+        // contiguous run, so blended batches get increasing submit orders instead of being
+        // reordered by the per-RenderType hash batching.
+        MultiBufferSource.BufferSource buffer =
+                new MultiBufferSource.BufferSource(IDENTITY, submitNodeCollector);
+        this.batches.forEach((key, quads) -> {
+            VertexConsumer consumer = buffer.getBuffer(LegacyParticleRenderTypes.get(
+                    key.texture(), key.additive(), key.depthTest(), key.depthWrite(), key.triangles()));
+            for (Quad quad : quads) {
+                for (int i = 0; i < quad.count; i++) {
+                    consumer.addVertex(quad.x[i], quad.y[i], quad.z[i])
+                            .setUv(quad.u[i], quad.v[i])
+                            .setColor(quad.color[i])
+                            .setLight(quad.light[i]);
+                }
+            }
+        });
+        buffer.endBatch();
     }
 
     @Override
@@ -62,6 +72,7 @@ public final class LegacyParticleRenderState implements ParticleGroupRenderState
         private Identifier texture;
         private boolean additive;
         private boolean depthTest;
+        private boolean depthWrite;
 
         private float vx;
         private float vy;
@@ -126,6 +137,7 @@ public final class LegacyParticleRenderState implements ParticleGroupRenderState
             }
             this.additive = particle.getRenderType().additive();
             this.depthTest = particle.getRenderType().depthTest();
+            this.depthWrite = particle.getRenderType().depthWrite();
         }
 
         @Override
@@ -141,6 +153,11 @@ public final class LegacyParticleRenderState implements ParticleGroupRenderState
         @Override
         public void setDepthTest(boolean depthTest) {
             this.depthTest = depthTest;
+        }
+
+        @Override
+        public void setDepthWrite(boolean depthWrite) {
+            this.depthWrite = depthWrite;
         }
 
         @Override
@@ -169,7 +186,8 @@ public final class LegacyParticleRenderState implements ParticleGroupRenderState
                 quad.light[i] = this.lights[i];
             }
             LegacyParticleRenderState.this.batches.computeIfAbsent(
-                    new LegacyParticleRenderTypes.Key(this.texture, this.additive, this.depthTest, this.triangles),
+                    new LegacyParticleRenderTypes.Key(this.texture, this.additive, this.depthTest,
+                            this.depthWrite, this.triangles),
                     key -> new ArrayList<>()).add(quad);
             this.index = 0;
         }

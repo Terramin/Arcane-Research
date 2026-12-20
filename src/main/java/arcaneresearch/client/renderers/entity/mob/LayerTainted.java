@@ -22,6 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.renderers.compat.ARLivingEntityRenderState;
 import arcaneresearch.common.entities.monster.mods.ChampionModifier;
+import arcaneresearch.compat.RenderOrder;
 
 public class LayerTainted<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
     private static final Identifier TAINT_TEXTURE =
@@ -38,7 +39,8 @@ public class LayerTainted<S extends LivingEntityRenderState, M extends EntityMod
             return;
         }
         boolean invisible = state.isInvisible;
-        submitNodeCollector.order(1).submitModel(getParentModel(), state, poseStack,
+        int order = RenderOrder.next(submitNodeCollector, RenderOrder.WORLD);
+        submitNodeCollector.order(order).submitModel(getParentModel(), state, poseStack,
                 RenderTypes.entityTranslucent(TAINT_TEXTURE), invisible ? 0 : packedLight,
                 OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(invisible ? 0.0F : 0.66F, 1.0F, 1.0F, 1.0F),
                 null, state.outlineColor);
