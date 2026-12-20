@@ -57,7 +57,11 @@ public class JarNodeRenderer implements BlockEntityRenderer<TileJarNode, ARBlock
 
     @Override
     public void submit(ARBlockEntityRenderState<TileJarNode> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        // One bucket per run in code order: node strips -> lid -> glass. Sharing a
+        // bucket would let 26.4's RenderType-hash batching draw the glass first and
+        // depth-clip the node behind it.
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack,
+                submitNodeCollector, MultiBufferSource.Policy.STRICT_PER_RUN);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

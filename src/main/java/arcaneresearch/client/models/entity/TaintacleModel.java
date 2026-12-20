@@ -20,6 +20,14 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
     private static final int SMALL_TIP = 4;
     private static final int NORMAL_TIP = 8;
     private static final int GIANT_TIP = 12;
+    // 1.20.1's renderToBuffer tapered the chain with a 0.88 pose scale applied after
+    // every part. 26.4 renders the ModelPart tree directly (Model#renderToBuffer is
+    // final), so the taper is carried by the ModelPart scales instead. A part's scale
+    // also scales its children's offsets, so each child offset is pre-multiplied by
+    // the taper: that keeps every segment pivot (and the tip orb/head) exactly where
+    // the 1.20.1 pose stack put it, instead of letting the chain stretch apart.
+    private static final float SEGMENT_TAPER = 0.88F;
+    private static final float SEGMENT_OFFSET = -8.0F * SEGMENT_TAPER;
     private final ModelPart base;
     private final ModelPart[] segments = new ModelPart[MAX_SEGMENTS];
     private final ModelPart[] orbs = new ModelPart[MAX_SEGMENTS];
@@ -53,7 +61,7 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
                     CubeListBuilder.create()
                             .texOffs(0, 16)
                             .addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F, CubeDeformation.NONE),
-                    PartPose.offset(0.0F, -8.0F, 0.0F));
+                    PartPose.offset(0.0F, SEGMENT_OFFSET, 0.0F));
         }
         for (int tip : new int[]{SMALL_TIP, NORMAL_TIP, GIANT_TIP}) {
             PartDefinition anchor = findSegment(partdefinition, tip);
@@ -61,12 +69,12 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
                     CubeListBuilder.create()
                             .texOffs(0, 56)
                             .addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, CubeDeformation.NONE),
-                    PartPose.offset(0.0F, -8.0F, 0.0F));
+                    PartPose.offset(0.0F, SEGMENT_OFFSET, 0.0F));
             anchor.addOrReplaceChild("head",
                     CubeListBuilder.create()
                             .texOffs(0, 32)
                             .addBox(-6.0F, -6.0F, -6.0F, 12.0F, 12.0F, 12.0F, CubeDeformation.NONE),
-                    PartPose.offset(0.0F, -8.0F, 0.0F));
+                    PartPose.offset(0.0F, SEGMENT_OFFSET, 0.0F));
         }
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
@@ -137,9 +145,10 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
         float fi = flail + ((ht > 0.0f) ? mod : (-mod));
         this.base.xRot = 0.0f;
         // Model#renderToBuffer is final in 26.4, so the per-segment taper of the
-        // original renderToBuffer is applied through ModelPart scales instead.
+        // original renderToBuffer is applied through ModelPart scales instead
+        // (see SEGMENT_TAPER / SEGMENT_OFFSET for the matching pivot offsets).
         for (int k = 0; k < MAX_SEGMENTS; k++) {
-            float scale = k <= tipIndex ? 0.88F : 1.0F;
+            float scale = k <= tipIndex ? SEGMENT_TAPER : 1.0F;
             this.segments[k].xScale = scale;
             this.segments[k].yScale = scale;
             this.segments[k].zScale = scale;
@@ -149,7 +158,7 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
             }
         }
         for (int tip : new int[]{SMALL_TIP, NORMAL_TIP, GIANT_TIP}) {
-            float scale = tip == anchor && tip == tipIndex ? 0.88F : 1.0F;
+            float scale = tip == anchor && tip == tipIndex ? SEGMENT_TAPER : 1.0F;
             this.orbs[tip].xScale = scale;
             this.orbs[tip].yScale = scale;
             this.orbs[tip].zScale = scale;
@@ -173,7 +182,8 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
                 red, green, blue, alpha);
         poseStack.pushPose();
         this.base.translateAndRotate(poseStack);
-        poseStack.scale(0.88F, 0.88F, 0.88F);
+        // The taper is carried by the ModelPart scales (SEGMENT_TAPER); scaling the
+        // pose stack here as well would compress the chain twice.
         for (int k = 0; k <= tipIndex; k++) {
             boolean isTip = k == tipIndex;
             boolean isAnchor = k == anchor;
@@ -184,7 +194,6 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
                         red, green, blue, alpha);
                 poseStack.pushPose();
                 this.segments[k].translateAndRotate(poseStack);
-                poseStack.scale(0.88F, 0.88F, 0.88F);
                 this.orbs[anchor].render(poseStack, vertexConsumer, packedLight, packedOverlay, ARGB.colorFromFloat(alpha, red, green, blue));
                 this.heads[anchor].render(poseStack, vertexConsumer, packedLight, packedOverlay, ARGB.colorFromFloat(alpha, red, green, blue));
                 poseStack.popPose();
@@ -195,7 +204,6 @@ public class TaintacleModel<T extends Entity> extends AREntityModel<T> {
             }
             if (!isTip) {
                 this.segments[k].translateAndRotate(poseStack);
-                poseStack.scale(0.88F, 0.88F, 0.88F);
             }
         }
         poseStack.popPose();

@@ -2,6 +2,9 @@ package arcaneresearch.client.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
+import arcaneresearch.client.renderers.compat.RecordingVertexConsumer;
+import arcaneresearch.compat.RenderOrder;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -50,10 +53,14 @@ public final class RiftGeometry {
 
     public void render(PoseStack poseStack, MultiBufferSource buffer,
                        FluxRiftReconstructor rift, float stability, float time, int tessLevel) {
-        // 1.20.1 drew the three additive halo layers before the core. The shared
-        // BufferSource keeps contiguous runs of one RenderType together and gives
-        // every blended run its own submit order (executed ascending), so the core
-        // still composites over the halo without a local order constant here.
+        // 1.20.1 drew the three additive halo layers before the core; the core then
+        // composited over the halo. 26.4 batches custom geometry per RenderType, so the
+        // source order only survives through distinct submit-order buckets. The orders are
+        // allocated explicitly (halo first, core at least one bucket later) so the core can
+        // never end up in the same hash-ordered bucket as the halo.
+        SubmitNodeCollector collector = buffer instanceof MultiBufferSource.BufferSource source
+                ? source.collector() : null;
+        int haloOrder = -1;
         for (int layer = 0; layer < 4; layer++) {
             double layerScale = layer < 3 ? 1.25 + 0.5 * layer : 1.0;
             LayerData data = prepare(rift, stability, time, layerScale, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -61,8 +68,28 @@ public final class RiftGeometry {
                 return;
             }
             RenderType type = layer < 3 ? RiftRenderTypes.halo() : RiftRenderTypes.core();
-            draw(poseStack, buffer, type, true, tessLevel, data);
+            if (collector == null) {
+                draw(poseStack, buffer, type, true, tessLevel, data);
+            } else if (layer < 3) {
+                if (haloOrder < 0) {
+                    haloOrder = allocateOrder(collector, RenderOrder.WORLD);
+                }
+                submit(collector, poseStack, haloOrder, type, tessLevel, data);
+            } else {
+                submit(collector, poseStack, allocateOrder(collector, haloOrder + 1), type, tessLevel, data);
+            }
         }
+    }
+
+    /**
+     * Allocates a submit order of the {@link RenderOrder#WORLD} band that is at least
+     * {@code minimum}. {@link RenderOrder#next} is band-local, but a band that is fully
+     * saturated returns its last bucket for every request; the lower bound keeps a
+     * multi-layer sequence (halo before core) strictly ascending even then.
+     * The returned key is only reserved once something is submitted with it.
+     */
+    public static int allocateOrder(SubmitNodeCollector collector, int minimum) {
+        return Math.max(RenderOrder.next(collector, RenderOrder.WORLD), minimum);
     }
 
      
@@ -115,6 +142,14 @@ public final class RiftGeometry {
                       boolean positionOnly, int tessLevel, LayerData data) {
         GLEEmitter emitter = new GLEEmitter(poseStack, buffer.getBuffer(type), FULL_LIGHT, positionOnly);
         emit(emitter, tessLevel, data);
+    }
+
+    private void submit(SubmitNodeCollector collector, PoseStack poseStack, int order,
+                        RenderType type, int tessLevel, LayerData data) {
+        RecordingVertexConsumer recording = new RecordingVertexConsumer();
+        emit(new GLEEmitter(poseStack, recording, FULL_LIGHT, true), tessLevel, data);
+        collector.order(order).submitCustomGeometry(poseStack, type,
+                (pose, builder) -> recording.replay(builder));
     }
 
     private void emit(GLEEmitter emitter, int tessLevel, LayerData data) {

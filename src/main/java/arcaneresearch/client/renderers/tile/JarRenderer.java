@@ -27,6 +27,7 @@ import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.client.renderers.JarLabelRenderer;
+import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.common.blocks.essentia.JarFacing;
 import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.tiles.essentia.TileJarFillable;
@@ -40,7 +41,8 @@ public class JarRenderer implements BlockEntityRenderer<TileJarFillable, ARBlock
     private static final Identifier BRINE_TEXTURE =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/models/jarbrine.png");
 
-    private static final RenderType BRINE_TYPE = RenderTypes.entityCutout(BRINE_TEXTURE);
+    // 1.20.1 used entityCutoutNoCull; the fittings are drawn from inside the jar.
+    private static final RenderType BRINE_TYPE = TCRenderTypes.cutoutTexturedNoCull(BRINE_TEXTURE);
     private static final RenderType LIQUID_TYPE = RenderTypes.entityTranslucent(LIQUID_TEXTURE);
 
     private static final Quaternionf ROT_XP_180 = Axis.XP.rotationDegrees(180.0F);
@@ -75,7 +77,11 @@ public class JarRenderer implements BlockEntityRenderer<TileJarFillable, ARBlock
 
     @Override
     public void submit(ARBlockEntityRenderState<TileJarFillable> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        // One bucket per run in code order: the 1.20.1 buffer flushed on every
+        // RenderType change, so liquid -> label -> icon must never share a bucket
+        // (26.4 would re-batch them by RenderType hash).
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack,
+                submitNodeCollector, MultiBufferSource.Policy.STRICT_PER_RUN);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

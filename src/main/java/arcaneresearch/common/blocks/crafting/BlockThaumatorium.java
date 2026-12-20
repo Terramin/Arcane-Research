@@ -98,6 +98,17 @@ public class BlockThaumatorium extends Block implements EntityBlock {
     }
     @Override
     public InteractionResult useItemOn(net.minecraft.world.item.ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return openThaumatorium(level, pos, player);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        // 1.20.1 had a single use() method, so an empty hand opened the furnace
+        // too. 26.4 splits that into useItemOn/useWithoutItem.
+        return openThaumatorium(level, pos, player);
+    }
+
+    private static InteractionResult openThaumatorium(Level level, BlockPos pos, Player player) {
         if (player.isCrouching()) {
             return InteractionResult.PASS;
         }

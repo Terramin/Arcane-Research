@@ -39,15 +39,22 @@ public final class RenderOrder {
 
     /**
      * Allocates the next free bucket inside {@code band}. When the collector exposes its
-     * submit map (a {@link SubmitNodeStorage}) the highest used key decides; otherwise a
-     * per-thread counter keeps buckets of one band increasing.
+     * submit map (a {@link SubmitNodeStorage}) the highest used key <em>inside that band</em>
+     * decides; keys of other bands are ignored so a later band never collapses this one.
+     * Otherwise a per-thread counter keeps buckets of one band increasing.
      */
     public static int next(SubmitNodeCollector collector, int band) {
         int max = band + BAND_SIZE - 1;
         if (collector instanceof SubmitNodeStorage storage) {
             int highest = band - 1;
             for (int key : storage.getSubmitsPerOrder().keySet()) {
-                highest = key;
+                // Only keys of this band decide the next bucket of this band. A key
+                // from a later band (for example an ALWAYS_ON_TOP overlay submitted
+                // before this geometry) must not collapse this band onto its last
+                // bucket, which would merge every run into one hash-ordered bucket.
+                if (key >= band && key <= max) {
+                    highest = key;
+                }
             }
             return Math.clamp((long) highest + 1L, band, max);
         }

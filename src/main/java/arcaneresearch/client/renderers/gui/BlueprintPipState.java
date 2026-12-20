@@ -29,11 +29,12 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
     private final int y0;
     private final int x1;
     private final int y1;
+    private final ScreenRectangle scissorArea;
     private final Matrix3x2f pose;
 
     private BlueprintPipState(BlueprintBlockAccess access, Part[][][] parts, Kind kind,
                               int xSize, int ySize, int zSize, int x0, int y0, int x1, int y1,
-                              Matrix3x2fc pose) {
+                              @Nullable ScreenRectangle scissorArea, Matrix3x2fc pose) {
         this.access = access;
         this.parts = parts;
         this.kind = kind;
@@ -44,6 +45,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
+        this.scissorArea = scissorArea;
         this.pose = new Matrix3x2f(pose);
     }
 
@@ -83,8 +85,25 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
         float extent = Math.max(Math.max(Math.abs(bounds[0]), Math.abs(bounds[2])),
                 Math.max(Math.abs(bounds[1]), Math.abs(bounds[3])));
         int half = Math.max(kind == Kind.BOOKMARK ? 8 : 24, (int) Math.ceil(extent) + 4);
+        int centerX = cx;
+        int centerY = cy;
+        ScreenRectangle scissor = null;
+        if (kind == Kind.PAGE) {
+            // The recipe anchor is a point of the paper sheet, not its centre.
+            // Centre the projected block volume on the visible sheet and clip
+            // the preview to it, so nothing can spill onto the book around it.
+            centerX = Math.round(cx + BlueprintProjection.PAGE_CENTER_X
+                    - (bounds[0] + bounds[2]) / 2.0f);
+            centerY = Math.round(cy + BlueprintProjection.PAGE_CENTER_Y
+                    - (bounds[1] + bounds[3]) / 2.0f);
+            scissor = new ScreenRectangle(
+                    Math.round(cx + BlueprintProjection.PAGE_LEFT),
+                    Math.round(cy + BlueprintProjection.PAGE_TOP),
+                    Math.round(BlueprintProjection.PAGE_WIDTH),
+                    Math.round(BlueprintProjection.PAGE_HEIGHT));
+        }
         return new BlueprintPipState(access, parts, kind, xSize, ySize, zSize,
-                cx - half, cy - half, cx + half, cy + half, pose);
+                centerX - half, centerY - half, centerX + half, centerY + half, scissor, pose);
     }
 
     public BlueprintBlockAccess access() {
@@ -147,7 +166,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
 
     @Override
     public @Nullable ScreenRectangle scissorArea() {
-        return null;
+        return this.scissorArea;
     }
 
     @Override
@@ -174,6 +193,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
                 && this.y0 == other.y0
                 && this.x1 == other.x1
                 && this.y1 == other.y1
+                && java.util.Objects.equals(this.scissorArea, other.scissorArea)
                 && this.pose.equals(other.pose);
     }
 
@@ -189,6 +209,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
         hash = 31 * hash + this.y0;
         hash = 31 * hash + this.x1;
         hash = 31 * hash + this.y1;
+        hash = 31 * hash + java.util.Objects.hashCode(this.scissorArea);
         hash = 31 * hash + this.pose.hashCode();
         return hash;
     }

@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.models.block.BrainModel;
+import arcaneresearch.client.renderers.TCRenderTypes;
 import arcaneresearch.common.tiles.essentia.TileJarBrain;
 
  
@@ -32,7 +33,8 @@ public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain, ARBlo
     private static final Identifier BRINE_TEXTURE =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/models/jarbrine.png");
 
-    private static final RenderType BRAIN_TYPE = RenderTypes.entityCutout(BRAIN_TEXTURE);
+    // 1.20.1 used entityCutoutNoCull: the brain is seen through the jar from every side.
+    private static final RenderType BRAIN_TYPE = TCRenderTypes.cutoutTexturedNoCull(BRAIN_TEXTURE);
     private static final RenderType BRINE_TYPE = RenderTypes.entityTranslucent(BRINE_TEXTURE);
 
     private static final Quaternionf ROT_XP_180 = Axis.XP.rotationDegrees(180.0F);
@@ -62,7 +64,8 @@ public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain, ARBlo
 
     @Override
     public void submit(ARBlockEntityRenderState<TileJarBrain> state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
+        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack,
+                submitNodeCollector, MultiBufferSource.Policy.STRICT_PER_RUN);
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }

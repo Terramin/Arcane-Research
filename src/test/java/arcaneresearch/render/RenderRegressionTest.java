@@ -230,10 +230,13 @@ class RenderRegressionTest {
             }
             float[] largeBounds = BlueprintProjection.bounds(
                     BlueprintProjection.page(size, size, size), size, size, size);
-            float diagonal = (float) Math.sqrt(3.0 * size * size) / 2.0F;
-            assertTrue(largeBounds[2] <= BlueprintProjection.PAGE_HALF + 0.01F,
+            // The preview is centred on the visible sheet, so its bounding box
+            // must fit the measured page size (paper.png opaque rectangle).
+            float halfWidth = (largeBounds[2] - largeBounds[0]) / 2.0F;
+            float halfHeight = (largeBounds[3] - largeBounds[1]) / 2.0F;
+            assertTrue(halfWidth <= BlueprintProjection.PAGE_WIDTH / 2.0F + 0.01F,
                     size + "-block preview leaves the page horizontally");
-            assertTrue(largeBounds[3] <= BlueprintProjection.PAGE_HALF - diagonal + 0.01F,
+            assertTrue(halfHeight <= BlueprintProjection.PAGE_HEIGHT / 2.0F + 0.01F,
                     size + "-block preview leaves the Thaumonomicon page vertically");
         }
     }

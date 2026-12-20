@@ -39,6 +39,27 @@ public final class TCRenderPipelines {
     public static final EntityRenderPipelineVariant ALPHA_NO_DEPTH_NO_CULL_VARIANT = entityVariant(
             "arcaneresearch_alpha_no_depth_no_cull", BlendFunction.TRANSLUCENT, false, CompareOp.ALWAYS_PASS, false, false);
 
+    // ==== begin shared parity variants: obelisk / aspect tag ====
+    // 1.20.1 entity_translucent wrote depth (COLOR_DEPTH_WRITE) and had no alpha cutout.
+    public static final EntityRenderPipelineVariant TRANSLUCENT_DEPTH_NO_CULL_VARIANT = entityVariant(
+            "arcaneresearch_translucent_depth_no_cull", BlendFunction.TRANSLUCENT, true, null, false, false);
+    // 1.20.1 aspect tags used the unlit position_tex_color shader: no cardinal lighting.
+    public static final EntityRenderPipelineVariant UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT = new EntityRenderPipelineVariant(
+            "arcaneresearch_unlit_alpha_no_depth_no_cull",
+            new ColorTargetState(BlendFunction.TRANSLUCENT),
+            new DepthStencilState(CompareOp.ALWAYS_PASS, false),
+            EntityRenderPipelineVariant.Lighting.NONE,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false);
+    // ==== end shared parity variants ====
+
     public static final RenderPipeline ORB_TENDRILS;
     public static final RenderPipeline MIRROR_ALPHA;
     public static final RenderPipeline MIRROR_ADDITIVE;
@@ -306,6 +327,10 @@ public final class TCRenderPipelines {
             registerEntity(registrar, TRANSLUCENT_NO_DEPTH_CULL_VARIANT);
             registerEntity(registrar, GHOST_XRAY_VARIANT);
             registerEntity(registrar, ALPHA_NO_DEPTH_NO_CULL_VARIANT);
+            // ==== begin shared parity variants: obelisk / aspect tag ====
+            registerEntity(registrar, TRANSLUCENT_DEPTH_NO_CULL_VARIANT);
+            registerEntity(registrar, UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT);
+            // ==== end shared parity variants ====
             registrar.registerOit(stage -> halo(stage));
 
             for (ParticleKey key : PARTICLE_PIPELINES.keySet()) {

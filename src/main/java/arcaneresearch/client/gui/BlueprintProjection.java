@@ -3,40 +3,53 @@ package arcaneresearch.client.gui;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+/**
+ * Isometric projection of a multiblock structure on the Thaumonomicon page.
+ *
+ * <p>The 1.20.1 scale formula is kept verbatim while its preview fits the
+ * page. The page rectangle below is measured from the actual artwork
+ * ({@code textures/gui/paper.png}) instead of guessed, so oversized
+ * structures are shrunk until all eight corners of the block volume are
+ * inside the visible sheet.</p>
+ */
 public final class BlueprintProjection {
     public static final float ROT_X = 25.0f;
     public static final float ROT_Y = -45.0f;
     public static final float BOOKMARK_SCALE = 4.0f;
-    /**
-     * Half of the usable Thaumonomicon recipe page around the preview anchor.
-     * The paper is 255x255, so 120 keeps a margin to the page border.
+
+    /*
+     * The recipe page blits paper.png (256x256) 1:1 as a 255x255 quad at
+     * (pageX, pageY); the recipe anchor is its (128, 128) point. The sheet in
+     * the texture is not the full quad: its opaque pixels are x 26..229 and
+     * y 7..246 inclusive, i.e. the visible paper covers [26, 230) x [7, 247).
+     * Relative to the anchor that is:
      */
-    public static final float PAGE_HALF = 120.0f;
-    /** Vertical room kept even for structures taller than the page. */
-    private static final float MIN_PAGE_HALF = 8.0f;
+    public static final float PAGE_LEFT = 26.0f - 128.0f;    // -102
+    public static final float PAGE_RIGHT = 230.0f - 128.0f;  // +102
+    public static final float PAGE_TOP = 7.0f - 128.0f;      // -121
+    public static final float PAGE_BOTTOM = 247.0f - 128.0f; // +119
+    public static final float PAGE_CENTER_X = (PAGE_LEFT + PAGE_RIGHT) / 2.0f;
+    public static final float PAGE_CENTER_Y = (PAGE_TOP + PAGE_BOTTOM) / 2.0f;
+    public static final float PAGE_WIDTH = PAGE_RIGHT - PAGE_LEFT;
+    public static final float PAGE_HEIGHT = PAGE_BOTTOM - PAGE_TOP;
 
     private BlueprintProjection() {
     }
 
-    // The book page uses the original 1.20.1 formula with no lower bound (the
-    // floor was removed in 1.20.1's Beta Build v23 so large structures shrink
-    // instead of overflowing). Only when that formula still leaves the page -
-    // 8..11 block structures overflow slightly, and past 19 blocks the scale
-    // turns negative and mirrors the structure - is it reduced further so the
-    // preview always fits the page.
+    /**
+     * Scale for the book page. The 1.20.1 formula ({@code 38 - max * 2}) is
+     * used as-is while its projected block volume fits the visible sheet; if
+     * it does not (large structures, and past 19 blocks the formula turns
+     * negative and mirrors the structure) the scale is reduced to the largest
+     * one that keeps all eight corners of the volume on the page. The preview
+     * is centred on the sheet, so the full page size is available on each axis.
+     */
     public static float pageScale(int xSize, int ySize, int zSize) {
         float scale = 38.0f - Math.max(ySize, Math.max(xSize, zSize)) * 2.0f;
         float[] unit = bounds(transform(1.0f, -1.0f, 1.0f, xSize, ySize, zSize),
                 xSize, ySize, zSize);
-        float unitX = Math.max(Math.abs(unit[0]), Math.abs(unit[2]));
-        float unitY = Math.max(Math.abs(unit[1]), Math.abs(unit[3]));
-        // The preview is anchored half the structure diagonal above the page
-        // centre (the 1.20.1 translate), so that offset comes off the vertical room.
-        float diagonal = (float) Math.sqrt(xSize * xSize + ySize * ySize + zSize * zSize) / 2.0f;
-        float fitX = unitX > 1.0E-4f ? PAGE_HALF / unitX : Float.MAX_VALUE;
-        float fitY = unitY > 1.0E-4f
-                ? Math.max(MIN_PAGE_HALF, PAGE_HALF - diagonal) / unitY
-                : Float.MAX_VALUE;
+        float fitX = unit[2] - unit[0] > 1.0E-4f ? PAGE_WIDTH / (unit[2] - unit[0]) : Float.MAX_VALUE;
+        float fitY = unit[3] - unit[1] > 1.0E-4f ? PAGE_HEIGHT / (unit[3] - unit[1]) : Float.MAX_VALUE;
         float fit = Math.min(fitX, fitY);
         return scale > 0.0f ? Math.min(scale, fit) : fit;
     }

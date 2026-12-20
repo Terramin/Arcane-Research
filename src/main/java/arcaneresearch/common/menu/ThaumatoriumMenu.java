@@ -8,7 +8,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,11 +37,11 @@ public class ThaumatoriumMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 135 + i * 18, Slot.Section.CONTAINER));
+                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 135 + i * 18, Slot.Section.INVENTORY));
             }
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(playerInventory, i, 8 + i * 18, 193, Slot.Section.CONTAINER));
+            addSlot(new Slot(playerInventory, i, 8 + i * 18, 193, Slot.Section.HOTBAR));
         }
 
         thaumatorium.updateRecipes(player);
@@ -63,10 +62,9 @@ public class ThaumatoriumMenu extends AbstractContainerMenu {
     @Override
     public void removed(@NotNull Player player) {
         super.removed(player);
-        Level level = thaumatorium.getLevel();
-        if (level == null || !level.isClientSide()) {
-            thaumatorium.eventHandler = null;
-        }
+        // Drop the reference on both sides: the block entity outlives the menu,
+        // and a closed menu must not keep receiving slotsChanged callbacks.
+        thaumatorium.eventHandler = null;
     }
 
     @Override

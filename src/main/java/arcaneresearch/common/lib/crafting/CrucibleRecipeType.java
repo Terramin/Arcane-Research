@@ -24,7 +24,12 @@ import javax.annotation.Nullable;
 
 
 public class CrucibleRecipeType implements Recipe<RecipeInput>, IArcaneresearchRecipe {
-    private final Identifier id;
+    /**
+     * Recipe id. 26.4 keeps the id in the {@link RecipeHolder} that wraps a
+     * recipe, not in the recipe itself, so this is assigned by the loader
+     * bridge once the holder is known ({@link #setId(Identifier)}).
+     */
+    private Identifier id;
     private final String group;
     private final Ingredient catalyst;
     private final AspectList aspects;
@@ -91,8 +96,18 @@ public class CrucibleRecipeType implements Recipe<RecipeInput>, IArcaneresearchR
         return JsonRecipeCodec.materialize(result);
     }
 
+    @Nullable
     public Identifier getId() {
         return id;
+    }
+
+    /**
+     * Stores the id of the {@code RecipeHolder} this recipe was loaded from.
+     * Called by {@link ArcaneresearchCraftingManager#ensureCrucibleBridge} on
+     * both sides so the legacy catalogue is keyed exactly like the datapack.
+     */
+    public void setId(@Nullable Identifier id) {
+        this.id = id;
     }
 
     @Override

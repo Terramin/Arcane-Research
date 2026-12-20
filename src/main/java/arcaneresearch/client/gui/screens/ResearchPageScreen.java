@@ -37,6 +37,19 @@ import java.util.*;
 public class ResearchPageScreen extends Screen {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/gui/gui_researchbook.png");
     private static final Identifier OVERLAY = Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/gui/gui_researchbook_overlay.png");
+    /**
+     * Dedicated pipeline for the page/recipe arrows. {@link GuiPipeline}
+     * assigns sort keys in construction order, so this pipeline - created
+     * after the vanilla constants - sorts after the page sheet
+     * ({@code TEXTURED}) and after picture-in-picture previews
+     * ({@code TEXTURED_PREMULTIPLIED_ALPHA}). Each stratum is sorted by
+     * pipeline, so the arrows can never end up under a later page or
+     * blueprint draw, even when they share a stratum with it.
+     */
+    private static final GuiPipeline ARROW_PIPELINE = GuiPipeline.of(
+            () -> net.minecraft.client.renderer.pipeline.RenderPipelines.gui(
+                    new net.minecraft.client.renderer.pipeline.RenderPipelines.GuiParameters(
+                            net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant.TEXTURED)));
     private static final int PANE_WIDTH = 256;
     private static final int PANE_HEIGHT = 181;
     private static final int PAGE_WIDTH = 140;
@@ -1001,7 +1014,7 @@ public class ResearchPageScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x + w / 2f, y + h / 2f);
         graphics.pose().scale(1f + scale, 1f + scale);
-        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, -w / 2, -h / 2, u, v, w, h, 256, 256);
+        graphics.blit(ARROW_PIPELINE, TEXTURE, -w / 2, -h / 2, u, v, w, h, 256, 256);
         graphics.pose().popMatrix();
     }
     private List<net.minecraft.network.chat.Component> drawPageContent(GuiGraphicsExtractor graphics, Page page, int x, int y, int mouseX, int mouseY, int side) {
@@ -1116,15 +1129,20 @@ public class ResearchPageScreen extends Screen {
                 if (hasRecipePages) {
                     // Page arrows are buttons drawn after the recipe itself:
                     // keep them in a later stratum so item stacks or slot
-                    // overlays can never batch over them.
+                    // overlays can never batch over them. The page scissor
+                    // gives them the same clip rectangle as the blueprint
+                    // preview, so within that stratum the arrow pipeline
+                    // decides the order and the preview can never cover them.
                     graphics.nextStratum();
                     float bob = (float) Math.sin(playerTick() / 3.0) * 0.2f + 0.1f;
+                    graphics.enableScissor(x + 26, y + 7, x + 230, y + 247);
                     if (recipePage > 0) {
                         drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
                     }
                     if (recipePage < recipePageMax) {
                         drawScaledBlit(graphics, x + 204, y + 232, 12, 184, 12, 8, bob);
                     }
+                    graphics.disableScissor();
                 }
             }
             return tip;

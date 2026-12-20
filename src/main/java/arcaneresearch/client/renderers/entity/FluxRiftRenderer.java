@@ -15,6 +15,7 @@ import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.lib.utils.EntityUtils;
 import arcaneresearch.lib.CoreGLE;
 import arcaneresearch.lib.GLEEmitter;
+import arcaneresearch.client.renderers.RiftGeometry;
 import java.util.List;
 public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift, AREntityRenderState> {
     private static final Identifier RIFT_TEXTURE =
@@ -98,15 +99,17 @@ public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
             // so source order is lost; the shared allocator hands out increasing
             // submit orders (Int2ObjectAVLTreeMap executes them ascending) to
             // keep the core composited over the halo exactly as before.
+            // RiftGeometry.allocateOrder adds a lower bound so the core can
+            // never share the halo's bucket when a band is saturated.
             int order;
             if (q < 3) {
                 if (haloOrder < 0) {
-                    haloOrder = RenderOrder.next(collector, RenderOrder.WORLD);
+                    haloOrder = RiftGeometry.allocateOrder(collector, RenderOrder.WORLD);
                 }
                 order = haloOrder;
             } else {
                 if (coreOrder < 0) {
-                    coreOrder = RenderOrder.next(collector, RenderOrder.WORLD);
+                    coreOrder = RiftGeometry.allocateOrder(collector, haloOrder + 1);
                 }
                 order = coreOrder;
             }

@@ -200,31 +200,50 @@ public class ArcaneresearchCraftingManager {
         return catalogVersion;
     }
 
-    public static void ensureCrucibleBridge(@javax.annotation.Nullable Level level) {
+    public static synchronized void ensureCrucibleBridge(@javax.annotation.Nullable Level level) {
         if (level == null) return;
-        java.util.List<CrucibleRecipeType> datapack;
+        // The 26.4 recipe object does not know its own id: it lives in the
+        // RecipeHolder (server) or in the synchronized catalogue key (client).
+        // Keep the id next to the recipe so the legacy catalogue can be keyed
+        // exactly like the datapack.
+        java.util.List<java.util.Map.Entry<net.minecraft.resources.Identifier, CrucibleRecipeType>> datapack;
         try {
             net.minecraft.world.item.crafting.RecipeManager manager = recipeManager(level);
             if (manager != null) {
-                datapack = manager.recipeMap().byType(ModRecipeTypes.CRUCIBLE.get())
-                        .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
+                java.util.List<java.util.Map.Entry<net.minecraft.resources.Identifier, CrucibleRecipeType>> entries =
+                        new java.util.ArrayList<>();
+                for (net.minecraft.world.item.crafting.RecipeHolder<CrucibleRecipeType> holder :
+                        manager.recipeMap().byType(ModRecipeTypes.CRUCIBLE.get())) {
+                    net.minecraft.resources.Identifier id = holder.id().identifier();
+                    holder.value().setId(id);
+                    entries.add(java.util.Map.entry(id, holder.value()));
+                }
+                datapack = entries;
             } else {
-                datapack = arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.values()
-                        .stream()
-                        .filter(CrucibleRecipeType.class::isInstance)
-                        .map(CrucibleRecipeType.class::cast)
-                        .toList();
+                java.util.List<java.util.Map.Entry<net.minecraft.resources.Identifier, CrucibleRecipeType>> entries =
+                        new java.util.ArrayList<>();
+                for (java.util.Map.Entry<net.minecraft.resources.Identifier, Object> entry :
+                        arcaneresearch.api.internal.CommonInternals.craftingRecipeCatalogFake.entrySet()) {
+                    if (entry.getValue() instanceof CrucibleRecipeType type) {
+                        type.setId(entry.getKey());
+                        entries.add(java.util.Map.entry(entry.getKey(), type));
+                    }
+                }
+                datapack = entries;
             }
         } catch (Exception e) {
             return;
         }
 
+        // An empty map can mean "client payload not received yet", so the
+        // shared catalogue must not be wiped here.
         if (datapack.isEmpty()) return;
 
         int fingerprint = arcaneresearch.common.tiles.crafting.ThaumatoriumRules.recipeFingerprint(
                 datapack.stream()
-                        .map(recipe -> recipe.getId() + "|" + recipe.getResultItem()
-                                + "|" + recipe.getAspects())
+                        .map(entry -> entry.getKey() + "|" + entry.getValue().getResultItem()
+                                + "|" + entry.getValue().getAspects()
+                                + "|" + catalystFingerprint(entry.getValue()))
                         .map(String::hashCode)
                         .toList());
         if (fingerprint == bridgedCrucibleFingerprint && !bridgedCrucibleKeys.isEmpty()) {
@@ -232,7 +251,8 @@ public class ArcaneresearchCraftingManager {
         }
         java.util.Map<net.minecraft.resources.Identifier, arcaneresearch.api.crafting.IArcaneresearchRecipe> converted =
                 new java.util.HashMap<>();
-        for (CrucibleRecipeType type : datapack) {
+        for (java.util.Map.Entry<net.minecraft.resources.Identifier, CrucibleRecipeType> entry : datapack) {
+            CrucibleRecipeType type = entry.getValue();
             try {
                 if (type.getResultItem().isEmpty() || type.getCatalyst() == null) continue;
                 AspectList aspects = type.getAspects() != null ? type.getAspects().copy() : new AspectList();
@@ -242,15 +262,10 @@ public class ArcaneresearchCraftingManager {
                         type.getCatalyst(),
                         aspects);
                 recipe.setGroup(type.getGroup() != null ? type.getGroup() : "");
-                net.minecraft.resources.Identifier key = type.getId();
-                if (key == null) {
-                    key = net.minecraft.resources.Identifier.fromNamespaceAndPath(
-                            arcaneresearch.Arcaneresearch.MODID, "crucible_bridge_" + converted.size());
-                }
-                converted.put(key, recipe);
+                converted.put(entry.getKey(), recipe);
             } catch (Exception e) {
                 arcaneresearch.Arcaneresearch.LOGGER.warn("Skipping invalid crucible recipe {}: {}",
-                        type.getId(), e.toString());
+                        entry.getKey(), e.toString());
             }
         }
         java.util.Map<net.minecraft.resources.Identifier, arcaneresearch.api.crafting.IArcaneresearchRecipe> catalog =
@@ -265,6 +280,32 @@ public class ArcaneresearchCraftingManager {
             bridgedCrucibleFingerprint = fingerprint;
             catalogVersion++;
         }
+    }
+
+    /**
+     * Stable description of a catalyst for the catalogue fingerprint. Only
+     * registry ids and explicit aspect tags are used: object identity would
+     * differ between the server and the client and rebuild the catalogue every
+     * tick.
+     */
+    private static String catalystFingerprint(CrucibleRecipeType type) {
+        net.minecraft.world.item.crafting.Ingredient catalyst = type.getCatalyst();
+        if (catalyst == null) {
+            return "null";
+        }
+        StringBuilder sb = new StringBuilder();
+        catalyst.items().forEach(holder -> sb
+                .append(holder.unwrapKey().map(key -> key.identifier().toString()).orElse("?"))
+                .append(','));
+        net.neoforged.neoforge.common.crafting.ICustomIngredient custom = catalyst.getCustomIngredient();
+        if (custom instanceof CrystalAspectIngredient crystal) {
+            sb.append("crystal:").append(crystal.getAspect());
+        } else if (custom instanceof InfusedGrainIngredient grain) {
+            sb.append("grain:").append(grain.getAspect());
+        } else if (custom != null) {
+            sb.append(custom.getClass().getName());
+        }
+        return sb.toString();
     }
 
     public static InfusionRecipeType findMatchingInfusionRecipe(List<ItemStack> pedestalItems,

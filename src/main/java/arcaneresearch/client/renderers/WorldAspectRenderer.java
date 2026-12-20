@@ -14,6 +14,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.compat.RenderOrder;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
@@ -24,6 +25,7 @@ public class WorldAspectRenderer {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
     private static final int ROW_SIZE = 5;
     private static final int TAGSCALE_MILLI_MAX = 500;
+    private static final int TAG_ALPHA = 0xD9;
     private static final AtomicInteger TAGSCALE_MILLI = new AtomicInteger(0);
 
     public static void tick() {
@@ -93,6 +95,11 @@ public class WorldAspectRenderer {
         double dx = x - cameraPos.x;
         double dy = y - cameraPos.y;
         double dz = z - cameraPos.z;
+        // 1.20.1 drew the tags after every block entity (AFTER_TRANSLUCENT_BLOCKS).
+        // The quad goes into the post-world band so it follows the whole world band
+        // of custom geometry; the amount text is submitted as see-through text and
+        // therefore already runs after every order collection.
+        int order = RenderOrder.next(collector, RenderOrder.POST_WORLD);
 
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < validCount; i++) {
@@ -109,7 +116,7 @@ public class WorldAspectRenderer {
                     poseStack.scale(scale, scale, scale);
                     poseStack.translate(slotX, slotY, 0);
                     if (pass == 0) {
-                        drawAspectQuad(collector, poseStack, tag.getImage(), tag.getColor());
+                        drawAspectQuad(collector, poseStack, tag.getImage(), tag.getColor(), order);
                     } else {
                         drawAmountText(collector, poseStack, font, String.valueOf(tags.getAmount(tag)));
                     }
@@ -120,22 +127,23 @@ public class WorldAspectRenderer {
         }
     }
 
-    private static void drawAspectQuad(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, int color) {
-        // 1.20.1 disabled the depth test for the aspect tag pass; alphaNoDepth is the
-        // pipeline equivalent (ALWAYS_PASS, no depth write) instead of the depth-tested
-        // translucent type. The amount text stays in the global see-through band.
-        collector.submitCustomGeometry(poseStack, TCRenderTypes.alphaNoDepth(texture), (pose, buffer) -> {
+    private static void drawAspectQuad(SubmitNodeCollector collector, PoseStack poseStack, Identifier texture, int color, int order) {
+        // 1.20.1 disabled the depth test for the aspect tag pass and used the unlit
+        // position_tex_color shader; aspectTag is the pipeline equivalent (ALWAYS_PASS,
+        // no depth write, no cull, NO_CARDINAL_LIGHTING) so the icon does not get shaded
+        // by the direction-dependent entity lighting. The amount text stays in the
+        // global see-through band.
+        collector.order(order).submitCustomGeometry(poseStack, TCRenderTypes.aspectTag(texture), (pose, buffer) -> {
             Matrix4f matrix = pose.pose();
-            int r = (color >> 16) & 0xFF;
-            int g = (color >> 8) & 0xFF;
-            int b = color & 0xFF;
-            buffer.addVertex(matrix, -0.5f, -0.5f, 0).setUv(0, 1).setColor(r, g, b, 217)
+            // 1.20.1: colour components of the aspect, alpha 0.85 -> explicit 0xAARRGGBB.
+            int argb = (TAG_ALPHA << 24) | (color & 0xFFFFFF);
+            buffer.addVertex(matrix, -0.5f, -0.5f, 0).setUv(0, 1).setColor(argb)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5f, -0.5f, 0).setUv(1, 1).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, 0.5f, -0.5f, 0).setUv(1, 1).setColor(argb)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, 0.5f, 0.5f, 0).setUv(1, 0).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, 0.5f, 0.5f, 0).setUv(1, 0).setColor(argb)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
-            buffer.addVertex(matrix, -0.5f, 0.5f, 0).setUv(0, 0).setColor(r, g, b, 217)
+            buffer.addVertex(matrix, -0.5f, 0.5f, 0).setUv(0, 0).setColor(argb)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(0, 0, 1);
         });
     }

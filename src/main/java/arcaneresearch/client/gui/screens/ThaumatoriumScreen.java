@@ -27,6 +27,7 @@ public class ThaumatoriumScreen extends AbstractContainerScreen<ThaumatoriumMenu
     private final ArrayList<Integer> hashList = new ArrayList<>();
     private int index = 0;
     private long lastHLUpdate = 0;
+    private int lastCatalogVersion = -1;
     public ThaumatoriumScreen(ThaumatoriumMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 175, 216);
         this.inventoryLabelY = this.imageHeight - 94;
@@ -69,6 +70,17 @@ public class ThaumatoriumScreen extends AbstractContainerScreen<ThaumatoriumMenu
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
         long t = System.currentTimeMillis();
         if (t > lastHLUpdate) {
+            // Rebuild the catalyst-filtered list from the current catalogue:
+            // the datapack may have reloaded or the synchronised recipes may
+            // have arrived after the menu was opened. The hash cache must be
+            // dropped when the catalogue version changes, otherwise an old
+            // recipe object hides the new aspect costs.
+            int catalogVersion = arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager.catalogVersion();
+            if (catalogVersion != lastCatalogVersion) {
+                lastCatalogVersion = catalogVersion;
+                recipeCache.clear();
+            }
+            tile.updateRecipes(minecraft != null ? minecraft.player : null);
             hashList.clear();
             hashList.addAll(tile.generateRecipeHashlist());
             lastHLUpdate = t + 500L;

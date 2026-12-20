@@ -586,9 +586,14 @@ public class RecipeRenderer {
                                                arcaneresearch.api.crafting.Part[][][] parts,
                                                int x, int y, boolean bookmark) {
         int centerX = bookmark ? x - access.getXSize() / 2 : x;
-        int centerY = y - (int) (Math.sqrt(access.getHeight() * access.getHeight()
-                + access.getXSize() * access.getXSize()
-                + access.getZSize() * access.getZSize()) / 2.0f);
+        // The book page preview is centred on the paper sheet by
+        // BlueprintPipState; only the bookmark keeps the 1.20.1 diagonal
+        // anchor above its icon position.
+        int centerY = bookmark
+                ? y - (int) (Math.sqrt(access.getHeight() * access.getHeight()
+                        + access.getXSize() * access.getXSize()
+                        + access.getZSize() * access.getZSize()) / 2.0f)
+                : y;
         arcaneresearch.client.renderers.gui.BlueprintPipState state =
                 arcaneresearch.client.renderers.gui.BlueprintPipState.create(access, parts,
                         centerX, centerY, bookmark);

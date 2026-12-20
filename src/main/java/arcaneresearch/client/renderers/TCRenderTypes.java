@@ -31,6 +31,9 @@ public final class TCRenderTypes {
     private static final Map<Identifier, RenderType> TRANSLUCENT_NO_CULL_DEPTH = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> TRANSLUCENT_CULL_NO_DEPTH = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> ALPHA_NO_DEPTH = new ConcurrentHashMap<>();
+    // ==== begin shared parity entry: aspect tag ====
+    private static final Map<Identifier, RenderType> ASPECT_TAG = new ConcurrentHashMap<>();
+    // ==== end shared parity entry ====
     private static final Map<Identifier, RenderType> HOLOGRAM = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> CUTOUT = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> CUTOUT_NO_CULL = new ConcurrentHashMap<>();
@@ -112,6 +115,18 @@ public final class TCRenderTypes {
                 tex -> track(entityType("arcaneresearch_alpha_no_depth", tex,
                         TCRenderPipelines.ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
     }
+
+    // ==== begin shared parity entry: aspect tag ====
+    /**
+     * Aspect tag billboard: alpha blended, no depth test/write, no cull and - like the
+     * 1.20.1 {@code position_tex_color} shard - no cardinal lighting.
+     */
+    public static RenderType aspectTag(Identifier texture) {
+        return ASPECT_TAG.computeIfAbsent(texture,
+                tex -> track(entityType("arcaneresearch_aspect_tag", tex,
+                        TCRenderPipelines.UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
+    }
+    // ==== end shared parity entry ====
 
     public static RenderType translucentTexturedNoCullDepth(Identifier texture) {
         return TRANSLUCENT_NO_CULL_DEPTH.computeIfAbsent(texture,
