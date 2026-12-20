@@ -3,14 +3,13 @@ import arcaneresearch.common.menu.AuraTotemMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.common.menu.*;
 public class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
-            DeferredRegister.create(BuiltInRegistries.MENU, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.MENU, Arcaneresearch.MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<GolemBuilderMenu>> GOLEM_BUILDER =
             MENU_TYPES.register("golem_builder",
                     () -> IMenuTypeExtension.create(GolemBuilderMenu::new));

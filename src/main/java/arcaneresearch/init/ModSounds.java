@@ -4,13 +4,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
 public class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
-            DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.SOUND_EVENT, Arcaneresearch.MODID);
     public static final DeferredRegister<BlockSoundSet> BLOCK_SOUND_SETS =
             DeferredRegister.create(Registries.BLOCK_SOUND_SET, Arcaneresearch.MODID);
     public static final RegistryObject<SoundEvent> HEARTBEAT = registerSound("heartbeat");

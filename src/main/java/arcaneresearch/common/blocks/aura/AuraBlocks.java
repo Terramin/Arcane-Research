@@ -5,7 +5,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -13,9 +12,9 @@ import arcaneresearch.common.items.aura.ItemAuraNode;
 import arcaneresearch.common.items.aura.ItemJarNode;
 public class AuraBlocks {
     public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(BuiltInRegistries.BLOCK, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.BLOCK, Arcaneresearch.MODID);
     public static final DeferredRegister<Item> BLOCK_ITEMS =
-            DeferredRegister.create(BuiltInRegistries.ITEM, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.ITEM, Arcaneresearch.MODID);
     public static final RegistryObject<Block> AURA_NODE = RegistryObject.of(RegistrationId.register(BLOCKS, "aura_node", BlockAuraNode::new));
     public static final RegistryObject<Block> JAR_NODE = RegistryObject.of(RegistrationId.register(BLOCKS, "jar_node", BlockJarNode::new));
     public static final RegistryObject<Block> STABILIZER = RegistryObject.of(RegistrationId.register(BLOCKS, "node_stabilizer",

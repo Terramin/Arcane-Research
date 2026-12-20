@@ -2,7 +2,6 @@ package arcaneresearch.init;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import arcaneresearch.Arcaneresearch;
@@ -17,7 +16,7 @@ import arcaneresearch.common.tiles.misc.TileNitor;
 import arcaneresearch.common.tiles.misc.TileStarfieldGlass;
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Arcaneresearch.MODID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<arcaneresearch.common.blocks.misc.Funnel.FunnelBlockEntity>> FUNNEL =
             BLOCK_ENTITIES.register("essentia_funnel",
                     arcaneresearch.common.blocks.misc.Funnel::createBlockEntityType);

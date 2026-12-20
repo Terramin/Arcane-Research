@@ -1,6 +1,7 @@
 package arcaneresearch.compat.jei.aspect;
 
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -17,14 +18,21 @@ import java.util.List;
 
 public class AspectIngredientRenderer implements IIngredientRenderer<AspectList> {
 
+    @SuppressWarnings("removal")
     @Override
     public void render(@NotNull GuiGraphicsExtractor guiGraphics, @Nullable AspectList ingredient) {
+        render(guiGraphics, ingredient, 0, 0, IIngredientRenderContext.INGREDIENT);
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphicsExtractor guiGraphics, @Nullable AspectList ingredient,
+                       int posX, int posY, @NotNull IIngredientRenderContext context) {
         if (ingredient == null) {
             return;
         }
         Aspect aspect = AspectIngredient.first(ingredient);
         if (aspect != null) {
-            AspectRenderer.drawAspect(guiGraphics, 0, 0, aspect);
+            AspectRenderer.drawAspect(guiGraphics, posX, posY, aspect);
         }
     }
 

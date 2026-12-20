@@ -35,7 +35,7 @@ public class TaintacleRenderer extends MobRenderer<EntityTaintacle, ARLivingEnti
     @Override
     protected float getShadowRadius(ARLivingEntityRenderState state) {
         if (state.entity instanceof arcaneresearch.common.entities.monster.boss.EntityTaintacleGiant) {
-            return 1.0F;
+            return 2.0F;
         } else if (state.entity instanceof arcaneresearch.common.entities.monster.tainted.EntityTaintacleSmall) {
             return 0.2F;
         }

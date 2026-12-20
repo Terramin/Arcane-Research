@@ -4,7 +4,6 @@ import arcaneresearch.common.lib.utils.RegistrationId;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -13,7 +12,7 @@ import arcaneresearch.common.lib.wands.WandRegistry;
 
 public class WandItems {
     public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(BuiltInRegistries.ITEM, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.ITEM, Arcaneresearch.MODID);
     public static final RegistryObject<Item> WAND = RegistryObject.of(RegistrationId.register(ITEMS, "wand", ItemWand::new));
     public static final RegistryObject<Item> WAND_CAP = RegistryObject.of(RegistrationId.register(ITEMS, "wand_cap", ItemWandCap::new));
     public static final RegistryObject<Item> WAND_ROD = RegistryObject.of(RegistrationId.register(ITEMS, "wand_rod", ItemWandRod::new));

@@ -5,7 +5,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.neoforge.NeoForgeTypes;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.*;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
@@ -58,18 +58,18 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
     public static final Identifier PLUGIN_ID =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "jei_plugin");
 
-    public static final RecipeType<IArcaneRecipe> ARCANE_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "arcane_workbench", IArcaneRecipe.class);
-    public static final RecipeType<CrucibleRecipeType> CRUCIBLE_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "crucible", CrucibleRecipeType.class);
-    public static final RecipeType<InfusionRecipeType> INFUSION_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "infusion", InfusionRecipeType.class);
-    public static final RecipeType<ArcaneresearchApi.BluePrint> MULTIBLOCK_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "multiblock", ArcaneresearchApi.BluePrint.class);
-    public static final RecipeType<Aspect> ASPECT_COMPOUND_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "aspect_compound", Aspect.class);
-    public static final RecipeType<AspectSourcesCategory.Sources> ASPECT_SOURCES_TYPE =
-            RecipeType.create(Arcaneresearch.MODID, "aspect_sources", AspectSourcesCategory.Sources.class);
+    public static final IRecipeType<IArcaneRecipe> ARCANE_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "arcane_workbench", IArcaneRecipe.class);
+    public static final IRecipeType<CrucibleRecipeType> CRUCIBLE_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "crucible", CrucibleRecipeType.class);
+    public static final IRecipeType<InfusionRecipeType> INFUSION_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "infusion", InfusionRecipeType.class);
+    public static final IRecipeType<ArcaneresearchApi.BluePrint> MULTIBLOCK_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "multiblock", ArcaneresearchApi.BluePrint.class);
+    public static final IRecipeType<Aspect> ASPECT_COMPOUND_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "aspect_compound", Aspect.class);
+    public static final IRecipeType<AspectSourcesCategory.Sources> ASPECT_SOURCES_TYPE =
+            IRecipeType.create(Arcaneresearch.MODID, "aspect_sources", AspectSourcesCategory.Sources.class);
 
     @Override
     public @NotNull Identifier getPluginUid() {
@@ -303,14 +303,14 @@ public class ArcaneresearchJEIPlugin implements IModPlugin {
         addCatalystSafe(registration, ModItems.THAUMONOMICON, ASPECT_SOURCES_TYPE);
     }
 
-    private static void addCatalystSafe(IRecipeCatalystRegistration reg, RegistryObject<?> holder, RecipeType<?> type) {
+    private static void addCatalystSafe(IRecipeCatalystRegistration reg, RegistryObject<?> holder, IRecipeType<?> type) {
         if (reg == null || holder == null || type == null) {
             return;
         }
         try {
             Object value = holder.get();
             if (value instanceof ItemLike item) {
-                reg.addRecipeCatalyst(new ItemStack(item), type);
+                reg.addCraftingStation(type, new ItemStack(item));
             }
         } catch (Exception ignored) {
         }

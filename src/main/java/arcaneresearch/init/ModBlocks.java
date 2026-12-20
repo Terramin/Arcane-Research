@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -32,8 +31,8 @@ import arcaneresearch.common.blocks.world.plants.*;
 import arcaneresearch.common.blocks.world.taint.*;
 import java.util.function.Supplier;
 public class ModBlocks {
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Arcaneresearch.MODID);
-    public static final DeferredRegister<Item> BLOCK_ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Arcaneresearch.MODID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, Arcaneresearch.MODID);
+    public static final DeferredRegister<Item> BLOCK_ITEMS = DeferredRegister.create(Registries.ITEM, Arcaneresearch.MODID);
     public static final RegistryObject<Block> ARCANE_STONE = registerBlock("arcane_stone",
             () -> BlockStoneTC.create(true));
     public static final RegistryObject<Block> ARCANE_STONE_BRICK = registerBlock("arcane_stone_brick",

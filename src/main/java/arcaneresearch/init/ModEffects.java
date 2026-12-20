@@ -1,7 +1,6 @@
 package arcaneresearch.init;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -10,7 +9,7 @@ import arcaneresearch.api.potions.PotionVisExhaust;
 import arcaneresearch.common.lib.potions.*;
 public class ModEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
-            DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.MOB_EFFECT, Arcaneresearch.MODID);
     public static final RegistryObject<MobEffect> FLUX_TAINT =
             RegistryObject.of(MOB_EFFECTS.register("flux_taint", PotionFluxTaint::new));
     public static final RegistryObject<MobEffect> VIS_EXHAUST =

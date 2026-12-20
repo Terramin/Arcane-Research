@@ -7,7 +7,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -66,7 +66,7 @@ public class MultiblockCategory implements IRecipeCategory<ArcaneresearchApi.Blu
 
 
     @Override
-    public @NotNull RecipeType<ArcaneresearchApi.BluePrint> getRecipeType() {
+    public @NotNull IRecipeType<ArcaneresearchApi.BluePrint> getRecipeType() {
         return ArcaneresearchJEIPlugin.MULTIBLOCK_TYPE;
     }
 
@@ -136,7 +136,7 @@ public class MultiblockCategory implements IRecipeCategory<ArcaneresearchApi.Blu
             int sx = (WIDTH - (n * 18 + (n - 1) * 4)) / 2;
             for (int i = 0; i < n; i++) {
                 builder.addSlot(RecipeIngredientRole.INPUT, sx + i * 22, PARTS_Y)
-                        .addItemStack(list.get(i));
+                        .add(list.get(i));
             }
         }
     }

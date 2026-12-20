@@ -7,7 +7,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -96,7 +96,7 @@ public class CrucibleCategory implements IRecipeCategory<CrucibleRecipeType> {
     }
 
     @Override
-    public @NotNull RecipeType<CrucibleRecipeType> getRecipeType() {
+    public @NotNull IRecipeType<CrucibleRecipeType> getRecipeType() {
         return ArcaneresearchJEIPlugin.CRUCIBLE_TYPE;
     }
 
@@ -125,7 +125,7 @@ public class CrucibleCategory implements IRecipeCategory<CrucibleRecipeType> {
         Ingredient catalyst = recipe.getCatalyst();
         if (catalyst != null && !catalyst.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.INPUT, OX - 65, OY - 57)
-                    .addIngredients(catalyst);
+                    .add(catalyst);
         }
         Minecraft mc = Minecraft.getInstance();
         RegistryAccess registryAccess = mc.level != null
@@ -133,7 +133,7 @@ public class CrucibleCategory implements IRecipeCategory<CrucibleRecipeType> {
                 : RegistryAccess.EMPTY;
         ItemStack result = recipe.getResultItem(registryAccess);
         builder.addSlot(RecipeIngredientRole.OUTPUT, OX - 9, OY - 51)
-                .addItemStack(result);
+                .add(result);
     }
 
     @Override

@@ -7,7 +7,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -98,7 +98,7 @@ public class InfusionCategory implements IRecipeCategory<InfusionRecipeType> {
     }
 
     @Override
-    public @NotNull RecipeType<InfusionRecipeType> getRecipeType() {
+    public @NotNull IRecipeType<InfusionRecipeType> getRecipeType() {
         return ArcaneresearchJEIPlugin.INFUSION_TYPE;
     }
 
@@ -131,12 +131,12 @@ public class InfusionCategory implements IRecipeCategory<InfusionRecipeType> {
 
         ItemStack result = recipe.getResultItem(registryAccess);
         builder.addSlot(RecipeIngredientRole.OUTPUT, OX - 9, OY - 86)
-                .addItemStack(result);
+                .add(result);
 
         Ingredient centralItem = recipe.getCentralItem();
         if (centralItem != null && !centralItem.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.INPUT, OX - 9, OY - 17)
-                    .addIngredients(centralItem);
+                    .add(centralItem);
         }
 
         NonNullList<Ingredient> components = recipe.getComponents();
@@ -157,7 +157,7 @@ public class InfusionCategory implements IRecipeCategory<InfusionRecipeType> {
             int compX = OX + (int) (Math.cos(angle) * radius) - 9;
             int compY = (OY - 8) + (int) (Math.sin(angle) * radius) - 9;
             builder.addSlot(RecipeIngredientRole.INPUT, compX, compY)
-                    .addIngredients(component);
+                    .add(component);
         }
     }
 

@@ -1,7 +1,7 @@
 package arcaneresearch.compat.jei;
 
 import mezz.jei.api.recipe.IRecipeManager;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -93,7 +93,7 @@ public final class ResearchGate {
     }
 
     private static <T> void refreshType(IRecipeManager manager, Player player,
-                                        RecipeType<T> type, List<T> all) {
+                                        IRecipeType<T> type, List<T> all) {
         if (all == null || all.isEmpty()) {
             return;
         }

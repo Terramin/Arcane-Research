@@ -5,7 +5,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -151,7 +151,7 @@ public class AspectSourcesCategory implements IRecipeCategory<AspectSourcesCateg
     }
 
     @Override
-    public @NotNull RecipeType<Sources> getRecipeType() {
+    public @NotNull IRecipeType<Sources> getRecipeType() {
         return ArcaneresearchJEIPlugin.ASPECT_SOURCES_TYPE;
     }
 
@@ -197,7 +197,7 @@ public class AspectSourcesCategory implements IRecipeCategory<AspectSourcesCateg
             int col = i % 9;
             int row = i / 9;
             builder.addSlot(RecipeIngredientRole.OUTPUT, col * 18, 30 + row * 18)
-                    .addItemStack(stack);
+                    .add(stack);
         }
     }
 

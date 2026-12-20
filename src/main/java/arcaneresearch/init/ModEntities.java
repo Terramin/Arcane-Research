@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -31,7 +30,7 @@ import arcaneresearch.common.entities.projectile.*;
 import arcaneresearch.common.golems.EntityArcaneresearchGolem;
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
-            DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.ENTITY_TYPE, Arcaneresearch.MODID);
     public static final DeferredHolder<EntityType<?>, EntityType<EntityFocusProjectile>> FOCUS_PROJECTILE =
             ENTITY_TYPES.register("focus_projectile", () ->
                     EntityType.Builder.<EntityFocusProjectile>of(EntityFocusProjectile::new, MobCategory.MISC)
@@ -283,7 +282,7 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<EntityTaintacleGiant>> TAINTACLE_GIANT =
             ENTITY_TYPES.register("taintacle_giant", () ->
                     EntityType.Builder.<EntityTaintacleGiant>of(EntityTaintacleGiant::new, MobCategory.MONSTER)
-                            .sized(1.1f, 6.0f)
+                            .sized(2.2f, 12.0f)
                             .clientTrackingRange(10)
                             .updateInterval(3)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "taintacle_giant"))));

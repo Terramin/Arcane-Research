@@ -7,7 +7,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -51,7 +51,7 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
     }
 
     @Override
-    public @NotNull RecipeType<IArcaneRecipe> getRecipeType() {
+    public @NotNull IRecipeType<IArcaneRecipe> getRecipeType() {
         return ArcaneresearchJEIPlugin.ARCANE_TYPE;
     }
 
@@ -125,7 +125,7 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
         ItemStack result = resolveResult(recipe, registryAccess, mc.level);
         if (result != null && !result.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OX - 9, OY - 85)
-                    .addItemStack(result);
+                    .add(result);
         }
 
         List<Ingredient> ingredients = recipe.placementInfo().ingredients();
@@ -158,7 +158,7 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
                 builder.addSlot(RecipeIngredientRole.INPUT,
                                 OX - 41 + (col + colOffset) * 32,
                                 OY - 41 + (row + rowOffset) * 32)
-                        .addIngredients(ingredient);
+                        .add(ingredient);
             }
         }
 
@@ -178,7 +178,7 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
                     if (crystal != null && !crystal.isEmpty()) {
                         builder.addSlot(RecipeIngredientRole.INPUT,
                                         OX + 3 - sz * 10 + a * 20, OY + 58)
-                                .addItemStack(crystal);
+                                .add(crystal);
                     }
                     a++;
                 }

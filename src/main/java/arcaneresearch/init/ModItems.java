@@ -4,7 +4,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import arcaneresearch.common.lib.compat.RegistryObject;
 import arcaneresearch.Arcaneresearch;
@@ -37,7 +36,7 @@ import arcaneresearch.common.items.shields.ThaumiumShieldItem;
 import arcaneresearch.common.items.shields.VoidShieldItem;
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(BuiltInRegistries.ITEM, Arcaneresearch.MODID);
+            DeferredRegister.create(Registries.ITEM, Arcaneresearch.MODID);
     public static final RegistryObject<Item> INFUSED_SEEDS =
             RegistryObject.of(RegistrationId.register(ITEMS, "infused_seeds", arcaneresearch.common.items.crops.InfusedSeedsItem::new));
     public static final RegistryObject<Item> INFUSED_GRAIN =

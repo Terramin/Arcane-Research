@@ -54,7 +54,7 @@ class AspectSourcesCategoryWiringTest {
         assertTrue(src.contains("start+=PAGE_SIZE"));
         assertTrue(src.contains("newSources(entry.getKey(),newArrayList<>(items.subList(start,Math.min(start+PAGE_SIZE,size))))"));
         assertTrue(src.contains("RecipeIngredientRole.OUTPUT"));
-        assertTrue(src.contains("addItemStack(stack)"));
+        assertTrue(src.contains("builder.addSlot(RecipeIngredientRole.OUTPUT,col*18,30+row*18).add(stack)"));
     }
 
     @Test

@@ -6,7 +6,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -67,7 +67,7 @@ public class AspectCompoundCategory implements IRecipeCategory<Aspect> {
     }
 
     @Override
-    public @NotNull RecipeType<Aspect> getRecipeType() {
+    public @NotNull IRecipeType<Aspect> getRecipeType() {
         return ArcaneresearchJEIPlugin.ASPECT_COMPOUND_TYPE;
     }
 
