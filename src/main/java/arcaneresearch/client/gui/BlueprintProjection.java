@@ -1,5 +1,6 @@
 package arcaneresearch.client.gui;
 
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -34,6 +35,21 @@ public final class BlueprintProjection {
     public static final float PAGE_HEIGHT = PAGE_BOTTOM - PAGE_TOP;
 
     private BlueprintProjection() {
+    }
+
+    /**
+     * The visible paper sheet in GUI coordinates for a recipe page whose
+     * preview anchor is {@code (anchorX, anchorY)}. Callers must still clip
+     * this to the screen before using it as a scissor: 26.4's
+     * {@code FrontendRenderPass.enableScissor} throws on a rectangle that is
+     * not fully inside the render area.
+     */
+    public static ScreenRectangle pageRect(int anchorX, int anchorY) {
+        return new ScreenRectangle(
+                Math.round(anchorX + PAGE_LEFT),
+                Math.round(anchorY + PAGE_TOP),
+                Math.round(PAGE_WIDTH),
+                Math.round(PAGE_HEIGHT));
     }
 
     /**

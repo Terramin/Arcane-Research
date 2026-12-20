@@ -22,10 +22,12 @@ import arcaneresearch.api.crafting.IArcaneRecipe;
 import arcaneresearch.api.crafting.InfusionRecipe;
 import arcaneresearch.api.internal.CommonInternals;
 import arcaneresearch.api.research.*;
+import arcaneresearch.client.gui.BlueprintProjection;
 import arcaneresearch.client.gui.GuiRenderHelper;
 import arcaneresearch.client.gui.RecipeGroups;
 import arcaneresearch.client.gui.RecipeRenderer;
 import arcaneresearch.client.lib.AspectRenderer;
+import arcaneresearch.client.renderers.gui.BlueprintPipState;
 import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.common.lib.crafting.CrucibleRecipeType;
 import arcaneresearch.common.lib.crafting.InfusionRecipeType;
@@ -1135,14 +1137,23 @@ public class ResearchPageScreen extends Screen {
                     // decides the order and the preview can never cover them.
                     graphics.nextStratum();
                     float bob = (float) Math.sin(playerTick() / 3.0) * 0.2f + 0.1f;
-                    graphics.enableScissor(x + 26, y + 7, x + 230, y + 247);
-                    if (recipePage > 0) {
-                        drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
+                    // 26.4's enableScissor throws for a rectangle that leaves
+                    // the render area, so the sheet is clipped to the screen
+                    // first; an empty clip means the arrows are off-screen.
+                    net.minecraft.client.gui.navigation.ScreenRectangle pageClip =
+                            BlueprintPipState.clipToScreen(
+                                    BlueprintProjection.pageRect(x, y), this.width, this.height);
+                    if (pageClip != null) {
+                        graphics.enableScissor(pageClip.left(), pageClip.top(),
+                                pageClip.right(), pageClip.bottom());
+                        if (recipePage > 0) {
+                            drawScaledBlit(graphics, x + 40, y + 232, 0, 184, 12, 8, bob);
+                        }
+                        if (recipePage < recipePageMax) {
+                            drawScaledBlit(graphics, x + 204, y + 232, 12, 184, 12, 8, bob);
+                        }
+                        graphics.disableScissor();
                     }
-                    if (recipePage < recipePageMax) {
-                        drawScaledBlit(graphics, x + 204, y + 232, 12, 184, 12, 8, bob);
-                    }
-                    graphics.disableScissor();
                 }
             }
             return tip;

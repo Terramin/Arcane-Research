@@ -46,6 +46,12 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
     }
 
     @Override
+    public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu,
+                                    net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+
+    @Override
     public int getContainerSize() {
         return SIZE;
     }

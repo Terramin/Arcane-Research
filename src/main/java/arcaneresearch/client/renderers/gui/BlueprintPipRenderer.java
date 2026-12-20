@@ -16,6 +16,7 @@ import arcaneresearch.client.gui.BlueprintBlockAccess;
 import arcaneresearch.client.gui.BlueprintProjection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
@@ -100,6 +101,16 @@ public final class BlueprintPipRenderer extends PictureInPictureRenderer<Bluepri
         if (width <= 0 || height <= 0) {
             return;
         }
+        // 26.4's FrontendRenderPass.enableScissor throws when the rectangle is
+        // not fully inside the render area, so the page scissor is clipped to
+        // the screen here. An empty intersection means the sheet is entirely
+        // off-screen and nothing may be submitted.
+        ScreenRectangle scissor = BlueprintPipState.clipToScreen(renderState.scissorArea(),
+                Minecraft.getInstance().getWindow().getGuiScaledWidth(),
+                Minecraft.getInstance().getWindow().getGuiScaledHeight());
+        if (renderState.scissorArea() != null && scissor == null) {
+            return;
+        }
         long now = System.nanoTime();
         SlotKey key = new SlotKey(renderState.kind(), renderState.parts());
         TextureSlot slot = this.textures.get(key);
@@ -147,7 +158,7 @@ public final class BlueprintPipRenderer extends PictureInPictureRenderer<Bluepri
                         RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 renderState.pose(),
                 renderState.x0(), renderState.y0(), renderState.x1(), renderState.y1(),
-                0.0F, 1.0F, 1.0F, 0.0F, -1, renderState.scissorArea(), null));
+                0.0F, 1.0F, 1.0F, 0.0F, -1, scissor, null));
     }
 
     private void evict(long now) {

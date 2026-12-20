@@ -96,11 +96,7 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
                     - (bounds[0] + bounds[2]) / 2.0f);
             centerY = Math.round(cy + BlueprintProjection.PAGE_CENTER_Y
                     - (bounds[1] + bounds[3]) / 2.0f);
-            scissor = new ScreenRectangle(
-                    Math.round(cx + BlueprintProjection.PAGE_LEFT),
-                    Math.round(cy + BlueprintProjection.PAGE_TOP),
-                    Math.round(BlueprintProjection.PAGE_WIDTH),
-                    Math.round(BlueprintProjection.PAGE_HEIGHT));
+            scissor = BlueprintProjection.pageRect(cx, cy);
         }
         return new BlueprintPipState(access, parts, kind, xSize, ySize, zSize,
                 centerX - half, centerY - half, centerX + half, centerY + half, scissor, pose);
@@ -162,6 +158,22 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
     @Override
     public float scale() {
         return 1.0f;
+    }
+
+    /**
+     * Clips a scissor rectangle to the screen. 26.4's
+     * {@code FrontendRenderPass.enableScissor} throws when the rectangle is not
+     * fully inside the render area (1.20.1's {@code glScissor} clamped
+     * silently), so every caller that enables a scissor must clamp first.
+     * Returns {@code null} when nothing would remain visible - the caller must
+     * then skip the draw entirely instead of shifting the rectangle.
+     */
+    public static @Nullable ScreenRectangle clipToScreen(@Nullable ScreenRectangle scissor,
+                                                         int screenWidth, int screenHeight) {
+        if (scissor == null) {
+            return null;
+        }
+        return scissor.intersection(new ScreenRectangle(0, 0, screenWidth, screenHeight));
     }
 
     @Override

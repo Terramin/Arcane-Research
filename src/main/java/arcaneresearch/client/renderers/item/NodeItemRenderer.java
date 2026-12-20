@@ -193,9 +193,11 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
             poseStack.pushPose();
             poseStack.translate(0.5D, 0.03D, 0.5D);
             poseStack.rotate(Axis.XP.rotationDegrees(180.0F));
-            VertexConsumer lid = buffer.getBuffer(RenderTypes.entityCutout(JAR_TEX));
+            // Culled like 1.20.1: the unculled back glass would be drawn after
+            // the node and dim it with a second translucent layer.
+            VertexConsumer lid = buffer.getBuffer(RenderTypes.entityCutoutCull(JAR_TEX));
             model().renderLid(poseStack, lid, packedLight, packedOverlay);
-            VertexConsumer glass = buffer.getBuffer(RenderTypes.entityTranslucent(JAR_TEX));
+            VertexConsumer glass = buffer.getBuffer(RenderTypes.entityTranslucentCull(JAR_TEX));
             model().renderCore(poseStack, glass, packedLight, packedOverlay, 0.55F);
             poseStack.popPose();
         } else {

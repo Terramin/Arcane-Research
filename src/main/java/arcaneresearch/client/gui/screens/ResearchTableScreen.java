@@ -85,6 +85,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture, float x, float y, int color) {
         graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 0, 0, 16, 16, 16, 16, color);
     }
+
+    /// Draws the 16x16 quad with its texture mirrored horizontally when {@code mirrorX} is set.
+    /// The mirror is done by swapping the U coordinates instead of negating the pose scale:
+    /// the GUI pipeline culls back faces, so a negative-determinant pose would make the quad
+    /// disappear (1.20.1 simply disabled culling around these draws).
+    private static void drawTexturedQuadFull(GuiGraphicsExtractor graphics, Identifier texture, float x, float y,
+                                             int color, boolean mirrorX) {
+        if (!mirrorX) {
+            drawTexturedQuadFull(graphics, texture, x, y, color);
+            return;
+        }
+        graphics.blit(GuiPipeline.TEXTURED, texture, (int) x, (int) y, 16.0f, 0.0f, 16, 16, -16, 16, 16, 16, color);
+    }
     private void syncFromTableChoices() {
         cardChoices.clear();
         if (table.data != null) {
@@ -282,10 +295,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (r.nextBoolean()) {
             pose.rotate((float) Math.toRadians(180));
         }
-        if (r.nextBoolean()) {
-            pose.scale(-1.0f, 1.0f);
-        }
-        drawTexturedQuadFull(graphics, paperTex, -8, -8, net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0f, 1.0f, 1.0f));
+        boolean mirrorX = r.nextBoolean();
+        drawTexturedQuadFull(graphics, paperTex, -8, -8,
+                net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0f, 1.0f, 1.0f), mirrorX);
         pose.popMatrix();
         if (cardChoice != null && alpha == 1.0f) {
             drawCardContent(graphics, cardChoice, partialTick);
