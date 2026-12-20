@@ -174,7 +174,7 @@ public class WarpwoodTreeFeature implements Feature {
     }
 
     private static boolean canSustain(WorldGenLevel level, BlockPos pos, BlockState state) {
-        if (state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)) {
+        if (state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)) {
             return true;
         }
         return ModBlocks.WARPWOOD_SAPLING.get().defaultBlockState().canSurvive(level, pos.above());

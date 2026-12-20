@@ -383,7 +383,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
                             }
                         });
             }
-            return InteractionResult.SUCCESS;
+            return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         return super.mobInteract(player, hand);
     }

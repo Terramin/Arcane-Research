@@ -940,14 +940,16 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
         }
         if (mainScrollbarY != null && isInRegion(leftPos + 63, topPos + 31, 136, 160, (int) mouseX, (int) mouseY)) {
             int maxScroll = (sMaxY - 3) * 32;
-            if (delta < 0 && scrollY < maxScroll) {
-                scrollY = Math.min(maxScroll, scrollY + 16);
-            } else if (delta > 0 && scrollY > 0) {
-                scrollY = Math.max(0, scrollY - 16);
+            // The scrollY parameter shadows the field of the same name, so the field
+            // must be addressed explicitly or the scroll would never move the nodes.
+            if (delta < 0 && this.scrollY < maxScroll) {
+                this.scrollY = Math.min(maxScroll, this.scrollY + 16);
+            } else if (delta > 0 && this.scrollY > 0) {
+                this.scrollY = Math.max(0, this.scrollY - 16);
             } else {
                 return true;
             }
-            mainScrollbarY.setSliderValue((float) scrollY, false);
+            mainScrollbarY.setSliderValue((float) this.scrollY, false);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

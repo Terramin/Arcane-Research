@@ -34,6 +34,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -155,26 +156,53 @@ public final class TaintedFoci {
 
         @EventBusSubscriber(modid = Arcaneresearch.MODID)
         public static final class DamageHandler {
+            private record MaceUse(IFocusHost host, ItemStack wand, ItemStack focus, MageMaceFocus mace) {
+            }
+
+            @Nullable
+            private static MaceUse maceUse(Player player) {
+                ItemStack held = player.getMainHandItem();
+                if (!(held.getItem() instanceof IFocusHost host) || !(host.getFocus(held) instanceof MageMaceFocus mace)) {
+                    return null;
+                }
+                return new MaceUse(host, held, host.getFocusStack(held), mace);
+            }
+
+            /** 1.20.1 cancelled the attack event when the wand had no vis; the bonus itself was applied post-armor. */
             @SubscribeEvent
-            public static void onHurt(LivingIncomingDamageEvent event) {
+            public static void onIncoming(LivingIncomingDamageEvent event) {
                 if (!(event.getSource().getEntity() instanceof Player player)) {
                     return;
                 }
-                ItemStack held = player.getMainHandItem();
-                if (!(held.getItem() instanceof IFocusHost host) || !(host.getFocus(held) instanceof MageMaceFocus mace)) {
+                MaceUse use = maceUse(player);
+                if (use == null) {
                     return;
                 }
-                ItemStack focus = host.getFocusStack(held);
-                float bonus = 8.0F + mace.getUpgradeLevel(focus, FocusUpgradeType.potency);
-                if (held.getItem() instanceof ItemWand wand && wand.isStaff(held)) {
+                if (!use.host().consumeAllVis(use.wand(), player, COST.copy(), true, false)) {
+                    event.setCanceled(true);
+                }
+            }
+
+            /** Maps 1.20.1 LivingHurtEvent: armor has already been applied when the flat bonus is added. */
+            @SubscribeEvent
+            public static void onDamage(LivingDamageEvent.Pre event) {
+                if (!(event.getSource().getEntity() instanceof Player player)) {
+                    return;
+                }
+                MaceUse use = maceUse(player);
+                if (use == null) {
+                    return;
+                }
+                if (!use.host().consumeAllVis(use.wand(), player, COST.copy(), true, false)) {
+                    event.setNewDamage(0.0F);
+                    return;
+                }
+                use.host().consumeAllVis(use.wand(), player, COST.copy(), false, false);
+                float bonus = 8.0F + use.mace().getUpgradeLevel(use.focus(), FocusUpgradeType.potency);
+                if (use.wand().getItem() instanceof ItemWand wand && wand.isStaff(use.wand())) {
                     bonus += 5.0F;
                 }
-                if (!host.consumeAllVis(held, player, COST.copy(), true, false)) {
-                    event.setCanceled(true);
-                    return;
-                }
-                host.consumeAllVis(held, player, COST.copy(), false, false);
-                event.setAmount(event.getAmount() + bonus);
+                event.setNewDamage(event.getNewDamage() + bonus);
             }
         }
     }

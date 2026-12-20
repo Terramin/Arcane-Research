@@ -52,7 +52,7 @@ public class BlockVishroom extends BushBlock {
                 state.is(BlockTags.BASE_STONE_OVERWORLD) ||
                 state.is(BlockTags.HUGE_BROWN_MUSHROOM_CAN_PLACE_ON) ||
                 state.is(BlockTags.HUGE_RED_MUSHROOM_CAN_PLACE_ON) ||
-                state.is(BlockTags.DIRT);
+                state.is(BlockTags.SUBSTRATE_OVERWORLD);
     }
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {

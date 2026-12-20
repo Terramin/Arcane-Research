@@ -37,7 +37,7 @@ public class GrassAmbientFeature implements Feature {
             int x = cornerX + CHUNK_OFFSET + random.nextInt(CHUNK_RANGE);
             int z = cornerZ + CHUNK_OFFSET + random.nextInt(CHUNK_RANGE);
 
-            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
             cursor.set(x, y, z);
 
             BlockState state = level.getBlockState(cursor);

@@ -161,7 +161,7 @@ public class BlockTaint extends Block implements ITaintBlock {
         if (type == TaintType.ROCK) {
             RandomSource random = builder.getLevel().getRandom();
             int fortune = 0;
-            net.minecraft.world.item.ItemInstance toolInstance = builder.getParameter(
+            net.minecraft.world.item.ItemInstance toolInstance = builder.getOptionalParameter(
                     net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL);
             ItemStack tool = toolInstance instanceof ItemStack stack ? stack : ItemStack.EMPTY;
             if (tool != null && !tool.isEmpty()) {

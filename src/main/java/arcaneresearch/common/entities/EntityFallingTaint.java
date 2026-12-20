@@ -52,6 +52,9 @@ public class EntityFallingTaint extends Entity implements IEntityWithComplexSpaw
     @Override
     public boolean hurtServer(net.minecraft.server.level.ServerLevel level,
                               net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!isInvulnerableToBase(source)) {
+            markHurt();
+        }
         return false;
     }
     @Override
@@ -105,7 +108,7 @@ public class EntityFallingTaint extends Entity implements IEntityWithComplexSpaw
                     }
                 }
             } else if ((fallTime > 100 && (currentPos.getY() < level().getMinY() ||
-                    currentPos.getY() > level().getMaxY())) || fallTime > 600) {
+                    currentPos.getY() > level().getMaxY() + 1)) || fallTime > 600) {
                 discard();
             }
         } else {

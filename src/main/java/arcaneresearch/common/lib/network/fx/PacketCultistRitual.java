@@ -61,9 +61,13 @@ public class PacketCultistRitual implements net.minecraft.network.protocol.commo
                 return;
             }
             if (mc.level.getEntity(packet.entityId) instanceof EntityCultistCleric cleric) {
-                cleric.setHomePos(packet.altar, 8);
+                // BlockPos.ZERO is the "no home" marker used by the spawn data;
+                // never treat it as a real altar or the beam would point there.
+                if (!packet.altar.equals(BlockPos.ZERO)) {
+                    cleric.setHomePos(packet.altar, 8);
+                }
                 cleric.setRitualist(packet.active);
-                if (packet.active) {
+                if (packet.active && cleric.hasHome()) {
                     float yaw = (float) (Math.atan2(
                             packet.altar.getZ() + 0.5D - cleric.getZ(),
                             packet.altar.getX() + 0.5D - cleric.getX()) * (180.0F / (float) Math.PI)) - 90.0F;

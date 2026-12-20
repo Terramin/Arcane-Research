@@ -38,7 +38,8 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     private static final EntityDataAccessor<Boolean> DATA_RITUALIST =
             SynchedEntityData.defineId(EntityCultistCleric.class, EntityDataSerializers.BOOLEAN);
     public int rage = 0;
-    private static final int RITUAL_BEAM_COLOR = 0xAA55FF;
+    // Explicit opaque alpha; FXBeamWand reads the RGB components only.
+    private static final int RITUAL_BEAM_COLOR = 0xFFAA55FF;
 
 
     private Object ritualBeam;
@@ -168,7 +169,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
         if (isRitualist() && hasHome()) {
             BlockPos home = getHomePos();
             double dx = home.getX() + 0.5 - getX();
-            double dy = home.getY() + 1.5 - getY() + getEyeHeight();
+            double dy = home.getY() + 1.5 - (getY() + getEyeHeight());
             double dz = home.getZ() + 0.5 - getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             float targetYaw = (float) (Math.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;

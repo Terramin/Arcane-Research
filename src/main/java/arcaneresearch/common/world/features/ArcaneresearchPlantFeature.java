@@ -75,14 +75,14 @@ public class ArcaneresearchPlantFeature implements Feature {
         }
         if (type.requiresCave()) {
             boolean caveOk = (ground.is(BlockTags.BASE_STONE_OVERWORLD)
-                    || ground.is(BlockTags.DIRT)
+                    || ground.is(BlockTags.SUBSTRATE_OVERWORLD)
                     || ground.is(Blocks.GRAVEL))
                     && hasCeiling(level, x, y, z, scratch);
             if (caveOk) return true;
-            return (ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.DIRT))
+            return (ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.SUBSTRATE_OVERWORLD))
                     && isAdjacentToLog(level, x, y, z, scratch);
         }
-        return ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.DIRT);
+        return ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.SUBSTRATE_OVERWORLD);
     }
 
     private static boolean isAdjacentToLog(WorldGenLevel level, int x, int y, int z,

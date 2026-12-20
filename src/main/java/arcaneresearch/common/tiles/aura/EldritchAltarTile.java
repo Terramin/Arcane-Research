@@ -120,7 +120,7 @@ public class EldritchAltarTile extends TileArcaneresearch {
             return;
         }
 
-        knight.setHomeTo(this.worldPosition, 16);
+        knight.setHomePos(this.worldPosition, 16);
         knight.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                 EntitySpawnReason.EVENT, null);
         serverLevel.addFreshEntity(knight);
@@ -165,7 +165,7 @@ public class EldritchAltarTile extends TileArcaneresearch {
             return;
         }
 
-        guardian.setHomeTo(this.worldPosition, 16);
+        guardian.setHomePos(this.worldPosition, 16);
         guardian.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                 EntitySpawnReason.EVENT, null);
 
@@ -208,7 +208,7 @@ public class EldritchAltarTile extends TileArcaneresearch {
                 continue;
             }
 
-            cleric.setHomeTo(this.worldPosition, 8);
+            cleric.setHomePos(this.worldPosition, 8);
             cleric.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(at),
                     EntitySpawnReason.EVENT, null);
 

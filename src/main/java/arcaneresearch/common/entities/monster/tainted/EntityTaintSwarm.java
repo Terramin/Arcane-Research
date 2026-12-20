@@ -182,6 +182,7 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
                         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
                     }
                     target.setDeltaMovement(targetMotion);
+                    target.syncVelocity = false;
                     playSound(ModSounds.SWARM_ATTACK.get(), 0.3f, 0.9f + random.nextFloat() * 0.2f);
                 }
             } else if (!target.isAlive()) {

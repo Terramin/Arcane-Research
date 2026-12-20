@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import arcaneresearch.common.entities.projectile.EntityBottleTaint;
@@ -56,7 +57,8 @@ public class BottleTaintRenderer extends EntityRenderer<EntityBottleTaint, AREnt
 public void render(EntityBottleTaint entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.rotate(Axis.YP.rotationDegrees(-90.0F - entityYaw));
+        float yaw = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
+        poseStack.rotate(Axis.YP.rotationDegrees(-90.0F - yaw));
         float spin = (entity.tickCount + partialTicks) * 20.0F;
         poseStack.rotate(Axis.ZP.rotationDegrees(spin));
         poseStack.scale(0.5F, 0.5F, 0.5F);

@@ -66,7 +66,7 @@ public class CultistPortalFeature implements Feature {
         if (state == null) {
             return false;
         }
-        return state.is(BlockTags.DIRT)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD)
                 || state.is(Blocks.GRASS_BLOCK)
                 || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(Blocks.SAND)

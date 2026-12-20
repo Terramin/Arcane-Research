@@ -303,7 +303,7 @@ public class GreatwoodTreeFeature implements Feature {
         int bz = ctx.baseZ + offsetZ;
 
         BlockState groundState = level.getBlockState(new BlockPos(bx, by - 1, bz));
-        if (!groundState.is(BlockTags.DIRT) && !groundState.is(Blocks.GRASS_BLOCK)) return false;
+        if (!groundState.is(BlockTags.SUBSTRATE_OVERWORLD) && !groundState.is(Blocks.GRASS_BLOCK)) return false;
 
         for (int y = by; y < by + ctx.heightLimit; y++) {
             BlockState state = level.getBlockState(new BlockPos(bx, y, bz));

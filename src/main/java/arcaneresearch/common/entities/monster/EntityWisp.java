@@ -61,6 +61,10 @@ public class EntityWisp extends Mob implements Enemy {
     @Override
     protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
     }
+    @Override
+    public boolean onClimbable() {
+        return false;
+    }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 22.0)

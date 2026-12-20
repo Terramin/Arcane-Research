@@ -19,6 +19,13 @@ public class AIAltarFocus extends Goal {
         return cleric.isRitualist() && cleric.hasHome();
     }
     @Override
+    public void start() {
+        // A goal that was running before the cleric became a ritualist can leave
+        // a path behind (RangedAttackGoal.stop does not cancel navigation).
+        // Lock the cleric in place so the beam channel is truly stationary.
+        this.cleric.stopInPlace();
+    }
+    @Override
     public void tick() {
         BlockPos home = cleric.getHomePos();
         if (home != null && cleric.tickCount % 40 == 0

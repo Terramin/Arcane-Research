@@ -99,7 +99,7 @@ public class TileWaterJug extends TileArcaneresearch {
         }
 
         public void readFromNBT(CompoundTag tag) {
-            tag.read("tank", FluidStack.OPTIONAL_CODEC).ifPresent(this::setFluid);
+            setFluid(tag.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
         }
 
         public void setFluid(FluidStack stack) {

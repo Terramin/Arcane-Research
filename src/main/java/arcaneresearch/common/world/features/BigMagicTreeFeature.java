@@ -251,7 +251,7 @@ public class BigMagicTreeFeature implements Feature {
         BlockPos basePos = ctx.basePos;
 
         BlockState groundState = lvl.getBlockState(basePos.below());
-        if (!groundState.is(BlockTags.DIRT) && !groundState.is(Blocks.GRASS_BLOCK)) {
+        if (!groundState.is(BlockTags.SUBSTRATE_OVERWORLD) && !groundState.is(Blocks.GRASS_BLOCK)) {
             return false;
         }
         int checkResult = checkBlockLine(ctx, basePos, basePos.above(ctx.heightLimit - 1));

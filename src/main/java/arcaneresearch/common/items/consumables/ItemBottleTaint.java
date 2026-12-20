@@ -30,6 +30,6 @@ public class ItemBottleTaint extends Item {
             bottle.shootFromRotation(player, player.getXRot(), player.getYRot(), -5.0f, 0.66f, 1.0f);
             level.addFreshEntity(bottle);
         }
-        return InteractionResult.SUCCESS;
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 }

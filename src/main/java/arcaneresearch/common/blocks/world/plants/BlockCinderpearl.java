@@ -46,7 +46,7 @@ public class BlockCinderpearl extends BushBlock {
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return state.is(BlockTags.SAND)
-                || state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SUBSTRATE_OVERWORLD)
                 || state.is(BlockTags.TERRACOTTA)
                 || state.is(net.neoforged.neoforge.common.Tags.BlockItems.SANDS.block())
                 || state.is(net.neoforged.neoforge.common.Tags.BlockItems.SANDSTONE_BLOCKS.block());

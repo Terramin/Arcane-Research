@@ -138,7 +138,8 @@ public final class TaintedItems {
                 if (context.getPlayer() != null) {
                     context.getItemInHand().shrink(1);
                 }
-                return InteractionResult.SUCCESS;
+                return context.getLevel().isClientSide()
+                        ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;
         }
