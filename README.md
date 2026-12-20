@@ -1,6 +1,8 @@
 # Arcane-Research
 
-Ported version for Minecraft 1.20.1 Forge
+A **Thaumcraft-like magic mod** for Minecraft - aspects, aura, research, wands, alchemy, golemancy and eldritch secrets.
+
+Available for Minecraft 1.20.1 Forge (stable) and NeoForge 26.4 (development).
 
 
 
@@ -12,7 +14,8 @@ The repository sources live in version-specific branches:
 
 | Version | Branch | Source code |
 |---|---|---|
-| Forge 1.20.1 | [`forge/1.20.1`](https://github.com/Terramin/Arcane-Research/tree/forge/1.20.1) | [Browse](https://github.com/Terramin/Arcane-Research/tree/forge/1.20.1/src) |
+| Forge 1.20.1 (stable) | [`forge/1.20.1`](https://github.com/Terramin/Arcane-Research/tree/forge/1.20.1) | [Browse](https://github.com/Terramin/Arcane-Research/tree/forge/1.20.1/src) |
+| NeoForge 26.4 (development) | [`neoforge/26.4`](https://github.com/Terramin/Arcane-Research/tree/neoforge/26.4) | [Browse](https://github.com/Terramin/Arcane-Research/tree/neoforge/26.4/src) |
 
 Clone a specific branch:
 
