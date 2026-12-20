@@ -22,7 +22,7 @@ public class TaintacleRenderer extends MobRenderer<EntityTaintacle, TaintacleMod
     @Override
     protected void scale(EntityTaintacle entity, PoseStack poseStack, float partialTicks) {
         if (entity instanceof arcaneresearch.common.entities.monster.boss.EntityTaintacleGiant) {
-            this.shadowRadius = 1.0F;
+            this.shadowRadius = 2.0F;
         } else if (entity instanceof arcaneresearch.common.entities.monster.tainted.EntityTaintacleSmall) {
             this.shadowRadius = 0.2F;
         } else {

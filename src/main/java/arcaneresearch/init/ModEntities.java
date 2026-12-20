@@ -280,7 +280,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<EntityTaintacleGiant>> TAINTACLE_GIANT =
             ENTITY_TYPES.register("taintacle_giant", () ->
                     EntityType.Builder.<EntityTaintacleGiant>of(EntityTaintacleGiant::new, MobCategory.MONSTER)
-                            .sized(1.1f, 6.0f)
+                            .sized(2.2f, 12.0f)
                             .clientTrackingRange(10)
                             .updateInterval(3)
                             .build(ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "taintacle_giant").toString()));

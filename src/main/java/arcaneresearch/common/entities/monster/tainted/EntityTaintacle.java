@@ -76,6 +76,15 @@ public class EntityTaintacle extends Monster implements ITaintedMob {
                 || level.getBlockState(pos.below()).getBlock() instanceof ITaintBlock;
         return onTaint && level.noCollision(this);
     }
+    // Tentacles cannot move out of blocks (move() is clamped to the vertical axis),
+    // so being embedded must not suffocate them.
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
+            return true;
+        }
+        return super.isInvulnerableTo(source);
+    }
     @Override
     public boolean isAlliedTo(Entity other) {
         if (isTaintedMob(other)) {

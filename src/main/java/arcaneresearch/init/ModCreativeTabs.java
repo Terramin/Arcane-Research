@@ -418,6 +418,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.VISNERITEINGOT.get());
                         output.accept(ModItems.BRASS_INGOT.get());
                         acceptId(output, arcaneresearch.common.items.resources.IchorMaterials.ICHORIUM_INGOT);
+                        output.accept(ModItems.TIN_INGOT.get());
+                        output.accept(ModItems.SILVER_INGOT.get());
+                        output.accept(ModItems.LEAD_INGOT.get());
                         output.accept(Items.IRON_NUGGET);
                         output.accept(ModItems.COPPER_NUGGET.get());
                         output.accept(ModItems.TIN_NUGGET.get());

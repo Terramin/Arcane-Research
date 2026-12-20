@@ -2,7 +2,13 @@
   "type": "arcaneresearch:crucible",
   "research": "METALPURIFICATION",
   "catalyst": {
-    "tag": "forge:ores/tin"
+    "type": "forge:difference",
+    "base": {
+      "tag": "forge:ores/tin"
+    },
+    "subtracted": {
+      "tag": "forge:clusters/tin"
+    }
   },
   "aspects": {
     "metallum": 5,

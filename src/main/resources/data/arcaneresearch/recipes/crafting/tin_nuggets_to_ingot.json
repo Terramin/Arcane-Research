@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "arcaneresearch:compat_nuggets",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {"tag": "forge:nuggets/tin"}
+  },
+  "result": {
+    "item": "arcaneresearch:tin_ingot",
+    "count": 1
+  }
+}
