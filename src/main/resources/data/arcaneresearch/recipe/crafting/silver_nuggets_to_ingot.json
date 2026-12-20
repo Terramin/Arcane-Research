@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "arcaneresearch:compat_nuggets",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": "#c:nuggets/silver"
+  },
+  "result": {
+    "id": "arcaneresearch:silver_ingot",
+    "count": 1
+  }
+}

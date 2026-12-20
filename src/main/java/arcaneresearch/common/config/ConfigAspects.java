@@ -344,6 +344,9 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag("c:dusts/glowstone", new AspectList().add(Aspect.SENSES, 5).add(Aspect.LIGHT, 5));
         ArcaneresearchApi.registerObjectTag("c:ingots/copper", new AspectList().add(Aspect.METAL, 10).add(Aspect.EXCHANGE, 5));
         ArcaneresearchApi.registerObjectTag("c:ores/copper", new AspectList().add(Aspect.METAL, 10).add(Aspect.EARTH, 5).add(Aspect.EXCHANGE, 5));
+        ArcaneresearchApi.registerObjectTag("c:ingots/lead", new AspectList().add(Aspect.METAL, 10).add(Aspect.DEATH, 5));
+        ArcaneresearchApi.registerObjectTag("c:ingots/silver", new AspectList().add(Aspect.METAL, 10).add(Aspect.LIGHT, 5));
+        ArcaneresearchApi.registerObjectTag("c:ingots/tin", new AspectList().add(Aspect.METAL, 10).add(Aspect.ORDER, 5));
         ArcaneresearchApi.registerObjectTag("c:stones", new AspectList().add(Aspect.EARTH, 5));
         ArcaneresearchApi.registerObjectTag("c:cobblestones", new AspectList().add(Aspect.EARTH, 5).add(Aspect.ENTROPY, 1));
         ArcaneresearchApi.registerObjectTag(new ItemStack(Blocks.BEDROCK), new AspectList().add(Aspect.VOID, 25).add(Aspect.ENTROPY, 25).add(Aspect.EARTH, 25).add(Aspect.DARKNESS, 25));
@@ -1148,6 +1151,10 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.RAREEARTH_NUGGET.get()), new AspectList().add(Aspect.METAL, 1).add(Aspect.ENERGY, 1));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.QUICKSILVER_NUGGET.get()), new AspectList().add(Aspect.METAL, 1).add(Aspect.DEATH, 1).add(Aspect.ALCHEMY, 1));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.QUARTZ_NUGGET.get()), new AspectList().add(Aspect.CRYSTAL, 1));
+
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.TIN_INGOT.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.ORDER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.SILVER_INGOT.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.LIGHT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.LEAD_INGOT.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.DEATH, 5));
 
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CLUSTER_TIN.get()), new AspectList().add(Aspect.ORDER, 5).add(Aspect.METAL, 15).add(Aspect.EARTH, 5).add(Aspect.EXCHANGE, 1));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CLUSTER_SILVER.get()), new AspectList().add(Aspect.ORDER, 5).add(Aspect.METAL, 15).add(Aspect.EARTH, 5).add(Aspect.LIGHT, 3));

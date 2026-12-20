@@ -86,8 +86,11 @@ public class AuraThread implements Runnable {
         }
     }
     private void updateMoonPhaseModifiers(ServerLevel level) {
+        // MOON_PHASE is a positional attribute (EnvironmentAttribute.Builder defaults to
+        // positional), so it must be sampled through the position-taking overload. It is a
+        // timeline value with no positional layers, so any position yields the dimension phase.
         int moonPhase = level.environmentAttributes()
-                .getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE)
+                .getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, BlockPos.ZERO)
                 .index();
         phaseVis = PHASE_VIS_TABLE[moonPhase];
         phaseMax = 1.0f + PHASE_MAX_TABLE[moonPhase];

@@ -82,6 +82,12 @@ public class ModItems {
             ItemMaterial::basic));
     public static final RegistryObject<Item> BRASS_NUGGET = RegistryObject.of(RegistrationId.register(ITEMS, "brass_nugget",
             ItemMaterial::basic));
+    public static final RegistryObject<Item> TIN_INGOT = RegistryObject.of(RegistrationId.register(ITEMS, "tin_ingot",
+            ItemMaterial::basic));
+    public static final RegistryObject<Item> SILVER_INGOT = RegistryObject.of(RegistrationId.register(ITEMS, "silver_ingot",
+            ItemMaterial::basic));
+    public static final RegistryObject<Item> LEAD_INGOT = RegistryObject.of(RegistrationId.register(ITEMS, "lead_ingot",
+            ItemMaterial::basic));
     public static final RegistryObject<Item> COPPER_NUGGET = RegistryObject.of(RegistrationId.register(ITEMS, "nugget_copper",
             ItemMaterial::basic));
     public static final RegistryObject<Item> TIN_NUGGET = RegistryObject.of(RegistrationId.register(ITEMS, "nugget_tin",
