@@ -35,8 +35,8 @@ public class RecipeRenderer {
     private static final int ITEM_SIZE = 16;
     private static final List<ClickableIngredient> clickables = new ArrayList<>();
     private static final List<DrilldownRef> reference = new ArrayList<>();
-    private static final float BLUEPRINT_ROT_X = 25.0f;
-    private static final float BLUEPRINT_ROT_Y = -45.0f;
+    private static final float BLUEPRINT_ROT_X = BlueprintProjection.ROT_X;
+    private static final float BLUEPRINT_ROT_Y = BlueprintProjection.ROT_Y;
     private static final java.util.Map<ResourceLocation, BlueprintBlockAccess> blueprintIconAccess =
             new java.util.HashMap<>();
     public static boolean modalOpen = false;
@@ -559,8 +559,9 @@ public class RecipeRenderer {
         graphics.drawCenteredString(font,
                 net.minecraft.network.chat.Component.translatable("recipe.type.construct").getString(),
                 x, y - 104, 0x505050);
-        // как в оригинале: без нижнего ограничения масштаба
-        float scale = 38 - Math.max(ySize, Math.max(xSize, zSize)) * 2f;
+        // как в оригинале: без нижнего ограничения масштаба; крупные структуры
+        // дополнительно ужимаются, чтобы не выходить за границы страницы
+        float scale = BlueprintProjection.pageScale(xSize, ySize, zSize);
         var blockRenderer = Minecraft.getInstance().getBlockRenderer();
         var buffer = graphics.bufferSource();
         graphics.pose().pushPose();

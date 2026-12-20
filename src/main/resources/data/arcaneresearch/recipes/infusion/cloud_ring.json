@@ -6,7 +6,7 @@
     "item": "arcaneresearch:bauble_ring_mundane"
   },
   "ingredients": [
-    { "type": "arcaneresearch:crystal", "aspect": "aer" },
+    { "item": "arcaneresearch:crystal_air" },
     {
       "item": "minecraft:feather"
     }
