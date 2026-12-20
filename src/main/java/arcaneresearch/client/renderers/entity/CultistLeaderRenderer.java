@@ -16,7 +16,7 @@ public class CultistLeaderRenderer extends HumanoidMobRenderer<EntityCultistLead
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/entity/cultist.png");
     public CultistLeaderRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new HumanoidModel<>(CultistRenderer.createCultistLayer().bakeRoot()), 0.5F);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         this.addLayer(new HumanoidArmorLayer<>(this,
                 new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),

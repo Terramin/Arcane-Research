@@ -635,6 +635,7 @@
   "entity.arcaneresearch.TaintSwarm": "Taint Swarm",
   "entity.arcaneresearch.Taintacle": "Taintacle",
   "entity.arcaneresearch.TaintacleGiant": "Giant Taintacle",
+  "entity.arcaneresearch.taintacle_giant": "Giant Taintacle",
   "entity.arcaneresearch.TaintacleTiny": "Taint Tendril",
   "entity.arcaneresearch.ThaumSlime": "Thaumic Slime",
   "entity.arcaneresearch.TurretAdvanced": "Advanced Automated Crossbow",

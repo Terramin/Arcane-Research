@@ -589,6 +589,7 @@
   "entity.arcaneresearch.Taintacle": "Заражённое щупальце",
   "entity.arcaneresearch.TaintacleTiny": "Заражённый усик",
   "entity.arcaneresearch.TaintacleGiant": "Гигантское заражённое щупальце",
+  "entity.arcaneresearch.taintacle_giant": "Гигантское заражённое щупальце",
   "entity.arcaneresearch.TaintSeed": "Семя заражения",
   "entity.arcaneresearch.TaintSeedPrime": "Гигантское семя заражения",
   "entity.arcaneresearch.TaintSwarm": "Заражённый рой",

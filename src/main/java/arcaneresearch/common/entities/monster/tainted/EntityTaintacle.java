@@ -77,7 +77,13 @@ public class EntityTaintacle extends Monster implements ITaintedMob {
         return onTaint && level.noCollision(this);
     }
     // Tentacles cannot move out of blocks (move() is clamped to the vertical axis),
-    // so being embedded must not suffocate them.
+    // so being embedded must not suffocate them. isInWall() is only used for
+    // suffocation, so never report it, and also ignore a directly applied
+    // in-wall damage source.
+    @Override
+    public boolean isInWall() {
+        return false;
+    }
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
