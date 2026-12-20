@@ -50,13 +50,14 @@ public class ArchitectOverlayRenderer {
         LOGGER.once("render.architect", LogLevel.DEBUG,
                 "Architect overlay: {} blocks around {}", blocks.size(), target.getBlockPos());
         Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         arcaneresearch.client.wards.WardRenderHelper.renderAxis(poseStack, target.getBlockPos(),
                 cameraPos,
                 architect.showAxis(stack, level, player, target.getDirection(), IArchitect.EnumAxis.X),
                 architect.showAxis(stack, level, player, target.getDirection(), IArchitect.EnumAxis.Y),
                 architect.showAxis(stack, level, player, target.getDirection(), IArchitect.EnumAxis.Z),
                 partialTick);
-        RenderSystem.enableBlend();
         RenderSystem.blendFunc(
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
@@ -70,6 +71,7 @@ public class ArchitectOverlayRenderer {
                 float b = (float) (0.8 + 0.2 * Math.sin(player.tickCount / 4.0F + pos.getZ()));
                 arcaneresearch.client.wards.WardRenderHelper.renderBlock(poseStack, pos,
                         blocks::contains, r, g, b, 0.2F, cameraPos);
+                drawOverlayBlock(poseStack, pos, blocks, cameraPos);
             }
         }
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
@@ -165,6 +167,7 @@ public class ArchitectOverlayRenderer {
         poseStack.popPose();
     }
     private static void drawTexturedQuad(PoseStack poseStack, ResourceLocation texture, float alpha) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, texture);
         RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
         Matrix4f matrix = poseStack.last().pose();
