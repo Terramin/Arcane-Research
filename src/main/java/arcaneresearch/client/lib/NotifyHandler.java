@@ -81,10 +81,13 @@ public class NotifyHandler {
                 
                 int frame = ((mc.player != null ? mc.player.tickCount : 0) + entry * 3) & 1;
                 Identifier sparkleTexture = (frame & 1) == 0 ? SPARKLE_1 : SPARKLE_2;
-                float sparkle = Math.max(0.0F, 0.8F - alpha / 320.0F);
-                graphics.blit(net.minecraft.client.gui.GuiPipeline.NAUSEA_OVERLAY, sparkleTexture,
+                // 1.20.1 drew the sparkle with blendFunc(SRC_ALPHA, ONE) and
+                // setShaderColor(1, 1, 1, 0.8F - alpha / 320.0F): white RGB and the fade in the alpha channel.
+                // MOJANG_LOGO is the textured GUI pipeline using that SRC_ALPHA/ONE blend.
+                int sparkleAlpha = ((int) ((0.8F - alpha / 320.0F) * 255.0F)) & 0xFF;
+                graphics.blit(net.minecraft.client.gui.GuiPipeline.MOJANG_LOGO, sparkleTexture,
                         0, 0, 0, 0, 16, 16, 16, 16,
-                        net.minecraft.util.ARGB.colorFromFloat(1.0F, sparkle, sparkle, sparkle));
+                        (sparkleAlpha << 24) | 0xFFFFFF);
                 pose.popMatrix();
             }
         }

@@ -154,8 +154,10 @@ public class ModEntities {
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "mind_spider"))));
     public static final DeferredHolder<EntityType<?>, EntityType<EntityThaumicSlime>> THAUMIC_SLIME =
             ENTITY_TYPES.register("thaumic_slime", () ->
+                    // 26.4 AbstractCubeMob scales the entity type dimensions by the slime size
+                    // directly; 1.20.1 scaled a 2.04 base by 0.255 * size. 2.04 * 0.255 = 0.5202.
                     EntityType.Builder.<EntityThaumicSlime>of(EntityThaumicSlime::new, MobCategory.MONSTER)
-                            .sized(2.04f, 2.04f)
+                            .sized(0.5202f, 0.5202f)
                             .clientTrackingRange(10)
                             .updateInterval(3)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "thaumic_slime"))));

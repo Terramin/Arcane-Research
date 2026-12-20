@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -391,5 +392,14 @@ public void render(@NotNull EldritchObeliskTile tile, float partialTicks, @NotNu
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(EldritchObeliskTile blockEntity) {
+        // 26.4 frustum-culls block entity renderers with the *renderer* extension box
+        // (BlockEntityRenderDispatcher.tryExtractRenderState -> renderer.getRenderBoundingBox).
+        // Without this override the culling box is a single block at the base, so the whole
+        // five-block column disappears as soon as the player stands close and looks up.
+        return blockEntity.getRenderBoundingBox();
     }
 }
