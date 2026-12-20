@@ -1,6 +1,5 @@
 package arcaneresearch.client.renderers.entity;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.AREntityRenderState;
@@ -46,18 +45,18 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb, AREnt
     @Override
     public void submit(AREntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
-        this.render((EntityEldritchOrb) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords);
+        this.render((EntityEldritchOrb) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords, camera.orientation);
         buffer.endBatch();
         super.submit(state, poseStack, submitNodeCollector, camera);
     }
 public void render(EntityEldritchOrb entity, float entityYaw, float partialTicks,
-                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+                       PoseStack poseStack, MultiBufferSource buffer, int packedLight, org.joml.Quaternionf cameraOrientation) {
         random.setSeed(187L);
         poseStack.pushPose();
         float age = entity.tickCount + partialTicks;
         float scale = Math.min(entity.tickCount, 10) / 10.0f;
         renderTendrils(poseStack, buffer, age, scale);
-        renderOrbSprite(entity, poseStack, buffer, age);
+        renderOrbSprite(entity, poseStack, buffer, age, cameraOrientation);
         poseStack.popPose();
     }
     private void renderTendrils(PoseStack poseStack, MultiBufferSource buffer,
@@ -93,9 +92,9 @@ public void render(EntityEldritchOrb entity, float entityYaw, float partialTicks
         }
     }
     private void renderOrbSprite(EntityEldritchOrb entity, PoseStack poseStack,
-                                 MultiBufferSource buffer, float age) {
+                                 MultiBufferSource buffer, float age, org.joml.Quaternionf cameraOrientation) {
         poseStack.pushPose();
-        poseStack.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+        poseStack.rotate(cameraOrientation);
         poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(0.75f, 0.75f, 0.75f);
         VertexConsumer vertexConsumer = buffer.getBuffer(

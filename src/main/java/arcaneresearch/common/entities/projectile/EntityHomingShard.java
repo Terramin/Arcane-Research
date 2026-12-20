@@ -206,6 +206,6 @@ public class EntityHomingShard extends ThrowableProjectile {
         super.readAdditionalSaveData(tag);
         setStrength(tag.getByteOr("Strength", (byte)0));
         persistent = tag.getBooleanOr("Persistent", false);
-        entityData.set(DATA_TARGET_ID, tag.getIntOr("TargetId", 0));
+        tag.getInt("TargetId").ifPresent(id -> entityData.set(DATA_TARGET_ID, id));
     }
 }

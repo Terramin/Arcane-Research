@@ -163,6 +163,13 @@ public class CultistPlateArmorModel extends HumanoidModel<HumanoidRenderState> {
     @Override
     public void setupAnim(HumanoidRenderState state) {
         super.setupAnim(state);
+        // 1.20.1 copied the already-posed zombie parts into the armor model.
+        // 26.4 sets the armor model up separately, so the zombie arm pose has
+        // to be applied here when the wearer is a zombie.
+        if (state instanceof net.minecraft.client.renderer.entity.state.ZombieRenderState zombie) {
+            net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm,
+                    zombie.isAggressive, zombie);
+        }
         float a = Mth.cos(state.walkAnimationPos * 0.6662F) * 1.4F * state.walkAnimationSpeed;
         float b = Mth.cos(state.walkAnimationPos * 0.6662F + Mth.PI) * 1.4F * state.walkAnimationSpeed;
         float c = Math.min(a, b);

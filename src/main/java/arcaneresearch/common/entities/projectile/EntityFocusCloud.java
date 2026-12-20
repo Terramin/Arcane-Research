@@ -229,7 +229,7 @@ public class EntityFocusCloud extends Entity implements IEntityWithComplexSpawn 
         tickCount = tag.getIntOr("Age", 0);
         duration = tag.getIntOr("Duration", 0);
         setRadius(tag.getFloatOr("Radius", 0F));
-        ownerUUID = tag.read("OwnerUUID", UUIDUtil.CODEC).orElse(null);
+        tag.read("OwnerUUID", UUIDUtil.CODEC).ifPresent(uuid -> ownerUUID = uuid);
         tag.read("pack", CompoundTag.CODEC).ifPresent(pack -> {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(pack);

@@ -25,12 +25,14 @@ public class EntityPechBlast extends ThrowableItemProjectile {
     }
     public EntityPechBlast(EntityType<? extends EntityPechBlast> type, Level level, LivingEntity owner, int strength, int duration, boolean nightshade) {
         super(type, owner, level, new ItemStack(Items.SNOWBALL));
+        this.setItem(new ItemStack(this.getDefaultItem()));
         this.strength = strength;
         this.duration = duration;
         this.nightshade = nightshade;
     }
     public EntityPechBlast(EntityType<? extends EntityPechBlast> type, Level level, double x, double y, double z, int strength, int duration, boolean nightshade) {
         super(type, x, y, z, level, new ItemStack(Items.SNOWBALL));
+        this.setItem(new ItemStack(this.getDefaultItem()));
         this.strength = strength;
         this.duration = duration;
         this.nightshade = nightshade;

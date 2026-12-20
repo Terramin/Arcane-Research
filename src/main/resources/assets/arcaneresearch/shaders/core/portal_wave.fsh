@@ -2,6 +2,7 @@
 #extension GL_ARB_separate_shader_objects : require
 
 #include <minecraft:dynamictransforms.glsl>
+#include <minecraft:globals.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -36,11 +37,9 @@ void main() {
 
     float amp = wave * WAVE_STRENGTH;
     vec2 offset = bent * (amp * vScale);
+    vec2 suv = gl_FragCoord.xy / ScreenSize - offset;
+    vec3 bg = texture(Sampler0, suv).rgb;
 
-    vec2 portalUv = vLocal * 0.35 + vec2(0.5) + offset * 0.25;
-    vec4 tex = texture(Sampler0, portalUv);
-
-    vec3 col = tex.rgb * vec3(0.78, 0.42, 1.15) + vec3(0.06, 0.015, 0.12);
-    float alpha = clamp(wave * ALPHA_GAIN, 0.0, 1.0) * max(tex.a, 0.25);
-    fragColor = vec4(col, alpha);
+    float alpha = clamp(wave * ALPHA_GAIN, 0.0, 1.0);
+    fragColor = vec4(bg, alpha);
 }

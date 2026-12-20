@@ -62,7 +62,9 @@ public class EntityEldritchWarden extends EntityArcaneresearchBoss implements Ra
     public EntityEldritchWarden(EntityType<? extends EntityEldritchWarden> type, Level level) {
         super(type, level);
         this.xpReward = 100;
-        this.bossEventShield = new ServerBossEvent(getUUID(),
+        // 1.20.1 BossEvent generated its own random id; reusing the entity UUID here
+        // would make the shield bar overwrite the health bar on the client.
+        this.bossEventShield = new ServerBossEvent(Mth.createInsecureUUID(this.random),
                 Component.literal(""), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
     }
     public EntityEldritchWarden(Level level) {
@@ -71,6 +73,9 @@ public class EntityEldritchWarden extends EntityArcaneresearchBoss implements Ra
     public static AttributeSupplier.Builder createAttributes() {
         return EntityArcaneresearchBoss.createBossAttributes()
                 .add(Attributes.MAX_HEALTH, 400.0)
+                // Since 1.20.5 absorption is clamped by MAX_ABSORPTION (default 0), so the
+                // 1.20.1 shield (66% of max health) silently vanished without this.
+                .add(Attributes.MAX_ABSORPTION, 400.0)
                 .add(Attributes.ATTACK_DAMAGE, 10.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.33)
                 .add(Attributes.ARMOR, 8.0);
@@ -267,6 +272,13 @@ public class EntityEldritchWarden extends EntityArcaneresearchBoss implements Ra
         }
         --fieldFrenzyCounter;
     }
+    // 1.20.1 BlockState#blocksMotion() was isSolid() minus cobweb/bamboo sapling;
+    // 26.4 removed blocksMotion(), so reproduce its exact semantics.
+    private static boolean blocksMotion(BlockState state) {
+        return state.isSolid()
+                && !state.is(net.minecraft.world.level.block.Blocks.COBWEB)
+                && !state.is(net.minecraft.world.level.block.Blocks.BAMBOO_SAPLING);
+    }
     private void teleportHome() {
         if (!hasHome()) return;
         BlockPos home = getHomePosition();
@@ -281,7 +293,7 @@ public class EntityEldritchWarden extends EntityArcaneresearchBoss implements Ra
             BlockPos checkPos = new BlockPos(x, y, z);
             BlockState below = level().getBlockState(checkPos.below());
             BlockState at = level().getBlockState(checkPos);
-            if (below.isSolid() && !at.isSolid()) {
+            if (blocksMotion(below) && !blocksMotion(at)) {
                 teleportTo(x + 0.5, y + 0.1, z + 0.5);
                 for (int i = 0; i < 128; i++) {
                     double progress = i / 127.0;
