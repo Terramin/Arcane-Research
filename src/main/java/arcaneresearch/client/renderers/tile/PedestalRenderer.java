@@ -42,6 +42,14 @@ public class PedestalRenderer implements BlockEntityRenderer<TilePedestal, ARBlo
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TilePedestal blockEntity) {
+        net.minecraft.core.BlockPos pos = blockEntity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(
+                pos.getX(), pos.getY(), pos.getZ(),
+                pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1);
+    }
 public void render(TilePedestal tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         ItemStack stack = tile.getItem(0);

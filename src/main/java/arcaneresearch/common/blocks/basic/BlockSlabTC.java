@@ -10,10 +10,12 @@ public class BlockSlabTC extends SlabBlock {
         super(properties);
         this.wood = wood;
     }
-        public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return wood ? 20 : 0;
+    @Override
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return wood ? 20 : super.getBurnOdds(state, level, pos, direction);
     }
-        public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return wood ? 5 : 0;
+    @Override
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return wood ? 5 : super.getIgniteOdds(state, level, pos, direction);
     }
 }

@@ -47,7 +47,9 @@ public class BlockCinderpearl extends BushBlock {
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return state.is(BlockTags.SAND)
                 || state.is(BlockTags.DIRT)
-                || state.is(BlockTags.TERRACOTTA);
+                || state.is(BlockTags.TERRACOTTA)
+                || state.is(net.neoforged.neoforge.common.Tags.BlockItems.SANDS.block())
+                || state.is(net.neoforged.neoforge.common.Tags.BlockItems.SANDSTONE_BLOCKS.block());
     }
 
     @Override
@@ -65,5 +67,10 @@ public class BlockCinderpearl extends BushBlock {
             level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
             level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.0, 0.0);
         }
+    }
+    @Override
+    public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                        net.minecraft.world.level.block.BonemealSource source) {
+        return false;
     }
 }

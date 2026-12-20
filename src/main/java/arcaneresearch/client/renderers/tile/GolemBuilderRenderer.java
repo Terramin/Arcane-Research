@@ -71,6 +71,14 @@ public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilde
         this.render(state.blockEntity, state.partialTick, poseStack, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY);
         buffer.endBatch();
     }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TileGolemBuilder blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(
+                pos.getX() - 1, pos.getY(), pos.getZ() - 1,
+                pos.getX() + 2, pos.getY() + 2, pos.getZ() + 2);
+    }
 public void render(@NotNull TileGolemBuilder tile, float partialTicks, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = tile.getLevel();

@@ -262,7 +262,9 @@ class CrucibleWiringTest {
     @DisplayName("item lookup uses the exact/damage-agnostic/stripped cascade")
     void strippedNbtCascade() {
         String helper = java("arcaneresearch/api/aspects/AspectHelper.java");
-        assertTrue(helper.contains("AspectLookupRules.candidates(itemId,tag)"));
+        assertTrue(helper.contains("patch.isPatched(DataComponents.DAMAGE)"));
+        assertTrue(helper.contains("patch.forget(type->type==DataComponents.DAMAGE)"));
+        assertTrue(helper.contains("objectTags.get(bare)"));
         String rules = java("arcaneresearch/api/aspects/AspectLookupRules.java");
         assertTrue(rules.contains("withoutDamage("));
         assertTrue(rules.contains("Collections.sort(keys)"));

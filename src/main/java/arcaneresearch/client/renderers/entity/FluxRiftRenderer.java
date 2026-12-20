@@ -1,24 +1,15 @@
 package arcaneresearch.client.renderers.entity;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.AREntityRenderState;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.opengl.GL11;
 import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.lib.utils.EntityUtils;
 import arcaneresearch.lib.CoreGLE;
@@ -56,13 +47,11 @@ public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift, AREntityRen
 
     @Override
     public void submit(AREntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
-        this.render((EntityFluxRift) state.entity, state.entity.getYRot(), state.partialTick, poseStack, buffer, state.lightCoords);
-        buffer.endBatch();
+        this.render((EntityFluxRift) state.entity, state.entity.getYRot(), state.partialTick, poseStack, submitNodeCollector, state.lightCoords);
         super.submit(state, poseStack, submitNodeCollector, camera);
     }
 public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
-                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+                       PoseStack poseStack, SubmitNodeCollector collector, int packedLight) {
         List<Vec3> points = entity.getPoints();
         List<Float> widths = entity.getPointWidths();
         if (points == null || points.size() <= 2 || widths == null || widths.size() <= 2) {
@@ -75,11 +64,11 @@ public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
         boolean goggles = Minecraft.getInstance().player != null
                 && EntityUtils.hasGoggles(Minecraft.getInstance().player);
         int n = points.size();
-        double[][] pp = new double[n][3];
-        float[][] colours = new float[n][4];
-        double[] radii = new double[n];
         for (int q = 0; q <= 3; q++) {
             float widthScale = (q < 3) ? (1.25f + 0.5f * q) : 1.0f;
+            double[][] pp = new double[n][3];
+            float[][] colours = new float[n][4];
+            double[] radii = new double[n];
             for (int a = 0; a < n; a++) {
                 float var = time;
                 if (a > n / 2) {
@@ -101,12 +90,26 @@ public void render(EntityFluxRift entity, float entityYaw, float partialTicks,
             RenderType type = (q < 3)
                     ? (goggles ? RIFT_HALO_NOFOG : RIFT_HALO)
                     : (goggles ? RIFT_CORE_NOFOG : RIFT_CORE);
-            VertexConsumer builder = buffer.getBuffer(type);
-            gle.set_POLYCYL_TESS(6);
-            gle.gleSetJoinStyle(1026);
-            gle.setEmitter(new GLEEmitter(poseStack, builder, 0xF000F0, true));
-            gle.glePolyCone(n, pp, colours, radii, 1.0F, 0.0F);
+            // 1.20.1 drew the three additive halo layers before the core. In
+            // 26.4 custom geometry is batched per render type into a hash map,
+            // so source order is lost; pin the halo and the core to separate
+            // submit orders (Int2ObjectAVLTreeMap executes them ascending) to
+            // keep the core composited over the halo exactly as before.
+            int order = (q < 3) ? 0 : 1;
+            collector.order(order).submitCustomGeometry(poseStack, type, (pose, builder) ->
+                    drawLayer(pose, builder, pp, colours, radii));
         }
         poseStack.popPose();
+    }
+
+    private void drawLayer(PoseStack.Pose pose, VertexConsumer builder,
+                           double[][] pp, float[][] colours, double[] radii) {
+        PoseStack frozen = new PoseStack();
+        frozen.last().pose().set(pose.pose());
+        frozen.last().normal().set(pose.normal());
+        gle.set_POLYCYL_TESS(6);
+        gle.gleSetJoinStyle(1026);
+        gle.setEmitter(new GLEEmitter(frozen, builder, 0xF000F0, true));
+        gle.glePolyCone(radii.length, pp, colours, radii, 1.0F, 0.0F);
     }
 }

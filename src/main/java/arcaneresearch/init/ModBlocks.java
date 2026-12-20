@@ -364,11 +364,14 @@ public class ModBlocks {
             () -> new BlockWallSignTC(RegistrationId.block(BlockBehaviour.Properties.ofFullCopy(WARPWOOD_PLANKS.get()))
                     .forceSolidOn().noCollision().strength(1.0F), ModWoodTypes.WARPWOOD));
     public static final RegistryObject<Item> GREATWOOD_SIGN_ITEM = RegistryObject.of(RegistrationId.register(BLOCK_ITEMS, "greatwood_sign",
-            () -> new net.minecraft.world.item.BlockItem(GREATWOOD_SIGN.get(), RegistrationId.item(new Item.Properties()).stacksTo(16))));
+            () -> new net.minecraft.world.item.StandingAndWallBlockItem(GREATWOOD_SIGN.get(), GREATWOOD_WALL_SIGN.get(),
+                    net.minecraft.core.Direction.DOWN, signItemProperties())));
     public static final RegistryObject<Item> SILVERWOOD_SIGN_ITEM = RegistryObject.of(RegistrationId.register(BLOCK_ITEMS, "silverwood_sign",
-            () -> new net.minecraft.world.item.BlockItem(SILVERWOOD_SIGN.get(), RegistrationId.item(new Item.Properties()).stacksTo(16))));
+            () -> new net.minecraft.world.item.StandingAndWallBlockItem(SILVERWOOD_SIGN.get(), SILVERWOOD_WALL_SIGN.get(),
+                    net.minecraft.core.Direction.DOWN, signItemProperties())));
     public static final RegistryObject<Item> WARPWOOD_SIGN_ITEM = RegistryObject.of(RegistrationId.register(BLOCK_ITEMS, "warpwood_sign",
-            () -> new net.minecraft.world.item.BlockItem(WARPWOOD_SIGN.get(), RegistrationId.item(new Item.Properties()).stacksTo(16))));
+            () -> new net.minecraft.world.item.StandingAndWallBlockItem(WARPWOOD_SIGN.get(), WARPWOOD_WALL_SIGN.get(),
+                    net.minecraft.core.Direction.DOWN, signItemProperties())));
     public static final RegistryObject<Block> NIGHTSHADE_BUSH = registerBlock("nightshade_bush",
             BlockNightshadeBush::createNightshade);
     public static final RegistryObject<Block> LUMOS = registerBlockNoItem("lumos",
@@ -699,6 +702,13 @@ public class ModBlocks {
     public static final RegistryObject<Block> BANNER_CRIMSON_CULT = registerBlock("banner_crimson_cult",
             BlockBannerTC::createCrimsonCult, BannerBlockItem::new);
     public static final RegistryObject<Block> VISNERITEORE = registerBlock("visnerite_ore", VisneriteOreBlock::createVisneriteOre);
+    private static Item.Properties signItemProperties() {
+        return RegistrationId.item(new Item.Properties())
+                .stacksTo(16)
+                .cookingFuel(net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE)
+                .signText();
+    }
+
     private static BlockBehaviour.Properties starfieldGlassProperties() {
         return RegistrationId.block(BlockBehaviour.Properties.of())
                 .mapColor(MapColor.NONE)

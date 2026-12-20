@@ -77,4 +77,9 @@ public class BlockVishroom extends BushBlock {
             FXDispatcher.INSTANCE.drawWispyMotes(xr, yr, zr, 0.0, 0.0, 0.0, 10, 0.5f, 0.3f, 0.8f, 0.001f);
         }
     }
+    @Override
+    public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                        net.minecraft.world.level.block.BonemealSource source) {
+        return false;
+    }
 }

@@ -17,7 +17,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import arcaneresearch.client.renderers.TCRenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -46,7 +48,9 @@ public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalMa
     private static final RenderType PARTICLE_TYPE = RenderTypes.entityTranslucentEmissive(PARTICLE_TEXTURE);
     
     
-    private static final RenderType RAY_TYPE = RenderTypes.dragonRays();
+    // Additive lightning rays that write colour only: the vanilla lightning type writes depth,
+    // which makes overlapping rays clip each other and the floating item.
+    private static final RenderType RAY_TYPE = TCRenderTypes.orbTendrils();
 
     private static final Quaternionf ROT_YP_180 = Axis.YP.rotationDegrees(180.0f);
     private static final Quaternionf ROT_XN_90 = Axis.XN.rotationDegrees(90.0f);
@@ -55,6 +59,52 @@ public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalMa
 
     private static final ThreadLocal<Random> RAY_RANDOM = ThreadLocal.withInitial(() -> new Random(0L));
     private static final Map<Aspect, ItemStack> CRYSTAL_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Item, GroundTransform> GROUND_TRANSFORMS = new ConcurrentHashMap<>();
+
+    /** The GROUND display transform of an item model, as scale.y and translation.y. */
+    private record GroundTransform(float scaleY, float translationY) {
+        // item/generated in 26.4: translation [0, 2, 0], scale [0.5, 0.5, 0.5].
+        private static final GroundTransform DEFAULT = new GroundTransform(0.5F, 2.0F / 16.0F);
+    }
+
+    private static GroundTransform groundTransform(ItemStack stack, Level level) {
+        if (stack == null || stack.isEmpty()) {
+            return GroundTransform.DEFAULT;
+        }
+        GroundTransform cached = GROUND_TRANSFORMS.get(stack.getItem());
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            ProbeState probe = new ProbeState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(
+                    probe, stack.copyWithCount(1), ItemDisplayContext.GROUND, level, null, 0);
+            ItemTransform transform = probe.captured;
+            if (transform == null) {
+                return GroundTransform.DEFAULT;
+            }
+            GroundTransform result = new GroundTransform(transform.scale().y(), transform.translation().y());
+            GROUND_TRANSFORMS.put(stack.getItem(), result);
+            return result;
+        } catch (Exception e) {
+            return GroundTransform.DEFAULT;
+        }
+    }
+
+    /** Captures the item transform the item model applies for a display context. */
+    private static final class ProbeState extends ItemStackRenderState {
+        private ItemTransform captured;
+
+        @Override
+        public LayerRenderState newLayer() {
+            return new LayerRenderState() {
+                @Override
+                public void setItemTransform(ItemTransform transform) {
+                    ProbeState.this.captured = transform;
+                }
+            };
+        }
+    }
 
     public FocalManipulatorRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -91,7 +141,7 @@ public void render(@NotNull TileFocalManipulator tile, float partialTicks, @NotN
         ItemStack focusStack = tile.getItem(0);
         if (!focusStack.isEmpty()) {
             float hoverStart = Mth.sin(ticks / 14.0f) * 0.2f + 0.2f;
-            float groundScaleY = 1.0f;
+            float groundScaleY = groundTransform(focusStack, level).scaleY();
             float bob = Mth.sin(ticks / 10.0f + hoverStart) * 0.1f + 0.1f;
             poseStack.pushPose();
             try {
@@ -122,10 +172,9 @@ public void render(@NotNull TileFocalManipulator tile, float partialTicks, @NotN
             float lift = Mth.sin((ticks + a * 10) / 12.0f) * 0.1f + 0.1f;
 
             ItemStack crystalStack = CRYSTAL_CACHE.computeIfAbsent(aspect, ArcaneresearchApiHelper::makeCrystal);
-            
-            
-            float crystalOffset = 0.0f;
-            float crystalCenterY = 0.0f;
+            GroundTransform crystalGround = groundTransform(crystalStack, level);
+            float crystalOffset = 0.25f * crystalGround.scaleY();
+            float crystalCenterY = crystalOffset + crystalGround.translationY();
 
             poseStack.pushPose();
             try {

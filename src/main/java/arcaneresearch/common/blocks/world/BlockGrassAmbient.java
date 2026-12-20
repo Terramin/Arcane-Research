@@ -26,8 +26,8 @@ public class BlockGrassAmbient extends GrassBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
         int skyLight = level.getBrightness(LightLayer.SKY, pos.above());
-        float celestialAngle = (level.getOverworldClockTime() % 24000L) / 24000.0f
-                * ((float) Math.PI * 2.0f);
+        float celestialAngle = level.environmentAttributes().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, pos) * (float) (Math.PI / 180.0);
         float adjustedAngle = celestialAngle;
         float targetAngle = (celestialAngle < (float) Math.PI) ? 0.0f : (float) (Math.PI * 2);
         adjustedAngle += (targetAngle - celestialAngle) * 0.2f;

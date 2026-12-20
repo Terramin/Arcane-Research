@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,12 +17,20 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.storage.TagValueOutput;
 
  
 public class AspectHelper {
-    private static final Map<String, AspectList> objectTags = new ConcurrentHashMap<>();
+    /**
+     * Item aspect key. The 1.20.1 original keyed item aspects by the full stack
+     * NBT; on 26.4 the equivalent of that NBT is the stack's data component
+     * patch, so two potions (or two enchanted books) of the same item no longer
+     * share one registration.
+     */
+    private record ObjectKey(Identifier itemId, DataComponentPatch patch) {
+    }
+
+    private static final Map<ObjectKey, AspectList> objectTags = new ConcurrentHashMap<>();
     private static final Map<String, AspectList> entityTags = new ConcurrentHashMap<>();
     private static final Map<String, List<EntityVariant>> entityVariants = new ConcurrentHashMap<>();
     private static final AtomicLong GENERATION = new AtomicLong();
@@ -65,18 +74,27 @@ public class AspectHelper {
         if (itemId == null) {
             return null;
         }
-        CompoundTag tag = customTagOrNull(stack);
-
-        if (tag == null || tag.isEmpty()) {
-            return objectTags.get(itemId.toString());
+        DataComponentPatch patch = stack.getComponentsPatch();
+        ObjectKey bare = new ObjectKey(itemId, DataComponentPatch.EMPTY);
+        if (patch.isEmpty()) {
+            return objectTags.get(bare);
         }
-        for (String key : AspectLookupRules.candidates(itemId, tag)) {
-            AspectList found = objectTags.get(key);
-            if (found != null) {
-                return found;
+        AspectList found = objectTags.get(new ObjectKey(itemId, patch));
+        if (found != null) {
+            return found;
+        }
+        // Same cascade as the 1.20.1 NBT lookup: exact tag, tag without the
+        // damage value, then the bare item id.
+        if (patch.isPatched(DataComponents.DAMAGE)) {
+            DataComponentPatch withoutDamage = patch.forget(type -> type == DataComponents.DAMAGE);
+            if (!withoutDamage.equals(patch)) {
+                found = objectTags.get(new ObjectKey(itemId, withoutDamage));
+                if (found != null) {
+                    return found;
+                }
             }
         }
-        return null;
+        return objectTags.get(bare);
     }
 
 
@@ -88,7 +106,7 @@ public class AspectHelper {
     public static void putOverride(ItemStack stack, AspectList aspects) {
         Identifier itemId = itemId(stack);
         if (itemId != null) {
-            putOverride(itemId, customTagOrNull(stack), aspects);
+            putOverride(itemId, stack.getComponentsPatch(), aspects);
         }
     }
 
@@ -101,7 +119,7 @@ public class AspectHelper {
     public static void putMerge(ItemStack stack, AspectList aspects) {
         Identifier itemId = itemId(stack);
         if (itemId != null) {
-            putMerge(itemId, customTagOrNull(stack), aspects);
+            putMerge(itemId, stack.getComponentsPatch(), aspects);
         }
     }
 
@@ -112,7 +130,7 @@ public class AspectHelper {
 
 
     public static void putOverride(Identifier itemId, AspectList aspects) {
-        putOverride(itemId, null, aspects);
+        putOverride(itemId, DataComponentPatch.EMPTY, aspects);
     }
 
 
@@ -122,7 +140,7 @@ public class AspectHelper {
 
 
     public static void putMerge(Identifier itemId, AspectList aspects) {
-        putMerge(itemId, null, aspects);
+        putMerge(itemId, DataComponentPatch.EMPTY, aspects);
     }
 
      
@@ -140,12 +158,13 @@ public class AspectHelper {
 
 
 
-    private static void putOverride(Identifier itemId, @Nullable CompoundTag tag,
+    private static void putOverride(Identifier itemId, DataComponentPatch patch,
                                     @Nullable AspectList aspects) {
         if (itemId == null || aspects == null) {
             return;
         }
-        objectTags.put(AspectLookupRules.key(itemId, tag), aspects.copy());
+        objectTags.put(new ObjectKey(itemId,
+                patch == null ? DataComponentPatch.EMPTY : patch), aspects.copy());
         bumpGeneration();
     }
 
@@ -154,12 +173,13 @@ public class AspectHelper {
 
 
 
-    private static void putMerge(Identifier itemId, @Nullable CompoundTag tag,
+    private static void putMerge(Identifier itemId, DataComponentPatch patch,
                                  @Nullable AspectList aspects) {
         if (itemId == null || aspects == null) {
             return;
         }
-        String key = AspectLookupRules.key(itemId, tag);
+        ObjectKey key = new ObjectKey(itemId,
+                patch == null ? DataComponentPatch.EMPTY : patch);
         objectTags.compute(key, (k, existing) -> {
             if (existing == null) {
                 return aspects.copy();
@@ -188,11 +208,8 @@ public class AspectHelper {
 
 
 
-    @Nullable
-    private static CompoundTag customTagOrNull(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return tag.isEmpty() ? null : tag;
-    }
+    // Removed in 26.4: item keys are built from the full component patch
+    // (see ObjectKey), not only from CUSTOM_DATA.
 
 
 

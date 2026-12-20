@@ -42,6 +42,8 @@ public class ConfigAspects {
         registerEntityAspects();
         registerArcaneresearchItems();
         registerNewContentAspects();
+        registerMissingModAspects();
+        registerNewVanillaEquipmentAspects();
         AspectRegistryEvent are = new AspectRegistryEvent();
         NeoForge.EVENT_BUS.post(are);
     }
@@ -1508,10 +1510,64 @@ public class ConfigAspects {
 
 
 
+    /**
+     * Content items that are neither tag-registered nor produced by a recipe,
+     * so nothing else would give them aspects. Values mirror the closest
+     * existing entries (stone family, obsidian, buckets, node devices...).
+     */
+    private static void registerMissingModAspects() {
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.ARCANE_PILLAR.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.ORDER, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.WARPWOOD_SLAB.get()), new AspectList().add(Aspect.PLANT, 2).add(Aspect.FLUX, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.WARPWOOD_STAIRS.get()), new AspectList().add(Aspect.PLANT, 3).add(Aspect.FLUX, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_ANVIL.get()), new AspectList().add(Aspect.METAL, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_BARS.get()), new AspectList().add(Aspect.METAL, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_NETHERBRICK.get()), new AspectList().add(Aspect.EARTH, 3).add(Aspect.FIRE, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_OBSIDIAN.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.FIRE, 5).add(Aspect.DARKNESS, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_CAULDRON.get()), new AspectList().add(Aspect.METAL, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.PLACEHOLDER_TABLE.get()), new AspectList().add(Aspect.CRAFT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.GOLEM_BUILDER.get()), new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.CRAFT, 10).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.INFERNAL_FURNACE.get()), new AspectList().add(Aspect.FIRE, 15).add(Aspect.MECHANISM, 10).add(Aspect.EARTH, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.THAUMATORIUM.get()), new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.ALCHEMY, 10).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.THAUMATORIUM_TOP.get()), new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.ALCHEMY, 10).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(AuraBlocks.AURA_NODE_ITEM.get()), new AspectList().add(Aspect.AURA, 20).add(Aspect.MAGIC, 10).add(Aspect.ELDRITCH, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(AuraBlocks.JAR_NODE_ITEM.get()), new AspectList().add(Aspect.AURA, 15).add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(AuraBlocks.ELDRITCH_PORTAL_ITEM.get()), new AspectList().add(Aspect.ELDRITCH, 30).add(Aspect.DARKNESS, 15).add(Aspect.MOTION, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModFluids.LIQUID_ASPECT_BUCKET.get()), new AspectList().add(Aspect.METAL, 15).add(Aspect.VOID, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.ELDRITCH_OBELISK_PLACER.get()), new AspectList().add(Aspect.ELDRITCH, 10).add(Aspect.MECHANISM, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.ENCHANTED_PLACEHOLDER.get()), new AspectList().add(Aspect.MAGIC, 5).add(Aspect.CRAFT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CREATIVE_FLUX_SPONGE.get()), new AspectList().add(Aspect.FLUX, 20).add(Aspect.VOID, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CREATIVE_PLACER.get()), new AspectList().add(Aspect.CRAFT, 10).add(Aspect.MECHANISM, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.RUNED_TABLET.get()), new AspectList().add(Aspect.EARTH, 10).add(Aspect.MIND, 5).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CRIMSON_RITES.get()), new AspectList().add(Aspect.MIND, 10).add(Aspect.MAGIC, 10).add(Aspect.ELDRITCH, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.THAUMONOMICON_CHEAT.get()), new AspectList().add(Aspect.MIND, 20).add(Aspect.MAGIC, 10).add(Aspect.PLANT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.THAUMONOMICON_CREATIVE.get()), new AspectList().add(Aspect.MIND, 20).add(Aspect.MAGIC, 10).add(Aspect.PLANT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.NIGHTSHADE_BERRIES.get()), new AspectList().add(Aspect.PLANT, 3).add(Aspect.DEATH, 2).add(Aspect.MAGIC, 1));
+    }
+
+    /**
+     * Vanilla equipment added in 26.4 that has no aspect-bearing tag and, for
+     * the animal armour and the netherite spear, only smithing recipes (which
+     * the aspect generator does not derive from). Values mirror the existing
+     * horse-armour entries and the matching material aspects.
+     */
+    private static void registerNewVanillaEquipmentAspects() {
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.COPPER_HORSE_ARMOR), new AspectList().add(Aspect.METAL, 10).add(Aspect.PROTECT, 10).add(Aspect.BEAST, 5).add(Aspect.EXCHANGE, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.NETHERITE_HORSE_ARMOR), new AspectList().add(Aspect.METAL, 20).add(Aspect.FIRE, 10).add(Aspect.VOID, 10).add(Aspect.PROTECT, 20).add(Aspect.BEAST, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.COPPER_NAUTILUS_ARMOR), new AspectList().add(Aspect.METAL, 10).add(Aspect.PROTECT, 10).add(Aspect.BEAST, 5).add(Aspect.WATER, 5).add(Aspect.EXCHANGE, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.IRON_NAUTILUS_ARMOR), new AspectList().add(Aspect.METAL, 15).add(Aspect.PROTECT, 10).add(Aspect.BEAST, 5).add(Aspect.WATER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.GOLDEN_NAUTILUS_ARMOR), new AspectList().add(Aspect.METAL, 10).add(Aspect.PROTECT, 15).add(Aspect.BEAST, 5).add(Aspect.DESIRE, 5).add(Aspect.WATER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.DIAMOND_NAUTILUS_ARMOR), new AspectList().add(Aspect.CRYSTAL, 15).add(Aspect.PROTECT, 20).add(Aspect.BEAST, 5).add(Aspect.WATER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.NETHERITE_NAUTILUS_ARMOR), new AspectList().add(Aspect.METAL, 20).add(Aspect.FIRE, 10).add(Aspect.VOID, 10).add(Aspect.PROTECT, 20).add(Aspect.BEAST, 5).add(Aspect.WATER, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(Items.NETHERITE_SPEAR), new AspectList().add(Aspect.METAL, 20).add(Aspect.FIRE, 10).add(Aspect.VOID, 10).add(Aspect.AVERSION, 20));
+    }
+
     private static void registerSpawnEggs() {
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            if (id == null || !"minecraft".equals(id.getNamespace())) {
+            // The mod's own eggs were skipped when only the vanilla namespace
+            // was allowed, leaving every arcaneresearch spawn egg aspect-less.
+            if (id == null || !("minecraft".equals(id.getNamespace())
+                    || "arcaneresearch".equals(id.getNamespace()))) {
                 continue;
             }
             AspectList mob = AspectHelper.getEntityAspects(id);

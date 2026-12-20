@@ -212,35 +212,78 @@ public final class EldritchAltarStructure {
                     Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "eerie"));
             Holder<Biome> eerie = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
             int rSq = radius * radius;
-            int minQY = QuartPos.fromBlock(level.getMinY());
-            int maxQY = QuartPos.fromBlock(level.getMaxY());
             int minX = center.getX() - radius;
             int maxX = center.getX() + radius;
             int minZ = center.getZ() - radius;
             int maxZ = center.getZ() + radius;
-            for (int x = minX; x <= maxX; x++) {
-                int dx = x - center.getX();
-                for (int z = minZ; z <= maxZ; z++) {
-                    int dz = z - center.getZ();
-                    if (dx * dx + dz * dz > rSq) continue;
-                    ChunkAccess chunk = level.getChunk(x >> 4, z >> 4);
-                    int qx = QuartPos.fromBlock(x);
-                    int qz = QuartPos.fromBlock(z);
-                    for (int qy = minQY; qy <= maxQY; qy++) {
-                        int sectionIndex = chunk.getSectionIndex(QuartPos.toBlock(qy));
-                        if (sectionIndex < 0 || sectionIndex >= chunk.getSections().length) continue;
-                        var section = chunk.getSection(sectionIndex);
-                        var biomes = section.getBiomes();
-                        if (biomes instanceof net.minecraft.world.level.chunk.PalettedContainer<Holder<Biome>> paletted) {
-                            paletted.set(qx & 3, qy & 3, qz & 3, eerie);
+            int minChunkX = minX >> 4;
+            int maxChunkX = maxX >> 4;
+            int minChunkZ = minZ >> 4;
+            int maxChunkZ = maxZ >> 4;
+
+            for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+                for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                    final ChunkAccess chunk;
+                    try {
+                        // Only touch chunks already available in this generation context.
+                        if (!level.hasChunk(cx, cz)) {
+                            continue;
                         }
+                        chunk = level.getChunk(cx, cz);
+                    } catch (Exception ignored) {
+                        // WorldGenRegion may deny chunks outside its accessible range.
+                        continue;
                     }
-                    chunk.markUnsaved();
+
+                    boolean changed = false;
+                    int chunkMinX = chunk.getPos().getMinBlockX();
+                    int chunkMinZ = chunk.getPos().getMinBlockZ();
+                    int minSectionY = chunk.getMinSectionY();
+                    int maxSectionY = chunk.getMaxSectionY();
+                    for (int sy = minSectionY; sy <= maxSectionY; sy++) {
+                        int secMinX = chunkMinX;
+                        int secMinY = net.minecraft.core.SectionPos.sectionToBlockCoord(sy);
+                        int secMinZ = chunkMinZ;
+                        if (!intersectsCircle(secMinX, secMinZ, 16, 16, center.getX(), center.getZ(), rSq)) {
+                            continue;
+                        }
+                        var section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
+                        net.minecraft.world.level.chunk.PalettedContainerRO<Holder<Biome>> oldBiomes = section.getBiomes();
+                        final int fSecMinX = secMinX;
+                        final int fSecMinY = secMinY;
+                        final int fSecMinZ = secMinZ;
+                        // 26.4 biome storage is 16x16x16 block-indexed (Strategy.createForBiomes).
+                        // fillBiome is the public mutation API; direct PalettedContainerRO casts are unsafe.
+                        section.fillBiome((bx, by, bz) -> {
+                            int dx = bx - center.getX();
+                            int dz = bz - center.getZ();
+                            if ((dx * dx + dz * dz) <= rSq) {
+                                return eerie;
+                            }
+                            return oldBiomes.get(bx - fSecMinX, by - fSecMinY, bz - fSecMinZ);
+                        }, secMinX, secMinY, secMinZ);
+                        changed = true;
+                    }
+                    if (changed) {
+                        chunk.markUnsaved();
+                    }
                 }
             }
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Failed to apply eerie biome around eldritch altar at {}", center, e);
         }
+    }
+
+    private static boolean intersectsCircle(int minX, int minZ, int sizeX, int sizeZ, int centerX, int centerZ, int rSq) {
+        int closestX = clamp(centerX, minX, minX + sizeX - 1);
+        int closestZ = clamp(centerZ, minZ, minZ + sizeZ - 1);
+        int dx = closestX - centerX;
+        int dz = closestZ - centerZ;
+        return (dx * dx + dz * dz) <= rSq;
+    }
+
+    private static int clamp(int v, int min, int max) {
+        return v < min ? min : Math.min(v, max);
     }
 
     private static volatile StructureTemplate templateCache;

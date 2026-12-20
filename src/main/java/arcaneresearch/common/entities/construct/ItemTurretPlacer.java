@@ -78,7 +78,7 @@ public class ItemTurretPlacer extends Item {
                 return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResult.SUCCESS;
+        return level.isClientSide() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
     }
     private InteractionResult placeFocusTurret(UseOnContext context) {
         Level level = context.getLevel();
@@ -115,7 +115,7 @@ public class ItemTurretPlacer extends Item {
             stack.shrink(1);
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
     private EntityOwnedConstruct createTurret(Level level, BlockPos pos, UseOnContext context) {
         return switch (turretType) {

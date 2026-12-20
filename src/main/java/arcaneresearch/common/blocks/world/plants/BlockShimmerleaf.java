@@ -67,4 +67,9 @@ public class BlockShimmerleaf extends BushBlock {
                     0.7f + level.getRandom().nextFloat() * 0.3f, 0.7f + level.getRandom().nextFloat() * 0.3f, 0.0f);
         }
     }
+    @Override
+    public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                        net.minecraft.world.level.block.BonemealSource source) {
+        return false;
+    }
 }

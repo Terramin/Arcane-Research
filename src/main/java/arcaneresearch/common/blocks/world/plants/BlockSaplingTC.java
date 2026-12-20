@@ -71,10 +71,12 @@ public class BlockSaplingTC extends SaplingBlock {
     public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(this.asItem());
     }
-        public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 100;
     }
-        public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 60;
     }
     @Override

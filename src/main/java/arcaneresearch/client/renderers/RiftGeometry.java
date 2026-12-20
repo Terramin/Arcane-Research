@@ -1,6 +1,8 @@
 package arcaneresearch.client.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -17,12 +19,11 @@ public final class RiftGeometry {
     private static final int FULL_LIGHT = 0xF000F0;
 
     private final CoreGLE gle = new CoreGLE();
-    private double[][] pointBuffer = new double[0][3];
-    private float[][] colorBuffer = new float[0][4];
-    private double[] radiusBuffer = new double[0];
+
+    private record LayerData(int count, double[][] points, float[][] colors, double[] radii) {
+    }
 
      
-
 
 
 
@@ -51,14 +52,27 @@ public final class RiftGeometry {
 
     public void render(PoseStack poseStack, MultiBufferSource buffer,
                        FluxRiftReconstructor rift, float stability, float time, int tessLevel) {
+        // 1.20.1 drew the three additive halo layers before the core. Custom
+        // geometry is batched per render type into a hash map in 26.4, which
+        // loses that source order, so the halo and the core are pinned to
+        // separate submit orders (executed ascending) to keep the core drawn
+        // over the halo.
+        SubmitNodeCollector collector = buffer instanceof MultiBufferSource.BufferSource source
+                ? source.collector() : null;
         for (int layer = 0; layer < 4; layer++) {
             double layerScale = layer < 3 ? 1.25 + 0.5 * layer : 1.0;
-            int n = prepare(rift, stability, time, layerScale, 1.0f, 1.0f, 1.0f, 1.0f);
-            if (n <= 2) {
+            LayerData data = prepare(rift, stability, time, layerScale, 1.0f, 1.0f, 1.0f, 1.0f);
+            if (data.count() <= 2) {
                 return;
             }
             RenderType type = layer < 3 ? RiftRenderTypes.halo() : RiftRenderTypes.core();
-            draw(poseStack, buffer, type, true, tessLevel, n);
+            if (collector == null) {
+                draw(poseStack, buffer, type, true, tessLevel, data);
+            } else {
+                int order = layer < 3 ? 0 : 1;
+                collector.order(order).submitCustomGeometry(poseStack, type,
+                        (pose, builder) -> drawFrozen(pose, builder, tessLevel, data));
+            }
         }
     }
 
@@ -67,27 +81,25 @@ public final class RiftGeometry {
                                  FluxRiftReconstructor rift, float stability, float time,
                                  int tessLevel, float r, float g, float b, float a,
                                  Identifier texture) {
-        int n = prepare(rift, stability, time, 1.0, r, g, b, a);
-        if (n <= 2) {
+        LayerData data = prepare(rift, stability, time, 1.0, r, g, b, a);
+        if (data.count() <= 2) {
             return;
         }
         draw(poseStack, buffer, arcaneresearch.client.renderers.TCRenderTypes
-                .translucentTexturedNoCull(texture), false, tessLevel, n);
+                .translucentTexturedNoCull(texture), false, tessLevel, data);
     }
 
-    private int prepare(FluxRiftReconstructor rift, float stability, float time,
-                        double layerScale, float r, float g, float b, float a) {
+    private LayerData prepare(FluxRiftReconstructor rift, float stability, float time,
+                              double layerScale, float r, float g, float b, float a) {
         Vec3[] points = rift.getPoints();
         float[] widths = rift.getWidths();
         int n = Math.min(points.length, widths.length);
         if (n <= 2) {
-            return n;
+            return new LayerData(n, new double[0][3], new float[0][4], new double[0]);
         }
-        if (pointBuffer.length < n) {
-            pointBuffer = new double[n][3];
-            colorBuffer = new float[n][4];
-            radiusBuffer = new double[n];
-        }
+        double[][] pointsOut = new double[n][3];
+        float[][] colorsOut = new float[n][4];
+        double[] radiiOut = new double[n];
         float stab = Math.max(Math.min(1.0f - stability / 50.0f, 1.5f), 0.0f);
         for (int i = 0; i < n; i++) {
             float var = time;
@@ -97,25 +109,36 @@ public final class RiftGeometry {
                 var += i * 10.0f;
             }
             Vec3 point = points[i];
-            pointBuffer[i][0] = point.x + Math.sin(var / 50.0f) * 0.1f * stab;
-            pointBuffer[i][1] = point.y + Math.sin(var / 60.0f) * 0.1f * stab;
-            pointBuffer[i][2] = point.z + Math.sin(var / 70.0f) * 0.1f * stab;
-            colorBuffer[i][0] = r;
-            colorBuffer[i][1] = g;
-            colorBuffer[i][2] = b;
-            colorBuffer[i][3] = a;
-            radiusBuffer[i] = widths[i]
+            pointsOut[i][0] = point.x + Math.sin(var / 50.0f) * 0.1f * stab;
+            pointsOut[i][1] = point.y + Math.sin(var / 60.0f) * 0.1f * stab;
+            pointsOut[i][2] = point.z + Math.sin(var / 70.0f) * 0.1f * stab;
+            colorsOut[i][0] = r;
+            colorsOut[i][1] = g;
+            colorsOut[i][2] = b;
+            colorsOut[i][3] = a;
+            radiiOut[i] = widths[i]
                     * (1.0 - Math.sin(var / 8.0f) * 0.1f * stab) * layerScale;
         }
-        return n;
+        return new LayerData(n, pointsOut, colorsOut, radiiOut);
     }
 
     private void draw(PoseStack poseStack, MultiBufferSource buffer, RenderType type,
-                      boolean positionOnly, int tessLevel, int n) {
+                      boolean positionOnly, int tessLevel, LayerData data) {
         GLEEmitter emitter = new GLEEmitter(poseStack, buffer.getBuffer(type), FULL_LIGHT, positionOnly);
+        emit(emitter, tessLevel, data);
+    }
+
+    private void drawFrozen(PoseStack.Pose pose, VertexConsumer builder, int tessLevel, LayerData data) {
+        PoseStack frozen = new PoseStack();
+        frozen.last().pose().set(pose.pose());
+        frozen.last().normal().set(pose.normal());
+        emit(new GLEEmitter(frozen, builder, FULL_LIGHT, true), tessLevel, data);
+    }
+
+    private void emit(GLEEmitter emitter, int tessLevel, LayerData data) {
         gle.set_POLYCYL_TESS(tessLevel);
         gle.gleSetJoinStyle(2);
         gle.setEmitter(emitter);
-        gle.glePolyCone(n, pointBuffer, colorBuffer, radiusBuffer, 1.0f, 0.0f);
+        gle.glePolyCone(data.count(), data.points(), data.colors(), data.radii(), 1.0f, 0.0f);
     }
 }

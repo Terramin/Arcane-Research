@@ -451,8 +451,12 @@ public class ArcaneresearchCraftingManager {
                 return known;
             }
         }
+        // Registry-dependent components cannot be encoded with plain NbtOps;
+        // keep the recursion guard stack-specific by appending the component
+        // patch instead of collapsing to "count item".
         String ss = ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, sc)
-                .result().map(Object::toString).orElseGet(sc::toString);
+                .result().map(Object::toString)
+                .orElseGet(() -> sc + "|" + sc.getComponentsPatch());
         if (history.contains(ss)) {
             return null;
         }
@@ -727,28 +731,35 @@ public class ArcaneresearchCraftingManager {
             }
         }
         net.minecraft.world.item.Item item = stack.getItem();
-        double armorValue = 0;
-        double attackDamage = 0;
-        for (var entry : stack.getAttributeModifiers().modifiers()) {
-            if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ARMOR.value()) {
-                armorValue += entry.modifier().amount();
-            }
-            if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) {
-                attackDamage += entry.modifier().amount();
+        net.minecraft.world.item.component.ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
+        net.minecraft.world.item.component.Tool tool =
+                stack.get(net.minecraft.core.component.DataComponents.TOOL);
+        net.minecraft.world.item.equipment.Equippable equippable =
+                stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+        if (equippable != null
+                && equippable.slot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) {
+            int defense = (int) modifiers.compute(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0.0, equippable.slot());
+            if (defense > 0) {
+                result.merge(Aspect.PROTECT, defense * 4);
             }
         }
-        if (armorValue > 0) {
-            result.merge(Aspect.PROTECT, (int) (armorValue * 4));
-        }
-        if (attackDamage > 0) {
-            result.merge(Aspect.AVERSION, (int) (attackDamage * 4));
+        boolean sword = isSword(stack, tool);
+        if (sword) {
+            double damage = modifiers.compute(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 0.0,
+                    net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            if (damage > 0) {
+                result.merge(Aspect.AVERSION, (int) (damage * 4));
+            }
         }
         if (item instanceof net.minecraft.world.item.BowItem) {
             result.merge(Aspect.AVERSION, 10);
             result.merge(Aspect.FLIGHT, 5);
         }
-        if (stack.has(net.minecraft.core.component.DataComponents.TOOL)) {
-            result.merge(Aspect.TOOL, 4);
+        int tierLevel = toolTierLevel(stack, tool, sword);
+        if (tierLevel >= 0) {
+            result.merge(Aspect.TOOL, (tierLevel + 1) * 4);
         }
         var enchantments = net.minecraft.world.item.enchantment.EnchantmentHelper
                 .getEnchantmentsForCrafting(stack);
@@ -769,12 +780,107 @@ public class ArcaneresearchCraftingManager {
         var food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
         if (food != null) {
             result.merge(Aspect.LIFE, food.nutrition());
-            if (food.saturation() > 0.5f) {
+            // 1.20.1 compared the saturation *modifier*; 26.4 stores the
+            // derived saturation value (nutrition * modifier * 2).
+            float saturationModifier = food.nutrition() > 0
+                    ? food.saturation() / (food.nutrition() * 2.0f) : 0.0f;
+            if (saturationModifier > 0.5f) {
                 result.merge(Aspect.DESIRE, 2);
             }
         }
         return result;
     }
+
+    private static boolean isSword(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.item.component.Tool tool) {
+        if (stack.is(net.minecraft.tags.ItemTags.SWORDS)) {
+            return true;
+        }
+        if (tool == null) {
+            return false;
+        }
+        for (net.minecraft.world.item.component.Tool.Rule rule : tool.rules()) {
+            if (rule.blocks().unwrapKey()
+                    .filter(net.minecraft.tags.BlockTags.SWORD_EFFICIENT::equals).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Recovers the 1.20.1 tier level for a stack. 26.4 has no {@code Tier}
+     * object on items, so the level is inferred from the tool's incorrect-for
+     * tag, the repairable tag and the material durability.
+     */
+    private static int toolTierLevel(ItemStack stack,
+                                     @javax.annotation.Nullable net.minecraft.world.item.component.Tool tool,
+                                     boolean sword) {
+        if (tool == null) {
+            return -1;
+        }
+        int denyLevel = -1;
+        for (net.minecraft.world.item.component.Tool.Rule rule : tool.rules()) {
+            if (rule.correctForDrops().isPresent() && !rule.correctForDrops().get()) {
+                var key = rule.blocks().unwrapKey();
+                if (key.isPresent() && INCORRECT_FOR.containsKey(key.get())) {
+                    denyLevel = INCORRECT_FOR.get(key.get());
+                }
+            }
+        }
+        if (denyLevel < 0 && !sword) {
+            return -1;
+        }
+        net.minecraft.world.item.enchantment.Repairable repairable =
+                stack.get(net.minecraft.core.component.DataComponents.REPAIRABLE);
+        java.util.Optional<net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> repairTag =
+                repairable != null ? repairable.items().unwrapKey() : java.util.Optional.empty();
+        int byTag = -1;
+        if (repairTag.isPresent()) {
+            for (java.util.Map.Entry<net.minecraft.world.item.ToolMaterial, Integer> entry : TOOL_TIERS) {
+                if (entry.getKey().repairItems().equals(repairTag.get())) {
+                    if (entry.getKey().durability() == stack.getMaxDamage()) {
+                        return entry.getValue();
+                    }
+                    if (byTag < 0) {
+                        byTag = entry.getValue();
+                    }
+                }
+            }
+        }
+        if (denyLevel >= 0) {
+            return denyLevel;
+        }
+        return Math.max(byTag, 0);
+    }
+
+    private static final java.util.Map<net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>, Integer>
+            INCORRECT_FOR = java.util.Map.of(
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL, 0,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_GOLD_TOOL, 0,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_STONE_TOOL, 1,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_COPPER_TOOL, 1,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL, 2,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3,
+                    net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4);
+
+    private static final java.util.List<java.util.Map.Entry<net.minecraft.world.item.ToolMaterial, Integer>>
+            TOOL_TIERS = java.util.List.of(
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.WOOD, 0),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.STONE, 1),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.COPPER, 1),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.IRON, 2),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.DIAMOND, 3),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.GOLD, 0),
+                    java.util.Map.entry(net.minecraft.world.item.ToolMaterial.NETHERITE, 4),
+                    java.util.Map.entry(arcaneresearch.api.ArcaneresearchMaterials.TOOLMAT_THAUMIUM, 3),
+                    java.util.Map.entry(arcaneresearch.api.ArcaneresearchMaterials.TOOLMAT_VOID, 4),
+                    java.util.Map.entry(arcaneresearch.api.ArcaneresearchMaterials.TOOLMAT_ELEMENTAL, 4),
+                    java.util.Map.entry(arcaneresearch.common.items.tainted.TaintedMaterials.TOOL_HOLLOW, 1),
+                    java.util.Map.entry(arcaneresearch.common.items.tainted.TaintedMaterials.TOOL_SHADOW, 3),
+                    java.util.Map.entry(arcaneresearch.common.items.tools.GearExtras.BLOOD_TOOL, 1),
+                    java.util.Map.entry(arcaneresearch.common.items.tools.IchorGear.ICHOR_TOOL, 4),
+                    java.util.Map.entry(arcaneresearch.common.items.tools.ItemCrimsonBlade.CRIMSON_VOID_TIER, 4),
+                    java.util.Map.entry(arcaneresearch.common.items.tools.ItemPrimalCrusher.PRIMAL_VOID_TIER, 5));
 
 
 

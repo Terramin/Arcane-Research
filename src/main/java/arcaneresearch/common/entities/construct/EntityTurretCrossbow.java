@@ -189,6 +189,11 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
         return prevLoadProgress + diff * partialTicks;
     }
 
+    public float getShootSwingPhase(float partialTicks) {
+        return swinging && swingTime >= 0
+                ? Math.min(1.0F, (swingTime + partialTicks) / 6.0F) : 0.0F;
+    }
+
     protected void updateSwingProgress() {
         if (swinging) {
             swingTime++;

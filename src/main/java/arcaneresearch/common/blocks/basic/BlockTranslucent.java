@@ -12,7 +12,8 @@ public class BlockTranslucent extends BlockTC {
     public boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
         return adjacentState.is(this) || super.skipRendering(state, adjacentState, side);
     }
-        public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 }

@@ -64,7 +64,7 @@ public void render(@NotNull EntityTurretCrossbowAdvanced turret, float entityYaw
         }
         turret.loadProgressForRender = turret.getLoadProgress(partialTicks);
         float loadProgress = turret.loadProgressForRender;
-        float swing = turret.getSwingAnimation(partialTicks);
+        float swing = turret.getShootSwingPhase(partialTicks);
         LOGGER.once("render.turret.advanced", LogLevel.DEBUG,
                 "Rendering advanced turret {} (load={}, swing={}, groups={})",
                 turret.getId(), loadProgress, swing, model.getGroupNames());

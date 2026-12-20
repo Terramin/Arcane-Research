@@ -52,7 +52,7 @@ public final class TaintedFoci {
 
     private abstract static class TaintedFocusBase extends FocusItem {
         protected TaintedFocusBase(String id, String texture, int color) {
-            super(id, tex(texture), color, RegistrationId.item(RegistrationId.item(new Properties())));
+            super(id, tex(texture), color, RegistrationId.item(new Properties()));
         }
     }
 

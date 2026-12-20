@@ -26,6 +26,7 @@ public class BlockLumos extends Block {
                 .instabreak()
                 .lightLevel(state -> 15)
                 .sound(BlockSoundSets.AMETHYST_CLUSTER)
+                .noTerrainParticles()
                 .isSuffocating((state, level, pos) -> false)
                 .isViewBlocking((state, level, pos, aabb) -> false));
     }

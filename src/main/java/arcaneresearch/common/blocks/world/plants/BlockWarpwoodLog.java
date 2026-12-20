@@ -37,11 +37,13 @@ public class BlockWarpwoodLog extends RotatedPillarBlock {
         builder.add(AXIS);
     }
 
-        public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
-        public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 }

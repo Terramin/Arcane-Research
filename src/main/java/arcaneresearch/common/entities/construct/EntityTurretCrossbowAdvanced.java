@@ -63,6 +63,10 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
                 .add(Attributes.MAX_HEALTH, 40.0);
     }
     @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        return super.getDefaultDimensions(pose).withEyeHeight(1.0f);
+    }
+    @Override
     protected void registerGoals() {
         this.goalSelector.removeAllGoals(g -> true);
         this.targetSelector.removeAllGoals(g -> true);

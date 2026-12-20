@@ -99,7 +99,12 @@ public class TaintHelper {
                 (level.isEmptyBlock(target) ||
                         bs.canBeReplaced() ||
                         block instanceof FlowerBlock ||
-                        block instanceof net.minecraft.world.level.block.BushBlock) &&
+                        block instanceof net.minecraft.world.level.block.VegetationBlock ||
+                        block instanceof net.minecraft.world.level.block.SugarCaneBlock ||
+                        block instanceof net.minecraft.world.level.block.CactusBlock ||
+                        block instanceof net.minecraft.world.level.block.BambooStalkBlock ||
+                        block instanceof net.minecraft.world.level.block.PumpkinBlock ||
+                        block == net.minecraft.world.level.block.Blocks.MELON) &&
                 BlockUtils.isAdjacentToSolidBlock(level, target) &&
                 !BlockTaintFibre.isOnlyAdjacentToTaint(level, target)) {
             if (ModBlocks.TAINT_FIBRE != null) {
@@ -172,7 +177,7 @@ public class TaintHelper {
             if (material == MapColor.STONE ||
                     block == Blocks.NETHERRACK || block == Blocks.END_STONE ||
                     block == Blocks.OBSIDIAN || block == Blocks.CRYING_OBSIDIAN ||
-                    bs.is(net.minecraft.tags.BlockTags.ORES)) {
+                    bs.is(net.neoforged.neoforge.common.Tags.BlockItems.ORES.block())) {
                 if (ModBlocks.TAINT_ROCK != null) {
                     level.setBlockAndUpdate(target, ModBlocks.TAINT_ROCK.get().defaultBlockState());
                     level.blockEvent(target, ModBlocks.TAINT_ROCK.get(), 1, 0);

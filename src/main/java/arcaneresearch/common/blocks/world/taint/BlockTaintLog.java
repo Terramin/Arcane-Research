@@ -32,11 +32,13 @@ public class BlockTaintLog extends RotatedPillarBlock implements ITaintBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis());
     }
-        public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 4;
     }
 
-        public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    @Override
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 4;
     }
     @Override

@@ -366,7 +366,7 @@ public class EntityTurretFocus extends EntityOwnedConstruct {
             return ItemStack.EMPTY;
         }
         host.setFocus(stack, getMainHandItem());
-        CompoundTag tag = new CompoundTag();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         for (Aspect aspect : Aspect.getPrimalAspects()) {
             tag.putInt(aspect.getTag(), this.vis.getAmount(aspect) * 100);
         }
@@ -454,8 +454,8 @@ public class EntityTurretFocus extends EntityOwnedConstruct {
     @Override
     public void die(@NotNull DamageSource source) {
         super.die(source);
-        if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            dropFocus(serverLevel);
+        if (!level().isClientSide()) {
+            dropFocus();
         }
     }
 

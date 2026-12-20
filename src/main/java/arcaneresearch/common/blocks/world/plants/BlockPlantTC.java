@@ -59,4 +59,9 @@ public class BlockPlantTC extends BushBlock {
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
+    @Override
+    public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                        net.minecraft.world.level.block.BonemealSource source) {
+        return false;
+    }
 }
