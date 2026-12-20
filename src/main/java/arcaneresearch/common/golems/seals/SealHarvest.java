@@ -167,10 +167,12 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
                             BlockPos belowPos = taskPos.below();
                             BlockState below = level.getBlockState(belowPos);
                             Direction rf = null;
-                            if (below.is(Blocks.FARMLAND) || below.is(Blocks.DIRT)
-                                    || below.is(Blocks.GRASS_BLOCK)) {
+                            if (seed.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                                    && blockItem.getBlock().defaultBlockState()
+                                    .canSurvive(level, taskPos)) {
                                 rf = Direction.DOWN;
-                            } else if (state.getBlock() instanceof DirectionalBlock
+                            } else if (!(seed.getItem() instanceof net.minecraft.world.item.BlockItem)
+                                    && state.getBlock() instanceof DirectionalBlock
                                     && state.hasProperty(DirectionalBlock.FACING)) {
                                 rf = state.getValue(DirectionalBlock.FACING);
                             }

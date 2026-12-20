@@ -157,7 +157,7 @@ public class SealRenderer {
         RenderType middleType = seeThrough
                 ? RenderTypes.textSeeThrough(MIDDLE) : RenderTypes.entityTranslucent(MIDDLE);
         UtilsFX.renderQuadCentered(poseStack, buffers.getBuffer(middleType),
-                1, 1, 0, 1.0F, r, g, b, alpha * 0.8f, 0xF000F0);
+                1, 1, 0, 0.9F, r, g, b, alpha * 0.8f, 200);
         poseStack.popPose();
         if (seal.getSeal() instanceof ISealConfigArea) {
             net.minecraft.world.phys.AABB areaBox =
@@ -190,7 +190,7 @@ public class SealRenderer {
                     RenderType frameType = seeThrough
                             ? RenderTypes.textSeeThrough(CFRAME) : RenderTypes.entityTranslucent(CFRAME);
                     UtilsFX.renderQuadCentered(poseStack, buffers.getBuffer(frameType),
-                            1, 1, 0, 1.0F, r, g, b, alpha * 0.7f, 0xF000F0);
+                            1, 1, 0, 1.0F, r, g, b, alpha * 0.7f, 200);
                     poseStack.popPose();
                     w++;
                 }

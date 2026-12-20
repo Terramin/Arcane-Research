@@ -86,7 +86,9 @@ public class AuraThread implements Runnable {
         }
     }
     private void updateMoonPhaseModifiers(ServerLevel level) {
-        int moonPhase = (int) Math.floorMod(level.getOverworldClockTime() / 24000L, 8L);
+        int moonPhase = level.environmentAttributes()
+                .getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE)
+                .index();
         phaseVis = PHASE_VIS_TABLE[moonPhase];
         phaseMax = 1.0f + PHASE_MAX_TABLE[moonPhase];
         phaseFlux = 0.25f - phaseVis;

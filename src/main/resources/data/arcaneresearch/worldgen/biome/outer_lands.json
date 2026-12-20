@@ -3,8 +3,8 @@
   "downfall": 0.1,
   "has_precipitation": false,
   "attributes": {
-    "minecraft:visual/sky_color": 10518688,
-    "minecraft:visual/fog_color": 10518688,
+    "minecraft:visual/sky_color": "#504050",
+    "minecraft:visual/fog_color": "#181318",
     "minecraft:visual/water_fog_color": 329011,
     "minecraft:audio/ambient_sounds": {
       "mood": {

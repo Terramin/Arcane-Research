@@ -9,12 +9,24 @@
     "minecraft:gameplay/can_start_raid": false,
     "minecraft:gameplay/piglins_zombify": true,
     "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
+    "minecraft:gameplay/straw_bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "destroy_on_use": true
+    },
     "minecraft:visual/cloud_height": 50.0,
-    "minecraft:visual/fog_color": 10518688,
-    "minecraft:visual/sky_color": 10518688
+    "minecraft:visual/fog_color": "#181318",
+    "minecraft:visual/moon_angle": 0.0,
+    "minecraft:visual/moon_phase": "full_moon",
+    "minecraft:visual/sky_color": "#504050",
+    "minecraft:visual/sky_light_color": "#7a7aff",
+    "minecraft:visual/sky_light_factor": 0.0,
+    "minecraft:visual/star_angle": 180.0,
+    "minecraft:visual/star_brightness": 0.28125,
+    "minecraft:visual/sun_angle": 180.0
   },
   "coordinate_scale": 1.0,
+  "default_clock": "minecraft:overworld",
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
   "has_fixed_time": true,
@@ -29,5 +41,6 @@
     "max_inclusive": 7,
     "min_inclusive": 0
   },
-  "skybox": "none"
+  "skybox": "overworld",
+  "timelines": "minecraft:moon"
 }

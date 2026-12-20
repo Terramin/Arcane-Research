@@ -27,7 +27,11 @@ public final class GolemHoming {
         boolean foundCeiling = false;
         BlockPos check = home;
         while (!foundCeiling && check.getY() < mob.level().getMaxY()) {
-            if (mob.level().getBlockState(check.above()).isSolid()) {
+            net.minecraft.world.level.block.state.BlockState above =
+                    mob.level().getBlockState(check.above());
+            if (above.isSolid()
+                    && !above.is(net.minecraft.world.level.block.Blocks.COBWEB)
+                    && !above.is(net.minecraft.world.level.block.Blocks.BAMBOO_SAPLING)) {
                 foundCeiling = true;
             } else {
                 newY++;

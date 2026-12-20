@@ -7,7 +7,6 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -31,7 +30,7 @@ public class MapBossData extends SavedData {
             .codec();
     public static final SavedDataType<MapBossData> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "boss_map_data"),
-            MapBossData::new, CODEC, DataFixTypes.SAVED_DATA_MAP_DATA);
+            MapBossData::new, CODEC);
 
     private static final Set<ResourceKey<Level>> MIGRATED = ConcurrentHashMap.newKeySet();
 
@@ -48,10 +47,13 @@ public class MapBossData extends SavedData {
      
     private static void migrateLegacyData(ServerLevel level) {
 
-        if (!level.dimension().equals(Level.OVERWORLD) || !MIGRATED.add(level.dimension())) {
+        if (!MIGRATED.add(level.dimension())) {
             return;
         }
-        Path dataDir = level.getServer().getWorldPath(LevelResource.DATA);
+        // 1.20.1 kept saved data per dimension: <dimension>/data/BossMapData.dat
+        Path dataDir = level.dimension().identifier()
+                .resolveAgainst(level.getServer().getWorldPath(LevelResource.ROOT).resolve("dimensions"))
+                .resolve("data");
         Path oldFile = dataDir.resolve(DATA_NAME + ".dat");
         Path newFile = dataDir.resolve(Arcaneresearch.MODID).resolve("boss_map_data.dat");
         if (!Files.exists(oldFile) || Files.exists(newFile)) {
@@ -59,7 +61,8 @@ public class MapBossData extends SavedData {
         }
         try (InputStream in = Files.newInputStream(oldFile)) {
             CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
-            level.getDataStorage().set(TYPE, load(tag));
+            // 1.20.1 SavedDataStorage wrapped the payload: {"data": {"bossCount": n}}
+            level.getDataStorage().set(TYPE, load(tag.getCompoundOrEmpty("data")));
         } catch (Exception e) {
             Arcaneresearch.LOGGER.warn("Failed to migrate legacy boss map data from {}", oldFile, e);
         }

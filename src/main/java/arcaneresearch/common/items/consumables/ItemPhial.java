@@ -82,7 +82,9 @@ public class ItemPhial extends ItemEssentiaContainer {
     }
 
     private static InteractionResult result(Level level) {
-        return InteractionResult.SUCCESS;
+        // Same as the 1.20.1 InteractionResult.sidedSuccess(isClientSide): the
+        // client predicts the swing, the server reports CONSUME (no packet).
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @Override

@@ -124,13 +124,13 @@ public class CommandArcaneresearch {
         builder.then(Commands.literal("reload")
                 .executes(context -> reload(context.getSource())));
         builder.then(Commands.literal("spawnaura")
-                .then(Commands.argument("vis", net.minecraft.commands.arguments.IntegerArgument.integer(0))
+                .then(Commands.argument("vis", net.minecraft.commands.arguments.FloatArgument.floatArg(0))
                         .executes(context -> spawnAura(context.getSource(),
-                                net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "vis"), 0.0f))
-                        .then(Commands.argument("flux", net.minecraft.commands.arguments.IntegerArgument.integer(0))
+                                net.minecraft.commands.arguments.FloatArgument.getFloat(context, "vis"), 0.0f))
+                        .then(Commands.argument("flux", net.minecraft.commands.arguments.FloatArgument.floatArg(0))
                                 .executes(context -> spawnAura(context.getSource(),
-                                        net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "vis"),
-                                        net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "flux"))))));
+                                        net.minecraft.commands.arguments.FloatArgument.getFloat(context, "vis"),
+                                        net.minecraft.commands.arguments.FloatArgument.getFloat(context, "flux"))))));
         builder.then(Commands.literal("removerift")
                 .executes(context -> removeRift(context.getSource())));
         builder.then(Commands.literal("research")

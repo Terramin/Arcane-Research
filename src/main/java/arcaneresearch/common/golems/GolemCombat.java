@@ -24,8 +24,15 @@ public final class GolemCombat {
         AttributeInstance attack = golem.getAttribute(Attributes.ATTACK_DAMAGE);
         float damage = (float) (attack != null ? attack.getValue() : 0.0);
         int knockback = (int) golem.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+        net.minecraft.world.damagesource.DamageSource source = golem.damageSources().mobAttack(golem);
+        if (target instanceof LivingEntity livingTarget
+                && golem.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            damage = EnchantmentHelper.modifyDamage(serverLevel, golem.getMainHandItem(), livingTarget, source, damage);
+            knockback += (int) EnchantmentHelper.modifyKnockback(
+                    serverLevel, golem.getMainHandItem(), livingTarget, source, 0.0F);
+        }
 
-        boolean hit = target.hurtOrSimulate(golem.damageSources().mobAttack(golem), damage);
+        boolean hit = target.hurtOrSimulate(source, damage);
         if (!hit) {
             return false;
         }
@@ -44,8 +51,7 @@ public final class GolemCombat {
             golem.setDeltaMovement(motion.x * 0.6, motion.y, motion.z * 0.6);
         }
         if (golem.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            EnchantmentHelper.doPostAttackEffects(serverLevel, target,
-                    golem.damageSources().mobAttack(golem));
+            EnchantmentHelper.doPostAttackEffects(serverLevel, target, source);
         }
 
         GolemArm arms = props.getArms();

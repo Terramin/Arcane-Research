@@ -77,7 +77,8 @@ public class AIGotoBlock extends AIGoto {
         for (Direction face : Direction.Plane.HORIZONTAL) {
             BlockPos adjacent = pos.relative(face);
             BlockState state = golem.level().getBlockState(adjacent);
-            if (!state.isSolid()) {
+            if (!state.isSolid() || state.is(net.minecraft.world.level.block.Blocks.COBWEB)
+                    || state.is(net.minecraft.world.level.block.Blocks.BAMBOO_SAPLING)) {
                 double dist = adjacent.distToCenterSqr(golem.getX(), golem.getY(), golem.getZ());
                 if (dist < closestDist) {
                     closest = adjacent;
