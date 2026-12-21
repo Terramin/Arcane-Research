@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +28,7 @@ import arcaneresearch.client.gui.GuiRenderHelper;
 import arcaneresearch.client.gui.RecipeGroups;
 import arcaneresearch.client.gui.RecipeRenderer;
 import arcaneresearch.client.lib.AspectRenderer;
+import arcaneresearch.client.lib.GalacticText;
 import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.common.lib.crafting.CrucibleRecipeType;
 import arcaneresearch.common.lib.crafting.InfusionRecipeType;
@@ -634,10 +636,29 @@ public class ResearchPageScreen extends Screen {
             if (!line.isEmpty()) {
                 line = line.trim();
                 boolean big = line.endsWith("~B");
-                page.contents.add(discoveryLocked ? "§k" + line + "§r" : line);
-                heightRemaining -= lineHeight;
-                if (big) {
-                    heightRemaining -= (int) (lineHeight * 0.66);
+                if (discoveryLocked) {
+                    String hidden = big ? line.substring(0, line.length() - 2).trim() : line;
+                    List<FormattedCharSequence> wrapped =
+                            GalacticText.wrapHidden(font, hidden, PAGE_WIDTH - 8, 0);
+                    for (int w = 0; w < wrapped.size(); w++) {
+                        boolean spacing = big && w == wrapped.size() - 1;
+                        page.contents.add(new GalacticLine(wrapped.get(w), spacing));
+                        heightRemaining -= lineHeight;
+                        if (spacing) {
+                            heightRemaining -= (int) (lineHeight * 0.66);
+                        }
+                        if (heightRemaining < lineHeight && !page.contents.isEmpty()) {
+                            heightRemaining = 210;
+                            out.add(page.copy());
+                            page = new Page();
+                        }
+                    }
+                } else {
+                    page.contents.add(line);
+                    heightRemaining -= lineHeight;
+                    if (big) {
+                        heightRemaining -= (int) (lineHeight * 0.66);
+                    }
                 }
             }
             while (!pendingImages.isEmpty() && heightRemaining >= pendingImages.get(0).ah + 2) {
@@ -942,6 +963,12 @@ public class ResearchPageScreen extends Screen {
                 graphics.drawString(font, visible, x, lineY - 6, 0x202020, false);
                 lineY += font.lineHeight;
                 if (text.endsWith("~B")) {
+                    lineY += (int) (font.lineHeight * 0.66);
+                }
+            } else if (content instanceof GalacticLine galactic) {
+                graphics.drawString(font, galactic.text(), x, lineY - 6, 0xFF202020, false);
+                lineY += font.lineHeight;
+                if (galactic.spacing()) {
                     lineY += (int) (font.lineHeight * 0.66);
                 }
             } else if (content instanceof PageImage pi) {
@@ -1835,6 +1862,8 @@ public class ResearchPageScreen extends Screen {
             p.contents.addAll(contents);
             return p;
         }
+    }
+    private record GalacticLine(FormattedCharSequence text, boolean spacing) {
     }
     private static class PageStructure {
         record Cell(int x, int y, int z, ItemStack stack) {
