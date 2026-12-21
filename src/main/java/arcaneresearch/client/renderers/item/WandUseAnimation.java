@@ -1,5 +1,7 @@
 package arcaneresearch.client.renderers.item;
 
+import javax.annotation.Nullable;
+
 import arcaneresearch.api.wands.FocusItem;
 import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.api.wands.IFocusHostWand;
@@ -9,11 +11,21 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 
+/**
+ * Wand hand pose primitives and capture entry points.
+ *
+ * <p>Pose composition lives in {@link WandPose}; this class owns the numeric
+ * building blocks (offset, base pose, model basis, wave) and the probe values.
+ * Captures are stored in {@link WandTipTracker}.
+ */
 @OnlyIn(Dist.CLIENT)
 public final class WandUseAnimation {
 
@@ -27,10 +39,6 @@ public final class WandUseAnimation {
     private static final float WAVE_DEGREES = 10.0F;
 
     private static final float WAVE_PIVOT_Y = -1.0F;
-    public static float lastEquipMain = 0.0F;
-    public static float lastEquipOff = 0.0F;
-    public static float lastSwingMain = 0.0F;
-    public static float lastSwingOff = 0.0F;
 
     public static final IClientItemExtensions HAND_EXTENSION = new IClientItemExtensions() {
         @Override
@@ -38,89 +46,10 @@ public final class WandUseAnimation {
                                                ItemStack stack, float partialTick, float equipProgress, float swingProgress) {
             InteractionHand hand = arm == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-            boolean result = applyHandPose(poseStack, player, arm, stack, hand, mirror,
+            return applyHandPose(poseStack, player, arm, stack, hand, mirror,
                     partialTick, equipProgress, swingProgress);
-            if (hand == InteractionHand.MAIN_HAND) {
-                lastEquipMain = equipProgress;
-                lastSwingMain = swingProgress;
-            } else {
-                lastEquipOff = equipProgress;
-                lastSwingOff = swingProgress;
-            }
-            return result;
         }
     };
-
-    private static final Tip TIP_MAIN = new Tip();
-    private static final Tip TIP_OFF = new Tip();
-    private static final long TIP_MAX_AGE_NS = 250_000_000L;
-
-    public static final class Tip {
-        private final org.joml.Matrix4f matrix = new org.joml.Matrix4f();
-        private float tipY = 1.16F;
-        private float mirror = 1.0F;
-        private long stamp;
-        private boolean valid;
-
-        public boolean fresh() {
-            return this.valid && System.nanoTime() - this.stamp <= TIP_MAX_AGE_NS;
-        }
-
-        public boolean project(float modelDx, float modelDy, float modelDz, org.joml.Vector3f out) {
-            if (!fresh()) {
-                return false;
-            }
-            // The final centering translate is mirror * 0.5 on X and +0.5 on Y/Z.
-            // It is folded into the probe point, so X must follow the hand mirror.
-            org.joml.Vector4f p = new org.joml.Vector4f(this.mirror * 0.5F + modelDx,
-                    this.tipY + modelDy, 0.5F + modelDz, 1.0F);
-            this.matrix.transform(p);
-            out.set(p.x, p.y, p.z);
-            return true;
-        }
-    }
-
-    public static boolean projectTip(InteractionHand hand, float modelDx, float modelDy, float modelDz,
-                                     org.joml.Vector3f out) {
-        return tip(hand).project(modelDx, modelDy, modelDz, out);
-    }
-
-    private static Tip tip(InteractionHand hand) {
-        return hand == InteractionHand.MAIN_HAND ? TIP_MAIN : TIP_OFF;
-    }
-
-    public static float tipModelY(ItemStack stack) {
-        boolean staff = false;
-        boolean sceptre = false;
-        boolean hasFocus = false;
-        if (stack.getItem() instanceof IFocusHostWand wand) {
-            staff = wand.isStaff(stack);
-            sceptre = wand.isSceptre(stack);
-            hasFocus = wand.getFocus(stack) != null;
-        } else if (stack.getItem() instanceof IFocusHost focusHost) {
-            hasFocus = focusHost.getFocus(stack) != null;
-        }
-        if (hasFocus) {
-            return staff ? 0.5546875F : 0.6875F;
-        }
-        if (staff) {
-            return 0.36875F;
-        }
-        return sceptre ? 0.58125F : 0.5625F;
-    }
-
-    private static void captureTip(PoseStack pose, InteractionHand hand, ItemStack stack, float mirror) {
-        if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
-            return;
-        }
-        float tipY = tipModelY(stack);
-        Tip target = tip(hand);
-        target.matrix.set(pose.last().pose());
-        target.tipY = tipY;
-        target.mirror = mirror;
-        target.stamp = System.nanoTime();
-        target.valid = true;
-    }
 
     private WandUseAnimation() {
     }
@@ -139,54 +68,27 @@ public final class WandUseAnimation {
         }
         int elapsedTicks = useStack.getUseDuration() - player.getUseItemRemainingTicks();
         float elapsed = (float) elapsedTicks + partialTick;
-        return new AnimState(true, elapsed,
-                60.0F * Math.min(elapsed, 3.0F) / 3.0F, useStack);
+        return new AnimState(true, elapsed, waveTilt(elapsed), useStack);
+    }
+
+    /** Wave envelope. Single source for the resolveState records and {@link WandPose}. */
+    public static float waveTilt(float ticksUsing) {
+        return 60.0F * Math.min(ticksUsing, 3.0F) / 3.0F;
     }
 
     public static void applyPoseOffset(PoseStack pose, float mirror) {
         pose.translate(mirror * POSE_OFFSET_X, POSE_OFFSET_Y, POSE_OFFSET_Z);
     }
 
-    public static boolean applyHandPose(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack handStack,
-                                        InteractionHand hand, float mirror,
-                                        float partialTick, float equipProgress, float swingProgress) {
-        if (handStack.isEmpty() || !(handStack.getItem() instanceof IFocusHost)) {
-            return false;
-        }
-        applyPoseOffset(pose, mirror);
-        applyPoseChain(pose, player, arm, handStack, hand, mirror, partialTick, equipProgress, swingProgress);
-
-        captureTip(pose, hand, handStack, mirror);
-
-        // Final centering offset must be mirrored too, otherwise the left-hand wand
-        // is shifted right/towards the screen relative to the right-hand one.
-        pose.translate(mirror * 0.5F, 0.5F, 0.5F);
-        return true;
-    }
-
-    public static void applyPoseChain(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack handStack,
-                                      InteractionHand hand, float mirror,
-                                      float partialTick, float equipProgress, float swingProgress) {
-        int i = arm == HumanoidArm.RIGHT ? 1 : -1;
-        AnimState st = resolveState(player, handStack, hand, partialTick);
-        boolean usingNow = st != null && st.using;
-        applyBasePose(pose, player, arm, i, usingNow, player.getUseItem(), equipProgress, swingProgress, partialTick);
-        applyModelBasis(pose, mirror, handStack);
-        if (st != null) {
-            applyWaveBlock(pose, mirror, st.u(), st.tilt(), st.focusStack());
-        }
-    }
-
-    public static void applyBasePose(PoseStack pose, LocalPlayer player, HumanoidArm arm, int i, boolean using,
-                                     net.minecraft.world.item.ItemStack useStack,
-                                     float equipProgress, float swingProgress, float partialTick) {
+    public static void applyBasePose(PoseStack pose, int i, boolean using,
+                                     float equipProgress, float swingProgress, float useTicks) {
         float mirror = i;
         if (!using) {
             applyMissSway(pose, mirror, swingProgress);
         }
         applyCarryPose(pose, mirror, equipProgress, swingProgress);
         if (using) {
-            applyDrawPose(pose, mirror, player.getTicksUsingItem() + partialTick);
+            applyDrawPose(pose, mirror, useTicks);
         }
     }
 
@@ -267,5 +169,70 @@ public final class WandUseAnimation {
         pose.mulPose(Axis.ZN.rotationDegrees(mirror * Mth.sin(u / rollPeriod) * degrees * envelope));
         pose.mulPose(Axis.XP.rotationDegrees(Mth.sin(u / pitchPeriod) * degrees * envelope));
         pose.translate(0.0F, -WAVE_PIVOT_Y, 0.0F);
+    }
+
+    /**
+     * Applies the full hand pose and captures the tip probe. The {@code PoseStack}
+     * ends with the final centering translate the item renderer expects.
+     */
+    public static boolean applyHandPose(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack handStack,
+                                        InteractionHand hand, float mirror, float partialTick,
+                                        float equipProgress, float swingProgress) {
+        if (handStack.isEmpty() || !(handStack.getItem() instanceof IFocusHost)) {
+            return false;
+        }
+        AnimState st = resolveState(player, handStack, hand, partialTick);
+        WandPose.apply(pose, new WandPose.WandPoseInput(arm, hand, mirror, handStack,
+                st != null ? st.focusStack() : player.getUseItem(), st != null,
+                equipProgress, swingProgress, partialTick,
+                st != null ? st.u() : player.getTicksUsingItem() + partialTick));
+        captureTip(pose, player, arm, handStack,
+                new WandTipTracker.Snapshot(equipProgress, swingProgress, mirror, handStack));
+        // Final centering offset must be mirrored too, otherwise the left-hand wand
+        // is shifted right/towards the screen relative to the right-hand one.
+        pose.translate(mirror * 0.5F, 0.5F, 0.5F);
+        return true;
+    }
+
+    private static void captureTip(PoseStack pose, LocalPlayer owner, HumanoidArm arm, ItemStack stack,
+                                   WandTipTracker.Snapshot snapshot) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof IFocusHost)) {
+            return;
+        }
+        captureHandTip(owner, arm, pose.last().pose(), tipModelY(stack), snapshot);
+    }
+
+    /** Hand probe capture (tests call it directly with a token owner). */
+    static void captureHandTip(Object owner, HumanoidArm arm, Matrix4fc matrix, float probeY,
+                               @Nullable WandTipTracker.Snapshot snapshot) {
+        WandTipTracker.instance().capture(owner, arm, WandTipTracker.Source.HAND, matrix,
+                arm == HumanoidArm.RIGHT ? 0.5F : -0.5F, probeY, 0.5F, snapshot);
+    }
+
+    public static boolean projectTip(Player player, InteractionHand hand,
+                                     float modelDx, float modelDy, float modelDz, Vector3f out) {
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm() : player.getMainArm().getOpposite();
+        return WandTipTracker.instance().project(arm, player, modelDx, modelDy, modelDz, out);
+    }
+
+    public static float tipModelY(ItemStack stack) {
+        boolean staff = false;
+        boolean sceptre = false;
+        boolean hasFocus = false;
+        if (stack.getItem() instanceof IFocusHostWand wand) {
+            staff = wand.isStaff(stack);
+            sceptre = wand.isSceptre(stack);
+            hasFocus = wand.getFocus(stack) != null;
+        } else if (stack.getItem() instanceof IFocusHost focusHost) {
+            hasFocus = focusHost.getFocus(stack) != null;
+        }
+        if (hasFocus) {
+            return staff ? 0.5546875F : 0.6875F;
+        }
+        if (staff) {
+            return 0.36875F;
+        }
+        return sceptre ? 0.58125F : 0.5625F;
     }
 }
