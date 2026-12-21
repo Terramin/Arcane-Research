@@ -1,5 +1,6 @@
 package arcaneresearch.discovered.client;
 
+import arcaneresearch.client.lib.GalacticText;
 import arcaneresearch.helper.IDsHelper;
 import java.util.List;
 
@@ -36,6 +37,10 @@ public class DiscoveredNoteHandRenderer {
     private static final Identifier UNKNOWN_TAG =
             IDsHelper.mod("textures/aspects/_unknown.png");
     private static final int TEXT_COLOR = 0xFF685E4A;
+    /** Ink used for the question-mark placeholder of an aspect that is not studied yet. */
+    private static final int UNKNOWN_TAG_COLOR = TEXT_COLOR;
+    /** Opacity of a studied aspect's icon (0x96 = 150). */
+    private static final int KNOWN_TAG_ALPHA = 0x96;
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
@@ -139,10 +144,7 @@ public class DiscoveredNoteHandRenderer {
     }
 
     private static Component scrambled(Component in) {
-        if (in == null) {
-            return Component.empty();
-        }
-        return in.copy().withStyle(s -> s.withObfuscated(true));
+        return GalacticText.scramble(in, 0);
     }
 
     private static void renderNotes(Minecraft mc, ItemStack stack, PoseStack pose,
@@ -187,28 +189,21 @@ public class DiscoveredNoteHandRenderer {
                     continue;
                 }
                 int have = a < haveLen ? haveArr[a] : 0;
-                if (have <= 0 && total < 0.5F) {
-                    continue;
-                }
                 float tagProgress = data.getTagProgress(tag);
                 boolean known = tagProgress >= 0.3F;
-                Identifier icon;
-                if (known) {
-                    Identifier image = tag.getImage();
-                    icon = image == null ? UNKNOWN_TAG : image;
-                    if (icon == null) {
-                        icon = UNKNOWN_TAG;
-                    }
-                } else {
+                // Unstudied aspects keep their slot and show the question-mark
+                // placeholder instead of leaving an empty space.
+                Identifier icon = known ? tag.getImage() : null;
+                if (icon == null) {
                     icon = UNKNOWN_TAG;
                 }
                 float x = 15.0F + (index % 4) * 30.0F;
                 float y = 28.0F + (index / 4) * 13.0F;
-                int color = known ? tag.getColor() : 0xFFFFFF;
+                int color = known ? tag.getColor() : UNKNOWN_TAG_COLOR;
                 int r = (color >> 16) & 0xFF;
                 int g = (color >> 8) & 0xFF;
                 int b = color & 0xFF;
-                int alpha = known ? 150 : 255;
+                int alpha = known ? KNOWN_TAG_ALPHA : (UNKNOWN_TAG_COLOR >>> 24) & 0xFF;
                 pose.pushPose();
                 pose.translate(x, y, -0.02F);
                 pose.scale(6.0F, 6.0F, 3.0F);

@@ -1,5 +1,4 @@
 package arcaneresearch.discovered.table;
-import arcaneresearch.common.lib.utils.WholeTagCodec;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -82,7 +81,7 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
 
     @Override
     public @NotNull ItemStack getItem(int slot) {
-        return items.get(slot);
+        return slot >= 0 && slot < SIZE ? items.get(slot) : ItemStack.EMPTY;
     }
 
     @Override
@@ -101,6 +100,9 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
 
     @Override
     public void setItem(int slot, @NotNull ItemStack stack) {
+        if (slot < 0 || slot >= SIZE) {
+            return;
+        }
         items.set(slot, stack);
         if (stack.getCount() > getMaxStackSize()) {
             stack.setCount(getMaxStackSize());
@@ -137,22 +139,8 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        portSaveExtra(tag);
-        output.store(WholeTagCodec.MAP_CODEC, tag);
-    }
-
-    private void portSaveExtra(CompoundTag tag) {
-        net.minecraft.world.level.storage.TagValueOutput out =
-                net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                        net.minecraft.util.ProblemReporter.DISCARDING, registries());
-        ContainerHelper.saveAllItems(out, items);
-        tag.merge(out.buildResult());
-        tag.putBoolean("Safe", safe);
-    }
-
-    private net.minecraft.core.HolderGetter.Provider registries() {
-        return level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
+        ContainerHelper.saveAllItems(output, items);
+        output.putBoolean("Safe", safe);
     }
 
     @Override
@@ -163,6 +151,10 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
                         net.minecraft.util.ProblemReporter.DISCARDING, registries);
         ContainerHelper.saveAllItems(out, items);
         tag.merge(out.buildResult());
+        // Keep the client copy's mode in step with the server; the 1.20.1
+        // handleUpdateTag only restored the inventory, which left the client
+        // tile stuck on the default "cursory" mode after every block update.
+        tag.putBoolean("Safe", safe);
         return tag;
     }
 
@@ -174,16 +166,15 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
     @Override
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
-    }
-
-    private void portLoadExtra(CompoundTag tag) {
-        net.minecraft.world.level.storage.ValueInput in =
-                net.minecraft.world.level.storage.TagValueInput.create(
-                        net.minecraft.util.ProblemReporter.DISCARDING, registries(), tag);
         items.clear();
-        ContainerHelper.loadAllItems(in, items);
-        safe = !tag.contains("Safe") || tag.getBooleanOr("Safe", false);
+        // Read through the original ValueInput: it carries the registry
+        // context the caller passed (BlockEntity.loadStatic has no level yet,
+        // so re-wrapping the tag would lose it and drop items whose components
+        // need a registry lookup).
+        ContainerHelper.loadAllItems(input, items);
+        // An update tag from an older save may not carry "Safe"; in that case
+        // keep the current mode instead of silently resetting it.
+        safe = input.getBooleanOr("Safe", safe);
         recalc = true;
     }
 

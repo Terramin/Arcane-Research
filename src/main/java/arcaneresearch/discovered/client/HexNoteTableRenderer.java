@@ -41,6 +41,12 @@ public class HexNoteTableRenderer implements BlockEntityRenderer<HexNoteTableTil
             IDsHelper.mod("textures/block/restable_model.png");
 
     private static ItemStack thaumoStack;
+    // The thaumometer's ground transform was re-centred for dropped items:
+    // translation 0 -> 2/16 blocks and scale 0.35 -> 0.25. Undo both here
+    // (after the table's own 0.6 scale) so the displayed item keeps its old
+    // size and height instead of floating above the table.
+    private static final float THAUMOMETER_SCALE = 0.6F * 0.35F / 0.25F;
+    private static final float THAUMOMETER_OFFSET = -2.0F / 16.0F;
     private final ResearchTableModel scrollModel;
 
     public HexNoteTableRenderer(BlockEntityRendererProvider.Context context) {
@@ -66,6 +72,13 @@ public class HexNoteTableRenderer implements BlockEntityRenderer<HexNoteTableTil
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.blockEntity = blockEntity;
         state.partialTick = partialTicks;
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(HexNoteTableTile blockEntity) {
+        // The table model and the scroll/quill/wallet overlays span both halves,
+        // so the default single-block box culls them too early.
+        return new net.minecraft.world.phys.AABB(blockEntity.getBlockPos()).inflate(1.0D);
     }
 
     @Override
@@ -138,7 +151,8 @@ public class HexNoteTableRenderer implements BlockEntityRenderer<HexNoteTableTil
                     poseStack.rotate(Axis.XP.rotationDegrees(180));
                     poseStack.translate(1.0, 0.15, 0.0);
                     poseStack.rotate(Axis.YP.rotationDegrees(-22.5F));
-                    poseStack.scale(0.6F, 0.6F, 0.6F);
+                    poseStack.scale(THAUMOMETER_SCALE, THAUMOMETER_SCALE, THAUMOMETER_SCALE);
+                    poseStack.translate(THAUMOMETER_OFFSET, THAUMOMETER_OFFSET, THAUMOMETER_OFFSET);
                     ItemStackRenderState itemState = new ItemStackRenderState();
                     Minecraft.getInstance().getItemModelResolver().updateForTopItem(
                             itemState, thaumo, ItemDisplayContext.GROUND, tile.getLevel(), null, 0);

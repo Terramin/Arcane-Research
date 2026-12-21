@@ -50,31 +50,40 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     private static final Identifier CAP_OUTER =
             Identifier.fromNamespaceAndPath("arcaneresearch", "textures/models/obelisk_cap_2.png");
 
-    // 1.20.1 used RenderType.entityTranslucent for the field layers, the side sheets and the
-    // far LOD quad. That shard was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE (it DID write
-    // depth: the composite-state builder defaults to the depth-writing write mask and
-    // entity_translucent never overrides it) and depth-tested with LEQUAL. Without the depth
-    // write the opaque particlefield/tunnel textures of the far walls simply overwrite the
-    // near ones and the obelisk looks see-through. The additive layer keeps the 1.20.1
-    // COLOR_WRITE (no depth write) semantics, the caps keep golemGhost, whose 1.20.1
-    // counterpart was TRANSLUCENT + NO_CULL + COLOR_DEPTH_WRITE.
+    // Per-layer state reconstructed from the original Thaumcraft obelisk renderer
+    // (TileEldritchObeliskRenderer.drawPlane*):
+    //   - lighting is disabled for every plane layer (glDisable(GL_LIGHTING)) and the
+    //     depth mask is left untouched (depth test and write enabled);
+    //   - layer 0 (tunnel) is alpha blended (SRC_ALPHA, ONE_MINUS_SRC_ALPHA);
+    //   - layer 1 switches the blend to (ONE, ONE);
+    //   - the far-LOD particlefield32 quad is drawn with blending disabled (opaque).
+    // The layers 1-15 blend is the one place where the additive state of the original
+    // cannot be used literally: particlefield.png is 94.5% opaque black, and additive
+    // blending adds nothing for black, so the wall loses its dark background entirely
+    // (most obvious up close, where the sparse star texels are magnified). 1.20.1 uses
+    // entity_translucent for these layers, which keeps the opaque background and the
+    // stars on top of it; alpha is used here as well, unlit like the original.
+    // The tunnel and star layers write depth, so farther walls are correctly rejected
+    // while the coplanar layers of the near wall pass (GEQUAL). Side sheets and caps
+    // keep the 1.20.1 depth-writing translucent shards.
     //
-    // Layer order: 1.20.1's BufferSource flushed each RenderType in submission order
-    // (tunnel, additive, particlefield, side, cap). 26.4 instead batches custom geometry per
-    // RenderType into a HashMap and executes the batches in hash order, so the opaque
-    // particlefield could be drawn after the side sheets and cover the obelisk's front faces.
-    // Each layer group is therefore pinned to its own submit order (SubmitNodeStorage executes
-    // orders ascending) to restore the 1.20.1 sequence. Sorting stays per draw, i.e. per layer
-    // group, so centroid sorting can no longer reorder quads across layers.
+    // Layer order: 26.4 batches custom geometry per RenderType into a HashMap and
+    // executes the batches in hash order, so the opaque tunnel could be drawn after
+    // the star layers and cover them. Each layer group is therefore pinned to its own
+    // submit order (SubmitNodeStorage executes orders ascending).
     private static final int CATEGORY_TUNNEL = 0;
-    private static final int CATEGORY_ADDITIVE = 1;
-    private static final int CATEGORY_FIELD = 2;
-    private static final int CATEGORY_SIDE = 3;
-    private static final int CATEGORY_CAP = 4;
-    private static final RenderType TUNNEL_TYPE = sortedDepthNoCull("obelisk_tunnel", TUNNEL);
-    private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD_TRANSLUCENT = sortedDepthNoCull("obelisk_particlefield", PARTICLEFIELD);
-    private static final RenderType PARTICLEFIELD32_TYPE = sortedDepthNoCull("obelisk_particlefield32", PARTICLEFIELD32);
+    private static final int CATEGORY_STARS = 1;
+    private static final int CATEGORY_SIDE = 2;
+    private static final int CATEGORY_CAP = 3;
+    private static final RenderType TUNNEL_TYPE = unlitAlphaDepthNoCull("obelisk_tunnel", TUNNEL);
+    // Layers 1-15 are alpha blended like 1.20.1's entity_translucent: the star texture is
+    // 94.5% opaque black, and additive blending would drop that black entirely (the wall
+    // then has no darkening at all, most obvious up close where the sparse star texels are
+    // magnified). Alpha keeps the opaque dark background and the stars on top of it.
+    private static final RenderType PARTICLEFIELD_STARS = unlitAlphaDepthNoCull("obelisk_particlefield", PARTICLEFIELD);
+    // The original far-LOD quad is drawn with blending disabled: an opaque dark
+    // starfield wall, not an additive (and therefore invisible) one.
+    private static final RenderType PARTICLEFIELD32_TYPE = solidNoCull("obelisk_particlefield32", PARTICLEFIELD32);
     private static final RenderType SIDE_INNER_TYPE = sortedDepthNoCull("obelisk_side", SIDE);
     private static final RenderType SIDE_OUTER_TYPE = sortedDepthNoCull("obelisk_side_outer", SIDE_OUTER);
     private static final RenderType CAP_INNER_TYPE = TCRenderTypes.golemGhost(CAP);
@@ -94,12 +103,33 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
         return RenderType.create(name, setup);
     }
 
+    private static RenderType unlitAlphaDepthNoCull(String name, Identifier texture) {
+        RenderSetup setup = RenderSetup.builder(
+                        stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
+                                TCRenderPipelines.UNLIT_ALPHA_DEPTH_NO_CULL_VARIANT, stage)))
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .useOverlay()
+                .affectsCrumbling()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+        return RenderType.create(name, setup);
+    }
+
+    private static RenderType solidNoCull(String name, Identifier texture) {
+        RenderSetup setup = RenderSetup.builder(
+                        stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
+                                TCRenderPipelines.SOLID_NO_CULL_VARIANT, stage)))
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .useOverlay()
+                .createRenderSetup();
+        return RenderType.create(name, setup);
+    }
+
     private static int categoryFor(RenderType type) {
         if (type == TUNNEL_TYPE) {
             return CATEGORY_TUNNEL;
-        }
-        if (type == PARTICLEFIELD_ADDITIVE) {
-            return CATEGORY_ADDITIVE;
         }
         if (type == SIDE_INNER_TYPE || type == SIDE_OUTER_TYPE) {
             return CATEGORY_SIDE;
@@ -107,7 +137,7 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
         if (type == CAP_INNER_TYPE || type == CAP_OUTER_TYPE) {
             return CATEGORY_CAP;
         }
-        return CATEGORY_FIELD;
+        return CATEGORY_STARS;
     }
 
     private static final Quaternionf[] YAW_ROTATIONS = new Quaternionf[4];
@@ -294,13 +324,13 @@ public void render(@NotNull EldritchObeliskTile tile, float partialTicks, @NotNu
                 poseStack.translate(0.5F + (float) 0.0, y, 0.5F + (float) 0.0);
                 poseStack.rotate(YAW_ROTATIONS[yawIndex]);
                 Matrix4f matrix = poseStack.last().pose();
-                consumer.addVertex(matrix, -0.5F, 0.0F, 0.5F).setColor(0.5F, 0.5F, 0.5F, 0.65F).setUv(1.0F, 1.0F)
+                consumer.addVertex(matrix, -0.5F, 0.0F, 0.5F).setColor(0.5F, 0.5F, 0.5F, 1.0F).setUv(1.0F, 1.0F)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 0.0F, 1.0F);
-                consumer.addVertex(matrix, -0.5F, WALL_HEIGHT, 0.5F).setColor(0.5F, 0.5F, 0.5F, 0.65F).setUv(1.0F, 0.0F)
+                consumer.addVertex(matrix, -0.5F, WALL_HEIGHT, 0.5F).setColor(0.5F, 0.5F, 0.5F, 1.0F).setUv(1.0F, 0.0F)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 0.0F, 1.0F);
-                consumer.addVertex(matrix, 0.5F, WALL_HEIGHT, 0.5F).setColor(0.5F, 0.5F, 0.5F, 0.65F).setUv(0.0F, 0.0F)
+                consumer.addVertex(matrix, 0.5F, WALL_HEIGHT, 0.5F).setColor(0.5F, 0.5F, 0.5F, 1.0F).setUv(0.0F, 0.0F)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 0.0F, 1.0F);
-                consumer.addVertex(matrix, 0.5F, 0.0F, 0.5F).setColor(0.5F, 0.5F, 0.5F, 0.65F).setUv(0.0F, 1.0F)
+                consumer.addVertex(matrix, 0.5F, 0.0F, 0.5F).setColor(0.5F, 0.5F, 0.5F, 1.0F).setUv(0.0F, 1.0F)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 0.0F, 1.0F);
             } finally {
                 poseStack.popPose();
@@ -346,10 +376,8 @@ public void render(@NotNull EldritchObeliskTile tile, float partialTicks, @NotNu
             RenderType texType;
             if (i == 0) {
                 texType = TUNNEL_TYPE;
-            } else if (i == 1) {
-                texType = PARTICLEFIELD_ADDITIVE;
             } else {
-                texType = PARTICLEFIELD_TRANSLUCENT;
+                texType = PARTICLEFIELD_STARS;
             }
             VertexConsumer consumer = buffer.getBuffer(texType);
 

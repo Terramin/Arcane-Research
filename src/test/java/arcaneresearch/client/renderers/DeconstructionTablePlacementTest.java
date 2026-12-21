@@ -14,7 +14,7 @@ class DeconstructionTablePlacementTest {
 
     @Test
     void thaumometerStandsAboveTheTableTop() {
-        assertEquals(0.640625F, DeconstructionTablePlacement.SCALE, EPS);
+        assertEquals(0.896875F, DeconstructionTablePlacement.SCALE, EPS);
         assertTrue(DeconstructionTablePlacement.Y > 1.0F);
         assertEquals(0.5F + DeconstructionTablePlacement.OFFSET, DeconstructionTablePlacement.X, EPS);
         assertEquals(0.5F + DeconstructionTablePlacement.OFFSET, DeconstructionTablePlacement.Z, EPS);

@@ -101,12 +101,16 @@ public class HexResearchTableMenu extends AbstractContainerMenu {
         ClientInit(Inventory playerInventory, FriendlyByteBuf buf) {
             Container found = new SimpleContainer(HexNoteTableTile.SIZE);
             BlockPos foundPos = null;
-            try {
-                foundPos = buf.readBlockPos();
-                if (playerInventory != null && playerInventory.player.level().getBlockEntity(foundPos) instanceof HexNoteTableTile tile) {
-                    found = tile;
+            if (buf != null) {
+                try {
+                    foundPos = buf.readBlockPos();
+                    if (playerInventory != null && playerInventory.player != null
+                            && playerInventory.player.level().getBlockEntity(foundPos) instanceof HexNoteTableTile tile) {
+                        found = tile;
+                    }
+                } catch (Exception ignored) {
+                    foundPos = null;
                 }
-            } catch (Exception ignored) {
             }
             this.container = found;
             this.pos = foundPos;

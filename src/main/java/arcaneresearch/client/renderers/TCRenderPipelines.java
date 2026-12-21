@@ -58,6 +58,37 @@ public final class TCRenderPipelines {
             false,
             false,
             false);
+    // Original far-LOD obelisk quad: opaque (no blending), depth-tested and depth-writing.
+    public static final EntityRenderPipelineVariant SOLID_NO_CULL_VARIANT = new EntityRenderPipelineVariant(
+            "arcaneresearch_solid_no_cull",
+            ColorTargetState.DEFAULT,
+            DepthStencilState.DEFAULT,
+            EntityRenderPipelineVariant.Lighting.NONE,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false);
+    // Original obelisk plane layers: rendered with lighting disabled (glDisable(GL_LIGHTING)),
+    // the tunnel alpha blended and the star layers additive, all depth-testing and writing.
+    public static final EntityRenderPipelineVariant UNLIT_ALPHA_DEPTH_NO_CULL_VARIANT = new EntityRenderPipelineVariant(
+            "arcaneresearch_unlit_alpha_depth_no_cull",
+            new ColorTargetState(BlendFunction.TRANSLUCENT),
+            new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true),
+            EntityRenderPipelineVariant.Lighting.NONE,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false);
     // ==== end shared parity variants ====
 
     public static final RenderPipeline ORB_TENDRILS;
@@ -330,6 +361,8 @@ public final class TCRenderPipelines {
             // ==== begin shared parity variants: obelisk / aspect tag ====
             registerEntity(registrar, TRANSLUCENT_DEPTH_NO_CULL_VARIANT);
             registerEntity(registrar, UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT);
+            registerEntity(registrar, SOLID_NO_CULL_VARIANT);
+            registerEntity(registrar, UNLIT_ALPHA_DEPTH_NO_CULL_VARIANT);
             // ==== end shared parity variants ====
             registrar.registerOit(stage -> halo(stage));
 

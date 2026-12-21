@@ -9,15 +9,20 @@ import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.init.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.MoonPhase;
 
 import java.util.ArrayList;
 import java.util.Set;
 
 public class ScanSky implements IScanThing {
+
+    private static final int YAW_TOLERANCE = 10;
+    private static final int PITCH_TOLERANCE = 7;
 
     @Override
     public boolean checkThing(Player player, Object obj) {
@@ -45,7 +50,7 @@ public class ScanSky implements IScanThing {
         String dayPrefix = "CEL_" + worldDay + "_";
 
         if (sky.aligned()) {
-            int moonPhase = (int) (level.getOverworldClockTime() / 24000L % 8L);
+            int moonPhase = moonPhase(player, level);
             String key = dayPrefix + (sky.isNight() ? ("Moon" + moonPhase) : "Sun");
             if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
                 player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
@@ -103,20 +108,50 @@ public class ScanSky implements IScanThing {
         int yaw = (int) Mth.wrapDegrees(player.getYRot() + 90.0f);
         int pitch = (int) Math.abs(player.getXRot());
 
-        int celestialAngle = (int) ((level.getOverworldClockTime() % 24000L) * 360.0 / 24000.0) % 360;
-        boolean isNight = celestialAngle > 180;
-        int bodyAngle = isNight ? celestialAngle - 180 : celestialAngle;
+        // 26.4 drives the sky through environment attributes (a timeline with an
+        // eased sun/moon angle), so the linear dayTime math used on 1.20.1 no
+        // longer points at the visible body. Read the same values the sky
+        // renderer uses; the 1.20.1 tolerances and note mapping stay unchanged.
+        var attributes = level.environmentAttributes();
+        float sunAngle = attributes.getValue(EnvironmentAttributes.SUN_ANGLE, player.position());
+        boolean isNight = elevation(sunAngle) < 0.0f;
+        float bodyAngleAbsolute = isNight
+                ? attributes.getValue(EnvironmentAttributes.MOON_ANGLE, player.position())
+                : sunAngle;
+        int bodyAngle = (int) Mth.wrapDegrees(bodyAngleAbsolute - 270.0f);
+        if (bodyAngle < 0) {
+            bodyAngle += 360;
+        }
 
         boolean inRangeYaw;
         boolean inRangePitch;
         if (bodyAngle > 90) {
-            inRangeYaw = Math.abs(Math.abs(yaw) - 180) < 10;
-            inRangePitch = Math.abs(180 - bodyAngle - pitch) < 7;
+            inRangeYaw = Math.abs(Math.abs(yaw) - 180) < YAW_TOLERANCE;
+            inRangePitch = Math.abs(180 - bodyAngle - pitch) < PITCH_TOLERANCE;
         } else {
-            inRangeYaw = Math.abs(yaw) < 10;
-            inRangePitch = Math.abs(bodyAngle - pitch) < 7;
+            inRangeYaw = Math.abs(yaw) < YAW_TOLERANCE;
+            inRangePitch = Math.abs(bodyAngle - pitch) < PITCH_TOLERANCE;
         }
         return new SkyState(isNight, inRangeYaw && inRangePitch);
+    }
+
+    private int moonPhase(Player player, Level level) {
+        MoonPhase phase = level.environmentAttributes()
+                .getValue(EnvironmentAttributes.MOON_PHASE, player.position());
+        return phase == null ? (int) (level.getOverworldClockTime() / 24000L % 8L) : phase.index();
+    }
+
+    /**
+     * Height of a celestial body above the horizon, in degrees, from the 26.4
+     * sun/moon angle attribute (0 = zenith, 90 = setting/west horizon,
+     * 180 = nadir, 270 = rising/east horizon).
+     */
+    private static float elevation(float angle) {
+        float wrapped = angle % 360.0f;
+        if (wrapped < 0.0f) {
+            wrapped += 360.0f;
+        }
+        return wrapped <= 180.0f ? 90.0f - wrapped : wrapped - 270.0f;
     }
 
     private void giveNote(Player player, int meta) {

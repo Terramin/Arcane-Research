@@ -1,5 +1,4 @@
 package arcaneresearch.discovered.table;
-import arcaneresearch.common.lib.utils.WholeTagCodec;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -136,7 +135,13 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
         Level level = getLevel();
         if (level != null && !level.isClientSide()) {
             Containers.dropContents(level, worldPosition, this);
+            items.clear();
         }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        dropContents();
     }
 
     public AspectList getBonus() {
@@ -236,55 +241,61 @@ public class HexNoteTableTile extends BlockEntity implements Container, MenuProv
     @Override
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
-    }
-
-    private void portLoadExtra(CompoundTag tag) {
-        loadData(tag);
-    }
-
-    private void loadData(CompoundTag tag) {
         items.clear();
-        net.minecraft.world.level.storage.ValueInput in =
-                net.minecraft.world.level.storage.TagValueInput.create(
-                        net.minecraft.util.ProblemReporter.DISCARDING, registries(), tag);
-        ContainerHelper.loadAllItems(in, items);
+        ContainerHelper.loadAllItems(input, items);
+        loadBonus(input);
+    }
+
+    private void loadBonus(ValueInput input) {
         bonusAspects.clear();
         try {
-            bonusAspects.readFromNBT(tag, "bonus");
+            for (ValueInput entry : input.childrenListOrEmpty("bonus")) {
+                Aspect aspect = Aspect.getAspect(entry.getStringOr("key", ""));
+                int amount = entry.getIntOr("amount", 0);
+                if (aspect != null && amount > 0) {
+                    bonusAspects.add(aspect, amount);
+                }
+            }
         } catch (Exception ignored) {
         }
-    }
-
-    private net.minecraft.core.HolderGetter.Provider registries() {
-        return level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
     }
 
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        portSaveExtra(tag);
-        output.store(WholeTagCodec.MAP_CODEC, tag);
+        ContainerHelper.saveAllItems(output, items);
+        saveBonus(output);
     }
 
-    private void portSaveExtra(CompoundTag tag) {
-        saveData(tag);
-    }
-
-    private void saveData(CompoundTag tag) {
-        net.minecraft.world.level.storage.TagValueOutput out =
-                net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                        net.minecraft.util.ProblemReporter.DISCARDING, registries());
-        ContainerHelper.saveAllItems(out, items);
-        tag.merge(out.buildResult());
-        bonusAspects.writeToNBT(tag, "bonus");
+    private void saveBonus(ValueOutput output) {
+        ValueOutput.ValueOutputList list = output.childrenList("bonus");
+        Aspect[] aspects = bonusAspects.getAspects();
+        if (aspects == null) {
+            return;
+        }
+        for (Aspect aspect : aspects) {
+            if (aspect == null) {
+                continue;
+            }
+            String tag = aspect.getTag();
+            int amount = bonusAspects.getAmount(aspect);
+            if (tag == null || amount <= 0) {
+                continue;
+            }
+            ValueOutput entry = list.addChild();
+            entry.putString("key", tag);
+            entry.putInt("amount", amount);
+        }
     }
 
     @Override
     public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveData(tag);
+        CompoundTag tag = super.getUpdateTag(registries);
+        net.minecraft.world.level.storage.TagValueOutput out =
+                net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                        net.minecraft.util.ProblemReporter.DISCARDING, registries);
+        saveAdditional(out);
+        tag.merge(out.buildResult());
         return tag;
     }
 

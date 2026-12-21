@@ -66,6 +66,13 @@ public class CognitionNoteTableRenderer implements BlockEntityRenderer<Cognition
     }
 
     @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(CognitionNoteTableTile blockEntity) {
+        // The table model and the parchment/quill/note overlays span both
+        // halves, so the default single-block box culls them too early.
+        return new net.minecraft.world.phys.AABB(blockEntity.getBlockPos()).inflate(1.0D);
+    }
+
+    @Override
     public void submit(ARBlockEntityRenderState<CognitionNoteTableTile> state, PoseStack poseStack,
                        SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         MultiBufferSource.BufferSource buffer = new MultiBufferSource.BufferSource(poseStack, submitNodeCollector);
@@ -145,7 +152,7 @@ public class CognitionNoteTableRenderer implements BlockEntityRenderer<Cognition
             if (note != null && !note.isEmpty()
                     && note.getItem() instanceof ItemDiscoveredResearchNote
                     && scrollModel != null) {
-                int color = 0xFFFFFF;
+                int color = 0xFFFFFFFF;
                 try {
                     NoteData data = NoteData.read(note);
                     color = TintHelper.researchNoteColor(note, 1, data);

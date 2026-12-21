@@ -92,7 +92,11 @@ public final class DiscoveredNotes {
                             180, 900, false, true), serverPlayer);
                 }
             }
-            stack.shrink(1);
+            // 1.20.1 restored the stack count in ServerPlayerGameMode.useItem for
+            // creative players; 26.4 no longer does that and expects the item to
+            // call consume, which skips the shrink when the owner has infinite
+            // materials. Keep the note in creative exactly like 1.20.1 did.
+            stack.consume(1, player);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.LEARN.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
         }

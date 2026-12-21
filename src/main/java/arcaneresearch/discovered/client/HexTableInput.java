@@ -62,7 +62,8 @@ public class HexTableInput {
             return false;
         }
         s.refreshNote();
-        if (button != 0) {
+        // 26.4 renumbered mouse buttons (MOUSE_BUTTON_LEFT is 1, not 0).
+        if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         if (s.inZone(mx, my, s.left + 35, s.top + 139, 32, 16)) {
@@ -145,7 +146,8 @@ public class HexTableInput {
         if (s == null) {
             return false;
         }
-        if (!s.dragging || button != 0) {
+        // 26.4 renumbered mouse buttons (MOUSE_BUTTON_LEFT is 1, not 0).
+        if (!s.dragging || button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         s.dragging = false;

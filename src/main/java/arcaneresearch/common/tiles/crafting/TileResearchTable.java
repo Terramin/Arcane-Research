@@ -2,6 +2,7 @@ package arcaneresearch.common.tiles.crafting;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
@@ -56,6 +57,15 @@ public class TileResearchTable extends TileArcaneresearchInventory implements Me
     @Override
     public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player player) {
         return new ResearchTableMenu(containerId, playerInventory, this);
+    }
+
+    /// The client menu factory reads this position back to bind its slots to
+    /// this table instead of a detached inventory. The base class provides the
+    /// same payload; it is repeated here so this table keeps the contract even
+    /// if the base implementation changes.
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
     }
 
     @Override

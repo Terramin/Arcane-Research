@@ -2,6 +2,8 @@ package arcaneresearch.discovered.table;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,42 +26,47 @@ public class CognitionNoteTableMenu extends AbstractContainerMenu {
 
     private final CognitionNoteTableTile tile;
     private final ContainerLevelAccess access;
+    private final Container tableInventory;
     private final ContainerData data;
 
     public CognitionNoteTableMenu(int id, Inventory playerInventory, FriendlyByteBuf buf) {
-        this(id, playerInventory, getTile(playerInventory, buf));
+        this(id, playerInventory, buf == null ? null : buf.readBlockPos());
     }
 
     public CognitionNoteTableMenu(int id, Inventory playerInventory, BlockPos pos) {
-        this(id, playerInventory, getTile(playerInventory, pos));
+        this(id, playerInventory, pos == null ? null : getTile(playerInventory, pos));
     }
 
     public CognitionNoteTableMenu(int id, Inventory playerInventory, CognitionNoteTableTile tile) {
         super(DiscoveredTableSetup.getMenuType(), id);
-        if (tile == null) {
-            throw new IllegalStateException("CognitionNoteTableTile is null");
-        }
         if (playerInventory == null) {
             throw new IllegalStateException("Player inventory is null");
         }
-        if (tile.getLevel() == null) {
-            throw new IllegalStateException("CognitionNoteTableTile has no level");
+        // The server-side menu is always opened through the block entity, but
+        // the client copy may arrive before the block entity is visible; fall
+        // back to a detached inventory instead of throwing (which disconnects).
+        if (tile == null && (playerInventory.player == null
+                || !playerInventory.player.level().isClientSide())) {
+            throw new IllegalStateException("CognitionNoteTableTile is null");
         }
         this.tile = tile;
-        this.access = ContainerLevelAccess.create(tile.getLevel(), tile.getBlockPos());
+        this.tableInventory = tile != null ? tile : new SimpleContainer(CognitionNoteTableTile.SIZE);
+        this.access = tile != null && tile.getLevel() != null
+                ? ContainerLevelAccess.create(tile.getLevel(), tile.getBlockPos())
+                : null;
         this.data = new SimpleContainerData(DATA_COUNT);
         addDataSlots(data);
         try {
-            if (!tile.getLevel().isClientSide()) {
+            if (tile != null && tile.getLevel() != null && !tile.getLevel().isClientSide()) {
                 tile.recalcIfNeeded();
             }
         } catch (Exception ignored) {
         }
         for (int i = 0; i < CognitionNoteTableTile.INPUT_COUNT; i++) {
-            addSlot(new Slot(tile, i, 15, 16 + i * 24, net.minecraft.world.inventory.Slot.Section.INPUT));
+            addSlot(new Slot(tableInventory, i, 15, 16 + i * 24, net.minecraft.world.inventory.Slot.Section.INPUT));
         }
-        addSlot(new DiscoveredNoteSlot(tile, CognitionNoteTableTile.NOTE_SLOT, 75, 65, playerInventory.player));
-        addSlot(new DiscoveredPaperSlot(tile, CognitionNoteTableTile.PAPER_SLOT, 75, 97));
+        addSlot(new DiscoveredNoteSlot(tableInventory, CognitionNoteTableTile.NOTE_SLOT, 75, 65, playerInventory.player));
+        addSlot(new DiscoveredPaperSlot(tableInventory, CognitionNoteTableTile.PAPER_SLOT, 75, 97));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9, 40 + col * 18, 160 + row * 18, net.minecraft.world.inventory.Slot.Section.INVENTORY));
@@ -84,6 +91,9 @@ public class CognitionNoteTableMenu extends AbstractContainerMenu {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         if (be instanceof CognitionNoteTableTile t) {
             return t;
+        }
+        if (playerInventory.player.level().isClientSide()) {
+            return null;
         }
         throw new IllegalStateException("No CognitionNoteTableTile at " + pos);
     }
@@ -160,6 +170,10 @@ public class CognitionNoteTableMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NotNull Player player) {
+        if (access == null) {
+            // Client copy without a bound table: keep the screen alive.
+            return true;
+        }
         Block block = DiscoveredTableSetup.getBlock();
         if (block == null) {
             return false;

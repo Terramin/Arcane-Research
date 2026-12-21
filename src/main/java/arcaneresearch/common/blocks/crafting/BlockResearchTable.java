@@ -62,12 +62,21 @@ public class BlockResearchTable extends Block implements EntityBlock {
     }
     @Override
     public InteractionResult useItemOn(net.minecraft.world.item.ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return openTable(level, pos, player);
+    }
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        // 1.20.1 had a single use() method, so an empty hand opened the table
+        // too. 26.4 splits that into useItemOn/useWithoutItem.
+        return openTable(level, pos, player);
+    }
+    private static InteractionResult openTable(Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof TileResearchTable tile) {
-            ((ServerPlayer) player).openMenu(tile);
+        if (be instanceof TileResearchTable tile && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(tile);
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;

@@ -7,9 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import arcaneresearch.client.lib.GalacticText;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 public final class DiscoveredNoteText {
@@ -139,10 +140,9 @@ public final class DiscoveredNoteText {
             if (text.isEmpty()) {
                 continue;
             }
-            MutableComponent line = Component.literal(text);
-            if (scrambled) {
-                line.withStyle(s -> s.withObfuscated(true));
-            }
+            Component line = scrambled
+                    ? GalacticText.scramble(Component.literal(text), 0)
+                    : Component.literal(text);
             out.addAll(font.split(line, wrapWidth));
         }
         return out;

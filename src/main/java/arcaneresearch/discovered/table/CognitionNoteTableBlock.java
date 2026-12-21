@@ -148,7 +148,11 @@ public class CognitionNoteTableBlock extends Block implements EntityBlock {
             Block single = DiscoveredTableSetup.getSingleTable();
             if (single != null) {
                 BlockPos partner = partnerPos(pos, state);
-                if (level.getBlockState(partner).getBlock() instanceof CognitionNoteTableBlock) {
+                BlockState partnerState = level.getBlockState(partner);
+                if (partnerState.getBlock() instanceof CognitionNoteTableBlock
+                        && partnerState.getValue(PART) != state.getValue(PART)) {
+                    // Put the other half back as a plain table before this half
+                    // (and its block entity) is removed.
                     level.setBlock(partner, single.defaultBlockState(), 3);
                 }
             }
@@ -181,13 +185,15 @@ public class CognitionNoteTableBlock extends Block implements EntityBlock {
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, @NotNull net.minecraft.server.level.ServerLevel level, @NotNull BlockPos pos, boolean isMoving) {
-        if (state.getBlock() != level.getBlockState(pos).getBlock()) {
-            if (state.getValue(PART) == Part.MAIN
-                    && level.getBlockEntity(pos) instanceof CognitionNoteTableTile tile) {
-                tile.dropContents();
-            }
-            super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+        // The block entity is removed (and its contents dropped by
+        // BlockEntity#preRemoveSideEffects) before this hook runs, so only drop
+        // here if it somehow survived.
+        if (state.getBlock() != level.getBlockState(pos).getBlock()
+                && state.getValue(PART) == Part.MAIN
+                && level.getBlockEntity(pos) instanceof CognitionNoteTableTile tile) {
+            tile.dropContents();
         }
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }
 
     @Nullable

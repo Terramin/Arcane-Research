@@ -50,9 +50,9 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
     }
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         drawBackground(graphics, graphics.mouseX(), graphics.mouseY());
-        super.extractContents(graphics);
     }
 
     private void drawBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -236,7 +236,9 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && minecraft != null && minecraft.gameMode != null) {
+        // 26.4 renumbered mouse buttons (MOUSE_BUTTON_LEFT is 1, not 0), so use
+        // the semantic check instead of comparing against the legacy 0.
+        if (event.isLeftMouse() && minecraft != null && minecraft.gameMode != null) {
             int x = (int) event.x() - leftPos;
             int y = (int) event.y() - topPos;
             if (x >= 76 && x < 91 && y >= 40 && y < 55 && buttonActive()) {

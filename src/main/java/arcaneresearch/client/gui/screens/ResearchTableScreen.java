@@ -2,6 +2,7 @@ package arcaneresearch.client.gui.screens;
 import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import org.joml.Matrix3x2fStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -117,6 +118,27 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 leftPos + 128, topPos + 168, 49, 11, "button.scrap.theory", null,
                 TX_BASE, 37, 66, 51, 13, 16720418, btn -> onScrapTheory()));
         updateButtonStates();
+    }
+    /// 26.4 delivers a click to the first child that reports being under the
+    /// mouse. The container slot group's bounding box spans the whole strip
+    /// between the two table slots, so it would swallow clicks aimed at the
+    /// Create Theory button before the button ever saw them (1.20.1 had no
+    /// slot groups and tried every child until one handled the click).
+    /// Hit-test the action buttons first, then fall back to the normal order.
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        ImageButton[] buttons = {buttonCreate, buttonComplete, buttonScrap};
+        for (ImageButton button : buttons) {
+            if (button != null && button.isVisible() && button.isMouseOver(x, y)) {
+                return Optional.<GuiEventListener>of(button);
+            }
+        }
+        for (GuiEventListener child : this.children()) {
+            if (child.isMouseOver(x, y)) {
+                return Optional.of(child);
+            }
+        }
+        return Optional.empty();
     }
     private void onCreateTheory() {
         playButtonClick();

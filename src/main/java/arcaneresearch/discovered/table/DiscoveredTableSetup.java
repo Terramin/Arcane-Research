@@ -10,9 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import arcaneresearch.Arcaneresearch;
@@ -48,32 +46,39 @@ public class DiscoveredTableSetup {
     }
 
     @SubscribeEvent
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onRegister(RegisterEvent event) {
         Identifier id = IDsHelper.mod(TABLE_ID);
         Identifier singleId = IDsHelper.mod(SINGLE_TABLE_ID);
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
-            event.register(Registries.BLOCK, id, () -> RegistrationId.with(id, CognitionNoteTableBlock::new));
-            block = BuiltInRegistries.BLOCK.getValue(id);
-            event.register(Registries.BLOCK, singleId, () -> RegistrationId.with(singleId, DiscoveredTableBlock::new));
-            singleTable = BuiltInRegistries.BLOCK.getValue(singleId);
+            CognitionNoteTableBlock cognition =
+                    RegistrationId.with(id, CognitionNoteTableBlock::new);
+            event.register(Registries.BLOCK, id, () -> cognition);
+            block = cognition;
+            DiscoveredTableBlock single =
+                    RegistrationId.with(singleId, DiscoveredTableBlock::new);
+            event.register(Registries.BLOCK, singleId, () -> single);
+            singleTable = single;
         } else if (event.getRegistryKey().equals(Registries.ITEM)) {
-            event.register(Registries.ITEM, singleId,
-                    () -> RegistrationId.with(singleId, () -> new BlockItem(singleTable, RegistrationId.item(new Item.Properties()))));
-            singleTableItem = BuiltInRegistries.ITEM.getValue(singleId);
+            if (singleTable == null) {
+                return;
+            }
+            BlockItem item = RegistrationId.with(singleId,
+                    () -> new BlockItem(singleTable, RegistrationId.item(new Item.Properties())));
+            event.register(Registries.ITEM, singleId, () -> item);
+            singleTableItem = item;
         } else if (event.getRegistryKey().equals(Registries.BLOCK_ENTITY_TYPE)) {
+            if (block == null) {
+                return;
+            }
             BlockEntityType<CognitionNoteTableTile> beType =
                     new BlockEntityType<>(CognitionNoteTableTile::new, block);
             event.register(Registries.BLOCK_ENTITY_TYPE, id, () -> beType);
-            entityType = (BlockEntityType<CognitionNoteTableTile>) (BlockEntityType<?>)
-                    BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(id);
+            entityType = beType;
         } else if (event.getRegistryKey().equals(Registries.MENU)) {
             MenuType<CognitionNoteTableMenu> menu = MenuHelper.createType(
-                    (containerId, inventory, buf) -> new CognitionNoteTableMenu(
-                            containerId, inventory, buf.readBlockPos()));
+                    CognitionNoteTableMenu::new);
             event.register(Registries.MENU, id, () -> menu);
-            menuType = (MenuType<CognitionNoteTableMenu>) (MenuType<?>)
-                    BuiltInRegistries.MENU.getValue(id);
+            menuType = menu;
         }
     }
 }
