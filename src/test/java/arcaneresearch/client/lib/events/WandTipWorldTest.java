@@ -1,9 +1,11 @@
 package arcaneresearch.client.lib.events;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import arcaneresearch.client.renderers.item.WandUseAnimation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -19,6 +21,18 @@ class WandTipWorldTest {
     private static Quaternionf cameraRotation(float yawDegrees) {
         return new Quaternionf().rotationYXZ(
                 (float) Math.PI - (float) Math.toRadians(yawDegrees), 0.0F, 0.0F);
+    }
+
+    @Test
+    @DisplayName("26.4: пространство взгляда не разворачивается на 180 градусов")
+    void viewSpaceIsNotNegated() {
+        assertFalse(WandTipHelper.NEGATE_VIEW_XZ,
+                "26.4 camera space matches the hand pose space; flip only after an in-game A/B");
+        Vec3 world = WandTipHelper.viewToWorld(
+                new Vector3f(1.0F, 2.0F, 3.0F), new Quaternionf(), Vec3.ZERO);
+        assertEquals(1.0D, world.x, EPS);
+        assertEquals(2.0D, world.y, EPS);
+        assertEquals(3.0D, world.z, EPS);
     }
 
     @Test
@@ -68,7 +82,7 @@ class WandTipWorldTest {
         // Captured during the 26.4 hand render: inverse(cameraRotation) * hand.
         Matrix4f captured = new Matrix4f().rotation(camera).mul(hand);
         Vector3f probe = new Vector3f(0.5F, 0.5625F, 0.5F);
-        Vector3f cameraSpace = WandUseAnimation.toCameraSpace(captured, camera)
+        Vector3f cameraSpace = WandUseAnimation.toCameraSpace(HumanoidArm.RIGHT, captured, camera)
                 .transformPosition(new Vector3f(probe));
 
         Vec3 cameraPos = new Vec3(10.0D, 64.0D, -3.0D);

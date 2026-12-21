@@ -107,7 +107,7 @@ public final class WandItemModelRenderer {
 
     public static void applySubmitTransform(PoseStack poseStack) {
         poseStack.translate(ROOT_CENTER, ROOT_CENTER, ROOT_CENTER);
-        poseStack.rotate(com.mojang.math.Axis.XP.rotationDegrees(FLIP_DEGREES));
+        poseStack.rotateDegrees(com.mojang.math.Axis.XP, FLIP_DEGREES);
     }
 
     public static WandArg extract(ItemStack stack) {
@@ -373,9 +373,11 @@ public final class WandItemModelRenderer {
     public static void captureTip(WandArg arg, PoseStack poseStack,
                                   net.minecraft.world.entity.HumanoidArm arm) {
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
-        WandUseAnimation.captureModelTip(
-                WandUseAnimation.toCameraSpace(poseStack.last().pose(), camera.rotation()),
-                tipModelY(arg), arm);
+        // No hand snapshot here: the model capture only refines the matrix/probe,
+        // the equip/swing state was written by the hand capture earlier this frame.
+        WandUseAnimation.captureModelTip(Minecraft.getInstance().player, arm,
+                WandUseAnimation.toCameraSpace(arm, poseStack.last().pose(), camera.rotation()),
+                tipModelY(arg), null);
     }
 
     public record WandArg(ItemStack stack, WandCap cap, WandRod rod, boolean sceptre,

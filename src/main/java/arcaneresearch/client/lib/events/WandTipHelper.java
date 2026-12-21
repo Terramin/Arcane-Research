@@ -1,9 +1,12 @@
 package arcaneresearch.client.lib.events;
 
+import javax.annotation.Nullable;
+
 import arcaneresearch.api.wands.IFocusHost;
+import arcaneresearch.client.renderers.item.WandPose;
+import arcaneresearch.client.renderers.item.WandTipTracker;
 import arcaneresearch.client.renderers.item.WandUseAnimation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,10 +16,22 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 
+/**
+ * Resolves where the wand's focus tip is in world space.
+ *
+ * <p>Coordinate spaces:
+ * <ul>
+ *   <li>{@code HAND}: the item renderer's pose space after the hand transform.
+ *       Probe points are expressed in it ({@code mirror * 0.5, tipY, 0.5}).</li>
+ *   <li>{@code CAMERA}: view space. The hand pose with the camera rotation removed
+ *       (26.4) or already camera-relative (1.20.1). Captured tip matrices live here.</li>
+ *   <li>{@code WORLD}: {@code CAMERA} rotated by the camera rotation and translated
+ *       by the camera position.</li>
+ * </ul>
+ */
 public final class WandTipHelper {
 
     public static final float TIP_DZ_SIDE = -0.12F;
@@ -24,15 +39,23 @@ public final class WandTipHelper {
     public static final float TIP_DX_BEAM = 0.25F;
     public static final float TIP_DY_BEAM = 0.04F;
 
+    /**
+     * 180-degree view convention between the hand pose space and the camera space.
+     * 26.4 needs no negation; 1.20.1's camera-relative hand pose is rotated 180
+     * degrees around Y, so X and Z are negated. Kept as one switch so an in-game
+     * A/B can flip it without touching the math.
+     */
+    static final boolean NEGATE_VIEW_XZ = false;
+
     private WandTipHelper() {
     }
 
+    /** Hand, arm, mirror sign and stack resolved once per {@link #tipWorld} call. */
+    private record TipContext(InteractionHand hand, HumanoidArm arm, int side, ItemStack stack) {
+    }
+
     public static boolean isRightHand(Player player) {
-        InteractionHand hand = resolveHeldWandHand(player);
-        if (hand == null) {
-            hand = player.getUsedItemHand();
-        }
-        return (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        return isRightHand(player, resolveContext(player));
     }
 
     public static float charge(Player player) {
@@ -55,22 +78,23 @@ public final class WandTipHelper {
 
     public static Vec3 tipWorld(Player player, float partialTicks,
                                 float modelDx, float modelDy, float modelDz) {
-        if (holdsCaster(player)) {
+        TipContext ctx = resolveContext(player);
+        if (holdsCaster(ctx)) {
             return arcaneresearch.common.items.casters.CasterAim.origin(player);
         }
 
         Minecraft mc = Minecraft.getInstance();
         if (isFirstPerson(mc, player)) {
-            Vec3 live = liveTip(player, modelDx, modelDy, modelDz);
+            Vec3 live = liveTip(player, ctx, modelDx, modelDy, modelDz);
             if (live != null) {
                 return live;
             }
-            Vec3 solved = solveTip(player, partialTicks, modelDx, modelDy, modelDz);
+            Vec3 solved = solveTip(player, ctx, partialTicks, modelDx, modelDy, modelDz);
             if (solved != null) {
                 return solved;
             }
         } else {
-            return thirdPersonTip(player, partialTicks);
+            return thirdPersonTip(player, ctx, partialTicks);
         }
 
         return fallbackTip(player, partialTicks);
@@ -80,9 +104,19 @@ public final class WandTipHelper {
         return mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == player;
     }
 
-    private static boolean holdsCaster(Player player) {
+    @Nullable
+    private static TipContext resolveContext(Player player) {
         InteractionHand hand = resolveHeldWandHand(player);
-        return hand != null && isCaster(player.getItemInHand(hand));
+        if (hand == null) {
+            return null;
+        }
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm() : player.getMainArm().getOpposite();
+        return new TipContext(hand, arm, arm == HumanoidArm.RIGHT ? 1 : -1, player.getItemInHand(hand));
+    }
+
+    private static boolean holdsCaster(@Nullable TipContext ctx) {
+        return ctx != null && isCaster(ctx.stack());
     }
 
     private static boolean isCaster(ItemStack stack) {
@@ -108,31 +142,47 @@ public final class WandTipHelper {
         return null;
     }
 
-    private static Vec3 thirdPersonTip(Player player, float partialTicks) {
-        Vec3 look = player.getViewVector(partialTicks);
-        Vec3 right = new Vec3(-look.z, 0.0D, look.x);
-        if (right.lengthSqr() < 1.0E-6D) {
-            right = new Vec3(1.0D, 0.0D, 0.0D);
-        } else {
-            right = right.normalize();
-        }
-        double side = isRightHand(player) ? 0.32D : -0.32D;
-        Vec3 base = new Vec3(player.getX(), player.getY() + player.getEyeHeight() * 0.8D, player.getZ());
-        return base.add(look.scale(0.55D)).add(right.scale(side)).add(0.0D, 0.1D, 0.0D);
+    private static boolean isRightHand(Player player, @Nullable TipContext ctx) {
+        InteractionHand hand = ctx != null ? ctx.hand() : player.getUsedItemHand();
+        return (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
     }
 
-    private static Vec3 liveTip(Player player, float modelDx, float modelDy, float modelDz) {
-        InteractionHand hand = resolveHeldWandHand(player);
-        if (hand == null) {
+    private static Vec3 thirdPersonTip(Player player, @Nullable TipContext ctx, float partialTicks) {
+        Vec3 look = player.getViewVector(partialTicks);
+        double rightX = -look.z;
+        double rightZ = look.x;
+        double rightLengthSqr = rightX * rightX + rightZ * rightZ;
+        if (rightLengthSqr < 1.0E-6D) {
+            rightX = 1.0D;
+            rightZ = 0.0D;
+        } else {
+            double rightLength = Math.sqrt(rightLengthSqr);
+            rightX /= rightLength;
+            rightZ /= rightLength;
+        }
+        double side = isRightHand(player, ctx) ? 0.32D : -0.32D;
+        // Same left-to-right double arithmetic as the old Vec3 chain, but one Vec3.
+        // right.y is always zero, so it contributes nothing before the +0.1 offset.
+        return new Vec3(
+                player.getX() + look.x * 0.55D + rightX * side,
+                player.getY() + player.getEyeHeight() * 0.8D + look.y * 0.55D + 0.1D,
+                player.getZ() + look.z * 0.55D + rightZ * side);
+    }
+
+    @Nullable
+    private static Vec3 liveTip(Player player, @Nullable TipContext ctx,
+                                float modelDx, float modelDy, float modelDz) {
+        if (ctx == null) {
             return null;
         }
         // Never borrow the opposite hand's cached tip: it is half a block away and
         // made the off-hand (left) beam start beside the wand.
-        return viewToWorld(player, hand, modelDx, modelDy, modelDz);
+        return projectToWorld(player, ctx.hand(), modelDx, modelDy, modelDz);
     }
 
-    private static Vec3 viewToWorld(Player player, InteractionHand hand,
-                                    float modelDx, float modelDy, float modelDz) {
+    @Nullable
+    private static Vec3 projectToWorld(Player player, InteractionHand hand,
+                                       float modelDx, float modelDy, float modelDz) {
         Vector3f view = new Vector3f();
         if (!WandUseAnimation.projectTip(player, hand, modelDx, modelDy, modelDz, view)) {
             return null;
@@ -140,9 +190,17 @@ public final class WandTipHelper {
         return cameraSpaceToWorld(view);
     }
 
-    static Vec3 viewToWorld(Vector3f view, org.joml.Quaternionf cameraRotation, Vec3 cameraPosition) {
-        Vector3f transformed = new Vector3f(view).rotate(cameraRotation);
-        return cameraPosition.add(transformed.x, transformed.y, transformed.z);
+    /**
+     * Rotates a {@code CAMERA} vector into {@code WORLD} and adds the camera position.
+     * The vector is consumed (rotated in place): every caller owns it.
+     */
+    static Vec3 viewToWorld(Vector3f view, Quaternionfc cameraRotation, Vec3 cameraPosition) {
+        if (NEGATE_VIEW_XZ) {
+            view.x = -view.x;
+            view.z = -view.z;
+        }
+        view.rotate(cameraRotation);
+        return cameraPosition.add(view.x, view.y, view.z);
     }
 
     private static Vec3 cameraSpaceToWorld(Vector3f view) {
@@ -150,50 +208,45 @@ public final class WandTipHelper {
         return viewToWorld(view, camera.rotation(), camera.position());
     }
 
-    private static Vec3 solveTip(Player player, float partialTicks,
+    @Nullable
+    private static Vec3 solveTip(Player player, @Nullable TipContext ctx, float partialTicks,
                                  float modelDx, float modelDy, float modelDz) {
-        if (!(player instanceof LocalPlayer local)) {
+        if (!(player instanceof LocalPlayer local) || ctx == null) {
             return null;
         }
-
-        InteractionHand hand = resolveHeldWandHand(player);
-        if (hand == null) {
-            return null;
-        }
-
-        ItemStack handStack = player.getItemInHand(hand);
-        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        float mirror = (float) side;
+        InteractionHand hand = ctx.hand();
+        ItemStack handStack = ctx.stack();
+        HumanoidArm arm = ctx.arm();
+        float mirror = (float) ctx.side();
 
         WandUseAnimation.AnimState state = WandUseAnimation.resolveState(local, handStack, hand, partialTicks);
-        PoseStack pose = new PoseStack();
+        WandTipTracker.Snapshot snapshot = WandTipTracker.instance().snapshot(arm, local);
+        float equip = snapshot != null ? snapshot.equip() : 0.0F;
+        float swing = snapshot != null ? snapshot.swing() : swing(local, hand, partialTicks);
+        boolean using = state != null;
+        ItemStack useStack = state != null ? state.focusStack() : local.getUseItem();
+        float ticksUsing = state != null ? state.u() : local.getTicksUsingItem() + partialTicks;
 
+        PoseStack pose = new PoseStack();
         float bobX = Mth.lerp(partialTicks, local.xBobO, local.xBob);
         float bobY = Mth.lerp(partialTicks, local.yBobO, local.yBob);
-        pose.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees((local.getViewXRot(partialTicks) - bobX) * 0.1F)));
-        pose.mulPose(new org.joml.Matrix4f().rotation(Axis.YP.rotationDegrees((local.getViewYRot(partialTicks) - bobY) * 0.1F)));
-        WandUseAnimation.applyPoseOffset(pose, mirror);
+        float bobRotX = (local.getViewXRot(partialTicks) - bobX) * 0.1F;
+        float bobRotY = (local.getViewYRot(partialTicks) - bobY) * 0.1F;
+        // 26.4 solves the view bob before the hand offset.
+        WandPose.apply(pose, new WandPose.WandPoseInput(arm, hand, mirror, handStack, useStack, using,
+                equip, swing, partialTicks, ticksUsing), bobRotX, bobRotY, true);
 
-        float equip = hand == InteractionHand.MAIN_HAND ? WandUseAnimation.lastEquipMain : WandUseAnimation.lastEquipOff;
+        Vector3f point = new Vector3f();
+        WandPose.project(pose.last().pose(), mirror * 0.5F + modelDx,
+                WandUseAnimation.tipModelY(handStack) + modelDy, 0.5F + modelDz, point);
+        return cameraSpaceToWorld(point);
+    }
+
+    private static float swing(Player player, InteractionHand hand, float partialTicks) {
         var swingDescription = player.getCurrentSwing();
-        InteractionHand swinging = swingDescription == null ? InteractionHand.MAIN_HAND : swingDescription.hand();
-        float swing = swinging == hand ? player.getSwingAnimation(partialTicks) : 0.0F;
-
-        ItemStack useStack = local.getUseItem();
-        boolean using = state != null && state.using();
-        WandUseAnimation.applyBasePose(pose, local, arm, side, using, useStack, equip, swing, partialTicks);
-        WandUseAnimation.applyModelBasis(pose, mirror, handStack);
-        if (state != null) {
-            WandUseAnimation.applyWaveBlock(pose, mirror, state.u(), state.tilt(), state.focusStack());
-        }
-
-        Matrix4f matrix = new Matrix4f(pose.last().pose());
-        float tipY = WandUseAnimation.tipModelY(handStack);
-        Vector4f point = new Vector4f(mirror * 0.5F + modelDx, tipY + modelDy,
-                0.5F + modelDz, 1.0F);
-        matrix.transform(point);
-        return cameraSpaceToWorld(new Vector3f(point.x, point.y, point.z));
+        InteractionHand swinging = swingDescription == null
+                ? InteractionHand.MAIN_HAND : swingDescription.hand();
+        return swinging == hand ? player.getSwingAnimation(partialTicks) : 0.0F;
     }
 
     private static Vec3 fallbackTip(Player player, float partialTicks) {

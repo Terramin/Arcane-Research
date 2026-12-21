@@ -7,6 +7,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,12 @@ import org.junit.jupiter.api.Test;
 class WandTipProbeTest {
 
     private static final float EPS = 1.0E-5F;
+    private static final Object OWNER = new Object();
+
+    @BeforeEach
+    void resetTracker() {
+        WandTipTracker.instance().invalidate();
+    }
 
     @Test
     @DisplayName("проба модели проецируется той же матрицей, что рисует жезл")
@@ -24,10 +31,11 @@ class WandTipProbeTest {
                 .rotateY((float) Math.toRadians(-20.0F))
                 .scale(0.5F, 0.9F, 0.5F);
         float tipY = -0.1875F;
-        WandUseAnimation.captureModelTip(matrix, tipY, HumanoidArm.RIGHT);
+        WandUseAnimation.captureModelTip(OWNER, HumanoidArm.RIGHT, matrix, tipY, null);
 
         Vector3f actual = new Vector3f();
-        assertTrue(WandUseAnimation.projectTip(HumanoidArm.RIGHT, 0.0F, 0.0F, 0.0F, actual));
+        assertTrue(WandTipTracker.instance().project(
+                HumanoidArm.RIGHT, OWNER, 0.0F, 0.0F, 0.0F, actual));
 
         Vector3f expected = matrix.transformPosition(new Vector3f(0.0F, tipY, 0.0F));
         assertEquals(expected.x, actual.x, EPS);
@@ -40,16 +48,16 @@ class WandTipProbeTest {
     void tipsAreStoredPerArm() {
         Matrix4f right = new Matrix4f().translate(1.0F, 2.0F, 3.0F);
         Matrix4f left = new Matrix4f().translate(-4.0F, 5.0F, -6.0F);
-        WandUseAnimation.captureModelTip(right, 0.5F, HumanoidArm.RIGHT);
-        WandUseAnimation.captureModelTip(left, 0.5F, HumanoidArm.LEFT);
+        WandUseAnimation.captureModelTip(OWNER, HumanoidArm.RIGHT, right, 0.5F, null);
+        WandUseAnimation.captureModelTip(OWNER, HumanoidArm.LEFT, left, 0.5F, null);
 
         Vector3f out = new Vector3f();
-        assertTrue(WandUseAnimation.projectTip(HumanoidArm.RIGHT, 0.0F, 0.0F, 0.0F, out));
+        assertTrue(WandTipTracker.instance().project(HumanoidArm.RIGHT, OWNER, 0.0F, 0.0F, 0.0F, out));
         assertEquals(1.0F, out.x, EPS);
         assertEquals(2.5F, out.y, EPS);
         assertEquals(3.0F, out.z, EPS);
 
-        assertTrue(WandUseAnimation.projectTip(HumanoidArm.LEFT, 0.0F, 0.0F, 0.0F, out));
+        assertTrue(WandTipTracker.instance().project(HumanoidArm.LEFT, OWNER, 0.0F, 0.0F, 0.0F, out));
         assertEquals(-4.0F, out.x, EPS);
         assertEquals(5.5F, out.y, EPS);
         assertEquals(-6.0F, out.z, EPS);
@@ -68,7 +76,8 @@ class WandTipProbeTest {
         Vector3f probe = new Vector3f(0.5F, 0.5625F, 0.5F);
 
         Vector3f expected = hand.transformPosition(new Vector3f(probe));
-        Vector3f actual = WandUseAnimation.toCameraSpace(rendered, camera)
+        // The normalized matrix is per-slot scratch; consume it before anything else.
+        Vector3f actual = WandUseAnimation.toCameraSpace(HumanoidArm.RIGHT, rendered, camera)
                 .transformPosition(new Vector3f(probe));
         assertEquals(expected.x, actual.x, EPS);
         assertEquals(expected.y, actual.y, EPS);
@@ -107,18 +116,21 @@ class WandTipProbeTest {
                     for (HumanoidArm arm : HumanoidArm.values()) {
                         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
-                        WandUseAnimation.captureHandTip(hand, handProbeY, arm);
+                        WandUseAnimation.captureHandTip(
+                                OWNER, arm, hand, handProbeY, null);
                         Vector3f fromHand = new Vector3f();
-                        assertTrue(WandUseAnimation.projectTip(arm, 0.0F, 0.0F, 0.0F, fromHand));
+                        assertTrue(WandTipTracker.instance().project(
+                                arm, OWNER, 0.0F, 0.0F, 0.0F, fromHand));
 
                         Matrix4f item = new Matrix4f(hand)
                                 .translate(mirror * 0.5F, 0.5F, 0.5F)
                                 .translate(-0.5F, -0.5F, -0.5F)
                                 .translate(0.5F, 0.5F, 0.5F)
                                 .rotateX((float) Math.PI);
-                        WandUseAnimation.captureModelTip(item, modelTipY, arm);
+                        WandUseAnimation.captureModelTip(OWNER, arm, item, modelTipY, null);
                         Vector3f fromItem = new Vector3f();
-                        assertTrue(WandUseAnimation.projectTip(arm, 0.0F, 0.0F, 0.0F, fromItem));
+                        assertTrue(WandTipTracker.instance().project(
+                                arm, OWNER, 0.0F, 0.0F, 0.0F, fromItem));
 
                         Vector3f expected = hand.transformPosition(
                                 new Vector3f(mirror * 0.5F, handProbeY, 0.5F));
