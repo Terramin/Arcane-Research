@@ -188,7 +188,7 @@ public class PlayerEvents {
                 serverPlayer.onUpdateAbilities();
             }
             player.displayClientMessage(
-                    Component.translatable("tc.break.fly")
+                    Component.translatable("arcaneresearch.break.fly")
                             .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY),
                     true);
         }
@@ -371,7 +371,7 @@ public class PlayerEvents {
                 if (player instanceof ServerPlayer serverPlayer) {
                     knowledge.sync(serverPlayer);
                 }
-                sendStoryMessage(player, Component.translatable("tc.crystal.pickup"));
+                sendStoryMessage(player, Component.translatable("arcaneresearch.crystal.pickup"));
                 if (arcaneresearch.common.config.ModConfig.noSleep
                         && !knowledge.isResearchKnown("!gotdream")
                         && player instanceof ServerPlayer serverPlayer2) {

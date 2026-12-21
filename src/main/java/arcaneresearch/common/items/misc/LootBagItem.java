@@ -87,7 +87,7 @@ public class LootBagItem extends Item {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltip, @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("tc.lootbag").withStyle(style -> style.withColor(0x808080)));
+        tooltip.add(Component.translatable("arcaneresearch.lootbag").withStyle(style -> style.withColor(0x808080)));
         super.appendHoverText(stack, level, tooltip, flag);
     }
 

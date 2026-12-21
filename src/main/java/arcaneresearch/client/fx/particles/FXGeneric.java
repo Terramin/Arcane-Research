@@ -54,16 +54,16 @@ public class FXGeneric extends TextureSheetParticle {
     private final Vector3f renderScratch = new Vector3f();
     private final Quaternionf renderQuat = new Quaternionf();
 
-    public static final ResourceLocation TC_TEXTURE =
+    public static final ResourceLocation ARCANE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/misc/base_particles.png");
 
-    public static final ParticleRenderType TC_ADDITIVE = new ParticleRenderType() {
+    public static final ParticleRenderType ADDITIVE_LAYER = new ParticleRenderType() {
         @Override
         public void begin(BufferBuilder buffer, @NotNull TextureManager textureManager) {
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(770, 1);
             RenderSystem.depthMask(false);
-            RenderSystem.setShaderTexture(0, TC_TEXTURE);
+            RenderSystem.setShaderTexture(0, ARCANE_TEXTURE);
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         }
 
@@ -75,17 +75,17 @@ public class FXGeneric extends TextureSheetParticle {
 
         @Override
         public String toString() {
-            return "TC_ADDITIVE";
+            return "ADDITIVE_LAYER";
         }
     };
 
-    public static final ParticleRenderType TC_NORMAL = new ParticleRenderType() {
+    public static final ParticleRenderType NORMAL_LAYER = new ParticleRenderType() {
         @Override
         public void begin(BufferBuilder buffer, @NotNull TextureManager textureManager) {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(false);
-            RenderSystem.setShaderTexture(0, TC_TEXTURE);
+            RenderSystem.setShaderTexture(0, ARCANE_TEXTURE);
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         }
 
@@ -97,18 +97,18 @@ public class FXGeneric extends TextureSheetParticle {
 
         @Override
         public String toString() {
-            return "TC_NORMAL";
+            return "NORMAL_LAYER";
         }
     };
 
-    public static final ParticleRenderType TC_ADDITIVE_NO_DEPTH = new ParticleRenderType() {
+    public static final ParticleRenderType ADDITIVE_NO_DEPTH_LAYER = new ParticleRenderType() {
         @Override
         public void begin(BufferBuilder buffer, @NotNull TextureManager textureManager) {
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(770, 1);
             RenderSystem.depthMask(false);
             RenderSystem.disableDepthTest();
-            RenderSystem.setShaderTexture(0, TC_TEXTURE);
+            RenderSystem.setShaderTexture(0, ARCANE_TEXTURE);
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         }
 
@@ -121,18 +121,18 @@ public class FXGeneric extends TextureSheetParticle {
 
         @Override
         public String toString() {
-            return "TC_ADDITIVE_NO_DEPTH";
+            return "ADDITIVE_NO_DEPTH_LAYER";
         }
     };
 
-    public static final ParticleRenderType TC_NORMAL_NO_DEPTH = new ParticleRenderType() {
+    public static final ParticleRenderType NORMAL_NO_DEPTH_LAYER = new ParticleRenderType() {
         @Override
         public void begin(BufferBuilder buffer, @NotNull TextureManager textureManager) {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(false);
             RenderSystem.disableDepthTest();
-            RenderSystem.setShaderTexture(0, TC_TEXTURE);
+            RenderSystem.setShaderTexture(0, ARCANE_TEXTURE);
             buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         }
 
@@ -145,7 +145,7 @@ public class FXGeneric extends TextureSheetParticle {
 
         @Override
         public String toString() {
-            return "TC_NORMAL_NO_DEPTH";
+            return "NORMAL_NO_DEPTH_LAYER";
         }
     };
 
@@ -389,10 +389,10 @@ public class FXGeneric extends TextureSheetParticle {
     @Override
     public @NotNull ParticleRenderType getRenderType() {
         return switch (NitorRules.renderKind(layer)) {
-            case ADDITIVE -> TC_ADDITIVE;
-            case NORMAL -> TC_NORMAL;
-            case ADDITIVE_NO_DEPTH -> TC_ADDITIVE_NO_DEPTH;
-            case NORMAL_NO_DEPTH -> TC_NORMAL_NO_DEPTH;
+            case ADDITIVE -> ADDITIVE_LAYER;
+            case NORMAL -> NORMAL_LAYER;
+            case ADDITIVE_NO_DEPTH -> ADDITIVE_NO_DEPTH_LAYER;
+            case NORMAL_NO_DEPTH -> NORMAL_NO_DEPTH_LAYER;
         };
     }
 

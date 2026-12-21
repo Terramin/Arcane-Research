@@ -68,7 +68,7 @@ public class KnowledgeFragmentItem extends Item {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level,
                                 @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("tc.research.add").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("arcaneresearch.research.add").withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, level, tooltip, flag);
     }
 }

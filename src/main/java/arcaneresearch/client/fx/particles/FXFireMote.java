@@ -163,7 +163,7 @@ public class FXFireMote extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return glowLayer == 0 ? FXGeneric.TC_ADDITIVE : FXGeneric.TC_NORMAL;
+        return glowLayer == 0 ? FXGeneric.ADDITIVE_LAYER : FXGeneric.NORMAL_LAYER;
     }
 
     @Override

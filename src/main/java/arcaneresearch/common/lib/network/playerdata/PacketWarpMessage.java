@@ -55,7 +55,7 @@ public class PacketWarpMessage {
         switch (msg.type) {
             case 0 -> {
                 if (msg.change > 0) {
-                    textKey = "tc.addwarp";
+                    textKey = "arcaneresearch.addwarp";
                     if (Minecraft.getInstance().level != null) {
                         Minecraft.getInstance().level.playLocalSound(
                                 player.getX(), player.getY(), player.getZ(),
@@ -63,12 +63,12 @@ public class PacketWarpMessage {
                                 0.5f, 1.0f, false);
                     }
                 } else {
-                    textKey = "tc.removewarp";
+                    textKey = "arcaneresearch.removewarp";
                 }
             }
             case 1 -> {
                 if (msg.change > 0) {
-                    textKey = "tc.addwarpsticky";
+                    textKey = "arcaneresearch.addwarpsticky";
                     if (Minecraft.getInstance().level != null) {
                         Minecraft.getInstance().level.playLocalSound(
                                 player.getX(), player.getY(), player.getZ(),
@@ -76,14 +76,14 @@ public class PacketWarpMessage {
                                 0.5f, 1.0f, false);
                     }
                 } else {
-                    textKey = "tc.removewarpsticky";
+                    textKey = "arcaneresearch.removewarpsticky";
                 }
             }
             case 2 -> {
                 if (msg.change > 0) {
-                    textKey = "tc.addwarptemp";
+                    textKey = "arcaneresearch.addwarptemp";
                 } else {
-                    textKey = "tc.removewarptemp";
+                    textKey = "arcaneresearch.removewarptemp";
                 }
             }
             default -> {

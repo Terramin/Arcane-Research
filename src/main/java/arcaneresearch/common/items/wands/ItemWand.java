@@ -793,7 +793,7 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
                 if (shift) {
                     tooltip.add(Component.literal(" §" + aspect.getChatcolor() + aspect.getName() + " x " + amount
                             + ", (" + consumption + "% "
-                            + Component.translatable("tc.vis.cost").getString() + ")" + extra));
+                            + Component.translatable("arcaneresearch.vis.cost").getString() + ")" + extra));
                 } else {
                     line = line.isEmpty() ? "" : line + " | ";
                     line += "§" + aspect.getChatcolor() + amount + "§r";
@@ -804,7 +804,7 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
                 tooltip.add(Component.literal(line));
                 total /= count;
                 tooltip.add(Component.literal(" (" + total + "% "
-                        + Component.translatable("tc.vis.costavg").getString() + ")"));
+                        + Component.translatable("arcaneresearch.vis.costavg").getString() + ")"));
             }
         }
 

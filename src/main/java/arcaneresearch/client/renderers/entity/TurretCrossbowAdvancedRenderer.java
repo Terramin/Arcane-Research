@@ -15,7 +15,7 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.construct.EntityTurretCrossbowAdvanced;
 import org.jetbrains.annotations.NotNull;
 
@@ -50,7 +50,7 @@ public class TurretCrossbowAdvancedRenderer extends EntityRenderer<EntityTurretC
         LOGGER.once("render.turret.advanced", LogLevel.DEBUG,
                 "Rendering advanced turret {} (load={}, swing={}, groups={})",
                 turret.getId(), loadProgress, swing, model.getGroupNames());
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objSolid(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objSolid(TEXTURE));
         float r = 1.0f, g = 1.0f, b = 1.0f;
         if (turret.hurtTime > 0) {
             r = 1.0f;

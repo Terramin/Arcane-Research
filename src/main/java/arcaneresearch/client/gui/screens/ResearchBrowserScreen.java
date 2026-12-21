@@ -1,5 +1,4 @@
 package arcaneresearch.client.gui.screens;
-import arcaneresearch.common.world.maze.Cell;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
@@ -200,7 +199,7 @@ public class ResearchBrowserScreen extends Screen {
     public void updateResearch() {
         clearWidgets();
         addRenderableWidget(new IconButton(1, height - 17, 16, 16,
-                Component.translatable("tc.search"), this::toggleSearch,
+                Component.translatable("arcaneresearch.search"), this::toggleSearch,
                 (g, btn, mx, my) -> {
                     RenderSystem.setShaderTexture(0, TEXTURE);
                     float c = btn.isHovered() ? 1f : 0.8f;
@@ -254,8 +253,8 @@ public class ResearchBrowserScreen extends Screen {
             }
             int completion = total > 0 ? (int) (complete / (float) total * 100.0f) : 0;
             boolean isTC = false;
-            for (String tcc : ConfigResearch.TC_CATEGORIES) {
-                if (tcc.equals(rcl)) {
+            for (String category : ConfigResearch.RESEARCH_CATEGORIES) {
+                if (category.equals(rcl)) {
                     isTC = true;
                     break;
                 }
@@ -421,13 +420,13 @@ public class ResearchBrowserScreen extends Screen {
         invisible.clear();
         String searchText = searchField.getValue().toLowerCase();
         for (String cat : categoriesTC) {
-            String catName = Component.translatable("tc.research_category." + cat).getString();
+            String catName = Component.translatable("arcaneresearch.research_category." + cat).getString();
             if (cat.toLowerCase().contains(searchText)) {
                 searchResults.add(Pair.of(catName, new SearchResult(cat, null, true)));
             }
         }
         for (String cat : categoriesOther) {
-            String catName = Component.translatable("tc.research_category." + cat).getString();
+            String catName = Component.translatable("arcaneresearch.research_category." + cat).getString();
             if (cat.toLowerCase().contains(searchText)) {
                 searchResults.add(Pair.of(catName, new SearchResult(cat, null, true)));
             }
@@ -601,7 +600,7 @@ public class ResearchBrowserScreen extends Screen {
                 PacketHandler.sendToServer(new PacketSyncProgressToServer(currentHighlight.getKey(), true));
                 Objects.requireNonNull(minecraft).setScreen(new ResearchPageScreen(currentHighlight, null, guiMapX, guiMapY));
                 popuptime = System.currentTimeMillis() + 3000L;
-                popupmessage = Component.translatable("tc.research.popup", currentHighlight.getLocalizedName()).getString();
+                popupmessage = Component.translatable("arcaneresearch.research.popup", currentHighlight.getLocalizedName()).getString();
                 return true;
             } else if (ArcaneresearchCapabilities.isResearchKnown(player, currentHighlight.getKey())) {
                 ArcaneresearchCapabilities.getKnowledge(player).ifPresent(knowledge -> {
@@ -1055,7 +1054,7 @@ public class ResearchBrowserScreen extends Screen {
             graphics.drawString(font, p.getLeft(), 32, 32 + q * 10, color);
             q++;
             if (32 + (q + 1) * 10 > screenY) {
-                graphics.drawString(font, Component.translatable("tc.search.more").getString(), 22, 34 + q * 10, 0xAAAAAA);
+                graphics.drawString(font, Component.translatable("arcaneresearch.search.more").getString(), 22, 34 + q * 10, 0xAAAAAA);
                 break;
             }
         }
@@ -1069,15 +1068,15 @@ public class ResearchBrowserScreen extends Screen {
                 ArcaneresearchCapabilities.getKnowledge(player).ifPresent(knowledge -> {
                     int stage = knowledge.getResearchStage(currentHighlight.getKey());
                     if (stage > 0) {
-                        lines.add(Component.literal("§b" + Component.translatable("tc.research.stage").getString()
+                        lines.add(Component.literal("§b" + Component.translatable("arcaneresearch.research.stage").getString()
                                 + " " + stage + "/" + currentHighlight.getStages().length));
                     } else {
-                        lines.add(Component.literal("§a" + Component.translatable("tc.research.begin").getString()));
+                        lines.add(Component.literal("§a" + Component.translatable("arcaneresearch.research.begin").getString()));
                     }
                 });
             }
         } else {
-            lines.add(Component.literal("§c" + Component.translatable("tc.researchmissing").getString()));
+            lines.add(Component.literal("§c" + Component.translatable("arcaneresearch.researchmissing").getString()));
             if (currentHighlight.getParents() != null) {
                 int idx = 0;
                 for (String parent : currentHighlight.getParents()) {
@@ -1099,10 +1098,10 @@ public class ResearchBrowserScreen extends Screen {
         }
         ArcaneresearchCapabilities.getKnowledge(player).ifPresent(knowledge -> {
             if (knowledge.hasResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH)) {
-                lines.add(Component.translatable("tc.research.newresearch"));
+                lines.add(Component.translatable("arcaneresearch.research.newresearch"));
             }
             if (knowledge.hasResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.PAGE)) {
-                lines.add(Component.translatable("tc.research.newpage"));
+                lines.add(Component.translatable("arcaneresearch.research.newpage"));
             }
         });
         graphics.renderTooltip(font, lines, Optional.empty(), mouseX + 3, mouseY - 3);
@@ -1145,7 +1144,7 @@ public class ResearchBrowserScreen extends Screen {
         private final boolean isRightSide;
         private final int completion;
         public CategoryButton(ResearchCategory category, String key, boolean rightSide, int x, int y, int completion) {
-            super(x, y, 16, 16, Component.translatable("tc.research_category." + key),
+            super(x, y, 16, 16, Component.translatable("arcaneresearch.research_category." + key),
                     b -> {
                     }, Button.DEFAULT_NARRATION);
             this.category = category;
@@ -1226,13 +1225,13 @@ public class ResearchBrowserScreen extends Screen {
                 graphics.drawString(font, displayText, textX, getY() + 4 + addonShift, 0xFFFFFF);
                 int t = 9;
                 if (catNewResearch) {
-                    String line = Component.translatable("tc.research.newresearch").getString();
+                    String line = Component.translatable("arcaneresearch.research.newresearch").getString();
                     int lx = isRightSide ? (screenX + 9 - font.width(line)) : (getX() + 22);
                     graphics.drawString(font, line, lx, getY() + 4 + t + addonShift, 0xFFFFFF);
                     t += 9;
                 }
                 if (catNewPage) {
-                    String line = Component.translatable("tc.research.newpage").getString();
+                    String line = Component.translatable("arcaneresearch.research.newpage").getString();
                     int lx = isRightSide ? (screenX + 9 - font.width(line)) : (getX() + 22);
                     graphics.drawString(font, line, lx, getY() + 4 + t + addonShift, 0xFFFFFF);
                 }

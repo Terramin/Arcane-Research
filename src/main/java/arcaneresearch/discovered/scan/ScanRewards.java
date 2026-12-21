@@ -22,7 +22,7 @@ public final class ScanRewards {
         }
         if (aspects == null || aspects.isEmpty()) {
             if (!silent) {
-                player.displayClientMessage(Component.translatable("tc.unknownobject"), true);
+                player.displayClientMessage(Component.translatable("arcaneresearch.unknownobject"), true);
             }
             return false;
         }
@@ -52,7 +52,7 @@ public final class ScanRewards {
 
         if (granted.isEmpty()) {
             if (!silent) {
-                player.displayClientMessage(Component.translatable("tc.unknownobject"), true);
+                player.displayClientMessage(Component.translatable("arcaneresearch.unknownobject"), true);
             }
             return false;
         }

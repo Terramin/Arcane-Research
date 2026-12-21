@@ -1,5 +1,6 @@
 package arcaneresearch.client.renderers.entity;
 
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -77,7 +78,7 @@ public class SpecialItemRenderer extends EntityRenderer<ItemEntity> {
         int count = Minecraft.getInstance().options.graphicsMode().get().getId() >= 1 ? 10 : 5;
         float age = entity.getAge() / 500.0F;
         VertexConsumer vertexConsumer =
-                buffer.getBuffer(arcaneresearch.client.renderers.TCRenderTypes.orbTendrils());
+                buffer.getBuffer(ArcaneRenderTypes.orbTendrils());
         for (int i = 0; i < count; i++) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(random.nextFloat() * 360.0F));

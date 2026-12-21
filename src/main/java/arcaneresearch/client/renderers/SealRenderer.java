@@ -99,9 +99,9 @@ public class SealRenderer {
                     drawSealArea(poseStack, buffers, player, seal, alpha, partialTick);
                 }
             }
-            buffers.endBatch(TCRenderTypes.translucentPortal(MIDDLE));
+            buffers.endBatch(ArcaneRenderTypes.translucentPortal(MIDDLE));
             RenderSystem.depthMask(false);
-            buffers.endBatch(TCRenderTypes.translucentPortal(CFRAME));
+            buffers.endBatch(ArcaneRenderTypes.translucentPortal(CFRAME));
         } finally {
             poseStack.popPose();
             RenderSystem.depthMask(true);

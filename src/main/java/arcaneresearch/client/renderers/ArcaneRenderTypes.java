@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @OnlyIn(Dist.CLIENT)
-public final class TCRenderTypes extends RenderStateShard {
+public final class ArcaneRenderTypes extends RenderStateShard {
     private static final Map<ResourceLocation, RenderType> ADDITIVE = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> PORTAL = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, RenderType> PORTAL_DEPTH = new ConcurrentHashMap<>();
@@ -32,7 +32,7 @@ public final class TCRenderTypes extends RenderStateShard {
     private static final Map<String, RenderType> ITEM_TRANSLUCENT_NO_DEPTH = new ConcurrentHashMap<>();
     private static volatile RenderType ORB_TENDRILS = null;
 
-    private TCRenderTypes() {
+    private ArcaneRenderTypes() {
         super("arcaneresearch", () -> {
         }, () -> {
         });
@@ -167,7 +167,7 @@ public final class TCRenderTypes extends RenderStateShard {
     public static RenderType orbTendrils() {
         RenderType type = ORB_TENDRILS;
         if (type == null) {
-            synchronized (TCRenderTypes.class) {
+            synchronized (ArcaneRenderTypes.class) {
                 type = ORB_TENDRILS;
                 if (type == null) {
                     type = RenderType.create(

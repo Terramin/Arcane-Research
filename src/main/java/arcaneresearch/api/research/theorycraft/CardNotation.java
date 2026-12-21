@@ -42,8 +42,8 @@ public class CardNotation extends TheorycraftCard {
     @Override
     public String getLocalizedText() {
         return Component.translatable("card.notation.text", ChatFormatting.BOLD
-                        + Component.translatable("tc.research_category." + cat1).getString() + ChatFormatting.RESET,
-                ChatFormatting.BOLD + Component.translatable("tc.research_category." + cat2).getString()
+                        + Component.translatable("arcaneresearch.research_category." + cat1).getString() + ChatFormatting.RESET,
+                ChatFormatting.BOLD + Component.translatable("arcaneresearch.research_category." + cat2).getString()
                         + ChatFormatting.RESET).getString();
     }
 

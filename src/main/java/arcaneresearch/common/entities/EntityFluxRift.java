@@ -116,7 +116,7 @@ public class EntityFluxRift extends Entity {
                 for (Player target : targets) {
                     if (!ArcaneresearchCapabilities.isResearchKnown(target, "f_toomuchflux")) {
                         if (target instanceof ServerPlayer serverPlayer) {
-                            Component msg = Component.translatable("tc.fluxevent.3")
+                            Component msg = Component.translatable("arcaneresearch.fluxevent.3")
                                     .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
                             StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
                                     0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);
@@ -435,7 +435,7 @@ public class EntityFluxRift extends Entity {
                         didit = true;
                         if (target instanceof Player player) {
                             if (player instanceof ServerPlayer serverPlayer) {
-                                Component msg = Component.translatable("tc.fluxevent.2")
+                                Component msg = Component.translatable("arcaneresearch.fluxevent.2")
                                         .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
                                 StoryTellingAPI.send(new StoryMessage(StoryMessage.NO_TITLE, msg, StoryMessage.NONE,
                                         0xFFFFFF, 0xFFFFFF, Math.max(300, msg.getString().length() * 5), 100, false, true), serverPlayer);

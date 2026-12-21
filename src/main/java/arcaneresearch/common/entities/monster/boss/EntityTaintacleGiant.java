@@ -123,7 +123,7 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
                     if (source.getEntity() instanceof Player player) {
                         player.displayClientMessage(
                                 Component.literal(getDisplayName().getString() + " ")
-                                        .append(Component.translatable("tc.boss.enrage")), true);
+                                        .append(Component.translatable("arcaneresearch.boss.enrage")), true);
                     }
                 }
                 amount = 35.0f;

@@ -56,7 +56,7 @@ public class ScanSky implements IScanThing {
         if (result.isNone()) return;
         String key = result.key();
         if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
-            player.displayClientMessage(Component.translatable("tc.celestial.fail.1"), true);
+            player.displayClientMessage(Component.translatable("arcaneresearch.celestial.fail.1"), true);
             return;
         }
         if (hasScribingTools(player)
@@ -64,7 +64,7 @@ public class ScanSky implements IScanThing {
             giveNote(player, result.noteMeta());
             ArcaneresearchApi.internalMethods.progressResearch(player, key);
         } else {
-            player.displayClientMessage(Component.translatable("tc.celestial.fail.2"), true);
+            player.displayClientMessage(Component.translatable("arcaneresearch.celestial.fail.2"), true);
         }
         cleanResearch(player, "CEL_" + ScanPlatform.worldDay(level) + "_");
     }

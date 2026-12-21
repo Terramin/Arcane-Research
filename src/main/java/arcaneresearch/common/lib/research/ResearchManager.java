@@ -300,7 +300,7 @@ public class ResearchManager {
                     }
                     if (match) {
                         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                                "tc.addaddendum", entry.getLocalizedName()));
+                                "arcaneresearch.addaddendum", entry.getLocalizedName()));
                         knowledge.setResearchFlag(entryKey, IPlayerKnowledge.EnumResearchFlag.PAGE);
                         break;
                     }

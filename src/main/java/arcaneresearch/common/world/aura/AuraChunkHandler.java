@@ -37,9 +37,9 @@ public class AuraChunkHandler {
         ResourceKey<Level> dimension = level.dimension();
         ChunkPos chunkPos = chunk.getPos();
         if (data.contains(TAG_ARCANERESEARCH)) {
-            CompoundTag tcData = data.getCompound(TAG_ARCANERESEARCH);
-            if (tcData.contains(TAG_AURA)) {
-                CompoundTag auraData = tcData.getCompound(TAG_AURA);
+            CompoundTag arcaneresearchData = data.getCompound(TAG_ARCANERESEARCH);
+            if (arcaneresearchData.contains(TAG_AURA)) {
+                CompoundTag auraData = arcaneresearchData.getCompound(TAG_AURA);
                 short base = auraData.getShort(TAG_BASE);
                 float vis = auraData.getFloat(TAG_VIS);
                 float flux = auraData.getFloat(TAG_FLUX);
@@ -48,11 +48,11 @@ public class AuraChunkHandler {
             }
         }
         if (data.contains("Arcaneresearch")) {
-            CompoundTag tcData = data.getCompound("Arcaneresearch");
-            if (tcData.contains("base")) {
-                short base = tcData.getShort("base");
-                float vis = tcData.contains("vis") ? tcData.getFloat("vis") : 0.0f;
-                float flux = tcData.contains("flux") ? tcData.getFloat("flux") : 0.0f;
+            CompoundTag arcaneresearchData = data.getCompound("Arcaneresearch");
+            if (arcaneresearchData.contains("base")) {
+                short base = arcaneresearchData.getShort("base");
+                float vis = arcaneresearchData.contains("vis") ? arcaneresearchData.getFloat("vis") : 0.0f;
+                float flux = arcaneresearchData.contains("flux") ? arcaneresearchData.getFloat("flux") : 0.0f;
                 AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
                 return;
             }
@@ -73,14 +73,14 @@ public class AuraChunkHandler {
             return;
         }
         CompoundTag data = event.getData();
-        CompoundTag tcData = data.contains(TAG_ARCANERESEARCH) ?
+        CompoundTag arcaneresearchData = data.contains(TAG_ARCANERESEARCH) ?
                 data.getCompound(TAG_ARCANERESEARCH) : new CompoundTag();
         CompoundTag auraData = new CompoundTag();
         auraData.putShort(TAG_BASE, auraChunk.getBase());
         auraData.putFloat(TAG_VIS, auraChunk.getVis());
         auraData.putFloat(TAG_FLUX, auraChunk.getFlux());
-        tcData.put(TAG_AURA, auraData);
-        data.put(TAG_ARCANERESEARCH, tcData);
+        arcaneresearchData.put(TAG_AURA, auraData);
+        data.put(TAG_ARCANERESEARCH, arcaneresearchData);
     }
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {

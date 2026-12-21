@@ -55,28 +55,28 @@ public class ItemResonator extends Item {
             return InteractionResult.FAIL;
         }
         if (!(tile instanceof arcaneresearch.common.tiles.essentia.TileTubeBuffer) && et.getEssentiaType(side) != null) {
-            player.displayClientMessage(Component.translatable("tc.resonator1",
+            player.displayClientMessage(Component.translatable("arcaneresearch.resonator1",
                     String.valueOf(et.getEssentiaAmount(side)), et.getEssentiaType(side).getName()), false);
         } else if (tile instanceof arcaneresearch.common.tiles.essentia.TileTubeBuffer buffer
                 && buffer.getAspects().size() > 0) {
             for (Aspect aspect : buffer.getAspects().getAspectsSortedByName()) {
-                player.displayClientMessage(Component.translatable("tc.resonator1",
+                player.displayClientMessage(Component.translatable("arcaneresearch.resonator1",
                         String.valueOf(buffer.getAspects().getAmount(aspect)), aspect.getName()), false);
             }
         }
-        String suctionName = Component.translatable("tc.resonator3").getString();
+        String suctionName = Component.translatable("arcaneresearch.resonator3").getString();
         if (et.getSuctionType(side) != null) {
             suctionName = et.getSuctionType(side).getName();
         }
-        player.displayClientMessage(Component.translatable("tc.resonator2",
+        player.displayClientMessage(Component.translatable("arcaneresearch.resonator2",
                 String.valueOf(et.getSuctionAmount(side)), suctionName), false);
         level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                 SoundSource.BLOCKS, 0.5f, 1.9f + level.random.nextFloat() * 0.1f);
         if (tile instanceof TileCondenser condenser) {
-            player.displayClientMessage(Component.translatable("tc.condenser1",
+            player.displayClientMessage(Component.translatable("arcaneresearch.condenser1",
                     String.valueOf(condenser.cost)), false);
             int seconds = condenser.interval / 20;
-            player.displayClientMessage(Component.translatable("tc.condenser2",
+            player.displayClientMessage(Component.translatable("arcaneresearch.condenser2",
                     String.valueOf(condenser.interval), String.valueOf(seconds)), false);
         }
         return InteractionResult.SUCCESS;

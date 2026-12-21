@@ -56,7 +56,7 @@ public final class ScanService {
         Level level = player.serverLevel();
         String key = ScanAspects.keyFor(level, validated, player);
         if (key.isEmpty()) {
-            ScanPlatform.overlay(player, Component.translatable("tc.unknownobject"));
+            ScanPlatform.overlay(player, Component.translatable("arcaneresearch.unknownobject"));
             return false;
         }
         if (ScanWallet.hasScanned(player, key)) {

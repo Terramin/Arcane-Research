@@ -65,7 +65,7 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
                 1.0f, 64.0f, 1.0f, false, this::onCountbarDragged);
         addRenderableWidget(countbar);
         requestButton = new ImageButton(leftPos + 116, topPos + 200, 40, 13,
-                "tc.logistics.request", "logistics.request", GUI_BASE_TEXTURE,
+                "arcaneresearch.logistics.request", "logistics.request", GUI_BASE_TEXTURE,
                 37, 82, 40, 13, btn -> requestItems());
         addRenderableWidget(requestButton);
         searchField = new EditBox(font, leftPos + 143, topPos + 196, 55, font.lineHeight, Component.empty());
@@ -200,7 +200,7 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
             graphics.drawString(font, sizeText, 83 - textWidth / 2, 196, 0x333333, false);
         }
         if (!searchField.isFocused() && searchField.getValue().isEmpty()) {
-            graphics.drawString(font, Component.translatable("tc.logistics.search"),
+            graphics.drawString(font, Component.translatable("arcaneresearch.logistics.search"),
                     146, 197, 0x222222, false);
         }
     }

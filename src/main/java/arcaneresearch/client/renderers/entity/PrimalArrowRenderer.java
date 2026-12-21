@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -17,7 +16,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityPrimalArrow;
 import arcaneresearch.common.items.tools.ItemPrimalArrow;
 @OnlyIn(Dist.CLIENT)
@@ -71,7 +70,7 @@ public class PrimalArrowRenderer extends EntityRenderer<EntityPrimalArrow> {
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.scale(0.05625F, 0.05625F, 0.05625F);
         poseStack.translate(-4.0F, 0.0F, 0.0F);
-        VertexConsumer builder = buffer.getBuffer(TCRenderTypes.additiveTextured(ARROW_TEXTURE));
+        VertexConsumer builder = buffer.getBuffer(ArcaneRenderTypes.additiveTextured(ARROW_TEXTURE));
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
         Matrix3f normal = pose.normal();
@@ -125,8 +124,8 @@ public class PrimalArrowRenderer extends EntityRenderer<EntityPrimalArrow> {
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
         VertexConsumer builder = type == ItemPrimalArrow.ENTROPY
-                ? buffer.getBuffer(TCRenderTypes.translucentPortal(WISP_TEXTURE))
-                : buffer.getBuffer(TCRenderTypes.additiveTextured(WISP_TEXTURE));
+                ? buffer.getBuffer(ArcaneRenderTypes.translucentPortal(WISP_TEXTURE))
+                : buffer.getBuffer(ArcaneRenderTypes.additiveTextured(WISP_TEXTURE));
         Camera camera = this.entityRenderDispatcher.camera;
         double camX = Mth.lerp(partialTicks, arrow.xo, arrow.getX());
         double camY = Mth.lerp(partialTicks, arrow.yo, arrow.getY());

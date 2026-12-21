@@ -23,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.blocks.BlockTCDevice;
 import arcaneresearch.common.tiles.crafting.TileGolemBuilder;
@@ -35,7 +35,7 @@ public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilde
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/block/golembuilder.png");
 
-    private static final RenderType OBJ_TYPE = TCRenderTypes.objSolid(TEXTURE);
+    private static final RenderType OBJ_TYPE = ArcaneRenderTypes.objSolid(TEXTURE);
     private static final RenderType LAVA_TYPE = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 
     private static final Quaternionf ROT_YP_270 = Axis.YP.rotationDegrees(270.0f);

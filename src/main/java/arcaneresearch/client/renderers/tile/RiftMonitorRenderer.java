@@ -21,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.util.FluxRiftReconstructor;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.EntityFluxRift;
 import arcaneresearch.common.tiles.devices.TileRiftMonitor;
 import arcaneresearch.lib.CoreGLE;
@@ -45,11 +45,11 @@ public class RiftMonitorRenderer implements BlockEntityRenderer<TileRiftMonitor>
     private static final int HOLOGRAM_LIGHT = 0xF000F0;
 
     private static final RenderType SIDE_TYPE =
-            TCRenderTypes.translucentTexturedNoCull(SIDE);
+            ArcaneRenderTypes.translucentTexturedNoCull(SIDE);
     private static final RenderType GRID_TYPE =
-            TCRenderTypes.translucentTexturedNoCull(GRID);
+            ArcaneRenderTypes.translucentTexturedNoCull(GRID);
     private static final RenderType RIFT_TYPE =
-            TCRenderTypes.translucentTexturedNoCullDepth(GRID);
+            ArcaneRenderTypes.translucentTexturedNoCullDepth(GRID);
 
     private static final class CachedRift {
         final int seed;

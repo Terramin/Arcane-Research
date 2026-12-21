@@ -16,7 +16,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -279,8 +279,8 @@ public class UtilsFX {
                                           float red, float green, float blue,
                                           int packedLight, int blend, float alpha) {
         VertexConsumer builder = buffers.getBuffer(blend == 1
-                ? TCRenderTypes.additiveTextured(texture)
-                : TCRenderTypes.translucentPortal(texture));
+                ? ArcaneRenderTypes.additiveTextured(texture)
+                : ArcaneRenderTypes.translucentPortal(texture));
         renderQuadCentered(poseStack, builder, gridX, gridY, frame, scale,
                 red, green, blue, alpha, packedLight);
     }

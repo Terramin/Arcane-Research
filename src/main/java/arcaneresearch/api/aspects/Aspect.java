@@ -115,7 +115,7 @@ public class Aspect {
 
     /** @return localized description, or the translation key when no translation exists */
     public String getLocalizedDescription() {
-        return Component.translatable("tc.aspect." + tag).getString();
+        return Component.translatable("arcaneresearch.aspect." + tag).getString();
     }
 
     /** @return the unique aspect tag */

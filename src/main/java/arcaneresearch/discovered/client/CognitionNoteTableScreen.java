@@ -269,7 +269,7 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
             int iy = topPos + 32 + i * 16;
             if (mouseX >= ix && mouseX < ix + 16 && mouseY >= iy && mouseY < iy + 16) {
                 List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable("tc.aspect." + tag));
+                lines.add(Component.translatable("arcaneresearch.aspect." + tag));
                 graphics.renderTooltip(font, lines, java.util.Optional.empty(), mouseX, mouseY);
             }
         }
@@ -289,11 +289,11 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
                 }
                 String tag = aspect.getTag();
                 List<Component> lines = new ArrayList<>(
-                        List.of(Component.translatable("tc.aspect." + tag)));
+                        List.of(Component.translatable("arcaneresearch.aspect." + tag)));
                 float progress = requirement.progress();
                 if (progress > NoteDisplay.ASPECT_PERCENT_PROGRESS) {
                     lines.add(Component.literal(String.valueOf((int) (progress * 100.0F)))
-                            .append(Component.translatable("tc.thaumcraft.discoveryprogress")));
+                            .append(Component.translatable("arcaneresearch.thaumcraft.discoveryprogress")));
                 }
                 graphics.renderTooltip(font, lines, java.util.Optional.empty(), mouseX, mouseY);
             }

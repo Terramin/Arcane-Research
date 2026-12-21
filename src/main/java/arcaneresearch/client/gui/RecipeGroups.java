@@ -62,8 +62,8 @@ public class RecipeGroups {
         for (Map.Entry<ResourceLocation, Object> e : CommonInternals.craftingRecipeCatalogFake.entrySet()) {
             Object recipe = e.getValue();
             String group = null;
-            if (recipe instanceof IArcaneresearchRecipe tcRecipe) {
-                group = tcRecipe.getGroup();
+            if (recipe instanceof IArcaneresearchRecipe arcaneRecipe) {
+                group = arcaneRecipe.getGroup();
             } else if (recipe instanceof Recipe<?> vanillaRecipe) {
                 group = vanillaRecipe.getGroup();
             }

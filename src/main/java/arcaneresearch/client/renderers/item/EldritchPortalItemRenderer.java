@@ -1,4 +1,5 @@
 package arcaneresearch.client.renderers.item;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -62,7 +63,7 @@ public class EldritchPortalItemRenderer extends BlockEntityWithoutLevelRenderer 
         float core = 0.18F * ctxScale;
         emitQuad(poseStack,
                 buffer.getBuffer(
-                        arcaneresearch.client.renderers.TCRenderTypes.additiveTexturedNoCull(PORTAL_TEX)),
+                        ArcaneRenderTypes.additiveTexturedNoCull(PORTAL_TEX)),
                 center, right, up, face, core, core,
                 1.0F, 0.6F, 1.0F, 0.65F, u0, u1, packedOverlay);
         poseStack.popPose();

@@ -13,15 +13,15 @@ import arcaneresearch.init.ModEffects;
 import arcaneresearch.invscan.mixin.GameRendererAccessor;
 
 @OnlyIn(Dist.CLIENT)
-public final class TCShaderHandler {
+public final class ArcaneShaderHandler {
     public static final int SHADER_DESAT = 0;
     public static final int SHADER_BLUR = 1;
     public static final int SHADER_HUNGER = 2;
     public static final int SHADER_SUNSCORNED = 3;
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
     private static final ResourceLocation[] SHADERS = {
-            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/desaturatetc.json"),
-            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/blurtc.json"),
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/desaturate.json"),
+            ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/blur.json"),
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/hunger.json"),
             ResourceLocation.fromNamespaceAndPath(Arcaneresearch.MODID, "shaders/post/sunscorned.json")
     };
@@ -29,10 +29,10 @@ public final class TCShaderHandler {
     private static ResourceLocation failed = null;
 
     static boolean isBlurActive() {
-        return active != null && active.getPath().endsWith("blurtc.json");
+        return active != null && active.getPath().endsWith("blur.json");
     }
 
-    private TCShaderHandler() {
+    private ArcaneShaderHandler() {
     }
 
     public static void tick() {

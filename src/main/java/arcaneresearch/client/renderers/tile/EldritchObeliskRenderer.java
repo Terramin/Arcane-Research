@@ -20,7 +20,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 
 import java.util.Random;
@@ -45,13 +45,13 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
             ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/models/obelisk_cap_2.png");
 
     private static final RenderType TUNNEL_TYPE = RenderType.entityTranslucent(TUNNEL);
-    private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
+    private static final RenderType PARTICLEFIELD_ADDITIVE = ArcaneRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
     private static final RenderType PARTICLEFIELD_TRANSLUCENT = RenderType.entityTranslucent(PARTICLEFIELD);
     private static final RenderType PARTICLEFIELD32_TYPE = RenderType.entityTranslucent(PARTICLEFIELD32);
     private static final RenderType SIDE_INNER_TYPE = RenderType.entityTranslucent(SIDE);
     private static final RenderType SIDE_OUTER_TYPE = RenderType.entityTranslucent(SIDE_OUTER);
-    private static final RenderType CAP_INNER_TYPE = TCRenderTypes.golemGhost(CAP);
-    private static final RenderType CAP_OUTER_TYPE = TCRenderTypes.golemGhost(CAP_OUTER);
+    private static final RenderType CAP_INNER_TYPE = ArcaneRenderTypes.golemGhost(CAP);
+    private static final RenderType CAP_OUTER_TYPE = ArcaneRenderTypes.golemGhost(CAP_OUTER);
 
     private static final Quaternionf[] YAW_ROTATIONS = new Quaternionf[4];
     private static final Quaternionf ROT_XP_90 = Axis.XP.rotationDegrees(90.0F);

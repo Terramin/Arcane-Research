@@ -172,7 +172,7 @@ public class KnowledgeCurioItem extends Item {
 
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 arcaneresearch.common.lib.network.PacketHandler.sendToPlayer(
-                        new arcaneresearch.common.lib.network.misc.PacketNotificationToClient("tc.knowledge.gained"),
+                        new arcaneresearch.common.lib.network.misc.PacketNotificationToClient("arcaneresearch.knowledge.gained"),
                         sp);
             }
         }

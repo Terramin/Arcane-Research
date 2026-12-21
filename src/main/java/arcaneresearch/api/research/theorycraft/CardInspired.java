@@ -63,7 +63,7 @@ public class CardInspired extends TheorycraftCard {
     @Override
     public String getLocalizedText() {
         return Component.translatable("card.inspired.text", amt, ChatFormatting.BOLD
-                + Component.translatable("tc.research_category." + cat).getString()
+                + Component.translatable("arcaneresearch.research_category." + cat).getString()
                 + ChatFormatting.RESET).getString();
     }
 

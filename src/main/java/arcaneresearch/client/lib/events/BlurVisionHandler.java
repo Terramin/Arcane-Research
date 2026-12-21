@@ -26,7 +26,7 @@ public final class BlurVisionHandler {
 
     @SubscribeEvent
     public static void onRenderGuiOverlayPre(RenderGuiOverlayEvent.Pre event) {
-        if (TCShaderHandler.isBlurActive() && CANCELLED_OVERLAYS.contains(event.getOverlay().id())) {
+        if (ArcaneShaderHandler.isBlurActive() && CANCELLED_OVERLAYS.contains(event.getOverlay().id())) {
             event.setCanceled(true);
         }
     }

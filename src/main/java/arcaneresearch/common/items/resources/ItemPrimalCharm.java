@@ -58,7 +58,7 @@ public class ItemPrimalCharm extends Item {
             level.addFreshEntity(orb);
         } else if (roll == 42 && entity instanceof Player player && !hasClue(player)) {
             player.displayClientMessage(
-                    Component.translatable("tc.primalcharm.trigger")
+                    Component.translatable("arcaneresearch.primalcharm.trigger")
                             .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), false);
             ArcaneresearchApi.internalMethods.completeResearch(player, CLUE);
         }
@@ -76,7 +76,7 @@ public class ItemPrimalCharm extends Item {
         long time = level != null ? level.getGameTime() / 120L : 0L;
         Random random = new Random(stack.hashCode() + time);
         if (random.nextInt(200) < 25) {
-            tooltip.add(Component.translatable("tc.primalcharm." + random.nextInt(5))
+            tooltip.add(Component.translatable("arcaneresearch.primalcharm." + random.nextInt(5))
                     .withStyle(ChatFormatting.GOLD));
         }
         super.appendHoverText(stack, level, tooltip, flag);

@@ -1,4 +1,5 @@
 package arcaneresearch.client.renderers.entity;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -43,7 +44,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
     private void renderTendrils(PoseStack poseStack, MultiBufferSource buffer,
                                 float age, float scale) {
         VertexConsumer vertexConsumer = buffer.getBuffer(
-                arcaneresearch.client.renderers.TCRenderTypes.orbTendrils());
+                ArcaneRenderTypes.orbTendrils());
         float spin = age / 80.0F * 360.0F;
         for (int i = 0; i < 12; i++) {
             poseStack.pushPose();

@@ -19,7 +19,7 @@ import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.client.lib.UtilsFX;
 import arcaneresearch.client.models.entity.ArcaneBoreModel;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.construct.EntityArcaneBore;
 import org.jetbrains.annotations.NotNull;
 
@@ -84,7 +84,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
         poseStack.popPose();
     }
     private void renderGlow(PoseStack poseStack, MultiBufferSource buffer, int tickCount, float partialTicks) {
-        VertexConsumer builder = buffer.getBuffer(TCRenderTypes.additiveTextured(UtilsFX.NODE_TEXTURE));
+        VertexConsumer builder = buffer.getBuffer(ArcaneRenderTypes.additiveTextured(UtilsFX.NODE_TEXTURE));
         int frame = 96 + tickCount % 32;
         UtilsFX.renderBillboardQuad(poseStack, builder, 0.5F, 32, 32, frame,
                 0.0F, 1.0F, 0.4F, 0.8F, LightTexture.pack(13, 0));
@@ -102,7 +102,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
         poseStack.mulPose(Axis.ZN.rotationDegrees(180.0F + yaw));
         poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
         poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
-        VertexConsumer vertexConsumer = buffer.getBuffer(TCRenderTypes.additiveTextured(BEAM_TEXTURE));
+        VertexConsumer vertexConsumer = buffer.getBuffer(ArcaneRenderTypes.additiveTextured(BEAM_TEXTURE));
         for (int i = 0; i < 3; i++) {
             poseStack.mulPose(Axis.YP.rotationDegrees(60.0F));
             PoseStack.Pose pose = poseStack.last();

@@ -28,12 +28,12 @@ public class ScanEntity implements IScanThing {
         if ((!inheritedClasses && entityClass == obj.getClass())
                 || (inheritedClasses && entityClass.isInstance(obj))) {
             if (nbtData != null && nbtData.length > 0 && obj instanceof Entity entity) {
-                net.minecraft.nbt.CompoundTag tc = new net.minecraft.nbt.CompoundTag();
-                entity.saveWithoutId(tc);
+                net.minecraft.nbt.CompoundTag tagCompound = new net.minecraft.nbt.CompoundTag();
+                entity.saveWithoutId(tagCompound);
                 for (ArcaneresearchApi.EntityTagsNBT nbt : nbtData) {
-                    if (!tc.contains(nbt.name) || !java.util.Objects.equals(
+                    if (!tagCompound.contains(nbt.name) || !java.util.Objects.equals(
                             arcaneresearch.api.ArcaneresearchApiHelper.getNBTDataFromId(
-                                    tc, tc.getTagType(nbt.name), nbt.name), nbt.value)) {
+                                    tagCompound, tagCompound.getTagType(nbt.name), nbt.name), nbt.value)) {
                         return false;
                     }
                 }

@@ -5,7 +5,7 @@ import arcaneresearch.api.wands.FocusItem;
 import arcaneresearch.api.wands.IFocusHostWand;
 import arcaneresearch.api.wands.WandCap;
 import arcaneresearch.api.wands.WandRod;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -246,7 +246,7 @@ public final class WandItemModelRenderer {
         if (!sceptre && !sideRunes) {
             return;
         }
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.additiveTexturedNoCull(RUNE_TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.additiveTexturedNoCull(RUNE_TEXTURE));
         if (sceptre) {
             for (int i = 0; i < RING_RUNES; i++) {
                 emitRune(poseStack, consumer, RING_YAW_STEP * i + ticks, RING_DISTANCE, RING_DEPTH, i, ticks);
@@ -322,7 +322,7 @@ public final class WandItemModelRenderer {
     }
 
     private static RenderType cutout(ResourceLocation texture) {
-        return TCRenderTypes.cutoutTexturedNoCull(texture);
+        return ArcaneRenderTypes.cutoutTexturedNoCull(texture);
     }
 
     private static ResourceLocation rodTexture(WandRod rod) {

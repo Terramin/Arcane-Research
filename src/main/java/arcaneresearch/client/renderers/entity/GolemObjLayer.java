@@ -16,7 +16,7 @@ import arcaneresearch.api.golems.EnumGolemTrait;
 import arcaneresearch.api.golems.IGolemAPI;
 import arcaneresearch.api.golems.IGolemProperties;
 import arcaneresearch.api.golems.parts.PartModel;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.golem.GolemRenderContext;
 import arcaneresearch.client.renderers.entity.golem.GolemRenderHooks;
 import arcaneresearch.client.renderers.entity.golem.ObjModel;
@@ -57,12 +57,12 @@ public class GolemObjLayer extends RenderLayer<EntityArcaneresearchGolem, arcane
     }
     private VertexConsumer layerBuffer(MultiBufferSource buffer, ResourceLocation tex) {
         if (!ghost) {
-            return buffer.getBuffer(TCRenderTypes.objSolid(tex));
+            return buffer.getBuffer(ArcaneRenderTypes.objSolid(tex));
         }
         if (ghostXray) {
-            return buffer.getBuffer(TCRenderTypes.ghostXray(tex));
+            return buffer.getBuffer(ArcaneRenderTypes.ghostXray(tex));
         }
-        return buffer.getBuffer(TCRenderTypes.golemGhost(tex));
+        return buffer.getBuffer(ArcaneRenderTypes.golemGhost(tex));
     }
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,

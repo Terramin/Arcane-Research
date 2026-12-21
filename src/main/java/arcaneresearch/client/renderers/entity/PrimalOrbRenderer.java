@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityPrimalOrb;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,7 +35,7 @@ public class PrimalOrbRenderer extends EntityRenderer<EntityPrimalOrb> {
         float grow = Math.max(0.001F, Math.min(orb.tickCount, 10) / 10.0F);
         Random random = new Random(orb.getId());
         int alpha = Math.max(0, (int) (255.0F * (1.0F - fade)));
-        VertexConsumer tendrils = buffer.getBuffer(TCRenderTypes.orbTendrils());
+        VertexConsumer tendrils = buffer.getBuffer(ArcaneRenderTypes.orbTendrils());
         poseStack.pushPose();
         for (int i = 0; i < 12; i++) {
             poseStack.mulPose(Axis.XP.rotationDegrees(random.nextFloat() * 360.0F));

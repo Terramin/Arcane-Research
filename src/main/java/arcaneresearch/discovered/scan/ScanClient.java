@@ -63,7 +63,7 @@ public final class ScanClient {
             if (amount <= 0) {
                 continue;
             }
-            String text = Component.translatable("tc.addaspectpool", amount, aspect.getName()).getString();
+            String text = Component.translatable("arcaneresearch.addaspectpool", amount, aspect.getName()).getString();
             arcaneresearch.client.lib.PlayerNotifications.addNotification(text, aspect);
             for (int i = 0; i < amount; i++) {
                 arcaneresearch.client.lib.PlayerNotifications.addAspectNotification(aspect);

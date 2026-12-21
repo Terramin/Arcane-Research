@@ -123,12 +123,12 @@ public class ScanningManager {
             if (!found) {
                 player.displayClientMessage(
                         Component.literal("\u00a75\u00a7o")
-                                .append(Component.translatable("tc.unknownobject")),
+                                .append(Component.translatable("arcaneresearch.unknownobject")),
                         true);
             } else {
                 player.displayClientMessage(
                         Component.literal("\u00a7a\u00a7o")
-                                .append(Component.translatable("tc.knownobject")),
+                                .append(Component.translatable("arcaneresearch.knownobject")),
                         true);
             }
         }
@@ -153,7 +153,7 @@ public class ScanningManager {
                                 if (scanned >= 100) {
                                     player.displayClientMessage(
                                             Component.literal("\u00a75\u00a7o")
-                                                    .append(Component.translatable("tc.invtoolarge")),
+                                                    .append(Component.translatable("arcaneresearch.invtoolarge")),
                                             true);
                                     break;
                                 }

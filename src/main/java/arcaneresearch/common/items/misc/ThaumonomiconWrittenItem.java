@@ -77,7 +77,7 @@ public class ThaumonomiconWrittenItem extends ItemTC {
         CompoundTag tag = stack.getOrCreateTag();
         tag.put(TAG_STORED, knowledge.serializeNBT());
         tag.putString(TAG_OWNER, player.getName().getString());
-        player.sendSystemMessage(Component.translatable("tc.thaumonomicon_written.recorded"));
+        player.sendSystemMessage(Component.translatable("arcaneresearch.thaumonomicon_written.recorded"));
     }
 
     private static void grant(ServerPlayer player, ItemStack stack, IPlayerKnowledge knowledge) {
@@ -131,7 +131,7 @@ public class ThaumonomiconWrittenItem extends ItemTC {
         }
 
         knowledge.sync(player);
-        player.sendSystemMessage(Component.translatable("tc.thaumonomicon_written.granted",
+        player.sendSystemMessage(Component.translatable("arcaneresearch.thaumonomicon_written.granted",
                 stack.getTag().getString(TAG_OWNER)));
 
         stack.shrink(1);
@@ -141,10 +141,10 @@ public class ThaumonomiconWrittenItem extends ItemTC {
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(TAG_OWNER)) {
-            tooltip.add(Component.translatable("tc.thaumonomicon_written.owner", tag.getString(TAG_OWNER))
+            tooltip.add(Component.translatable("arcaneresearch.thaumonomicon_written.owner", tag.getString(TAG_OWNER))
                     .withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Component.translatable("tc.thaumonomicon_written.empty")
+            tooltip.add(Component.translatable("arcaneresearch.thaumonomicon_written.empty")
                     .withStyle(ChatFormatting.GRAY));
         }
     }

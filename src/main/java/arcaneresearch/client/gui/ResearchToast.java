@@ -37,7 +37,7 @@ public class ResearchToast implements Toast {
     }
     public static ResearchToast discovered(ResearchEntry research) {
         return new ResearchToast(research,
-                Component.translatable("tc.research.toast.discovered"),
+                Component.translatable("arcaneresearch.research.toast.discovered"),
                 research.getLocalizedName());
     }
     private static void drawResearchIcon(GuiGraphics graphics, ResearchEntry iconResearch, int iconX, int iconY) {

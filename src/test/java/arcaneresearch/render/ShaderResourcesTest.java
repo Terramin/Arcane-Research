@@ -123,7 +123,7 @@ class ShaderResourcesTest {
     void everyPostShaderFileIsReferencedFromClientCode() {
         Set<String> referenced = new HashSet<>();
         Pattern postShader = Pattern.compile("\"(shaders/post/[\\w.]+\\.json)\"");
-        for (String file : List.of("arcaneresearch/client/lib/events/TCShaderHandler.java",
+        for (String file : List.of("arcaneresearch/client/lib/events/ArcaneShaderHandler.java",
                 "arcaneresearch/client/lib/events/PortalWarpFx.java")) {
             Matcher matcher = postShader.matcher(RenderSources.compact(RenderSources.source(file)));
             while (matcher.find()) {

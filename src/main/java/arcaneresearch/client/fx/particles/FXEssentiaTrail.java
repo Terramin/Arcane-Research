@@ -193,6 +193,6 @@ public class FXEssentiaTrail extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return FXGeneric.TC_ADDITIVE;
+        return FXGeneric.ADDITIVE_LAYER;
     }
 }

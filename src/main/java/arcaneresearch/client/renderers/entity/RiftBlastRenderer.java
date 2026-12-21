@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityRiftBlast;
 import java.util.*;
 @OnlyIn(Dist.CLIENT)
@@ -70,7 +70,7 @@ public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
                 scaled[c] = radii[c] * m;
             }
             VertexConsumer builder = q < 1
-                    ? buffer.getBuffer(TCRenderTypes.additiveTextured(TEXTURE))
+                    ? buffer.getBuffer(ArcaneRenderTypes.additiveTextured(TEXTURE))
                     : buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
             gle.set_POLYCYL_TESS(3);
             gle.gleSetJoinStyle(1042);

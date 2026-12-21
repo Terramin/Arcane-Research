@@ -112,7 +112,7 @@ public class FXSmokeSpiral extends TextureSheetParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return FXGeneric.TC_NORMAL;
+        return FXGeneric.NORMAL_LAYER;
     }
 
     @Override

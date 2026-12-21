@@ -74,7 +74,7 @@ public final class RiftGeometry {
         if (n <= 2) {
             return;
         }
-        draw(poseStack, buffer, arcaneresearch.client.renderers.TCRenderTypes
+        draw(poseStack, buffer, ArcaneRenderTypes
                 .translucentTexturedNoCull(texture), false, tessLevel, n);
     }
 

@@ -28,10 +28,10 @@ import java.util.List;
 public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift> {
     private static final ResourceLocation RIFT_TEXTURE =
             ResourceLocation.parse("textures/entity/end_portal.png");
-    private static final RenderType RIFT_HALO = makeRiftType("tc_rift_halo", true, false, false);
-    private static final RenderType RIFT_HALO_NOFOG = makeRiftType("tc_rift_halo_nodepth", true, true, false);
-    private static final RenderType RIFT_CORE = makeRiftType("tc_rift_core", false, false, true);
-    private static final RenderType RIFT_CORE_NOFOG = makeRiftType("tc_rift_core_nodepth", false, true, false);
+    private static final RenderType RIFT_HALO = makeRiftType("arcaneresearch_rift_halo", true, false, false);
+    private static final RenderType RIFT_HALO_NOFOG = makeRiftType("arcaneresearch_rift_halo_no_depth", true, true, false);
+    private static final RenderType RIFT_CORE = makeRiftType("arcaneresearch_rift_core", false, false, true);
+    private static final RenderType RIFT_CORE_NOFOG = makeRiftType("arcaneresearch_rift_core_no_depth", false, true, false);
     private final CoreGLE gle = new CoreGLE();
     public FluxRiftRenderer(EntityRendererProvider.Context context) {
         super(context);

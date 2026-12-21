@@ -12,7 +12,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.wands.FocusItem;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.construct.EntityTurretFocus;
 
 @OnlyIn(Dist.CLIENT)
@@ -29,7 +29,7 @@ public final class TurretFocusRender {
         if (model == null) {
             return;
         }
-        VertexConsumer solid = buffer.getBuffer(TCRenderTypes.objSolid(texture));
+        VertexConsumer solid = buffer.getBuffer(ArcaneRenderTypes.objSolid(texture));
         poseStack.pushPose();
         poseStack.pushPose();
         translateFromOrientation(poseStack, turret.getFacing().ordinal());
@@ -62,7 +62,7 @@ public final class TurretFocusRender {
             float fr = ((color >> 16) & 0xFF) / 255.0F;
             float fg = ((color >> 8) & 0xFF) / 255.0F;
             float fb = (color & 0xFF) / 255.0F;
-            VertexConsumer glow = buffer.getBuffer(TCRenderTypes.objTranslucent(texture));
+            VertexConsumer glow = buffer.getBuffer(ArcaneRenderTypes.objTranslucent(texture));
             model.renderGroup(poseStack, glow, "focus", packedLight, OverlayTexture.NO_OVERLAY,
                     fr, fg, fb, 0.9F);
         }

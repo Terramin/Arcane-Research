@@ -25,7 +25,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.lib.UtilsFX;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.blocks.devices.BlockMirror;
 import arcaneresearch.common.tiles.devices.TileMirror;
 
@@ -118,8 +118,8 @@ public class MirrorRenderer implements BlockEntityRenderer<TileMirror> {
     }
 
     private static final class MirrorTypes {
-        static final RenderType TUNNEL = TCRenderTypes.mirrorLayer(TUNNEL_TEXTURE, false);
-        static final RenderType PARTICLE = TCRenderTypes.mirrorLayer(PARTICLEFIELD_TEXTURE, true);
+        static final RenderType TUNNEL = ArcaneRenderTypes.mirrorLayer(TUNNEL_TEXTURE, false);
+        static final RenderType PARTICLE = ArcaneRenderTypes.mirrorLayer(PARTICLEFIELD_TEXTURE, true);
     }
 
     private static RenderType cutout(ResourceLocation texture) {

@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityFrostShard;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +42,7 @@ public class FrostShardRenderer extends EntityRenderer<EntityFrostShard> {
         if (model == null) {
             return;
         }
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objTranslucent(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objTranslucent(TEXTURE));
         Random rnd = new Random(shard.getId());
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, shard.yRotO, shard.getYRot())));

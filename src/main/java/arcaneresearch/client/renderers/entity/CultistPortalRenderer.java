@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.monster.cult.EntityCultistPortalLesser;
 @OnlyIn(Dist.CLIENT)
 public class CultistPortalRenderer extends EntityRenderer<EntityCultistPortalLesser> {
@@ -73,7 +73,7 @@ public class CultistPortalRenderer extends EntityRenderer<EntityCultistPortalLes
         float maxU = minU + 0.0625F;
         float minV = 0.0F;
         float maxV = 1.0F;
-        RenderType renderType = TCRenderTypes.translucentPortalDepthWrite(TEXTURE);
+        RenderType renderType = ArcaneRenderTypes.translucentPortalDepthWrite(TEXTURE);
         VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();

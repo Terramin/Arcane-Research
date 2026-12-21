@@ -19,7 +19,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 
 @OnlyIn(Dist.CLIENT)
@@ -67,8 +67,8 @@ public class NodeConverterRenderer implements BlockEntityRenderer<NodeConverterT
         float[] glow = statusColor(status);
         int glowLightBase = glowLightForPiston(ticks, v, 0);
 
-        RenderType baseType = TCRenderTypes.objSolidCulled(TEXTURE);
-        RenderType overType = TCRenderTypes.objSolidCulled(TEXTURE_OVER);
+        RenderType baseType = ArcaneRenderTypes.objSolidCulled(TEXTURE);
+        RenderType overType = ArcaneRenderTypes.objSolidCulled(TEXTURE_OVER);
 
         VertexConsumer base = buffer.getBuffer(baseType);
         poseStack.pushPose();

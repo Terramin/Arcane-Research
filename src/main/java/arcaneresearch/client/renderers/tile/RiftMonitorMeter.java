@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.model.BakedModelWrapper;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.init.ModItems;
 
 import java.util.List;
@@ -88,7 +88,7 @@ public final class RiftMonitorMeter {
         BakedModel noDepth = new BakedModelWrapper<>(base) {
             @Override
             public List<RenderType> getRenderTypes(ItemStack itemStack, boolean fabulous) {
-                return List.of(TCRenderTypes.itemTranslucentNoDepthWrite());
+                return List.of(ArcaneRenderTypes.itemTranslucentNoDepthWrite());
             }
 
             @Override

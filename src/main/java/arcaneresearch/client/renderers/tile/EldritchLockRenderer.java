@@ -1,6 +1,6 @@
 package arcaneresearch.client.renderers.tile;
 
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.tiles.aura.EldritchLockTile;
 import arcaneresearch.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -38,7 +38,7 @@ public class EldritchLockRenderer implements BlockEntityRenderer<EldritchLockTil
 
     private static final RenderType CUBE_TYPE = RenderType.entityCutoutNoCull(CUBE_TEX);
     private static final RenderType TUNNEL_TYPE = RenderType.entityTranslucent(TUNNEL);
-    private static final RenderType PARTICLEFIELD_ADDITIVE = TCRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
+    private static final RenderType PARTICLEFIELD_ADDITIVE = ArcaneRenderTypes.additiveTexturedNoCull(PARTICLEFIELD);
     private static final RenderType PARTICLEFIELD_TRANSLUCENT = RenderType.entityTranslucent(PARTICLEFIELD);
     private static final RenderType PARTICLEFIELD32_TYPE = RenderType.entityTranslucent(PARTICLEFIELD32);
 

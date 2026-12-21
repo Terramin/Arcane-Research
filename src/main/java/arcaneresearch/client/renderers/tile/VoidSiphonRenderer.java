@@ -31,8 +31,8 @@ import arcaneresearch.common.tiles.crafting.TileVoidSiphon;
 public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon> {
     private static final ResourceLocation END_PORTAL_TEXTURE =
             ResourceLocation.tryParse("textures/entity/end_portal.png");
-    private static final RenderType VOID_TOP = makeVoidType("tc_void_top", true);
-    private static final RenderType VOID_BOTTOM = makeVoidType("tc_void_bottom", false);
+    private static final RenderType VOID_TOP = makeVoidType("arcaneresearch_void_top", true);
+    private static final RenderType VOID_BOTTOM = makeVoidType("arcaneresearch_void_bottom", false);
 
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Quaternionf[] FACE_ROTATIONS = new Quaternionf[DIRECTIONS.length];

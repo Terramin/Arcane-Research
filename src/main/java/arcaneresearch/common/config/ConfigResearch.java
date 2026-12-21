@@ -42,7 +42,7 @@ import arcaneresearch.message.api.StoryMessage;
 import arcaneresearch.message.api.StoryTellingAPI;
 
 public class ConfigResearch {
-    public static final String[] TC_CATEGORIES = {
+    public static final String[] RESEARCH_CATEGORIES = {
             "BASICS", "ALCHEMY", "AUROMANCY", "ARTIFICE", "INFUSION", "GOLEMANCY", "ELDRITCH", "LEGACY"
     };
     private static final ResourceLocation BACK_OVER = ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/gui/gui_research_back_over.png");
@@ -53,7 +53,7 @@ public class ConfigResearch {
         initScannables();
         initTheorycraft();
         initWarp();
-        for (String cat : TC_CATEGORIES) {
+        for (String cat : RESEARCH_CATEGORIES) {
             ArcaneresearchApi.registerResearchLocation(ResourceLocation.fromNamespaceAndPath("arcaneresearch", "research/" + cat.toLowerCase()));
         }
         ArcaneresearchApi.registerResearchLocation(ResourceLocation.fromNamespaceAndPath("arcaneresearch", "research/scans"));
@@ -126,7 +126,7 @@ public class ConfigResearch {
                 ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/research/r_legacyknowledges.png"),
                 ResourceLocation.fromNamespaceAndPath("arcaneresearch", "textures/gui/gui_research_back_1.jpg"),
                 BACK_OVER);
-        Arcaneresearch.LOGGER.info("Registered {} research categories", TC_CATEGORIES.length);
+        Arcaneresearch.LOGGER.info("Registered {} research categories", RESEARCH_CATEGORIES.length);
     }
 
     private static boolean SCANNABLES_INITIALIZED;
