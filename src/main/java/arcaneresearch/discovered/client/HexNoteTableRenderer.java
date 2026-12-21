@@ -37,6 +37,12 @@ public class HexNoteTableRenderer implements BlockEntityRenderer<HexNoteTableTil
             IDsHelper.mod("textures/block/restable_model.png");
 
     private static ItemStack thaumoStack;
+    // The thaumometer's ground transform was re-centred for dropped items:
+    // translation 0 -> 2/16 blocks and scale 0.35 -> 0.25. Undo both here
+    // (after the table's own 0.6 scale) so the displayed item keeps its old
+    // size and height instead of floating above the table.
+    private static final float THAUMOMETER_SCALE = 0.6F * 0.35F / 0.25F;
+    private static final float THAUMOMETER_OFFSET = -2.0F / 16.0F;
     private final ResearchTableModel scrollModel;
 
     public HexNoteTableRenderer(BlockEntityRendererProvider.Context context) {
@@ -115,7 +121,8 @@ public class HexNoteTableRenderer implements BlockEntityRenderer<HexNoteTableTil
                     poseStack.mulPose(Axis.XP.rotationDegrees(180));
                     poseStack.translate(1.0, 0.15, 0.0);
                     poseStack.mulPose(Axis.YP.rotationDegrees(-22.5F));
-                    poseStack.scale(0.6F, 0.6F, 0.6F);
+                    poseStack.scale(THAUMOMETER_SCALE, THAUMOMETER_SCALE, THAUMOMETER_SCALE);
+                    poseStack.translate(THAUMOMETER_OFFSET, THAUMOMETER_OFFSET, THAUMOMETER_OFFSET);
                     mc.getItemRenderer().renderStatic(thaumo,
                             ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY,
                             poseStack, buffer, tile.getLevel(), 0);
