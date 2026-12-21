@@ -46,3 +46,6 @@ config="arcaneresearch.crit.mixins.json"
 
 [[mixins]]
 config="arcaneresearch.wards.mixins.json"
+
+[[mixins]]
+config="arcaneresearch.worldgen.mixins.json"
