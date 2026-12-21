@@ -759,6 +759,18 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(WandItems.WAND_FOCUS_PECH.get()), new AspectList().add(Aspect.MAGIC, 10).add(Aspect.EXCHANGE, 10));
         ArcaneresearchApi.registerObjectTag(new ItemStack(WandItems.WAND_FOCUS_WARDING.get()), new AspectList().add(Aspect.MAGIC, 10).add(Aspect.PROTECT, 10).add(Aspect.EARTH, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(WandItems.WAND_PECH_BLAST.get()), new AspectList().add(Aspect.ENERGY, 10).add(Aspect.ENTROPY, 5));
+        // Infusion-only foci: the infusion catalog never feeds the aspect
+        // fallback, so these need explicit entries. MAGIC + effect mirrors the
+        // older wand focus siblings above.
+        modItem("wand_focus_flight", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.FLIGHT, 10).add(Aspect.AIR, 5));
+        modItem("wand_focus_dislocation", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.MOTION, 10).add(Aspect.EXCHANGE, 5));
+        modItem("wand_focus_telekinesis", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.MOTION, 10).add(Aspect.AIR, 3));
+        modItem("wand_focus_smelt", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.FIRE, 10));
+        modItem("wand_focus_heal", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.LIFE, 10));
+        modItem("wand_focus_ender_chest", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.VOID, 10).add(Aspect.EXCHANGE, 5));
+        modItem("wand_focus_deflect", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.PROTECT, 10).add(Aspect.MOTION, 5));
+        modItem("wand_focus_xp_drain", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.MIND, 10));
+        modItem("wand_focus_shadowbeam", new AspectList().add(Aspect.MAGIC, 10).add(Aspect.DARKNESS, 10));
         try {
             if (arcaneresearch.discovered.note.DiscoveredNoteSetup.getNoteItem() != null) {
                 ArcaneresearchApi.registerObjectTag(
@@ -868,7 +880,7 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_THAUMIUM.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.METAL, 5).add(Aspect.MAGIC, 10));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_VOID.get()), new AspectList().add(Aspect.VOID, 20).add(Aspect.CRYSTAL, 5).add(Aspect.DARKNESS, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.JAR_BRAIN.get()), new AspectList().add(Aspect.VOID, 10).add(Aspect.CRYSTAL, 5).add(Aspect.MIND, 20));
-        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_JAR.get()), new AspectList());
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_JAR.get()), new AspectList().add(Aspect.VOID, 20).add(Aspect.ELDRITCH, 5).add(Aspect.CRYSTAL, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.RIFT_MOVER_INPUT.get()),
                 new AspectList().add(Aspect.ELDRITCH, 20).add(Aspect.MECHANISM, 20)
                         .add(Aspect.METAL, 10).add(Aspect.VOID, 10));
@@ -1152,6 +1164,11 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(ResourceLocation.parse("minecraft:" + path), aspects);
     }
 
+    /** Registers one mod item by id (not an item tag). */
+    private static void modItem(String path, AspectList aspects) {
+        ArcaneresearchApi.registerObjectTag(ResourceLocation.parse("arcaneresearch:" + path), aspects);
+    }
+
     /** Starts an aspect list with a single aspect. */
     private static AspectList a(Aspect aspect, int amount) {
         return new AspectList().add(aspect, amount);
@@ -1372,6 +1389,63 @@ public class ConfigAspects {
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.THAUMONOMICON_CHEAT.get()), new AspectList().add(Aspect.MIND, 20).add(Aspect.MAGIC, 10).add(Aspect.PLANT, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.THAUMONOMICON_CREATIVE.get()), new AspectList().add(Aspect.MIND, 20).add(Aspect.MAGIC, 10).add(Aspect.PLANT, 5));
         ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.NIGHTSHADE_BERRIES.get()), new AspectList().add(Aspect.PLANT, 3).add(Aspect.DEATH, 2).add(Aspect.MAGIC, 1));
+        registerRemainingModAspects();
+    }
+
+    /**
+     * Remaining mod items that no direct, tag or recipe entry covers in both
+     * trees (or that only one tree's recipes cover). Values follow the existing
+     * siblings: quartz for dark quartz, jars for the rift jar, thaumium/void
+     * gear for the shields, raw meat for the chunks and tallow candles for the
+     * candle/nitor colour families (registered through their item tags).
+     */
+    private static void registerRemainingModAspects() {
+        ArcaneresearchApi.registerObjectTag("arcaneresearch:candles", new AspectList().add(Aspect.LIGHT, 5).add(Aspect.FIRE, 2).add(Aspect.BEAST, 1));
+        ArcaneresearchApi.registerObjectTag("arcaneresearch:nitor", new AspectList().add(Aspect.LIGHT, 10).add(Aspect.FIRE, 5).add(Aspect.ENERGY, 5).add(Aspect.MOTION, 2));
+
+        modItem("dark_quartz", new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.DARKNESS, 1));
+        modItem("dark_quartz_block", new AspectList().add(Aspect.CRYSTAL, 10).add(Aspect.EARTH, 3).add(Aspect.DARKNESS, 2));
+        modItem("chiseled_dark_quartz_block", new AspectList().add(Aspect.CRYSTAL, 10).add(Aspect.ORDER, 2).add(Aspect.DARKNESS, 2));
+        modItem("dark_quartz_pillar", new AspectList().add(Aspect.CRYSTAL, 10).add(Aspect.ORDER, 3).add(Aspect.DARKNESS, 2));
+        modItem("dark_quartz_slab", new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.EARTH, 2).add(Aspect.DARKNESS, 1));
+        modItem("dark_quartz_stairs", new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.EARTH, 2).add(Aspect.DARKNESS, 1));
+        modItem("dark_quartz_fence", new AspectList().add(Aspect.CRYSTAL, 5).add(Aspect.EARTH, 2).add(Aspect.DARKNESS, 1));
+        modItem("dark_quartz_pressure_plate", new AspectList().add(Aspect.CRYSTAL, 3).add(Aspect.MECHANISM, 2).add(Aspect.DARKNESS, 1));
+        modItem("dark_quartz_button", new AspectList().add(Aspect.CRYSTAL, 2).add(Aspect.MECHANISM, 2).add(Aspect.DARKNESS, 1));
+        modItem("ichorium_nugget", new AspectList().add(Aspect.METAL, 1).add(Aspect.MAGIC, 1).add(Aspect.LIFE, 1));
+        modItem("necromancy_tablet", new AspectList().add(Aspect.SOUL, 10).add(Aspect.UNDEAD, 5).add(Aspect.MAGIC, 5).add(Aspect.EARTH, 3));
+
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.ACTIVATOR_RAIL.get()), new AspectList().add(Aspect.METAL, 5).add(Aspect.MOTION, 3).add(Aspect.MECHANISM, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.ANCIENT_PILLAR.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.ELDRITCH, 5).add(Aspect.ORDER, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.CRUSTED_STONE.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.ENTROPY, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.GLOWING_CRUSTED_STONE.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.LIGHT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.FLESH_BLOCK.get()), new AspectList().add(Aspect.MAN, 5).add(Aspect.LIFE, 5).add(Aspect.ENTROPY, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.INLAY.get()), new AspectList().add(Aspect.CRAFT, 5).add(Aspect.MAGIC, 3).add(Aspect.ORDER, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.OBSIDIAN_TILE.get()), new AspectList().add(Aspect.EARTH, 5).add(Aspect.FIRE, 5).add(Aspect.DARKNESS, 5).add(Aspect.ORDER, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.TABLE_STONE.get()), new AspectList().add(Aspect.CRAFT, 5).add(Aspect.EARTH, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModBlocks.TABLE_WOOD.get()), new AspectList().add(Aspect.CRAFT, 5).add(Aspect.PLANT, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(AuraBlocks.VIS_RELAY_ITEM.get()), new AspectList().add(Aspect.AURA, 10).add(Aspect.MAGIC, 5).add(Aspect.MECHANISM, 5));
+
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CURIOS_AMULET_FANCY.get()), new AspectList().add(Aspect.AURA, 5).add(Aspect.METAL, 5).add(Aspect.DESIRE, 15));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CURIOS_GIRDLE_FANCY.get()), new AspectList().add(Aspect.AURA, 5).add(Aspect.METAL, 5).add(Aspect.DESIRE, 15));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.BONE_BOW.get()), new AspectList().add(Aspect.TOOL, 5).add(Aspect.AVERSION, 10).add(Aspect.DEATH, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.GOLEM_BELL.get()), new AspectList().add(Aspect.TOOL, 10).add(Aspect.METAL, 5).add(Aspect.MOTION, 5).add(Aspect.MECHANISM, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.PORTAL_SCROLL.get()), new AspectList().add(Aspect.MOTION, 10).add(Aspect.ELDRITCH, 5).add(Aspect.MAGIC, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.LABEL_BLANK.get()), new AspectList().add(Aspect.MIND, 2).add(Aspect.SENSES, 1).add(Aspect.PLANT, 1));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.LABEL_FILLED.get()), new AspectList().add(Aspect.MIND, 2).add(Aspect.SENSES, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.THAUMIUM_SHIELD.get()), new AspectList().add(Aspect.PROTECT, 20).add(Aspect.METAL, 10).add(Aspect.MAGIC, 10));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.VOID_SHIELD.get()), new AspectList().add(Aspect.PROTECT, 20).add(Aspect.METAL, 10).add(Aspect.VOID, 10));
+
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_BEEF.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.EARTH, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_CHICKEN.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.AIR, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_FISH.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.WATER, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_MUTTON.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.EARTH, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_PORK.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.EARTH, 3));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(ModItems.CHUNKS_RABBIT.get()), new AspectList().add(Aspect.BEAST, 3).add(Aspect.LIFE, 3).add(Aspect.EARTH, 3));
+
+        ArcaneresearchApi.registerObjectTag(new ItemStack(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_BLOOD.get()), new AspectList().add(Aspect.LIFE, 5).add(Aspect.AVERSION, 5).add(Aspect.ELDRITCH, 2));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(arcaneresearch.common.items.tainted.TaintedItems.CRIMSON_PLATING.get()), new AspectList().add(Aspect.METAL, 10).add(Aspect.ELDRITCH, 5).add(Aspect.PROTECT, 5));
+        ArcaneresearchApi.registerObjectTag(new ItemStack(arcaneresearch.common.items.tainted.TaintedItems.HOLLOW_DAGGER.get()), new AspectList().add(Aspect.METAL, 5).add(Aspect.AVERSION, 10).add(Aspect.DEATH, 5));
     }
 
     /**

@@ -174,16 +174,82 @@ public class WorldAspectRenderer {
         poseStack.pushPose();
         try {
             poseStack.translate(textWidth - 0.48f, -0.5f, 0.01f);
+            // Snap the glyph origin before scaling so the amount does not
+            // resample against the font atlas while the camera moves.
+            snapToPixelGrid(poseStack);
             poseStack.scale(-0.04f, -0.04f, 0.04f);
             Matrix4f matrix = poseStack.last().pose();
-            font.drawInBatch(text, 1, 1, 0x111111, false, matrix, buffer,
-                    Font.DisplayMode.NORMAL, 0, 15728880);
-            font.drawInBatch(text, 0, 0, 0xFFFFFF, false, matrix, buffer,
-                    Font.DisplayMode.NORMAL, 0, 15728880);
+            // SEE_THROUGH matches the 26.4 submission: the amount is an overlay
+            // and must not fight the world depth buffer.
+            font.drawInBatch(text, 1, 1, 0xFF111111, false, matrix, buffer,
+                    Font.DisplayMode.SEE_THROUGH, 0, 15728880);
+            font.drawInBatch(text, 0, 0, 0xFFFFFFFF, false, matrix, buffer,
+                    Font.DisplayMode.SEE_THROUGH, 0, 15728880);
             buffer.endBatch();
         } finally {
             poseStack.popPose();
         }
+    }
+
+    /**
+     * Snaps the translation of the current pose to whole physical screen pixels.
+     *
+     * <p>The world pose stack is in camera space: the camera rotation is already
+     * applied and the translation is the camera-relative position. Text is still
+     * drawn with the perspective projection, so while the camera moves the
+     * billboard lands on fractional pixels and the glyph atlas is resampled at a
+     * different phase every frame - the visible "ripple". Rounding the final
+     * translation to the pixel grid (through the live projection matrix and the
+     * framebuffer size the viewport actually uses) keeps the glyph phase stable
+     * between whole-pixel steps. The projection is used in full because 1.20.1
+     * also folds the view bob into it.</p>
+     */
+    private static void snapToPixelGrid(PoseStack poseStack) {
+        Matrix4f projection = RenderSystem.getProjectionMatrix();
+        if (projection == null) return;
+        Matrix4f matrix = poseStack.last().pose();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        com.mojang.blaze3d.platform.Window window = mc.getWindow();
+        if (window == null) return;
+        int width = window.getWidth();
+        int height = window.getHeight();
+        if (width <= 0 || height <= 0) return;
+
+        float x = matrix.m30();
+        float y = matrix.m31();
+        float z = matrix.m32();
+        float p00 = projection.m00();
+        float p11 = projection.m11();
+        if (p00 == 0.0F || p11 == 0.0F) return;
+        if (projection.m03() * x + projection.m13() * y + projection.m23() * z + projection.m33() <= 0.0F) {
+            return; // behind the camera
+        }
+
+        // Horizontal: clip.x = p00 * x + cx and w = w0 + w1 * x.
+        float w0 = projection.m13() * y + projection.m23() * z + projection.m33();
+        float w1 = projection.m03();
+        float cx = projection.m10() * y + projection.m20() * z + projection.m30();
+        float pixelX = ((p00 * x + cx) / (w0 + w1 * x) + 1.0F) * 0.5F * width;
+        float ndcX = Math.round(pixelX) * 2.0F / width - 1.0F;
+        float denomX = p00 - ndcX * w1;
+        if (Math.abs(denomX) > 1.0E-6F) {
+            x = (ndcX * w0 - cx) / denomX;
+        }
+
+        // Vertical: clip.y = p11 * y + cy, screen y points down.
+        w0 = projection.m03() * x + projection.m23() * z + projection.m33();
+        w1 = projection.m13();
+        float cy = projection.m01() * x + projection.m21() * z + projection.m31();
+        float pixelY = (1.0F - (p11 * y + cy) / (w0 + w1 * y)) * 0.5F * height;
+        float ndcY = 1.0F - Math.round(pixelY) * 2.0F / height;
+        float denomY = p11 - ndcY * w1;
+        if (Math.abs(denomY) > 1.0E-6F) {
+            y = (ndcY * w0 - cy) / denomY;
+        }
+
+        matrix.m30(x);
+        matrix.m31(y);
     }
 
     public static void drawTextInAir(PoseStack poseStack, double x, double y, double z,
@@ -201,9 +267,13 @@ public class WorldAspectRenderer {
             poseStack.translate(x - cameraPos.x + 0.5, y - cameraPos.y + 0.5, z - cameraPos.z + 0.5);
             poseStack.mulPose(rotation);
             poseStack.scale(-0.0125f, -0.0125f, 0.0125f);
-            Matrix4f matrix = poseStack.last().pose();
             float w = font.width(text) / 2f;
-            font.drawInBatch(text, -w, 0, 0xFFFFFF, true, matrix, buffer,
+            poseStack.translate(-w, 0, 0);
+            // Same whole-pixel snap as the aspect tags: the anchor follows the
+            // camera every frame, and unsnapped text ripples as it moves.
+            snapToPixelGrid(poseStack);
+            Matrix4f matrix = poseStack.last().pose();
+            font.drawInBatch(text, 0, 0, 0xFFFFFFFF, true, matrix, buffer,
                     Font.DisplayMode.NORMAL, 0, 15728880);
             buffer.endBatch();
         } finally {
