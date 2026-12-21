@@ -4,16 +4,26 @@ import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.network.NetworkEvent;
-import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.lib.scan.ScanService;
+import arcaneresearch.common.lib.scan.ScanTarget;
 
+/**
+ * Client -> server request to finish studying a world target.
+ *
+ * <p>Wire format: {@code kind} byte (1 = block, 2 = entity, 3 = node), then
+ * the position or the entity id + type description id. The server never
+ * trusts these values: {@link ScanService#completeStudy} re-resolves the
+ * target before granting anything.</p>
+ */
 public class MsgStudyComplete {
+    private static final byte KIND_NONE = 0;
+    private static final byte KIND_BLOCK = 1;
+    private static final byte KIND_ENTITY = 2;
+    private static final byte KIND_NODE = 3;
+
     private byte kind;
     private BlockPos pos;
     private int entityId;
@@ -22,23 +32,32 @@ public class MsgStudyComplete {
     public MsgStudyComplete() {
     }
 
-    public MsgStudyComplete(ScanTargets.Target target) {
-        if (target == null || target.kind == null) {
-            this.kind = 0;
+    public MsgStudyComplete(ScanTarget target) {
+        if (target == null || target.kind() == null) {
+            this.kind = KIND_NONE;
             return;
         }
-        if (target.kind == ScanTargets.Kind.BLOCK && target.pos != null) {
-            this.kind = 1;
-            this.pos = target.pos;
-        } else if (target.kind == ScanTargets.Kind.NODE && target.pos != null) {
-            this.kind = 3;
-            this.pos = target.pos;
-        } else if (target.kind == ScanTargets.Kind.ENTITY && target.entity != null) {
-            this.kind = 2;
-            this.entityId = target.entity.getId();
-            this.entityType = target.entity.getType().getDescriptionId();
-        } else {
-            this.kind = 0;
+        switch (target.kind()) {
+            case BLOCK -> {
+                if (target.pos() != null) {
+                    this.kind = KIND_BLOCK;
+                    this.pos = target.pos();
+                }
+            }
+            case NODE -> {
+                if (target.pos() != null) {
+                    this.kind = KIND_NODE;
+                    this.pos = target.pos();
+                }
+            }
+            case ENTITY -> {
+                if (target.entity() != null) {
+                    this.kind = KIND_ENTITY;
+                    this.entityId = target.entity().getId();
+                    this.entityType = target.entity().getType().getDescriptionId();
+                }
+            }
+            default -> this.kind = KIND_NONE;
         }
     }
 
@@ -46,16 +65,16 @@ public class MsgStudyComplete {
         if (buf == null) {
             return;
         }
-        if ((kind == 1 || kind == 3) && pos == null) {
-            kind = 0;
+        if ((kind == KIND_BLOCK || kind == KIND_NODE) && pos == null) {
+            kind = KIND_NONE;
         }
-        if (kind == 2 && entityType == null) {
+        if (kind == KIND_ENTITY && entityType == null) {
             entityType = "";
         }
         buf.writeByte(kind);
-        if (kind == 1 || kind == 3) {
+        if (kind == KIND_BLOCK || kind == KIND_NODE) {
             buf.writeBlockPos(pos);
-        } else if (kind == 2) {
+        } else if (kind == KIND_ENTITY) {
             buf.writeInt(entityId);
             buf.writeUtf(entityType, 128);
         }
@@ -63,17 +82,17 @@ public class MsgStudyComplete {
 
     public MsgStudyComplete(FriendlyByteBuf buf) {
         if (buf == null) {
-            kind = 0;
+            kind = KIND_NONE;
             return;
         }
         kind = buf.readByte();
-        if (kind == 1 || kind == 3) {
+        if (kind == KIND_BLOCK || kind == KIND_NODE) {
             pos = buf.readBlockPos();
-        } else if (kind == 2) {
+        } else if (kind == KIND_ENTITY) {
             entityId = buf.readInt();
             entityType = buf.readUtf(128);
         } else {
-            kind = 0;
+            kind = KIND_NONE;
         }
     }
 
@@ -90,63 +109,25 @@ public class MsgStudyComplete {
             if (player == null) {
                 return;
             }
-            ScanTargets.Target target = validate(player, msg);
-            if (target == null) {
-                return;
+            ScanTarget target = decode(player, msg);
+            if (target != null) {
+                ScanService.completeStudy(player, target);
             }
-            Level level = player.serverLevel();
-            String key = ScanTargets.scannedKey(level, target, player);
-            if (key.isEmpty()) {
-                player.displayClientMessage(Component.literal("Unknown object"), true);
-                return;
-            }
-            if (ScanWallet.hasScanned(player, key)) {
-                return;
-            }
-            AspectList aspects = ScanTargets.aspectsFor(level, target, player);
-            ScanRewards.grant(player, key, aspects, false);
         });
         context.setPacketHandled(true);
     }
 
-    private static ScanTargets.Target validate(ServerPlayer player, MsgStudyComplete msg) {
+    /** Rebuilds the claimed target from the message, without trusting it. */
+    private static ScanTarget decode(ServerPlayer player, MsgStudyComplete msg) {
         if (player == null || msg == null) {
             return null;
         }
         try {
-            Level level = player.serverLevel();
-            if (msg.kind == 1 && msg.pos != null) {
-                if (player.getEyePosition().distanceTo(
-                        net.minecraft.world.phys.Vec3.atCenterOf(msg.pos)) > ScanTargets.RANGE + 1.0D) {
-                    return null;
-                }
-                BlockHitResult hit = ScanTargets.blockRay(level, player, ScanTargets.RANGE);
-                if (hit.getType() == HitResult.Type.BLOCK && msg.pos.equals(hit.getBlockPos())) {
-                    return new ScanTargets.Target(
-                            ScanTargets.Kind.BLOCK, msg.pos, null, "");
-                }
-                return null;
+            if ((msg.kind == KIND_BLOCK || msg.kind == KIND_NODE) && msg.pos != null) {
+                return msg.kind == KIND_NODE ? ScanTarget.node(msg.pos) : ScanTarget.block(msg.pos);
             }
-            if (msg.kind == 3 && msg.pos != null) {
-                if (player.getEyePosition().distanceTo(
-                        net.minecraft.world.phys.Vec3.atCenterOf(msg.pos)) > ScanTargets.RANGE + 1.0D) {
-                    return null;
-                }
-                BlockHitResult hit = ScanTargets.blockRay(level, player, ScanTargets.RANGE);
-                if (hit.getType() == HitResult.Type.BLOCK && msg.pos.equals(hit.getBlockPos())) {
-                    try {
-                        if (level.getBlockEntity(msg.pos)
-                                instanceof arcaneresearch.common.lib.aura.INode) {
-                            return new ScanTargets.Target(
-                                    ScanTargets.Kind.NODE, msg.pos, null, "");
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
-                return null;
-            }
-            if (msg.kind == 2) {
-                Entity entity = level.getEntity(msg.entityId);
+            if (msg.kind == KIND_ENTITY) {
+                Entity entity = player.serverLevel().getEntity(msg.entityId);
                 if (entity == null || !entity.isAlive()) {
                     return null;
                 }
@@ -154,12 +135,7 @@ public class MsgStudyComplete {
                         || !msg.entityType.equals(entity.getType().getDescriptionId())) {
                     return null;
                 }
-                if (player.getEyePosition().distanceTo(entity.position())
-                        > ScanTargets.RANGE + entity.getBbHeight() + 1.0D) {
-                    return null;
-                }
-                return new ScanTargets.Target(
-                        ScanTargets.Kind.ENTITY, null, entity, "");
+                return ScanTarget.entity(entity);
             }
         } catch (Exception ignored) {
         }

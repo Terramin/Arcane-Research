@@ -45,7 +45,7 @@ public final class DiscoveredNotes {
         if (!(stack.getItem() instanceof ItemDiscoveredResearchNote)) {
             return false;
         }
-        return key.equals(NoteData.read(stack).key);
+        return key.equals(NoteData.read(stack).key());
     }
 
     @Deprecated
@@ -68,29 +68,16 @@ public final class DiscoveredNotes {
             return InteractionResultHolder.pass(stack == null ? ItemStack.EMPTY : stack);
         }
         NoteData data = NoteData.read(stack);
-        if (data.key == null || !data.isComplete()
-                || ArcaneresearchCapabilities.isResearchComplete(player, data.key)) {
+        if (data.key() == null || !data.isComplete()
+                || ArcaneresearchCapabilities.isResearchComplete(player, data.key())) {
             return InteractionResultHolder.pass(stack);
         }
         boolean client = level.isClientSide;
         if (!client) {
-            // The note only confirms the discovery in the thaumonomicon.
-            // Store it without the DISCOVERY flag so the old toast is not
-            // shown, then report it through the story message API instead.
-            ArcaneresearchCapabilities.getKnowledge(player).ifPresent(knowledge -> {
-                knowledge.addPresentedDiscovery(data.key);
-                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                    knowledge.sync(serverPlayer);
-                    Component title = researchName(data.key);
-                    StoryTellingAPI.send(new StoryMessage(
-                            title != null ? title : Component.literal(data.key),
-                            Component.translatable("message.arcaneresearch.discovery"),
-                            StoryMessage.NONE,
-                            0xFFFFD700, 0xFFFFFFFF,
-                            180, 900, false, true), serverPlayer);
-                }
-            });
-            stack.shrink(1);
+            // Presentation and consumption are one pipeline step each; the
+            // server is the only side that mutates the stack.
+            NotePipeline.present(player, data.key(), NotePipeline.Feedback.STORY);
+            NotePipeline.consume(player, stack);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.LEARN.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
         }
@@ -110,12 +97,7 @@ public final class DiscoveredNotes {
     }
 
     public static ItemStack toDiscovery(ItemStack note) {
-        if (note == null || DiscoveredNoteSetup.getDiscoveryItem() == null) {
-            return note == null ? ItemStack.EMPTY : note;
-        }
-        ItemStack out = new ItemStack(DiscoveredNoteSetup.getDiscoveryItem(), note.getCount());
-        StackNbtHelper.copyStackTag(note, out);
-        return out;
+        return NotePipeline.toDiscovery(note);
     }
 
     public static boolean isDiscoveryFor(ItemStack stack, String key) {
@@ -126,7 +108,7 @@ public final class DiscoveredNotes {
         if (stack.getItem() != DiscoveredNoteSetup.getDiscoveryItem()) {
             return false;
         }
-        return key.equals(NoteData.read(stack).key);
+        return key.equals(NoteData.read(stack).key());
     }
 
     public static boolean hasDiscovery(Player player, String key) {
@@ -138,30 +120,8 @@ public final class DiscoveredNotes {
     }
 
     public static boolean presentDiscovery(Player player, String key) {
-        if (player == null || key == null) {
-            return false;
-        }
-        var knowledgeOpt = arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities
-                .getKnowledge(player);
-        boolean added = knowledgeOpt.map(k -> k.addPresentedDiscovery(key)).orElse(false);
-        if (added && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            knowledgeOpt.ifPresent(knowledge -> {
-                String target = arcaneresearch.api.research.ResearchCategories.getResearch(key) != null
-                        ? key
-                        : null;
-                if (target == null) {
-                    arcaneresearch.api.research.ResearchEntry req =
-                            arcaneresearch.discovered.table.DiscoveredTableResearch.requiringResearch(key);
-                    target = req == null ? null : req.getKey();
-                }
-                if (target != null && knowledge.isResearchKnown(target)) {
-                    knowledge.setResearchFlag(target,
-                            arcaneresearch.api.capabilities.IPlayerKnowledge.EnumResearchFlag.DISCOVERY);
-                }
-                knowledge.sync(serverPlayer);
-            });
-        }
-        return added;
+        return NotePipeline.present(player, key, NotePipeline.Feedback.TOAST)
+                == NotePipeline.Presentation.PRESENTED;
     }
 
     @Deprecated
@@ -174,7 +134,7 @@ public final class DiscoveredNotes {
             return false;
         }
         NoteData data = NoteData.read(stack);
-        return key.equals(data.key) && data.isComplete();
+        return key.equals(data.key()) && data.isComplete();
     }
 
     public static boolean consumeDiscovery(Player player, String key) {

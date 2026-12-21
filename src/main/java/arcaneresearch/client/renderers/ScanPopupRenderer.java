@@ -4,84 +4,72 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import arcaneresearch.api.aspects.AspectHelper;
 import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.lib.scan.ScanAspects;
+import arcaneresearch.common.lib.scan.ScanKind;
+import arcaneresearch.common.lib.scan.ScanReading;
+import arcaneresearch.common.lib.scan.ScanResolver;
+import arcaneresearch.common.lib.scan.ScanTarget;
 import arcaneresearch.debug.ArcaneLogger;
-import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * The scan popup / HUD model: what the thaumometer is currently aimed at and
+ * what that target reads as.
+ *
+ * <p>It resolves live through {@link ScanResolver} and {@link ScanAspects} -
+ * the same resolution the note is created from - instead of caching a
+ * separate ray result, so the HUD can never show a target the server would
+ * reject.</p>
+ */
 @OnlyIn(Dist.CLIENT)
 public class ScanPopupRenderer {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
+
+    /**
+     * Legacy cached target fields. Kept for binary compatibility; the popup
+     * resolves live and no longer reads them.
+     */
+    @Deprecated
     public static volatile Entity thaumTarget = null;
+    @Deprecated
     public static volatile BlockPos thaumBlockTarget = null;
 
-    public static AspectList getCurrentAspects(@NotNull Player player) {
-        Level level = player.level();
-
-        Entity target = thaumTarget;
-        if (target != null && target.isAlive()) {
-            Level targetLevel = target.level();
-            if (targetLevel == level) {
-                AspectList tags = AspectHelper.getEntityAspects(target);
-                if (tags != null && tags.size() > 0) {
-                    LOGGER.once("render.scan.entity", LogLevel.DEBUG,
-                            "Scan popup resolved entity {} to {} aspects", target, tags.size());
-                    return tags;
-                }
-            }
+    /** The reading of the aimed target, or null for sky/none. */
+    @Nullable
+    public static ScanReading getCurrentReading(@NotNull Player player) {
+        ScanTarget target = ScanResolver.resolve(player.level(), player);
+        if (target.isNone() || target.kind() == ScanKind.SKY) {
+            return null;
         }
-
-        BlockPos blockTarget = thaumBlockTarget;
-        if (blockTarget != null) {
-            BlockState state = level.getBlockState(blockTarget);
-            if (!state.isAir()) {
-                Block block = state.getBlock();
-                ItemStack stack = ItemStack.EMPTY;
-                try {
-                    stack = block.getCloneItemStack(level, blockTarget, state);
-                } catch (Exception ignored) {
-                }
-                if (stack.isEmpty()) {
-                    stack = new ItemStack(block);
-                }
-                AspectList tags = arcaneresearch.api.ArcaneresearchApi.internalMethods.getObjectAspects(stack);
-                if (tags != null && tags.size() > 0) {
-                    LOGGER.once("render.scan.block", LogLevel.DEBUG,
-                            "Scan popup resolved block {} at {} to {} aspects", block, blockTarget, tags.size());
-                    return tags;
-                }
-            }
-        }
-        return null;
+        ScanReading reading = ScanAspects.reading(player.level(), player, target);
+        LOGGER.once("render.scan." + target.kind(), arcaneresearch.debug.LogLevel.DEBUG,
+                "Scan popup resolved {} to {} aspects", target, reading.aspects() == null
+                        ? 0 : reading.aspects().size());
+        return reading;
     }
 
+    @Nullable
+    public static AspectList getCurrentAspects(@NotNull Player player) {
+        ScanReading reading = getCurrentReading(player);
+        return reading == null ? null : reading.aspects();
+    }
+
+    @Nullable
     public static Object getCurrentTarget(@NotNull Player player) {
-        Level level = player.level();
-
-        Entity target = thaumTarget;
-        if (target != null && target.isAlive()) {
-            Level targetLevel = target.level();
-            if (targetLevel == level) {
-                return target;
-            }
+        if (player == null) {
+            return null;
         }
-
-        BlockPos blockTarget = thaumBlockTarget;
-        if (blockTarget != null) {
-            BlockState state = level.getBlockState(blockTarget);
-            if (!state.isAir()) {
-                return blockTarget;
-            }
-        }
-        return null;
+        ScanTarget target = ScanResolver.resolve(player.level(), player);
+        return switch (target.kind()) {
+            case ENTITY -> target.entity();
+            case BLOCK, NODE -> target.pos();
+            default -> null;
+        };
     }
 
     @Deprecated

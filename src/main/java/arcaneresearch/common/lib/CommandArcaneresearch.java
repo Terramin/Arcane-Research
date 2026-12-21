@@ -516,7 +516,8 @@ public class CommandArcaneresearch {
         for (arcaneresearch.api.aspects.Aspect aspect : targets) {
             try {
                 if (!ScanTargets.known(player, aspect)) {
-                    ArcaneresearchApi.internalMethods.progressResearch(player, "!" + aspect.getTag());
+                    ArcaneresearchApi.internalMethods.progressResearch(player,
+                            arcaneresearch.common.lib.scan.ScanAspects.aspectResearchKey(aspect));
                 }
             } catch (Exception ignored) {
             }

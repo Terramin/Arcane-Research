@@ -29,6 +29,8 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.discovered.note.ItemDiscoveredResearchNote;
 import arcaneresearch.api.research.notes.NoteData;
+import arcaneresearch.api.research.notes.NoteDisplay;
+import arcaneresearch.discovered.note.DiscoveredNoteSetup;
 import arcaneresearch.discovered.note.DiscoveredNotes;
 
 @Mod.EventBusSubscriber(modid = Arcaneresearch.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
@@ -163,18 +165,14 @@ public class DiscoveredNoteHandRenderer {
                 -7.0F, -7.0F, 135.0F, 135.0F,
                 255, 255, 255, 255, light);
         NoteData data = NoteData.read(stack);
-        if (data.key == null) {
+        if (data.key() == null) {
             return;
         }
-        Aspect[] tags = data.tags;
-        int[] haveArr = data.have;
-        int[] needArr = data.need;
-        int haveLen = haveArr == null ? 0 : haveArr.length;
-        int needLen = needArr == null ? 0 : needArr.length;
-        float total = data.getTotalProgress();
-        Component name = DiscoveredNotes.researchName(data.key);
-        Component title = name == null ? Component.literal(data.key) : name;
-        if (total < 0.2F) {
+        float total = data.progress();
+        boolean discovery = stack.getItem() == DiscoveredNoteSetup.getDiscoveryItem();
+        Component name = DiscoveredNotes.researchName(data.key());
+        Component title = name == null ? Component.literal(data.key()) : name;
+        if (!NoteDisplay.isIdentified(data, discovery)) {
             title = scrambled(title);
         }
         pose.pushPose();
@@ -187,56 +185,50 @@ public class DiscoveredNoteHandRenderer {
         text(mc, pose, buffer, title.getVisualOrderText(), 0.0F, 0.0F, light);
         pose.popPose();
         int index = 0;
-        if (tags != null) {
-            for (int a = 0; a < tags.length; a++) {
-                Aspect tag = tags[a];
-                if (tag == null) {
-                    continue;
-                }
-                int have = a < haveLen ? haveArr[a] : 0;
-                float tagProgress = data.getTagProgress(tag);
-                boolean known = tagProgress >= 0.3F;
-                // Unstudied aspects keep their slot and show the question-mark
-                // placeholder instead of leaving an empty space.
-                ResourceLocation icon = known ? tag.getImage() : null;
-                if (icon == null) {
-                    icon = UNKNOWN_TAG;
-                }
-                float x = 15.0F + (index % 4) * 30.0F;
-                float y = 28.0F + (index / 4) * 13.0F;
-                int color = known ? tag.getColor() : UNKNOWN_TAG_COLOR;
-                int r = (color >> 16) & 0xFF;
-                int g = (color >> 8) & 0xFF;
-                int b = color & 0xFF;
-                int alpha = known ? KNOWN_TAG_ALPHA : (UNKNOWN_TAG_COLOR >>> 24) & 0xFF;
+        for (NoteData.AspectRequirement requirement : data.requirements()) {
+            Aspect tag = requirement.aspect();
+            if (tag == null) {
+                continue;
+            }
+            boolean known = NoteDisplay.isAspectVisible(requirement);
+            // Unstudied aspects keep their slot and show the question-mark
+            // placeholder instead of leaving an empty space.
+            ResourceLocation icon = known ? tag.getImage() : null;
+            if (icon == null) {
+                icon = UNKNOWN_TAG;
+            }
+            float x = 15.0F + (index % 4) * 30.0F;
+            float y = 28.0F + (index / 4) * 13.0F;
+            int color = known ? tag.getColor() : UNKNOWN_TAG_COLOR;
+            int r = (color >> 16) & 0xFF;
+            int g = (color >> 8) & 0xFF;
+            int b = color & 0xFF;
+            int alpha = known ? KNOWN_TAG_ALPHA : (UNKNOWN_TAG_COLOR >>> 24) & 0xFF;
+            pose.pushPose();
+            pose.translate(x, y, -0.02F);
+            pose.scale(6.0F, 6.0F, 3.0F);
+            quad(pose, buffer, RenderType.text(icon),
+                    -1.0F, -1.0F, 1.0F, 1.0F,
+                    r, g, b, alpha, light);
+            pose.popPose();
+            if (NoteDisplay.isAspectPercentVisible(requirement)) {
+                int completion = NoteDisplay.percent(requirement);
                 pose.pushPose();
                 pose.translate(x, y, -0.02F);
-                pose.scale(6.0F, 6.0F, 3.0F);
-                quad(pose, buffer, RenderType.text(icon),
-                        -1.0F, -1.0F, 1.0F, 1.0F,
-                        r, g, b, alpha, light);
+                pose.scale(0.56F, 0.56F, 1.0F);
+                text(mc, pose, buffer,
+                        Component.literal(completion + "%").getVisualOrderText(),
+                        13.0F, -3.0F, light);
                 pose.popPose();
-                if (tagProgress >= 0.333332F) {
-                    int need = a < needLen ? needArr[a] : 0;
-                    int completion = need <= 0 ? 100
-                            : (int) ((float) Math.min(have, need) / need * 100.0F);
-                    pose.pushPose();
-                    pose.translate(x, y, -0.02F);
-                    pose.scale(0.56F, 0.56F, 1.0F);
-                    text(mc, pose, buffer,
-                            Component.literal(completion + "%").getVisualOrderText(),
-                            13.0F, -3.0F, light);
-                    pose.popPose();
-                }
-                index++;
             }
+            index++;
         }
-        Component desc = describe(data.key);
+        Component desc = describe(data.key());
         if (desc != null) {
             float startY = 25.0F + (1 + (index - 1) / 4) * 13.0F;
             float availH = Math.max(0.0F, 130.0F - startY);
             DiscoveredNoteText.Fit fit = DiscoveredNoteText.parchmentFit(
-                    font, desc, total < 0.5F, 180, 0.63F, availH, 0.30F);
+                    font, desc, !NoteDisplay.isTextRevealed(data), 180, 0.63F, availH, 0.30F);
             List<FormattedCharSequence> lines = fit.lines();
             float scale = fit.scale();
             pose.pushPose();

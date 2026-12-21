@@ -26,12 +26,13 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.lib.AspectRenderer;
 import arcaneresearch.common.items.tools.ItemThaumometer;
-import arcaneresearch.discovered.scan.ScanTargets;
+import arcaneresearch.common.lib.scan.ScanAspects;
+import arcaneresearch.common.lib.scan.ScanStudyTracker;
 
 @OnlyIn(Dist.CLIENT)
 public final class InvScanClient {
 
-    private static final int SCAN_TICKS = 20;
+    private static final int SCAN_TICKS = ScanStudyTracker.STUDY_TICKS;
     private static final int PLAYER_X1 = 26;
     private static final int PLAYER_Y1 = 8;
     private static final int PLAYER_X2 = 75;
@@ -43,7 +44,7 @@ public final class InvScanClient {
     private static int mouseY;
     private static String scanKey = "";
     private static AspectList subjectAspects;
-    private static int scanTicks;
+    private static final ScanStudyTracker STUDY = new ScanStudyTracker();
     private static boolean attempted;
     private static boolean subjectIsSelf;
 
@@ -86,17 +87,17 @@ public final class InvScanClient {
 
     public static int activeTicks(AbstractContainerScreen<?> screen, Slot slot) {
         if (Minecraft.getInstance().screen != screen) return 0;
-        if (attempted || scanTicks <= 0) return 0;
+        if (attempted || STUDY.ticks() <= 0) return 0;
         if (slot == null) return 0;
         String expected = InvScanServer.itemScanKey(slot.getItem());
         if (!expected.equals(scanKey)) return 0;
-        return scanTicks;
+        return STUDY.ticks();
     }
 
     private static void reset() {
         scanKey = "";
         subjectAspects = null;
-        scanTicks = 0;
+        STUDY.reset();
         attempted = false;
         subjectIsSelf = false;
         cachedSelfAspectsValid = false;
@@ -131,7 +132,7 @@ public final class InvScanClient {
 
     private static AspectList getSelfAspects(Player player) {
         if (!cachedSelfAspectsValid) {
-            cachedSelfAspects = ScanTargets.entityAspects(player);
+            cachedSelfAspects = ScanAspects.entityAspects(player);
             cachedSelfAspectsValid = true;
         }
         return cachedSelfAspects;
@@ -159,9 +160,8 @@ public final class InvScanClient {
         scanKey = key;
         subjectIsSelf = self;
         subjectAspects = self ? getSelfAspects(player)
-                : arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager
-                .getObjectTags(slot.getItem());
-        scanTicks = 0;
+                : ScanAspects.itemAspects(slot.getItem());
+        STUDY.reset();
         attempted = false;
         return true;
     }
@@ -206,12 +206,13 @@ public final class InvScanClient {
                 return;
             }
             if (!scannable(player)) {
-                scanTicks = 0;
+                STUDY.reset();
                 attempted = true;
                 return;
             }
-            scanTicks++;
-            if (scanTicks % 2 == 0) {
+            ScanStudyTracker.State state = STUDY.update(scanKey);
+            int ticks = STUDY.ticks();
+            if (ticks > 0 && ticks % 2 == 0) {
                 try {
                     player.level().playLocalSound(
                             player.getX(), player.getY(), player.getZ(),
@@ -224,7 +225,7 @@ public final class InvScanClient {
                     Arcaneresearch.LOGGER.debug("InvScan: tick sound failed", e);
                 }
             }
-            if (scanTicks >= SCAN_TICKS) {
+            if (state == ScanStudyTracker.State.COMPLETE) {
                 attempted = true;
                 if (subjectAspects != null && subjectAspects.size() > 0) {
                     if (subjectIsSelf) {
@@ -243,7 +244,6 @@ public final class InvScanClient {
                         }
                     }
                 }
-                scanTicks = 0;
             }
         }
 
@@ -255,7 +255,7 @@ public final class InvScanClient {
                 return;
             }
             Minecraft minecraft = Minecraft.getInstance();
-            if (scanTicks > 0 && !attempted) {
+            if (STUDY.ticks() > 0 && !attempted) {
                 drawProgress(event.getGuiGraphics(), minecraft);
             } else if (minecraft.player != null && activeScreen(minecraft) == screen
                     && hoveringSelf(screen, minecraft.player)) {
@@ -266,7 +266,7 @@ public final class InvScanClient {
         }
 
         private static void drawProgress(GuiGraphics graphics, Minecraft minecraft) {
-            float progress = scanTicks / (float) SCAN_TICKS;
+            float progress = STUDY.ticks() / (float) SCAN_TICKS;
             StringBuilder text = new StringBuilder(
                     Component.translatable("arcaneresearch.invscan.scanning").getString());
             if (progress >= 0.75F) {
@@ -302,7 +302,7 @@ public final class InvScanClient {
                 int y = mouseY - 34;
                 graphics.fill(x - 1, y - 1, x + 17, y + 17, 0x66000000);
                 int amount = aspects.getAmount(aspect);
-                boolean known = ScanTargets.known(player, aspect);
+                boolean known = ScanAspects.isKnown(player, aspect);
                 AspectRenderer.drawAspect(graphics, x, y, aspect,
                         amount, 0, known ? 1.0F : 0.45F, !known);
                 index++;

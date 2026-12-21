@@ -2,367 +2,322 @@ package arcaneresearch.api.research.notes;
 
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
-import arcaneresearch.helper.StackNbtHelper;
-
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * Mutable implementation of {@link INoteData}; getters return the live fields.
+ * Immutable value of one research note ("записка") stored on an item stack.
+ *
+ * <p>A note is the carrier between the cognition table, the hex sheet, the
+ * discovery item and the research book. It owns the research key, the aspect
+ * requirements with their gathered amounts, the failure counters and the two
+ * stage flags.</p>
+ *
+ * <p>Invariants:</p>
+ * <ul>
+ *   <li>Stages only advance: {@code stage1}/{@code stage2} are never cleared and
+ *       {@link AspectRequirement#withHave(int)} never lowers a gathered amount.
+ *       The transition helpers in {@code NotePipeline} are monotonic.</li>
+ *   <li>Completeness is monotonic and has exactly one definition:
+ *       {@link #isComplete()}. Every consumer (item, table, tooltip, renderer,
+ *       slots, model predicate) must use it instead of re-deriving progress.</li>
+ *   <li>The value never mutates an {@link ItemStack}; only
+ *       {@link NoteStorage#write} changes the stack, and only the server does.</li>
+ *   <li>Unknown aspect tags are dropped on read, so the remaining
+ *       need/have entries stay aligned with their aspects.</li>
+ * </ul>
  */
-public class NoteData implements INoteData {
+public record NoteData(
+        @Nullable String key,
+        List<AspectRequirement> requirements,
+        Map<String, Byte> failed,
+        boolean stage1,
+        boolean stage2,
+        boolean revealed) implements INoteData {
+
+    /** Root compound shared with the hex sheet, see {@code HexResearchNoteData}. */
     public static final String NBT_ROOT = "DiscoveredNote";
 
-    public String key;
-    public Aspect[] tags = new Aspect[0];
-    public int[] need = new int[0];
-    public int[] have = new int[0];
-    public Map<String, Byte> failed = new HashMap<>();
-    public boolean stage1;
-    public boolean stage2;
-    public boolean revealed;
+    /** Value of a stack without note data. */
+    public static final NoteData EMPTY =
+            new NoteData(null, List.of(), Map.of(), false, false, false);
 
-    public NoteData() {
-    }
-
-    @Override
-    public String getKey() {
-        return key;
-    }
-
-    @Override
-    public Aspect[] getTags() {
-        return tags;
-    }
-
-    @Override
-    public int[] getNeed() {
-        return need;
-    }
-
-    @Override
-    public int[] getHave() {
-        return have;
-    }
-
-    @Override
-    public Map<String, Byte> getFailed() {
-        return failed;
-    }
-
-    @Override
-    public boolean isStage1() {
-        return stage1;
-    }
-
-    @Override
-    public boolean isStage2() {
-        return stage2;
-    }
-
-    @Override
-    public boolean isRevealed() {
-        return revealed;
-    }
-
-    public static boolean hasNote(ItemStack stack) {
-        if (stack == null) {
-            return false;
-        }
-        return StackNbtHelper.hasCompound(stack, NBT_ROOT);
-    }
-
-    public static NoteData read(ItemStack stack) {
-        NoteData data = new NoteData();
-        if (!hasNote(stack)) {
-            return data;
-        }
-        CompoundTag root = StackNbtHelper.getCompound(stack, NBT_ROOT);
-        if (root == null) {
-            return data;
-        }
-        data.key = root.contains("key", Tag.TAG_STRING) ? root.getString("key") : null;
-        if (data.key != null && data.key.isEmpty()) {
-            data.key = null;
-        }
-        ListTag tagList = root.getList("tags", Tag.TAG_STRING);
-        ListTag needList = root.getList("need", Tag.TAG_INT);
-        ListTag haveList = root.getList("have", Tag.TAG_INT);
-        int n = tagList.size();
-        Aspect[] rawTags = new Aspect[n];
-        int[] rawNeeds = new int[n];
-        int[] rawHaves = new int[n];
-        int valid = 0;
-        for (int i = 0; i < n; i++) {
-            String s = tagList.getString(i);
-            Aspect aspect = Aspect.getAspect(s);
-            if (aspect == null) {
-                continue;
-            }
-            rawTags[valid] = aspect;
-            rawNeeds[valid] = i < needList.size() ? Math.max(0, needList.getInt(i)) : 0;
-            rawHaves[valid] = i < haveList.size() ? Math.max(0, haveList.getInt(i)) : 0;
-            valid++;
-        }
-        if (valid == n) {
-            data.tags = rawTags;
-            data.need = rawNeeds;
-            data.have = rawHaves;
-        } else {
-            data.tags = Arrays.copyOf(rawTags, valid);
-            data.need = Arrays.copyOf(rawNeeds, valid);
-            data.have = Arrays.copyOf(rawHaves, valid);
-        }
-        if (root.contains("fail", Tag.TAG_COMPOUND)) {
-            CompoundTag fail = root.getCompound("fail");
-            for (String k : fail.getAllKeys()) {
-                if (k != null) {
-                    data.failed.put(k, fail.getByte(k));
+    public NoteData {
+        List<AspectRequirement> cleanRequirements = new ArrayList<>();
+        if (requirements != null) {
+            for (AspectRequirement requirement : requirements) {
+                if (requirement != null) {
+                    cleanRequirements.add(requirement);
                 }
             }
         }
-        data.stage1 = root.getBoolean("stage1");
-        // TODO: legacy "hex" is read but never written or removed, so once present it
-        // permanently forces stage2=true; migrate it in write() or only use it as fallback.
-        data.stage2 = root.getBoolean("stage2") || root.getBoolean("hex");
-        data.revealed = root.getBoolean("revealed");
-        return data;
+        requirements = List.copyOf(cleanRequirements);
+
+        Map<String, Byte> cleanFailed = new LinkedHashMap<>();
+        if (failed != null) {
+            failed.forEach((tag, amount) -> {
+                if (tag != null && amount != null) {
+                    cleanFailed.put(tag, amount);
+                }
+            });
+        }
+        failed = Map.copyOf(cleanFailed);
+
+        if (key != null && key.isEmpty()) {
+            key = null;
+        }
     }
 
-    public static void write(ItemStack stack, NoteData data) {
-        if (stack == null || data == null) {
-            return;
+    /**
+     * One aspect requirement of a note: the aspect, how many are needed and
+     * how many were already gathered.
+     */
+    public record AspectRequirement(@Nullable Aspect aspect, int need, int have) {
+        public AspectRequirement {
+            need = Math.max(0, need);
+            // Invariant: 0 <= have <= need. Values above the need carry no
+            // extra progress, so legacy oversized data is normalized here.
+            have = Math.max(0, Math.min(have, need));
         }
-        CompoundTag root = StackNbtHelper.getOrCreateCompound(stack, NBT_ROOT);
-        if (root == null) {
-            return;
+
+        /**
+         * Returns a copy with at least {@code value} gathered, capped by the
+         * need. Amounts never decrease, which keeps progress monotonic.
+         */
+        public AspectRequirement withHave(int value) {
+            int next = Math.max(have, Math.min(need, value));
+            return next == have ? this : new AspectRequirement(aspect, need, next);
         }
-        root.putString("key", data.key == null ? "" : data.key);
-        ListTag tagList = new ListTag();
-        ListTag needList = new ListTag();
-        ListTag haveList = new ListTag();
-        Aspect[] tags = data.tags;
-        int[] needs = data.need;
-        int[] haves = data.have;
-        if (tags != null) {
-            int needLen = needs == null ? 0 : needs.length;
-            int haveLen = haves == null ? 0 : haves.length;
-            for (int i = 0; i < tags.length; i++) {
-                Aspect a = tags[i];
-                if (a == null) {
-                    continue;
-                }
-                String t = a.getTag();
-                if (t == null) {
-                    continue;
-                }
-                tagList.add(StringTag.valueOf(t));
-                needList.add(IntTag.valueOf(i < needLen ? needs[i] : 0));
-                haveList.add(IntTag.valueOf(i < haveLen ? haves[i] : 0));
-            }
+
+        /** @return gathered fraction in {@code [0, 1]}, 0 for a zero need */
+        public float progress() {
+            return need <= 0 ? 0.0F : (float) Math.min(have, need) / (float) need;
         }
-        root.put("tags", tagList);
-        root.put("need", needList);
-        root.put("have", haveList);
-        root.putBoolean("stage1", data.stage1);
-        root.putBoolean("stage2", data.stage2);
-        root.putBoolean("revealed", data.revealed);
-        CompoundTag fail = new CompoundTag();
-        if (data.failed != null) {
-            for (Map.Entry<String, Byte> e : data.failed.entrySet()) {
-                String k = e.getKey();
-                Byte v = e.getValue();
-                if (k != null && v != null) {
-                    fail.putByte(k, v);
-                }
-            }
+
+        /** @return true when this aspect is fully gathered */
+        public boolean isMet() {
+            return need > 0 && have >= need;
         }
-        root.put("fail", fail);
     }
 
-    public static NoteData create(String key, AspectList required) {
-        NoteData data = new NoteData();
-        data.key = key;
-        if (required == null || required.isEmpty()) {
-            return data;
-        }
-        Aspect[] raw = required.getAspects();
-        if (raw == null || raw.length == 0) {
-            return data;
-        }
-        int count = 0;
-        for (Aspect a : raw) {
-            if (a != null) {
-                count++;
-            }
-        }
-        if (count == 0) {
-            return data;
-        }
-        Aspect[] filtered = new Aspect[count];
-        int[] needs = new int[count];
-        int[] haves = new int[count];
-        int idx = 0;
-        for (Aspect a : raw) {
-            if (a == null) {
-                continue;
-            }
-            filtered[idx] = a;
-            int amt = required.getAmount(a);
-            needs[idx] = Math.max(1, amt);
-            haves[idx] = 0;
-            idx++;
-        }
-        data.tags = filtered;
-        data.need = needs;
-        data.have = haves;
-        return data;
-    }
+    // ------------------------------------------------------------- progress
 
+    /** @return overall gathered fraction in {@code [0, 1]} */
     @Override
-    public float getTotalProgress() {
-        Aspect[] tags = this.tags;
-        if (tags == null) {
-            return 0.0F;
-        }
-        int[] need = this.need;
-        int[] have = this.have;
-        int needLen = need == null ? 0 : need.length;
-        int haveLen = have == null ? 0 : have.length;
+    public float progress() {
         float done = 0.0F;
         float total = 0.0F;
-        for (int i = 0; i < tags.length; i++) {
-            int want = i < needLen ? need[i] : 0;
-            int got = i < haveLen ? Math.min(have[i], want) : 0;
+        for (AspectRequirement requirement : requirements) {
+            int want = requirement.need();
+            int got = Math.min(requirement.have(), want);
             done += got;
             total += want;
         }
         return total <= 0.0F ? 0.0F : done / total;
     }
 
+    /** @return gathered fraction of one aspect, 0 when it is not required */
     @Override
-    public boolean isComplete() {
-        Aspect[] tags = this.tags;
-        if (tags == null || tags.length <= 0 || getTotalProgress() < 1.0F) {
-            return false;
+    public float tagProgress(@Nullable Aspect tag) {
+        if (tag == null) {
+            return 0.0F;
         }
-        return !requiresHex(key) || (stage1 && stage2);
+        String tagName = tag.getTag();
+        for (AspectRequirement requirement : requirements) {
+            Aspect aspect = requirement.aspect();
+            if (aspect == null) {
+                continue;
+            }
+            String name = aspect.getTag();
+            if (aspect == tag || (name != null && name.equals(tagName))) {
+                return requirement.progress();
+            }
+        }
+        return 0.0F;
     }
 
-    // TODO: called per frame from note tooltip/name rendering, yet it scans the whole
-    // research catalog (and swallows all exceptions); cache the result per key and log errors.
-    public static boolean requiresHex(String key) {
-        if (key == null || key.isEmpty()) {
+    /** @return true when every aspect need is met */
+    public boolean isInsightComplete() {
+        return !requirements.isEmpty() && progress() >= 1.0F;
+    }
+
+    /**
+     * The single completeness predicate of the subsystem: every aspect is
+     * gathered and, when the research has a hex sheet, both stages are done.
+     */
+    @Override
+    public boolean isComplete() {
+        return isInsightComplete() && (!requiresHex() || (stage1 && stage2));
+    }
+
+    @Override
+    public NoteStage stage() {
+        if (isComplete()) {
+            return NoteStage.COMPLETE;
+        }
+        if (isInsightComplete() && requiresHex()) {
+            return NoteStage.INSIGHT_COMPLETE;
+        }
+        return NoteStage.INCOMPLETE;
+    }
+
+    // -------------------------------------------------------------- aspects
+
+    /** @return true when the aspect is one of this note's requirements */
+    public boolean hasAspect(@Nullable Aspect aspect) {
+        if (aspect == null) {
             return false;
         }
-        try {
-            arcaneresearch.api.research.ResearchEntry entry =
-                    arcaneresearch.api.research.ResearchCategories.getResearch(key);
-            if (entry == null) {
-                entry = requiringResearch(key);
+        for (AspectRequirement requirement : requirements) {
+            if (requirement.aspect() == aspect) {
+                return true;
             }
-            if (entry == null || entry.getStages() == null) {
-                return false;
-            }
-            for (arcaneresearch.api.research.ResearchStage stage : entry.getStages()) {
-                if (stage != null && stage.isHex()) {
-                    return true;
-                }
-            }
-        } catch (Exception ignored) {
         }
         return false;
     }
 
-    private static arcaneresearch.api.research.ResearchEntry requiringResearch(String discoveryKey) {
-        if (discoveryKey == null) {
-            return null;
-        }
-        try {
-            for (arcaneresearch.api.research.ResearchCategory category :
-                    arcaneresearch.api.research.ResearchCategories.researchCategories.values()) {
-                if (category == null || category.research == null) {
-                    continue;
-                }
-                for (arcaneresearch.api.research.ResearchEntry entry : category.research.values()) {
-                    if (entry == null || entry.getStages() == null) {
-                        continue;
-                    }
-                    for (arcaneresearch.api.research.ResearchStage stage : entry.getStages()) {
-                        if (stage == null || stage.getDiscovery() == null) {
-                            continue;
-                        }
-                        for (String d : stage.getDiscovery()) {
-                            if (discoveryKey.equals(d)) {
-                                return entry;
-                            }
-                        }
-                    }
-                }
+    /** @return required aspects in requirement order, nulls dropped */
+    public List<Aspect> aspects() {
+        List<Aspect> out = new ArrayList<>(requirements.size());
+        for (AspectRequirement requirement : requirements) {
+            if (requirement.aspect() != null) {
+                out.add(requirement.aspect());
             }
-        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    /**
+     * The aspect that colours the note overlay: the first aspect with any
+     * progress, falling back to the first required aspect.
+     */
+    @Nullable
+    public Aspect tintAspect() {
+        for (AspectRequirement requirement : requirements) {
+            if (requirement.have() > 0 && requirement.aspect() != null) {
+                return requirement.aspect();
+            }
+        }
+        for (AspectRequirement requirement : requirements) {
+            if (requirement.aspect() != null) {
+                return requirement.aspect();
+            }
         }
         return null;
     }
+
+    // --------------------------------------------------------------- failed
+
+    /** @return failure counter of an aspect tag, 0 when absent */
+    public byte failed(@Nullable String aspectTag) {
+        if (aspectTag == null) {
+            return 0;
+        }
+        Byte amount = failed.get(aspectTag);
+        return amount == null ? 0 : amount;
+    }
+
+    /**
+     * Adds to a failure counter, clamped to {@code [0, 100]}. Only ever
+     * increases.
+     */
+    public NoteData addFailed(@Nullable String aspectTag, byte amount) {
+        if (aspectTag == null) {
+            return this;
+        }
+        int current = Byte.toUnsignedInt(failed(aspectTag));
+        int next = Math.min(100, current + Byte.toUnsignedInt(amount));
+        if (next == current) {
+            return this;
+        }
+        Map<String, Byte> updated = new LinkedHashMap<>(failed);
+        updated.put(aspectTag, (byte) next);
+        return new NoteData(key, requirements, updated, stage1, stage2, revealed);
+    }
+
+    // ----------------------------------------------------------- transitions
+
+    /** Returns a copy whose gathered amounts are {@code updated}. */
+    public NoteData withRequirements(List<AspectRequirement> updated) {
+        return new NoteData(key, updated, failed, stage1, stage2, revealed);
+    }
+
+    /** Returns a copy with the insight stage marked done (monotonic). */
+    public NoteData withStage1() {
+        return stage1 ? this : new NoteData(key, requirements, failed, true, stage2, revealed);
+    }
+
+    /** Returns a copy with the hex stage marked done (monotonic). */
+    public NoteData withStage2() {
+        return stage2 ? this : new NoteData(key, requirements, failed, stage1, true, revealed);
+    }
+
+    /** Returns a copy whose note is always identifiable. */
+    public NoteData withRevealed() {
+        return revealed ? this : new NoteData(key, requirements, failed, stage1, stage2, true);
+    }
+
+    /** Returns a copy bound to another research key. */
+    public NoteData withKey(@Nullable String newKey) {
+        return java.util.Objects.equals(key, newKey)
+                ? this
+                : new NoteData(newKey, requirements, failed, stage1, stage2, revealed);
+    }
+
+    // ------------------------------------------------------------- research
 
     @Override
     public boolean requiresHex() {
         return requiresHex(key);
     }
 
-    @Override
-    public float getTagProgress(Aspect tag) {
-        if (tag == null || tags == null) {
-            return 0.0F;
-        }
-        String tagName = tag.getTag();
-        int[] need = this.need;
-        int[] have = this.have;
-        int needLen = need == null ? 0 : need.length;
-        int haveLen = have == null ? 0 : have.length;
-        for (int i = 0; i < tags.length; i++) {
-            Aspect t = tags[i];
-            if (t == null) {
-                continue;
-            }
-            String name = t.getTag();
-            boolean match = t == tag
-                    || (name != null && name.equals(tagName));
-            if (match) {
-                int want = i < needLen ? need[i] : 0;
-                int got = i < haveLen ? have[i] : 0;
-                return want <= 0 ? 0.0F : (float) Math.min(got, want) / (float) want;
-            }
-        }
-        return 0.0F;
+    /**
+     * @param key research or discovery key, may be null
+     * @return true when the owning research has a hex stage
+     */
+    public static boolean requiresHex(@Nullable String key) {
+        return NoteResearchIndex.requiresHex(key);
     }
 
-    @Override
-    public byte getFailed(String aspectTag) {
-        if (aspectTag == null || failed == null) {
-            return 0;
-        }
-        Byte b = failed.get(aspectTag);
-        return b == null ? 0 : b;
+    // ----------------------------------------------------------- stack codec
+
+    /** @return true when the stack carries a note compound */
+    public static boolean hasNote(@Nullable ItemStack stack) {
+        return NoteStorage.has(stack);
     }
 
-    @Override
-    public void addFailed(String aspectTag, byte amount) {
-        if (aspectTag == null) {
-            return;
+    /** Reads the note of a stack, {@link #EMPTY} when there is none. */
+    public static NoteData read(@Nullable ItemStack stack) {
+        return NoteStorage.read(stack);
+    }
+
+    /** Writes the note to a stack. Server side only. */
+    public static void write(@Nullable ItemStack stack, NoteData data) {
+        NoteStorage.write(stack, data);
+    }
+
+    /**
+     * Creates a fresh note for a research key.
+     *
+     * @param key      research or discovery key
+     * @param required required aspects and amounts, may be null
+     */
+    public static NoteData create(@Nullable String key, @Nullable AspectList required) {
+        List<AspectRequirement> requirements = new ArrayList<>();
+        if (required != null && !required.isEmpty()) {
+            for (Aspect aspect : required.getAspects()) {
+                if (aspect == null) {
+                    continue;
+                }
+                requirements.add(new AspectRequirement(aspect,
+                        Math.max(1, required.getAmount(aspect)), 0));
+            }
         }
-        if (failed == null) {
-            failed = new HashMap<>();
-        }
-        int cur = Byte.toUnsignedInt(getFailed(aspectTag)) + Byte.toUnsignedInt(amount);
-        failed.put(aspectTag, (byte) Math.min(100, cur));
+        return new NoteData(key, requirements, Map.of(), false, false, false);
     }
 }

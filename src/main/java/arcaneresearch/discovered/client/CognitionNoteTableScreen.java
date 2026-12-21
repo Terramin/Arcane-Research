@@ -18,6 +18,7 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.client.lib.AspectRenderer;
 import arcaneresearch.discovered.note.ItemDiscoveredResearchNote;
 import arcaneresearch.api.research.notes.NoteData;
+import arcaneresearch.api.research.notes.NoteDisplay;
 import arcaneresearch.discovered.note.DiscoveredNotes;
 import arcaneresearch.discovered.table.CognitionNoteTableMenu;
 import arcaneresearch.discovered.table.CognitionNoteTableTile;
@@ -34,8 +35,7 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
     private float popupScale = 0.05F;
     private long buttonCooldown;
     private final List<int[]> coords = new ArrayList<>();
-    private final List<Aspect> diagramTags = new ArrayList<>();
-    private final List<Float> diagramProgress = new ArrayList<>();
+    private final List<NoteData.AspectRequirement> diagram = new ArrayList<>();
     private ItemStack cachedNoteSource = ItemStack.EMPTY;
     private NoteData cachedNoteData;
 
@@ -75,7 +75,7 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
                 continue;
             }
             String tag = aspect.getTag();
-            float opacity = note != null && tag != null && note.getFailed(tag) >= 10 ? 0.15F : 1.0F;
+            float opacity = note != null && tag != null && note.failed(tag) >= 10 ? 0.15F : 1.0F;
             AspectRenderer.drawAspect(graphics, leftPos + 48, topPos + 32 + 16 * a,
                     aspect, menu.getTagAmount(a), (int) menu.getTagBonus(a), opacity, false);
         }
@@ -99,34 +99,27 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
 
     private void drawResearchData(GuiGraphics graphics, NoteData note, int x, int y) {
         coords.clear();
-        diagramTags.clear();
-        diagramProgress.clear();
-        if (note == null || note.key == null) {
+        diagram.clear();
+        if (note == null || note.key() == null) {
             return;
         }
-        Aspect[] tags = note.tags;
-        if (tags == null) {
-            return;
-        }
-        float total = note.getTotalProgress();
-        for (Aspect tag : tags) {
-            if (tag == null) {
+        float total = note.progress();
+        for (NoteData.AspectRequirement requirement : note.requirements()) {
+            if (requirement.aspect() == null) {
                 continue;
             }
-            float progress = note.getTagProgress(tag);
-            if (progress > 0.0F || total >= 0.5F) {
-                diagramTags.add(tag);
-                diagramProgress.add(progress);
+            if (requirement.progress() > 0.0F || total >= NoteDisplay.TEXT_REVEALED_PROGRESS) {
+                diagram.add(requirement);
             }
         }
-        if (diagramTags.isEmpty()) {
+        if (diagram.isEmpty()) {
             return;
         }
-        int count = diagramTags.size();
+        int count = diagram.size();
         float slice = 360.0F / count;
         float rotation = -90.0F;
         for (int a = 0; a < count; a++) {
-            float progress = diagramProgress.get(a);
+            float progress = diagram.get(a).progress();
             float radius = 15.0F + 40.0F * progress;
             int px = (int) (x + Mth.cos(rotation / 180.0F * Mth.PI) * radius) - 8;
             int py = (int) (y + Mth.sin(rotation / 180.0F * Mth.PI) * radius) - 8;
@@ -134,19 +127,19 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
             coords.add(new int[]{px, py});
         }
         for (int a = 0; a < count; a++) {
-            Aspect shown = diagramTags.get(a);
-            float progress = diagramProgress.get(a);
-            if (progress < 0.3F && total < 0.75F) {
+            NoteData.AspectRequirement requirement = diagram.get(a);
+            if (!NoteDisplay.isAspectVisible(requirement)
+                    && total < NoteDisplay.DIAGRAM_REVEALED_PROGRESS) {
                 GuiBlitHelper.blit(graphics, UNKNOWN_ICON, coords.get(a)[0], coords.get(a)[1],
                         0, 0, 16, 16, 16, 16);
             } else {
                 AspectRenderer.drawAspect(graphics, coords.get(a)[0], coords.get(a)[1],
-                        shown, 0, 0, 1.0F, false);
+                        requirement.aspect(), 0, 0, 1.0F, false);
             }
         }
         if (count > 1) {
             for (int a = 0; a < count; a++) {
-                float instability = 1.0F - (diagramProgress.get(a) + total) / 2.0F;
+                float instability = 1.0F - (diagram.get(a).progress() + total) / 2.0F;
                 int[] point = coords.get(a);
                 DiscoveredGuiLines.unstable(graphics, x, y, point[0] + 8, point[1] + 8, instability, 0.5F);
                 if (count > 2) {
@@ -159,7 +152,7 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
             }
         }
         for (int a = 0; a < count; a++) {
-            if (diagramProgress.get(a) >= 1.0F) {
+            if (diagram.get(a).progress() >= 1.0F) {
                 int px = coords.get(a)[0];
                 int py = coords.get(a)[1];
                 DiscoveredGuiLines.unstable(graphics, px - 1, py - 1, px - 1, py + 17, 0.3F, 1.0F);
@@ -188,15 +181,15 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
             return;
         }
         NoteData data = noteData();
-        if (data == null || data.key == null) {
+        if (data == null || data.key() == null) {
             return;
         }
-        Component desc = describe(data.key);
+        Component desc = describe(data.key());
         if (desc == null) {
             return;
         }
         DiscoveredNoteText.Fit fit = DiscoveredNoteText.parchmentFit(
-                font, desc, data.getTotalProgress() < 0.5F, 130, 1.0F, 150.0F, 0.5F);
+                font, desc, !NoteDisplay.isTextRevealed(data), 130, 1.0F, 150.0F, 0.5F);
         List<FormattedCharSequence> lines = fit.lines();
         float scale = fit.scale();
         graphics.pose().pushPose();
@@ -281,23 +274,24 @@ public class CognitionNoteTableScreen extends AbstractContainerScreen<CognitionN
             }
         }
         NoteData note = noteData();
-        if (note == null || note.key == null) {
+        if (note == null || note.key() == null) {
             return;
         }
-        int limit = Math.min(diagramTags.size(), coords.size());
+        int limit = Math.min(diagram.size(), coords.size());
         for (int a = 0; a < limit; a++) {
             int mx = mouseX - coords.get(a)[0];
             int my = mouseY - coords.get(a)[1];
             if (mx >= 0 && my >= 0 && mx < 16 && my < 16) {
-                Aspect aspect = diagramTags.get(a);
-                String tag = aspect.getTag();
-                if (tag == null) {
+                NoteData.AspectRequirement requirement = diagram.get(a);
+                Aspect aspect = requirement.aspect();
+                if (aspect == null || aspect.getTag() == null) {
                     continue;
                 }
+                String tag = aspect.getTag();
                 List<Component> lines = new ArrayList<>(
                         List.of(Component.translatable("tc.aspect." + tag)));
-                float progress = note.getTagProgress(aspect);
-                if (progress > 0.333332F) {
+                float progress = requirement.progress();
+                if (progress > NoteDisplay.ASPECT_PERCENT_PROGRESS) {
                     lines.add(Component.literal(String.valueOf((int) (progress * 100.0F)))
                             .append(Component.translatable("tc.thaumcraft.discoveryprogress")));
                 }

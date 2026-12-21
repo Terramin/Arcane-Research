@@ -17,29 +17,33 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.fx.FXDispatcher;
 import arcaneresearch.client.fx.ScanRippleFx;
+import arcaneresearch.common.lib.scan.ScanKind;
+import arcaneresearch.common.lib.scan.ScanResolver;
+import arcaneresearch.common.lib.scan.ScanStudyTracker;
+import arcaneresearch.common.lib.scan.ScanTarget;
 import arcaneresearch.init.ModSounds;
 
+/**
+ * Client driver of the world scan: studies the resolved target for
+ * {@link ScanStudyTracker#STUDY_TICKS} ticks and then asks the server to
+ * grant it.
+ *
+ * <p>It only resolves, animates and asks; {@link arcaneresearch.common.lib.scan.ScanService}
+ * owns validation and rewards.</p>
+ */
 @OnlyIn(Dist.CLIENT)
 public final class ScanClient {
-    private static final int STUDY_TICKS = 20;
 
     private ScanClient() {
     }
 
-    private static String studyingKey;
-    private static ScanTargets.Target studyingTarget;
-    private static int studyingTicks;
+    private static final ScanStudyTracker STUDY = new ScanStudyTracker();
+    private static ScanTarget studyingTarget;
     private static boolean released = true;
     private static boolean sentCooldown;
 
     private static boolean holdingThaumometer(Player player) {
         return ScanTargets.holdingThaumometer(player);
-    }
-
-    private static void resetStudy() {
-        studyingKey = null;
-        studyingTarget = null;
-        studyingTicks = 0;
     }
 
     public static void notifyReward(AspectList granted) {
@@ -84,14 +88,16 @@ public final class ScanClient {
             Minecraft mc = Minecraft.getInstance();
             Player player = mc.player;
             if (player == null || mc.level == null) {
-                resetStudy();
+                STUDY.reset();
+                studyingTarget = null;
                 released = true;
                 return;
             }
             boolean useHeld = mc.options.keyUse.isDown() && holdingThaumometer(player)
                     && mc.screen == null;
             if (!useHeld) {
-                resetStudy();
+                STUDY.reset();
+                studyingTarget = null;
                 released = true;
                 sentCooldown = false;
                 return;
@@ -101,23 +107,24 @@ public final class ScanClient {
             }
             if (released) {
                 released = false;
-                resetStudy();
+                STUDY.reset();
             }
-            ScanTargets.Target target = ScanTargets.resolve(mc.level, player);
-            if (target.kind == ScanTargets.Kind.NONE) {
-                resetStudy();
+            ScanTarget target = ScanResolver.resolveStudy(mc.level, player);
+            if (target.isNone()) {
+                STUDY.reset();
+                studyingTarget = null;
                 return;
             }
             String key = target.steadyKey();
-            if (!key.equals(studyingKey)) {
-                studyingKey = key;
+            boolean changed = !key.equals(STUDY.key());
+            ScanStudyTracker.State state = STUDY.update(key);
+            if (changed) {
                 studyingTarget = target;
-                studyingTicks = 0;
-                runes(mc, player, target);
+                runes(mc, target);
                 return;
             }
-            studyingTicks++;
-            if ((studyingTicks & 1) == 0) {
+            int ticks = STUDY.ticks();
+            if (ticks > 0 && (ticks & 1) == 0) {
                 try {
                     player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
                             ModSounds.TICKS.get(), SoundSource.PLAYERS, 0.2F,
@@ -125,26 +132,27 @@ public final class ScanClient {
                 } catch (Exception ignored) {
                 }
             }
-            if (studyingTicks >= STUDY_TICKS && studyingTarget != null) {
+            if (state == ScanStudyTracker.State.COMPLETE && studyingTarget != null) {
+                ScanTarget completed = studyingTarget;
+                studyingTarget = null;
                 try {
-                    ScanNetwork.CHANNEL.sendToServer(new MsgStudyComplete(studyingTarget));
+                    ScanNetwork.CHANNEL.sendToServer(new MsgStudyComplete(completed));
                 } catch (Exception ignored) {
                 }
-                resetStudy();
                 sentCooldown = true;
             }
         }
 
-        private static void runes(Minecraft mc, Player player, ScanTargets.Target target) {
-            if (target == null || target.kind == null || mc == null || mc.level == null) {
+        private static void runes(Minecraft mc, ScanTarget target) {
+            if (target == null || mc == null || mc.level == null) {
                 return;
             }
             try {
-                if ((target.kind == ScanTargets.Kind.BLOCK
-                        || target.kind == ScanTargets.Kind.NODE) && target.pos != null) {
-                    blockRunes(mc, target.pos);
-                } else if (target.kind == ScanTargets.Kind.ENTITY && target.entity != null) {
-                    Entity entity = target.entity;
+                if ((target.kind() == ScanKind.BLOCK || target.kind() == ScanKind.NODE)
+                        && target.pos() != null) {
+                    blockRunes(mc, target.pos());
+                } else if (target.kind() == ScanKind.ENTITY && target.entity() != null) {
+                    Entity entity = target.entity();
                     for (int a = 0; a < 10; a++) {
                         FXDispatcher.INSTANCE.blockRunes(entity.getX() - 0.5D,
                                 entity.getY() + entity.getEyeHeight() / 2.0D, entity.getZ() - 0.5D,
@@ -182,6 +190,5 @@ public final class ScanClient {
             } catch (Exception ignored) {
             }
         }
-
     }
 }
