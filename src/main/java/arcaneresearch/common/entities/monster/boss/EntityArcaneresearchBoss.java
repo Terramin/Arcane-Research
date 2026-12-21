@@ -149,7 +149,7 @@ public abstract class EntityArcaneresearchBoss extends Monster {
                 setAnger(200);
                 if (source.getEntity() instanceof Player player) {
                     player.sendOverlayMessage(
-                            Component.translatable("tc.boss.enrage"));
+                            Component.translatable("arcaneresearch.boss.enrage"));
                 }
             }
             amount = 35.0f;

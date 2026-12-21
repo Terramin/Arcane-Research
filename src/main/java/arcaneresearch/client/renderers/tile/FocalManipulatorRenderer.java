@@ -19,7 +19,7 @@ import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -50,7 +50,7 @@ public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalMa
     
     // Additive lightning rays that write colour only: the vanilla lightning type writes depth,
     // which makes overlapping rays clip each other and the floating item.
-    private static final RenderType RAY_TYPE = TCRenderTypes.orbTendrils();
+    private static final RenderType RAY_TYPE = ArcaneRenderTypes.orbTendrils();
 
     private static final Quaternionf ROT_YP_180 = Axis.YP.rotationDegrees(180.0f);
     private static final Quaternionf ROT_XN_90 = Axis.XN.rotationDegrees(90.0f);

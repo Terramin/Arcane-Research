@@ -35,8 +35,8 @@ import arcaneresearch.common.tiles.crafting.TileVoidSiphon;
 public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon, ARBlockEntityRenderState<TileVoidSiphon>> {
     private static final Identifier END_PORTAL_TEXTURE =
             Identifier.tryParse("textures/entity/end_portal/end_portal.png");
-    private static final RenderType VOID_TOP = makeVoidType("tc_void_top", true);
-    private static final RenderType VOID_BOTTOM = makeVoidType("tc_void_bottom", false);
+    private static final RenderType VOID_TOP = makeVoidType("arcaneresearch_void_top", true);
+    private static final RenderType VOID_BOTTOM = makeVoidType("arcaneresearch_void_bottom", false);
 
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Quaternionf[] FACE_ROTATIONS = new Quaternionf[DIRECTIONS.length];
@@ -57,8 +57,8 @@ public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon, A
     private static RenderType makeVoidType(String name, boolean additive) {
         return RenderType.create(name,
                 RenderSetup.nonOitBuilder(additive
-                                ? arcaneresearch.client.renderers.TCRenderPipelines.VOID_SIPHON_TOP
-                                : arcaneresearch.client.renderers.TCRenderPipelines.VOID_SIPHON_BOTTOM)
+                                ? arcaneresearch.client.renderers.ArcaneRenderPipelines.VOID_SIPHON_TOP
+                                : arcaneresearch.client.renderers.ArcaneRenderPipelines.VOID_SIPHON_BOTTOM)
                         .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
                         .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
                         .createRenderSetup());

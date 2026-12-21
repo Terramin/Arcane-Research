@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.models.block.BrainModel;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.tiles.essentia.TileJarBrain;
 
  
@@ -34,7 +34,7 @@ public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain, ARBlo
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/models/jarbrine.png");
 
     // 1.20.1 used entityCutoutNoCull: the brain is seen through the jar from every side.
-    private static final RenderType BRAIN_TYPE = TCRenderTypes.cutoutTexturedNoCull(BRAIN_TEXTURE);
+    private static final RenderType BRAIN_TYPE = ArcaneRenderTypes.cutoutTexturedNoCull(BRAIN_TEXTURE);
     private static final RenderType BRINE_TYPE = RenderTypes.entityTranslucent(BRINE_TEXTURE);
 
     private static final Quaternionf ROT_XP_180 = Axis.XP.rotationDegrees(180.0F);

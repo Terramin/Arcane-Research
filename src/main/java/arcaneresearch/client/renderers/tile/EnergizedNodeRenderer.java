@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.ARBlockEntityRenderState;
 
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.tiles.aura.TileNodeEnergized;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -86,7 +86,7 @@ public void render(TileNodeEnergized tile, float partialTicks, PoseStack poseSta
         float[][] uvs = {{u1, 0.0F}, {u1, 1.0F}, {u0, 1.0F}, {u0, 0.0F}};
         Vector3f center = new Vector3f(0.5F, 0.5F, 0.5F);
 
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.additiveTexturedNoCull(RING_TEX));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.additiveTexturedNoCull(RING_TEX));
         for (int i = 0; i < 4; i++) {
             float px = center.x() + right.x() * corners[i][0] + up.x() * corners[i][1];
             float py = center.y() + right.y() * corners[i][0] + up.y() * corners[i][1];

@@ -45,9 +45,9 @@ public class AuraChunkHandler {
         }
         CompoundTag data = event.getData().write();
         if (data.contains(TAG_ARCANERESEARCH)) {
-            CompoundTag tcData = data.getCompoundOrEmpty(TAG_ARCANERESEARCH);
-            if (tcData.contains(TAG_AURA)) {
-                CompoundTag auraData = tcData.getCompoundOrEmpty(TAG_AURA);
+            CompoundTag arcaneresearchData = data.getCompoundOrEmpty(TAG_ARCANERESEARCH);
+            if (arcaneresearchData.contains(TAG_AURA)) {
+                CompoundTag auraData = arcaneresearchData.getCompoundOrEmpty(TAG_AURA);
                 short base = auraData.getShortOr(TAG_BASE, (short)0);
                 float vis = auraData.getFloatOr(TAG_VIS, 0F);
                 float flux = auraData.getFloatOr(TAG_FLUX, 0F);
@@ -57,11 +57,11 @@ public class AuraChunkHandler {
             }
         }
         if (data.contains("Arcaneresearch")) {
-            CompoundTag tcData = data.getCompoundOrEmpty("Arcaneresearch");
-            if (tcData.contains("base")) {
-                short base = tcData.getShortOr("base", (short)0);
-                float vis = tcData.contains("vis") ? tcData.getFloatOr("vis", 0F) : 0.0f;
-                float flux = tcData.contains("flux") ? tcData.getFloatOr("flux", 0F) : 0.0f;
+            CompoundTag arcaneresearchData = data.getCompoundOrEmpty("Arcaneresearch");
+            if (arcaneresearchData.contains("base")) {
+                short base = arcaneresearchData.getShortOr("base", (short)0);
+                float vis = arcaneresearchData.contains("vis") ? arcaneresearchData.getFloatOr("vis", 0F) : 0.0f;
+                float flux = arcaneresearchData.contains("flux") ? arcaneresearchData.getFloatOr("flux", 0F) : 0.0f;
                 AuraSavedData.get(level).put(chunkPos, base, vis, flux);
                 AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
                 return;

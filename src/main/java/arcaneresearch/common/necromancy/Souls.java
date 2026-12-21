@@ -234,7 +234,7 @@ public final class Souls {
                                     net.minecraft.world.item.component.TooltipDisplay display,
                                     java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
             super.appendHoverText(stack, context, display, tooltip, flag);
-            tooltip.accept(Component.translatable("tc.aspect." + aspect.getTag())
+            tooltip.accept(Component.translatable("arcaneresearch.aspect." + aspect.getTag())
                     .withStyle(style -> style.withColor(0xFF000000 | aspect.getColor())));
         }
 

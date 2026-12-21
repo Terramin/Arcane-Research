@@ -186,7 +186,7 @@ public class FXWisp extends ArcaneresearchParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return blendMode == 1 ? FXGeneric.TC_ADDITIVE : FXGeneric.TC_NORMAL;
+        return blendMode == 1 ? FXGeneric.ADDITIVE_LAYER : FXGeneric.NORMAL_LAYER;
     }
 
     public int getFXLayer() {

@@ -200,9 +200,9 @@ public class ResearchTableData {
         if (nbt == null || nbt.isEmpty()) return null;
         String key = nbt.getStringOr("cardChoice", "");
         if (key.isEmpty()) return null;
-        TheorycraftCard tc = generateCardWithNBT(key, nbt.getCompoundOrEmpty("cardNBT"));
-        if (tc == null) return null;
-        return new CardChoice(key, tc, nbt.getBooleanOr("aid", false), nbt.getBooleanOr("select", false));
+        TheorycraftCard card = generateCardWithNBT(key, nbt.getCompoundOrEmpty("cardNBT"));
+        if (card == null) return null;
+        return new CardChoice(key, card, nbt.getBooleanOr("aid", false), nbt.getBooleanOr("select", false));
     }
 
     private boolean isCategoryBlocked(String cat) {
@@ -266,38 +266,38 @@ public class ResearchTableData {
     @Nullable
     private TheorycraftCard generateCard(String key, long seed, Player pe) {
         if (key == null) return null;
-        Class<? extends TheorycraftCard> tcc = TheorycraftManager.cards.get(key);
-        if (tcc == null) return null;
-        TheorycraftCard tc = null;
+        Class<? extends TheorycraftCard> cardClass = TheorycraftManager.cards.get(key);
+        if (cardClass == null) return null;
+        TheorycraftCard card = null;
         try {
-            tc = tcc.getDeclaredConstructor().newInstance();
+            card = cardClass.getDeclaredConstructor().newInstance();
             if (seed < 0) {
                 if (pe != null) {
-                    tc.setSeed(pe.getRandom().nextLong());
+                    card.setSeed(pe.getRandom().nextLong());
                 } else {
-                    tc.setSeed(System.nanoTime());
+                    card.setSeed(System.nanoTime());
                 }
             } else {
-                tc.setSeed(seed);
+                card.setSeed(seed);
             }
-            if (pe != null && !tc.initialize(pe, this)) return null;
+            if (pe != null && !card.initialize(pe, this)) return null;
         } catch (Exception e) {
         }
-        return tc;
+        return card;
     }
 
     @Nullable
     private TheorycraftCard generateCardWithNBT(String key, CompoundTag nbt) {
         if (key == null) return null;
-        Class<? extends TheorycraftCard> tcc = TheorycraftManager.cards.get(key);
-        if (tcc == null) return null;
-        TheorycraftCard tc = null;
+        Class<? extends TheorycraftCard> cardClass = TheorycraftManager.cards.get(key);
+        if (cardClass == null) return null;
+        TheorycraftCard card = null;
         try {
-            tc = tcc.getDeclaredConstructor().newInstance();
-            tc.deserialize(nbt);
+            card = cardClass.getDeclaredConstructor().newInstance();
+            card.deserialize(nbt);
         } catch (Exception e) {
         }
-        return tc;
+        return card;
     }
 
     public void initialize(Player player, Set<String> aids) {

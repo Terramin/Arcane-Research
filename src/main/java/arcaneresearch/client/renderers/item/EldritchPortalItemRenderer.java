@@ -76,13 +76,13 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
         // Same as the block entity: cardinal lighting instead of the PER_FACE variant that
         // darkens back faces, and no depth write (TC 1.7.10 disabled the depth mask).
         emitQuad(poseStack, buffer.getBuffer(
-                        arcaneresearch.client.renderers.TCRenderTypes.translucentPortal(PORTAL_TEX)),
+                        arcaneresearch.client.renderers.ArcaneRenderTypes.translucentPortal(PORTAL_TEX)),
                 center, right, up, face, scale, scale,
                 1.0F, 0.0F, 1.0F, 1.0F, u0, u1, packedOverlay);
         float core = 0.18F * ctxScale;
         emitQuad(poseStack,
                 buffer.getBuffer(
-                        arcaneresearch.client.renderers.TCRenderTypes.additiveTexturedNoCull(PORTAL_TEX)),
+                        arcaneresearch.client.renderers.ArcaneRenderTypes.additiveTexturedNoCull(PORTAL_TEX)),
                 center, right, up, face, core, core,
                 1.0F, 0.6F, 1.0F, 0.65F, u0, u1, packedOverlay);
         poseStack.popPose();

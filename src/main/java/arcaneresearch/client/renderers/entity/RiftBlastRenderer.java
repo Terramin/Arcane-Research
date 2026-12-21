@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityRiftBlast;
 import java.util.*;
 public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast, AREntityRenderState> {
@@ -89,7 +89,7 @@ public void render(EntityRiftBlast entity, float entityYaw, float partialTicks,
                 scaled[c] = radii[c] * m;
             }
             VertexConsumer builder = q < 1
-                    ? buffer.getBuffer(TCRenderTypes.additiveTextured(TEXTURE))
+                    ? buffer.getBuffer(ArcaneRenderTypes.additiveTextured(TEXTURE))
                     : buffer.getBuffer(RenderTypes.entityTranslucent(TEXTURE));
             gle.set_POLYCYL_TESS(3);
             gle.gleSetJoinStyle(1042);

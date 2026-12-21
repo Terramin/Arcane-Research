@@ -21,7 +21,7 @@ public class ClientEvents {
         tickEssentiaStreams();
         ParticleHandler.tick();
         HudHandler.tickWarpVignette();
-        TCShaderHandler.tick();
+        ArcaneShaderHandler.tick();
         KeyHandler.onClientTick(event);
     }
     @SubscribeEvent

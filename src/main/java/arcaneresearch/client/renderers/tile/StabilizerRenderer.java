@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.client.lib.UtilsFX;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.tiles.aura.StabilizerTile;
 import org.jetbrains.annotations.NotNull;
@@ -87,9 +87,9 @@ public void render(@NotNull StabilizerTile tile, float partialTicks, @NotNull Po
         float v = Math.max(0, count) / 100.0F;
         float[] glow = lock == 2 ? GLOW_RED : GLOW_WHITE;
 
-        RenderType baseType = TCRenderTypes.objSolidCulled(TEXTURE);
-        RenderType overType = TCRenderTypes.objSolidCulled(TEXTURE_OVER);
-        RenderType bubbleType = TCRenderTypes.additiveTextured(BUBBLE);
+        RenderType baseType = ArcaneRenderTypes.objSolidCulled(TEXTURE);
+        RenderType overType = ArcaneRenderTypes.objSolidCulled(TEXTURE_OVER);
+        RenderType bubbleType = ArcaneRenderTypes.additiveTextured(BUBBLE);
 
         VertexConsumer base = buffer.getBuffer(baseType);
         poseStack.pushPose();

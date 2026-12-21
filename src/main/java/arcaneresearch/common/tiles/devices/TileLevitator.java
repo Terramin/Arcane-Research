@@ -190,7 +190,7 @@ public class TileLevitator extends TileArcaneresearch {
         markDirtyAndSync();
         if (player != null) {
             player.sendOverlayMessage(
-                    Component.translatable("tc.levitator", RANGES[rangeIndex], getCost()));
+                    Component.translatable("arcaneresearch.levitator", RANGES[rangeIndex], getCost()));
         }
     }
 

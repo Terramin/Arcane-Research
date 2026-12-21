@@ -32,14 +32,14 @@ public class CardReject extends TheorycraftCard {
     @Override
     public String getLocalizedName() {
         return Component.translatable("card.reject.name", ChatFormatting.DARK_BLUE + "" + ChatFormatting.BOLD
-                + Component.translatable("tc.research_category." + cat1).getString()
+                + Component.translatable("arcaneresearch.research_category." + cat1).getString()
                 + ChatFormatting.RESET + "" + ChatFormatting.BOLD).getString();
     }
 
     @Override
     public String getLocalizedText() {
         return Component.translatable("card.reject.text", ChatFormatting.BOLD
-                + Component.translatable("tc.research_category." + cat1).getString()
+                + Component.translatable("arcaneresearch.research_category." + cat1).getString()
                 + ChatFormatting.RESET).getString();
     }
 

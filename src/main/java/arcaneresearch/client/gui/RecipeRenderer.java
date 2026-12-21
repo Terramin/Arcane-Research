@@ -111,9 +111,9 @@ public class RecipeRenderer {
         }
     }
     private static Object findRecipe(Identifier id) {
-        IArcaneresearchRecipe tcRecipe = CommonInternals.getCatalogRecipe(id);
-        if (tcRecipe != null) {
-            return tcRecipe;
+        IArcaneresearchRecipe arcaneRecipe = CommonInternals.getCatalogRecipe(id);
+        if (arcaneRecipe != null) {
+            return arcaneRecipe;
         }
         Object fakeRecipe = CommonInternals.getCatalogRecipeFake(id);
         if (fakeRecipe != null) {
@@ -431,8 +431,8 @@ public class RecipeRenderer {
             inst = Math.min(5, recipe.getInstability(viewer, rinp, cmps) / 2);
         } catch (Exception ignored) {
         }
-        String instText = net.minecraft.network.chat.Component.translatable("tc.inst").getString()
-                + " " + net.minecraft.network.chat.Component.translatable("tc.inst." + inst).getString();
+        String instText = net.minecraft.network.chat.Component.translatable("arcaneresearch.inst").getString()
+                + " " + net.minecraft.network.chat.Component.translatable("arcaneresearch.inst." + inst).getString();
         graphics.centeredText(font, instText, x, y + 94, 0xFF505050);
         return tooltip;
     }
@@ -520,8 +520,8 @@ public class RecipeRenderer {
             tooltip = drawInfusionAspects(graphics, aspects, x, y, mouseX, mouseY, font, tooltip);
         }
         int instability = recipe.getInstability();
-        String instText = net.minecraft.network.chat.Component.translatable("tc.inst").getString()
-                + " " + net.minecraft.network.chat.Component.translatable("tc.inst." + Math.min(5, instability)).getString();
+        String instText = net.minecraft.network.chat.Component.translatable("arcaneresearch.inst").getString()
+                + " " + net.minecraft.network.chat.Component.translatable("arcaneresearch.inst." + Math.min(5, instability)).getString();
         graphics.centeredText(font, instText, x, y + 94, 0xFF505050);
         return tooltip;
     }

@@ -87,7 +87,7 @@ public void render(ItemEntity entity, float entityYaw, float partialTicks,
         int count = Minecraft.getInstance().options.graphicsPreset().get() == net.minecraft.client.GraphicsPreset.FAST ? 5 : 10;
         float age = entity.getAge() / 500.0F;
         VertexConsumer vertexConsumer =
-                buffer.getBuffer(arcaneresearch.client.renderers.TCRenderTypes.orbTendrils());
+                buffer.getBuffer(arcaneresearch.client.renderers.ArcaneRenderTypes.orbTendrils());
         for (int i = 0; i < count; i++) {
             poseStack.pushPose();
             poseStack.rotate(Axis.XP.rotationDegrees(random.nextFloat() * 360.0F));

@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityFrostShard;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,7 +61,7 @@ public void render(@NotNull EntityFrostShard shard, float entityYaw, float parti
         if (model == null) {
             return;
         }
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objTranslucent(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objTranslucent(TEXTURE));
         Random rnd = new Random(shard.getId());
         poseStack.pushPose();
         poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, shard.yRotO, shard.getYRot())));

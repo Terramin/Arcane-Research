@@ -356,7 +356,7 @@ public class ResearchPageScreen extends Screen {
         ResearchStage[] stages = research.getStages();
         if (stages == null || stages.length == 0) {
             Page titlePage = new Page();
-            titlePage.contents.add(Component.translatable("tc.research.nostages").getString());
+            titlePage.contents.add(Component.translatable("arcaneresearch.research.nostages").getString());
             pages.add(titlePage);
             maxPages = 1;
             return;
@@ -370,7 +370,7 @@ public class ResearchPageScreen extends Screen {
             pages.addAll(parseTextPages(text));
             if (pages.isEmpty()) {
                 Page emptyPage = new Page();
-                emptyPage.contents.add(Component.translatable("tc.research.empty").getString());
+                emptyPage.contents.add(Component.translatable("arcaneresearch.research.empty").getString());
                 pages.add(emptyPage);
             }
             maxPages = pages.size();
@@ -414,7 +414,7 @@ public class ResearchPageScreen extends Screen {
             for (ResearchAddendum addendum : addenda) {
                 if (knowsAllResearch(addendum.getResearch())) {
                     ac++;
-                    String header = Component.translatable("tc.addendumtext", ac).getString();
+                    String header = Component.translatable("arcaneresearch.addendumtext", ac).getString();
                     String body = addendum.getText() == null ? ""
                             : Component.translatable(addendum.getText()).getString();
                     rawText.append("<PAGE>").append(header).append("<BR>").append(body);
@@ -432,7 +432,7 @@ public class ResearchPageScreen extends Screen {
         }
         if (pages.isEmpty()) {
             Page emptyPage = new Page();
-            emptyPage.contents.add(Component.translatable("tc.research.empty").getString());
+            emptyPage.contents.add(Component.translatable("arcaneresearch.research.empty").getString());
             pages.add(emptyPage);
         }
         rhash = research.getKey().hashCode() + currentStage * 50;
@@ -985,14 +985,14 @@ public class ResearchPageScreen extends Screen {
         if (knownPlayerAspects != null && playerKnowledge != null && playerKnowledge.isResearchComplete("FIRSTSTEPS")) {
             List<net.minecraft.network.chat.Component> tabTip =
                     drawSideTab(graphics, sw, sh + 9, 76, -48, -28, mouseX, mouseY,
-                            "tc.aspect.name", showingAspects);
+                            "arcaneresearch.aspect.name", showingAspects);
             if (tooltip == null) tooltip = tabTip;
         }
         if (playerKnowledge != null && playerKnowledge.isResearchComplete("KNOWLEDGETYPES")
                 && !research.getKey().equals("KNOWLEDGETYPES")) {
             List<net.minecraft.network.chat.Component> tabTip =
                     drawSideTab(graphics, sw, sh + 32, 44, -49, -29, mouseX, mouseY,
-                            "tc.knowledge.name", showingKnowledge);
+                            "arcaneresearch.knowledge.name", showingKnowledge);
             if (tooltip == null) tooltip = tabTip;
         }
         // The paper overlays (aspects, knowledge, recipe) cover the whole book:
@@ -1084,10 +1084,10 @@ public class ResearchPageScreen extends Screen {
                 && research.getStages()[currentStage].getWarp() > 0) {
             int warp = Math.min(research.getStages()[currentStage].getWarp(), 5);
             ResearchBrowserScreen.drawForbidden(graphics, x - 42, y - 40);
-            String levelName = Component.translatable("tc.forbidden.level." + warp).getString();
+            String levelName = Component.translatable("arcaneresearch.forbidden.level." + warp).getString();
             graphics.text(font, levelName, x - 41 - font.width(levelName) / 2, y - 43, 0xFFAAAAFF, false);
             if (mouseX >= x - 52 && mouseY >= y - 50 && mouseX < x - 32 && mouseY < y - 30) {
-                String warn = Component.translatable("tc.warp.warn").getString().replace("%n", levelName);
+                String warn = Component.translatable("arcaneresearch.warp.warn").getString().replace("%n", levelName);
                 return List.of(Component.literal(warn));
             }
         }
@@ -1250,7 +1250,7 @@ public class ResearchPageScreen extends Screen {
             y -= 18;
             hasRows = true;
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sw - 12, y - 1, 200, 232, 56, 16, 256, 256, 0x40FFFFFF);
-            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("tc.need.research").getString());
+            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("arcaneresearch.need.research").getString());
             if (hasResearch != null) {
                 if (hasResearch.length != stage.getResearch().length) {
                     hasResearch = new boolean[stage.getResearch().length];
@@ -1309,7 +1309,7 @@ public class ResearchPageScreen extends Screen {
             y -= 18;
             hasRows = true;
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sw - 12, y - 1, 200, 216, 56, 16, 256, 256, 0x40FFFFFF);
-            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("tc.need.obtain").getString());
+            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("arcaneresearch.need.obtain").getString());
             if (hasItem != null) {
                 if (hasItem.length != stage.getObtain().length) {
                     hasItem = new boolean[stage.getObtain().length];
@@ -1333,7 +1333,7 @@ public class ResearchPageScreen extends Screen {
             y -= 18;
             hasRows = true;
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sw - 12, y - 1, 200, 216, 56, 16, 256, 256, 0x40FFFFFF);
-            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("tc.need.discovery").getString());
+            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("arcaneresearch.need.discovery").getString());
             if (hasDiscovery != null) {
                 if (hasDiscovery.length != stage.getDiscovery().length) {
                     hasDiscovery = new boolean[stage.getDiscovery().length];
@@ -1357,7 +1357,7 @@ public class ResearchPageScreen extends Screen {
         if (stage.getCraft() != null && stage.getCraft().length > 0) {
             y -= 18;
             hasRows = true;            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sw - 12, y - 1, 200, 200, 56, 16, 256, 256, 0x40FFFFFF);
-            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("tc.need.craft").getString());
+            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("arcaneresearch.need.craft").getString());
             if (hasCraft != null) {
                 if (hasCraft.length != stage.getCraft().length) {
                     hasCraft = new boolean[stage.getCraft().length];
@@ -1381,7 +1381,7 @@ public class ResearchPageScreen extends Screen {
             y -= 18;
             hasRows = true;
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sw - 12, y - 1, 200, 184, 56, 16, 256, 256, 0x40FFFFFF);
-            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("tc.need.know").getString());
+            tip = popupAt(tip, graphics, sw - 15, y, mx, my, Component.translatable("arcaneresearch.need.know").getString());
             if (hasKnow != null) {
                 if (hasKnow.length != stage.getKnow().length) {
                     hasKnow = new boolean[stage.getKnow().length];
@@ -1405,7 +1405,7 @@ public class ResearchPageScreen extends Screen {
                         blitBlend();
                         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, ix + 8, y, 159, 207, 10, 10, 256, 256);
                     }
-                    String label = Component.translatable("tc.type." + kn.type.toString().toLowerCase()).getString();
+                    String label = Component.translatable("arcaneresearch.type." + kn.type.toString().toLowerCase()).getString();
                     if (kn.type.hasFields() && kn.category != null) {
                         label += ": " + ResearchCategories.getCategoryName(kn.category.key).getString();
                     }
@@ -1427,13 +1427,13 @@ public class ResearchPageScreen extends Screen {
                 reqBtnY = y - 6;
                 reqBtnVisible = true;
                 if (hold) {
-                    String s = Component.translatable("tc.stage.hold").getString();
+                    String s = Component.translatable("arcaneresearch.stage.hold").getString();
                     drawButtonLabel(graphics, s, sw + 52 - font.width(s) / 2f, y - 4);
                 } else {
                     boolean hover = mx >= reqBtnX && my >= reqBtnY && mx < reqBtnX + 64 && my < reqBtnY + 12;
                     int buttonTint = hover ? 0xFFFFFFFF : 0xFFCCCCE6;
                     graphics.blit(GuiPipeline.TEXTURED, TEXTURE, reqBtnX, reqBtnY, 84, 216, 64, 12, 256, 256, buttonTint);
-                    String s = Component.translatable("tc.stage.complete").getString();
+                    String s = Component.translatable("arcaneresearch.stage.complete").getString();
                     drawButtonLabel(graphics, s, sw + 52 - font.width(s) / 2f, y - 4);
                 }
             }
@@ -1774,7 +1774,7 @@ public class ResearchPageScreen extends Screen {
                     graphics.text(font, "=", x + 9 + 32, ty + 12, 0xFF999999, false);
                     graphics.text(font, "+", x + 10 + 79, ty + 12, 0xFF999999, false);
                 } else {
-                    graphics.text(font, Component.translatable("tc.aspect.primal").getString(),
+                    graphics.text(font, Component.translatable("arcaneresearch.aspect.primal").getString(),
                             x + 54, ty + 12, 0xFF777777, false);
                 }
             }
@@ -1831,7 +1831,7 @@ public class ResearchPageScreen extends Screen {
                 graphics.pose().translate(0f, 0f);
                 graphics.text(font, s, x - 10 + 16 - m + step * fc, y - tc * rowStep + 8, 0xFFFFFFFF, true);
                 graphics.pose().popMatrix();
-                String label = Component.translatable("tc.type." + type.toString().toLowerCase()).getString();
+                String label = Component.translatable("arcaneresearch.type." + type.toString().toLowerCase()).getString();
                 if (type.hasFields() && category != null) {
                     label += ": " + ResearchCategories.getCategoryName(category.key).getString();
                 }

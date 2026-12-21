@@ -775,7 +775,7 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
                 if (shift) {
                     lines.add(Component.literal(" §" + aspect.getChatcolor() + aspect.getName()
                             + " x " + amount + ", (" + formatter.format(mod * 100.0F) + "% "
-                            + Component.translatable("tc.vis.cost").getString() + ")" + extra));
+                            + Component.translatable("arcaneresearch.vis.cost").getString() + ")" + extra));
                 } else {
                     line.append(line.isEmpty() ? "" : " | ");
                     line.append("§").append(aspect.getChatcolor()).append(amount).append("§r");
@@ -786,7 +786,7 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
                 lines.add(Component.literal(line.toString()));
                 total /= count;
                 lines.add(Component.literal(" (" + total + "% "
-                        + Component.translatable("tc.vis.costavg").getString() + ")"));
+                        + Component.translatable("arcaneresearch.vis.costavg").getString() + ")"));
             }
         }
 

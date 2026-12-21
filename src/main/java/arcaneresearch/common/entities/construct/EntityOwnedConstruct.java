@@ -171,7 +171,7 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
             return InteractionResult.PASS;
         }
         if (!level().isClientSide() && !isOwner(player)) {
-            player.sendOverlayMessage(Component.translatable("tc.notowned"));
+            player.sendOverlayMessage(Component.translatable("arcaneresearch.notowned"));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);

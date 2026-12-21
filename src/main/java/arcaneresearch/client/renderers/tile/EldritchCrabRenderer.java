@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 
 public class EldritchCrabRenderer implements BlockEntityRenderer<EldritchCrabTile, ARBlockEntityRenderState<EldritchCrabTile>> {
@@ -43,7 +43,7 @@ public class EldritchCrabRenderer implements BlockEntityRenderer<EldritchCrabTil
 
     private static final class Holder {
         static final TurretObjModel MODEL = load();
-        static final RenderType TYPE = TCRenderTypes.objSolid(VENT_TEX);
+        static final RenderType TYPE = ArcaneRenderTypes.objSolid(VENT_TEX);
 
         private static TurretObjModel load() {
             try {

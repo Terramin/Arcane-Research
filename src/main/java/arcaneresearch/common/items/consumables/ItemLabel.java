@@ -69,7 +69,7 @@ public class ItemLabel extends Item {
         if (aspect != null) {
             tooltip.accept(Component.translatable("key.arcaneresearch.label.marked").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(": ").withStyle(ChatFormatting.GOLD))
-                    .append(Component.translatable("tc.aspect." + aspect.getTag())
+                    .append(Component.translatable("arcaneresearch.aspect." + aspect.getTag())
                             .withStyle(style -> style.withColor(0xFF000000 | aspect.getColor()))));
         } else {
             tooltip.accept(Component.translatable("key.arcaneresearch.label.marked").withStyle(ChatFormatting.GOLD)

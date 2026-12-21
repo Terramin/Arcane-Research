@@ -15,7 +15,7 @@ public final class BlurVisionHandler {
 
     @SubscribeEvent
     public static void onRenderGuiOverlayPre(RenderHudLayerEvent.Pre event) {
-        if (TCShaderHandler.isBlurActive() && VanillaHudLayers.CAMERA_OVERLAYS.equals(event.getName())) {
+        if (ArcaneShaderHandler.isBlurActive() && VanillaHudLayers.CAMERA_OVERLAYS.equals(event.getName())) {
             event.setCanceled(true);
         }
     }

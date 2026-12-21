@@ -28,7 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import arcaneresearch.common.tiles.crafting.TileInfusionMatrix;
 import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
@@ -53,7 +53,7 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
     private static final RenderType EMISSIVE_ANCIENT = RenderTypes.entityTranslucentEmissive(TEXTURE_ANCIENT);
     private static final RenderType EMISSIVE_ELDRITCH = RenderTypes.entityTranslucentEmissive(TEXTURE_ELDRITCH);
     private static final RenderType HALO = RenderType.create("arcaneresearch_infusion_halo",
-            RenderSetup.builder(stage -> TCRenderPipelines.halo(stage)).createRenderSetup());
+            RenderSetup.builder(stage -> ArcaneRenderPipelines.halo(stage)).createRenderSetup());
 
     private static final Quaternionf ROT_XP_90 = Axis.XP.rotationDegrees(90.0f);
     private static final Quaternionf ROT_YP_90 = Axis.YP.rotationDegrees(90.0f);

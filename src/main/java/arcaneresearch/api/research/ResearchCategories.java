@@ -19,7 +19,7 @@ public class ResearchCategories {
     }
 
     public static Component getCategoryName(String key) {
-        return Component.translatable("tc.research_category." + key);
+        return Component.translatable("arcaneresearch.research_category." + key);
     }
 
 

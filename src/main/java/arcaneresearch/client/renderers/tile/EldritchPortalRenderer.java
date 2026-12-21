@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.tiles.aura.EldritchPortalTile;
 
 public class EldritchPortalRenderer implements BlockEntityRenderer<EldritchPortalTile, ARBlockEntityRenderState<EldritchPortalTile>> {
@@ -81,7 +81,7 @@ public void render(EldritchPortalTile tile, float partialTicks, PoseStack poseSt
         // translucentPortal keeps that cardinal lighting (Lighting.DEFAULT) and, like TC
         // 1.7.10's glDepthMask(false), does not write depth.
         com.mojang.blaze3d.vertex.VertexConsumer builder =
-                buffer.getBuffer(TCRenderTypes.translucentPortal(PORTAL_TEX));
+                buffer.getBuffer(ArcaneRenderTypes.translucentPortal(PORTAL_TEX));
         for (int i = 0; i < 4; i++) {
             Vector3f corner = corners[i];
             builder.addVertex(poseStack.last().pose(), corner.x() * scale, corner.y() * scaley, corner.z() * scale)

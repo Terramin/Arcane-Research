@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import arcaneresearch.client.renderers.compat.ARBlockEntityRenderState;
 
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.blocks.aura.BlockVisRelay;
 import arcaneresearch.common.tiles.aura.VisRelayTile;
@@ -114,7 +114,7 @@ public void render(@NotNull VisRelayTile tile, float partialTicks, @NotNull Pose
         TurretObjModel model = TurretObjModel.load(MODEL);
         if (model == null) return;
 
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objSolidCulled(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objSolidCulled(TEXTURE));
         model.renderGroup(poseStack, consumer, "RingBase", packedLight, packedOverlay,
                 1.0F, 1.0F, 1.0F, 1.0F);
         model.renderGroup(poseStack, consumer, "RingFloat", packedLight, packedOverlay,

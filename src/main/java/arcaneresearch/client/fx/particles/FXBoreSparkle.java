@@ -166,7 +166,7 @@ public class FXBoreSparkle extends ArcaneresearchParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return FXGeneric.TC_ADDITIVE;
+        return FXGeneric.ADDITIVE_LAYER;
     }
 
     public void setGravity(float value) {

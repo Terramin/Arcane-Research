@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.resources.Identifier;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 
  
@@ -41,7 +41,7 @@ public final class RiftMoverModels {
                               boolean connector, int packedLight, int packedOverlay) {
         TurretObjModel model = TurretObjModel.load(model(kind));
         if (model != null) {
-            VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objSolid(texture(kind)));
+            VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objSolid(texture(kind)));
             for (String group : model.getGroupNames()) {
                 model.renderGroup(poseStack, consumer, group, packedLight, packedOverlay,
                         1.0f, 1.0f, 1.0f, 1.0f);
@@ -50,7 +50,7 @@ public final class RiftMoverModels {
         if (connector) {
             TurretObjModel link = TurretObjModel.load(CONNECTOR_MODEL);
             if (link != null) {
-                VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objSolid(CONNECTOR_TEXTURE));
+                VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objSolid(CONNECTOR_TEXTURE));
                 for (String group : link.getGroupNames()) {
                     link.renderGroup(poseStack, consumer, group, packedLight, packedOverlay,
                             1.0f, 1.0f, 1.0f, 1.0f);

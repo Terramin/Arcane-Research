@@ -85,7 +85,7 @@ public class ThaumonomiconWrittenItem extends ItemTC {
         tag.putString(TAG_OWNER, player.getName().getString());
         net.minecraft.world.item.component.CustomData.set(
                 net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, tag);
-        player.sendSystemMessage(Component.translatable("tc.thaumonomicon_written.recorded"));
+        player.sendSystemMessage(Component.translatable("arcaneresearch.thaumonomicon_written.recorded"));
     }
 
     private static void grant(ServerPlayer player, ItemStack stack, IPlayerKnowledge knowledge) {
@@ -139,7 +139,7 @@ public class ThaumonomiconWrittenItem extends ItemTC {
         }
 
         knowledge.sync(player);
-        player.sendSystemMessage(Component.translatable("tc.thaumonomicon_written.granted",
+        player.sendSystemMessage(Component.translatable("arcaneresearch.thaumonomicon_written.granted",
                 getCustomTag(stack).getStringOr(TAG_OWNER, "")));
 
         stack.shrink(1);
@@ -151,10 +151,10 @@ public class ThaumonomiconWrittenItem extends ItemTC {
                                 @NotNull java.util.function.Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
         CompoundTag tag = getCustomTag(stack);
         if (tag.contains(TAG_OWNER)) {
-            tooltip.accept(Component.translatable("tc.thaumonomicon_written.owner", tag.getStringOr(TAG_OWNER, ""))
+            tooltip.accept(Component.translatable("arcaneresearch.thaumonomicon_written.owner", tag.getStringOr(TAG_OWNER, ""))
                     .withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.accept(Component.translatable("tc.thaumonomicon_written.empty")
+            tooltip.accept(Component.translatable("arcaneresearch.thaumonomicon_written.empty")
                     .withStyle(ChatFormatting.GRAY));
         }
     }

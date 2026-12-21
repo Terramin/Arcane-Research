@@ -59,7 +59,7 @@ class ShaderResourcesTest {
         Set<String> names = new HashSet<>();
         Pattern modShader = Pattern.compile(
                 "Identifier\\.fromNamespaceAndPath\\([^,]+,\\s*\"core/(\\w+)\"\\)");
-        for (String file : List.of("arcaneresearch/client/renderers/TCRenderPipelines.java",
+        for (String file : List.of("arcaneresearch/client/renderers/ArcaneRenderPipelines.java",
                 "arcaneresearch/client/fx/FxWaveShaders.java")) {
             Matcher matcher = modShader.matcher(RenderSources.source(file));
             while (matcher.find()) {
@@ -94,7 +94,7 @@ class ShaderResourcesTest {
         String layer = RenderSources.source("arcaneresearch/client/fx/PlayerGlitchLayer.java");
         assertTrue(layer.contains("FxWaveShaders.playerGlitchType()"));
         assertFalse(layer.contains("entityTranslucent"));
-        String pipelines = RenderSources.source("arcaneresearch/client/renderers/TCRenderPipelines.java");
+        String pipelines = RenderSources.source("arcaneresearch/client/renderers/ArcaneRenderPipelines.java");
         assertTrue(pipelines.contains("core/player_glitch"));
     }
 
@@ -186,7 +186,7 @@ class ShaderResourcesTest {
         Set<String> referenced = new HashSet<>();
         Pattern postEffect = Pattern.compile(
                 "Identifier\\.fromNamespaceAndPath\\(\\s*[\\w.]+\\.MODID\\s*,\\s*\"([\\w.]+)\"");
-        for (String file : List.of("arcaneresearch/client/lib/events/TCShaderHandler.java",
+        for (String file : List.of("arcaneresearch/client/lib/events/ArcaneShaderHandler.java",
                 "arcaneresearch/client/lib/events/PortalWarpFx.java")) {
             Matcher matcher = postEffect.matcher(RenderSources.compact(RenderSources.source(file)));
             while (matcher.find()) {

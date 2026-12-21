@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-public final class TCRenderTypes {
+public final class ArcaneRenderTypes {
     private static final Map<Identifier, RenderType> ADDITIVE = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> PORTAL = new ConcurrentHashMap<>();
     private static final Map<Identifier, RenderType> PORTAL_DEPTH = new ConcurrentHashMap<>();
@@ -40,7 +40,7 @@ public final class TCRenderTypes {
     private static final Map<String, RenderType> ITEM_TRANSLUCENT_NO_DEPTH = new ConcurrentHashMap<>();
     private static volatile RenderType ORB_TENDRILS = null;
 
-    private TCRenderTypes() {
+    private ArcaneRenderTypes() {
     }
 
     private static RenderType track(RenderType type, LayerClass layerClass) {
@@ -84,25 +84,25 @@ public final class TCRenderTypes {
     public static RenderType additiveTextured(Identifier texture) {
         return ADDITIVE.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_additive", tex,
-                        TCRenderPipelines.ADDITIVE_CULL_VARIANT), LayerClass.ADDITIVE));
+                        ArcaneRenderPipelines.ADDITIVE_CULL_VARIANT), LayerClass.ADDITIVE));
     }
 
     public static RenderType additiveTexturedNoCull(Identifier texture) {
         return ADDITIVE_NO_CULL.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_additive_nocull", tex,
-                        TCRenderPipelines.ADDITIVE_NO_CULL_VARIANT), LayerClass.ADDITIVE));
+                        ArcaneRenderPipelines.ADDITIVE_NO_CULL_VARIANT), LayerClass.ADDITIVE));
     }
 
     public static RenderType additiveTexturedNoCullNoDepth(Identifier texture) {
         return ADDITIVE_NO_CULL_NO_DEPTH.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_additive_nocull_nodepth", tex,
-                        TCRenderPipelines.ADDITIVE_NO_DEPTH_NO_CULL_VARIANT), LayerClass.XRAY));
+                        ArcaneRenderPipelines.ADDITIVE_NO_DEPTH_NO_CULL_VARIANT), LayerClass.XRAY));
     }
 
     public static RenderType translucentTexturedNoCull(Identifier texture) {
         return TRANSLUCENT_NO_CULL.computeIfAbsent(texture,
                 tex -> entityType("arcaneresearch_translucent_nocull", tex,
-                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
+                        ArcaneRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
     }
 
     /**
@@ -113,7 +113,7 @@ public final class TCRenderTypes {
     public static RenderType alphaNoDepth(Identifier texture) {
         return ALPHA_NO_DEPTH.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_alpha_no_depth", tex,
-                        TCRenderPipelines.ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
+                        ArcaneRenderPipelines.ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
     }
 
     // ==== begin shared parity entry: aspect tag ====
@@ -124,7 +124,7 @@ public final class TCRenderTypes {
     public static RenderType aspectTag(Identifier texture) {
         return ASPECT_TAG.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_aspect_tag", tex,
-                        TCRenderPipelines.UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
+                        ArcaneRenderPipelines.UNLIT_ALPHA_NO_DEPTH_NO_CULL_VARIANT), LayerClass.ALPHA));
     }
     // ==== end shared parity entry ====
 
@@ -137,7 +137,7 @@ public final class TCRenderTypes {
     public static RenderType translucentTexturedCulled(Identifier texture) {
         return TRANSLUCENT_CULL_NO_DEPTH.computeIfAbsent(texture,
                 tex -> entityType("arcaneresearch_translucent_culled", tex,
-                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
+                        ArcaneRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
     }
 
     public static RenderType hologramTextured(Identifier texture) {
@@ -150,7 +150,7 @@ public final class TCRenderTypes {
         return ITEM_TRANSLUCENT_NO_DEPTH.computeIfAbsent("item_translucent_no_depth",
                 key -> entityType("arcaneresearch_item_translucent_no_depth",
                         TextureAtlas.LOCATION_BLOCKS,
-                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
+                        ArcaneRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT));
     }
 
     public static RenderType cutoutTextured(Identifier texture) {
@@ -168,11 +168,11 @@ public final class TCRenderTypes {
     public static RenderType orbTendrils() {
         RenderType type = ORB_TENDRILS;
         if (type == null) {
-            synchronized (TCRenderTypes.class) {
+            synchronized (ArcaneRenderTypes.class) {
                 type = ORB_TENDRILS;
                 if (type == null) {
                     type = track(create("arcaneresearch_orb_tendrils",
-                            additiveVisual(TCRenderPipelines.ORB_TENDRILS), null, false, false, false),
+                            additiveVisual(ArcaneRenderPipelines.ORB_TENDRILS), null, false, false, false),
                             LayerClass.ADDITIVE);
                     ORB_TENDRILS = type;
                 }
@@ -184,7 +184,7 @@ public final class TCRenderTypes {
     public static RenderType translucentPortal(Identifier texture) {
         return PORTAL.computeIfAbsent(texture,
                 tex -> entityType("arcaneresearch_portal", tex,
-                        TCRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
+                        ArcaneRenderPipelines.TRANSLUCENT_NO_DEPTH_NO_CULL_VARIANT));
     }
 
     public static RenderType translucentPortalDepthWrite(Identifier texture) {
@@ -226,7 +226,7 @@ public final class TCRenderTypes {
     public static RenderType ghostXray(Identifier texture) {
         return GHOST.computeIfAbsent(texture,
                 tex -> track(entityType("arcaneresearch_ghost", tex,
-                        TCRenderPipelines.GHOST_XRAY_VARIANT), LayerClass.XRAY));
+                        ArcaneRenderPipelines.GHOST_XRAY_VARIANT), LayerClass.XRAY));
     }
 
     public static RenderType mirrorLayer(Identifier texture, boolean additive) {
@@ -234,7 +234,7 @@ public final class TCRenderTypes {
                 + texture.getPath();
         return MIRROR.computeIfAbsent(name, key -> {
             RenderPipeline pipeline = additive
-                    ? TCRenderPipelines.MIRROR_ADDITIVE : TCRenderPipelines.MIRROR_ALPHA;
+                    ? ArcaneRenderPipelines.MIRROR_ADDITIVE : ArcaneRenderPipelines.MIRROR_ALPHA;
             RenderSetup setup = RenderSetup.nonOitBuilder(pipeline)
                     .withTexture("Sampler0", texture)
                     .createRenderSetup();

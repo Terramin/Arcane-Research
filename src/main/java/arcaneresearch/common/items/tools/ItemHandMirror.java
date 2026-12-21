@@ -73,7 +73,7 @@ public class ItemHandMirror extends Item {
         if (!(te instanceof TileMirror tileMirror)) {
             mirror.remove(DataComponents.CUSTOM_DATA);
             player.playSound(ModSounds.ZAP.get(), 1.0f, 0.8f);
-            player.sendSystemMessage(Component.translatable("tc.handmirrorerror"));
+            player.sendSystemMessage(Component.translatable("arcaneresearch.handmirrorerror"));
             return false;
         }
         if (tileMirror.transportDirect(items)) {
@@ -100,7 +100,7 @@ public class ItemHandMirror extends Item {
         if (te instanceof TileMirror) {
             TileMirrorBase.writeLinkToStack(stack, pos, level.dimension());
             level.playSound(null, pos, ModSounds.JAR.get(), SoundSource.BLOCKS, 1.0f, 2.0f);
-            player.sendSystemMessage(Component.translatable("tc.handmirrorlinked"));
+            player.sendSystemMessage(Component.translatable("arcaneresearch.handmirrorlinked"));
             player.inventoryMenu.broadcastChanges();
         }
         return InteractionResult.SUCCESS;
@@ -133,7 +133,7 @@ public class ItemHandMirror extends Item {
                 if (te == null || !targetLevel.getBlockState(targetPos).is(ModBlocks.MIRROR_ITEM.get())) {
                     stack.remove(DataComponents.CUSTOM_DATA);
                     player.playSound(ModSounds.ZAP.get(), 1.0f, 0.8f);
-                    player.sendSystemMessage(Component.translatable("tc.handmirrorerror"));
+                    player.sendSystemMessage(Component.translatable("arcaneresearch.handmirrorerror"));
                     return InteractionResult.PASS;
                 }
                 if (player instanceof ServerPlayer serverPlayer) {
@@ -172,7 +172,7 @@ public class ItemHandMirror extends Item {
                 int lz = tag.getIntOr("linkZ", 0);
                 String dim = tag.getStringOr("linkDim", "");
                 tooltip.accept(Component.literal(
-                                Component.translatable("tc.handmirrorlinkedto").getString()
+                                Component.translatable("arcaneresearch.handmirrorlinkedto").getString()
                                         + " " + lx + "," + ly + "," + lz + " in " + dim)
                         .withStyle(style -> style.withColor(0x808080)));
             }

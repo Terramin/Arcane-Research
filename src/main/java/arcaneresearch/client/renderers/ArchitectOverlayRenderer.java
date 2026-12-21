@@ -76,7 +76,7 @@ public class ArchitectOverlayRenderer {
                 float b = (float) (0.8 + 0.2 * Math.sin(player.tickCount / 4.0F + pos.getZ()));
                 arcaneresearch.client.wards.WardRenderHelper.renderBlock(poseStack, collector, pos,
                         blocks::contains, r, g, b, 0.2F, cameraPos,
-                        TCRenderTypes::additiveTexturedNoCullNoDepth);
+                        ArcaneRenderTypes::additiveTexturedNoCullNoDepth);
                 drawOverlayBlock(poseStack, collector, pos, blocks, cameraPos);
             }
         }
@@ -168,7 +168,7 @@ public class ArchitectOverlayRenderer {
     private static void drawTexturedQuad(PoseStack poseStack, SubmitNodeCollector collector,
                                          Identifier texture, float alpha) {
         int tint = net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
-        collector.submitCustomGeometry(poseStack, TCRenderTypes.additiveTexturedNoCullNoDepth(texture),
+        collector.submitCustomGeometry(poseStack, ArcaneRenderTypes.additiveTexturedNoCullNoDepth(texture),
                 (pose, buffer) -> {
                     Matrix4f matrix = pose.pose();
                     buffer.addVertex(matrix, -0.5F, 0.5F, 0).setColor(tint)

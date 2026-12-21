@@ -88,7 +88,7 @@ public class LootBagItem extends Item {
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context,
                                 @NotNull net.minecraft.world.item.component.TooltipDisplay display,
                                 @NotNull java.util.function.Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tc.lootbag").withStyle(style -> style.withColor(0x808080)));
+        tooltip.accept(Component.translatable("arcaneresearch.lootbag").withStyle(style -> style.withColor(0x808080)));
     }
 
     public enum LootTier {

@@ -321,7 +321,7 @@ public class HudHandler {
         }
         int cx = screenWidth / 2;
         int y = screenHeight / 2 + 12;
-        Component status = Component.translatable(scannable ? "tc.hud.scan_new" : "tc.hud.scan_known");
+        Component status = Component.translatable(scannable ? "arcaneresearch.hud.scan_new" : "arcaneresearch.hud.scan_known");
         int sw = mc.font.width(status);
         graphics.text(mc.font, status, cx - sw / 2, y, scannable ? 0xFF55FFFF : 0xFFAAAAAA, true);
         y += 10;

@@ -14,7 +14,7 @@ import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.models.block.JarNodeModel;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.lib.aura.NodeModifier;
 import arcaneresearch.common.lib.aura.NodeStackData;
 import arcaneresearch.common.lib.aura.NodeType;
@@ -31,8 +31,8 @@ public class NodeItemRenderer implements net.minecraft.client.renderer.special.S
         this.jar = jar;
     }
     private static RenderType nodeLayer(boolean additive) {
-        return additive ? TCRenderTypes.additiveTexturedNoCull(NODETEX)
-                : TCRenderTypes.translucentPortal(NODETEX);
+        return additive ? ArcaneRenderTypes.additiveTexturedNoCull(NODETEX)
+                : ArcaneRenderTypes.translucentPortal(NODETEX);
     }
     private static void renderItemNode(PoseStack poseStack, MultiBufferSource buffer,
                                        AspectList aspects, NodeType type, NodeModifier mod, float size,

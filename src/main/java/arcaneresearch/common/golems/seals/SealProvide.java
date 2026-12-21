@@ -268,14 +268,14 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
     @Override
     public boolean canGolemPerformTask(IGolemAPI golem, Task task) {
         ProvisionRequest pr = task.getLinkedProvision();
-        if (pr == null || !(golem instanceof EntityArcaneresearchGolem tcGolem)) {
+        if (pr == null || !(golem instanceof EntityArcaneresearchGolem arcaneGolem)) {
             return false;
         }
         boolean inRestriction =
                 (pr.getSeal() != null && pr.getSeal().getSealPos() != null
-                        && tcGolem.isWithinHome(pr.getSeal().getSealPos().pos))
-                        || (pr.getEntity() != null && tcGolem.isWithinHome(pr.getEntity().blockPosition()))
-                        || (pr.getPos() != null && tcGolem.isWithinHome(pr.getPos()));
+                        && arcaneGolem.isWithinHome(pr.getSeal().getSealPos().pos))
+                        || (pr.getEntity() != null && arcaneGolem.isWithinHome(pr.getEntity().blockPosition()))
+                        || (pr.getPos() != null && arcaneGolem.isWithinHome(pr.getPos()));
         if (!inRestriction || !areGolemTagsValidForTask(pr.getSeal(), golem)) {
             return false;
         }
@@ -295,8 +295,8 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         }
         if (se.isLocked()) {
             String owner = "";
-            if (golem instanceof EntityArcaneresearchGolem tcGolem && tcGolem.getOwnerUUID() != null) {
-                owner = tcGolem.getOwnerUUID().toString();
+            if (golem instanceof EntityArcaneresearchGolem arcaneGolem && arcaneGolem.getOwnerUUID() != null) {
+                owner = arcaneGolem.getOwnerUUID().toString();
             }
             if (!owner.equals(se.getOwner())) {
                 return false;

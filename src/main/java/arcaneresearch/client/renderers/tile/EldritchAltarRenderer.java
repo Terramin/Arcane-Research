@@ -1,6 +1,6 @@
 package arcaneresearch.client.renderers.tile;
 
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import arcaneresearch.common.tiles.aura.EldritchAltarTile;
 import arcaneresearch.init.ModItems;
@@ -104,7 +104,7 @@ public class EldritchAltarRenderer implements BlockEntityRenderer<EldritchAltarT
             poseStack.pushPose();
             poseStack.translate(0.5D, 0.0D, 0.5D);
             poseStack.rotate(ROT_XN_90);
-            RenderType type = TCRenderTypes.objSolidCulled(capTexture);
+            RenderType type = ArcaneRenderTypes.objSolidCulled(capTexture);
             collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
                 PoseStack work = new PoseStack();
                 work.last().pose().set(pose.pose());

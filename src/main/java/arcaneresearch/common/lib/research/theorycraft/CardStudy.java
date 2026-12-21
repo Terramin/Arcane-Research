@@ -51,13 +51,13 @@ public class CardStudy extends TheorycraftCard {
 
     @Override
     public String getLocalizedName() {
-        String name = cat != null ? net.minecraft.network.chat.Component.translatable("tc.research_category." + cat).getString() : "";
+        String name = cat != null ? net.minecraft.network.chat.Component.translatable("arcaneresearch.research_category." + cat).getString() : "";
         return net.minecraft.network.chat.Component.translatable("card.study.name", name).getString();
     }
 
     @Override
     public String getLocalizedText() {
-        String name = cat != null ? net.minecraft.network.chat.Component.translatable("tc.research_category." + cat).getString() : "";
+        String name = cat != null ? net.minecraft.network.chat.Component.translatable("arcaneresearch.research_category." + cat).getString() : "";
         return net.minecraft.network.chat.Component.translatable("card.study.text", name).getString();
     }
 

@@ -101,7 +101,7 @@ public final class RiftGeometry {
         if (data.count() <= 2) {
             return;
         }
-        draw(poseStack, buffer, arcaneresearch.client.renderers.TCRenderTypes
+        draw(poseStack, buffer, arcaneresearch.client.renderers.ArcaneRenderTypes
                 .translucentTexturedNoCull(texture), false, tessLevel, data);
     }
 

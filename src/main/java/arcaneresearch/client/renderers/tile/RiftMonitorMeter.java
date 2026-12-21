@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import arcaneresearch.init.ModItems;
 
 import java.util.ArrayList;
@@ -147,7 +147,7 @@ public final class RiftMonitorMeter {
         return METER_TYPES.computeIfAbsent(atlas, location -> {
             RenderSetup setup = RenderSetup.builder(stage -> RenderPipelines.entity(
                             new RenderPipelines.EntityParameters(
-                                    TCRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT, stage)))
+                                    ArcaneRenderPipelines.TRANSLUCENT_NO_DEPTH_CULL_VARIANT, stage)))
                     .withTexture("Sampler0", location)
                     .useLightmap()
                     .useOverlay()

@@ -1,7 +1,7 @@
 package arcaneresearch.client.fx.particles;
 
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import arcaneresearch.compat.LayerClass;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ public final class LegacyParticleRenderTypes {
 
     private static RenderType create(Key key) {
         RenderSetup setup = RenderSetup.builder(stage ->
-                        TCRenderPipelines.legacyParticle(key.additive(), key.depthTest(), key.depthWrite(),
+                        ArcaneRenderPipelines.legacyParticle(key.additive(), key.depthTest(), key.depthWrite(),
                                 key.triangles(), stage))
                 .withTexture("Sampler0", key.texture())
                 .useLightmap()

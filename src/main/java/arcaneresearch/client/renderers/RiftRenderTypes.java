@@ -17,28 +17,28 @@ public final class RiftRenderTypes {
 
     public static RenderType halo() {
         if (halo == null) {
-            halo = make("arcaneresearch_rift_halo", TCRenderPipelines.RIFT_HALO, LayerClass.ADDITIVE);
+            halo = make("arcaneresearch_rift_halo", ArcaneRenderPipelines.RIFT_HALO, LayerClass.ADDITIVE);
         }
         return halo;
     }
 
     public static RenderType haloNoDepth() {
         if (haloNoDepth == null) {
-            haloNoDepth = make("arcaneresearch_rift_halo_no_depth", TCRenderPipelines.RIFT_HALO_NO_DEPTH, LayerClass.XRAY);
+            haloNoDepth = make("arcaneresearch_rift_halo_no_depth", ArcaneRenderPipelines.RIFT_HALO_NO_DEPTH, LayerClass.XRAY);
         }
         return haloNoDepth;
     }
 
     public static RenderType core() {
         if (core == null) {
-            core = make("arcaneresearch_rift_core", TCRenderPipelines.RIFT_CORE, LayerClass.ALPHA, true);
+            core = make("arcaneresearch_rift_core", ArcaneRenderPipelines.RIFT_CORE, LayerClass.ALPHA, true);
         }
         return core;
     }
 
     public static RenderType coreNoDepth() {
         if (coreNoDepth == null) {
-            coreNoDepth = make("arcaneresearch_rift_core_no_depth", TCRenderPipelines.RIFT_CORE_NO_DEPTH, LayerClass.XRAY, true);
+            coreNoDepth = make("arcaneresearch_rift_core_no_depth", ArcaneRenderPipelines.RIFT_CORE_NO_DEPTH, LayerClass.XRAY, true);
         }
         return coreNoDepth;
     }

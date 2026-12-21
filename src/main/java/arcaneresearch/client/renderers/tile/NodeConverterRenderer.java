@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 
 public class NodeConverterRenderer implements BlockEntityRenderer<NodeConverterTile, ARBlockEntityRenderState<NodeConverterTile>> {
@@ -91,8 +91,8 @@ public void render(@NotNull NodeConverterTile tile, float partialTicks, @NotNull
         float[] glow = statusColor(status);
         int glowLightBase = glowLightForPiston(ticks, v, 0);
 
-        RenderType baseType = TCRenderTypes.objSolidCulled(TEXTURE);
-        RenderType overType = TCRenderTypes.objSolidCulled(TEXTURE_OVER);
+        RenderType baseType = ArcaneRenderTypes.objSolidCulled(TEXTURE);
+        RenderType overType = ArcaneRenderTypes.objSolidCulled(TEXTURE_OVER);
 
         VertexConsumer base = buffer.getBuffer(baseType);
         poseStack.pushPose();

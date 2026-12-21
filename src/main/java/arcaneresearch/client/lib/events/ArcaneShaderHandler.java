@@ -19,15 +19,15 @@ import java.util.List;
 
 
 
-public final class TCShaderHandler {
+public final class ArcaneShaderHandler {
     public static final int SHADER_DESAT = 0;
     public static final int SHADER_BLUR = 1;
     public static final int SHADER_HUNGER = 2;
     public static final int SHADER_SUNSCORNED = 3;
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RENDER);
     private static final Identifier[] SHADERS = {
-            Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "desaturatetc"),
-            Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "blurtc"),
+            Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "desaturate"),
+            Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "blur"),
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "hunger"),
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "sunscorned")
     };
@@ -35,10 +35,10 @@ public final class TCShaderHandler {
     private static Identifier failed = null;
 
     static boolean isBlurActive() {
-        return active != null && active.getPath().endsWith("blurtc");
+        return active != null && active.getPath().endsWith("blur");
     }
 
-    private TCShaderHandler() {
+    private ArcaneShaderHandler() {
     }
 
     public static void tick() {

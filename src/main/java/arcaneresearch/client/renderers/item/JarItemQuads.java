@@ -1,6 +1,6 @@
 package arcaneresearch.client.renderers.item;
 
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -17,7 +17,7 @@ public final class JarItemQuads {
      * but not depth written, so the glass can never clip the liquid.
      */
     private static final RenderType LIQUID_TYPE =
-            TCRenderTypes.translucentTexturedCulled(TextureAtlas.LOCATION_BLOCKS);
+            ArcaneRenderTypes.translucentTexturedCulled(TextureAtlas.LOCATION_BLOCKS);
 
     private JarItemQuads() {
     }

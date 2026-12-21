@@ -52,7 +52,7 @@ public class MirrorBlockItem extends BlockItem {
             int lz = stackTag.getIntOr(TileMirrorBase.TAG_LINK_Z, 0);
             String dim = stackTag.contains(TileMirrorBase.TAG_LINK_DIM)
                     ? stackTag.getStringOr(TileMirrorBase.TAG_LINK_DIM, "") : "?";
-            tooltip.accept(Component.translatable("tc.mirror.linked_to",
+            tooltip.accept(Component.translatable("arcaneresearch.mirror.linked_to",
                             lx + "," + ly + "," + lz + " in " + dim)
                     .withStyle(style -> style.withColor(0x808080)));
         }
@@ -97,7 +97,7 @@ public class MirrorBlockItem extends BlockItem {
             return true;
         }
         if (mirrorTile.isLinkValid()) {
-            player.sendSystemMessage(Component.translatable("tc.mirror.already_linked"));
+            player.sendSystemMessage(Component.translatable("arcaneresearch.mirror.already_linked"));
             return true;
         }
         ItemStack copy = held.copy();

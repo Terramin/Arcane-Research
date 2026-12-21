@@ -58,7 +58,7 @@ public class CardInspired extends TheorycraftCard {
 
     @Override
     public String getLocalizedText() {
-        String name = cat != null ? net.minecraft.network.chat.Component.translatable("tc.research_category." + cat).getString() : "";
+        String name = cat != null ? net.minecraft.network.chat.Component.translatable("arcaneresearch.research_category." + cat).getString() : "";
         return net.minecraft.network.chat.Component.translatable("card.inspired.text", amt, name).getString();
     }
 

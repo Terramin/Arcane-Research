@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.entities.projectile.EntityPrimalArrow;
 import arcaneresearch.common.items.tools.ItemPrimalArrow;
 public class PrimalArrowRenderer extends EntityRenderer<EntityPrimalArrow, AREntityRenderState> {
@@ -90,7 +90,7 @@ public void render(EntityPrimalArrow arrow, float entityYaw, float partialTicks,
         poseStack.rotate(Axis.XP.rotationDegrees(45.0F));
         poseStack.scale(0.05625F, 0.05625F, 0.05625F);
         poseStack.translate(-4.0F, 0.0F, 0.0F);
-        VertexConsumer builder = buffer.getBuffer(TCRenderTypes.additiveTextured(ARROW_TEXTURE));
+        VertexConsumer builder = buffer.getBuffer(ArcaneRenderTypes.additiveTextured(ARROW_TEXTURE));
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
         PoseStack.Pose normal = pose;
@@ -143,8 +143,8 @@ public void render(EntityPrimalArrow arrow, float entityYaw, float partialTicks,
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
         VertexConsumer builder = type == ItemPrimalArrow.ENTROPY
-                ? buffer.getBuffer(TCRenderTypes.translucentPortal(WISP_TEXTURE))
-                : buffer.getBuffer(TCRenderTypes.additiveTextured(WISP_TEXTURE));
+                ? buffer.getBuffer(ArcaneRenderTypes.translucentPortal(WISP_TEXTURE))
+                : buffer.getBuffer(ArcaneRenderTypes.additiveTextured(WISP_TEXTURE));
         Camera camera = this.entityRenderDispatcher.camera;
         double camX = Mth.lerp(partialTicks, arrow.xo, arrow.getX());
         double camY = Mth.lerp(partialTicks, arrow.yo, arrow.getY());

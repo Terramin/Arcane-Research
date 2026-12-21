@@ -62,7 +62,7 @@ public void render(EntityEldritchOrb entity, float entityYaw, float partialTicks
     private void renderTendrils(PoseStack poseStack, MultiBufferSource buffer,
                                 float age, float scale) {
         VertexConsumer vertexConsumer = buffer.getBuffer(
-                arcaneresearch.client.renderers.TCRenderTypes.orbTendrils());
+                arcaneresearch.client.renderers.ArcaneRenderTypes.orbTendrils());
         float spin = age / 80.0F * 360.0F;
         for (int i = 0; i < 12; i++) {
             poseStack.pushPose();

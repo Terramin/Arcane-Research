@@ -1,7 +1,7 @@
 package arcaneresearch.client.fx;
 
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -19,7 +19,7 @@ public final class FxWaveShaders {
 
     private static final RenderType SCAN_RIPPLE = RenderType.create(
             "arcaneresearch_scan_ripple",
-            RenderSetup.builder(stage -> TCRenderPipelines.SCAN_RIPPLE)
+            RenderSetup.builder(stage -> ArcaneRenderPipelines.SCAN_RIPPLE)
                     .withTexture("Sampler0", ScreenCapture.LOCATION)
                     .withTexture("Sampler1", SCAN_TEXTURE)
                     .setTextureTransform(SCAN_TRANSFORM)
@@ -27,7 +27,7 @@ public final class FxWaveShaders {
 
     private static final RenderType PLAYER_GLITCH = RenderType.create(
             "arcaneresearch_player_glitch",
-            RenderSetup.nonOitBuilder(TCRenderPipelines.PLAYER_GLITCH).createRenderSetup());
+            RenderSetup.nonOitBuilder(ArcaneRenderPipelines.PLAYER_GLITCH).createRenderSetup());
 
     private FxWaveShaders() {
     }

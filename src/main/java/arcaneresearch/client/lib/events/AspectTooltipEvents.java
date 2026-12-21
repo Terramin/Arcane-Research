@@ -102,13 +102,13 @@ public class AspectTooltipEvents {
             int discount = player != null ? PlayerEvents.getFinalDiscount(stack, player) : 0;
             if (discount > 0) {
                 event.getToolTip().add(Component.literal(ChatFormatting.DARK_PURPLE
-                        + Component.translatable("tc.visdiscount").getString() + ": " + discount + "%"));
+                        + Component.translatable("arcaneresearch.visdiscount").getString() + ": " + discount + "%"));
             }
             if (stack.getItem() instanceof IRechargable) {
                 int c = RechargeHelper.getCharge(stack);
                 if (c >= 0) {
                     event.getToolTip().add(Component.literal(ChatFormatting.YELLOW
-                            + Component.translatable("tc.charge").getString() + " " + c));
+                            + Component.translatable("arcaneresearch.charge").getString() + " " + c));
                 }
             }
             if (stack.getItem() instanceof IEssentiaContainerItem essentiaItem) {

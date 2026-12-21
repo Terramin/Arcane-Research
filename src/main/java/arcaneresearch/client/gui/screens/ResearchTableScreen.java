@@ -606,7 +606,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             int itemY = (int) ((float) 100 + 36);
             if (isHovering(itemX, itemY, 15, 15, mouseX, mouseY)) {
                 if (items[a] == null || items[a].isEmpty()) {
-                    graphics.setTooltipForNextFrame(font, Component.translatable("tc.card.unknown"), mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, Component.translatable("arcaneresearch.card.unknown"), mouseX, mouseY);
                 } else {
                     graphics.setTooltipForNextFrame(font, items[a], mouseX, mouseY);
                 }

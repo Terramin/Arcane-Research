@@ -127,7 +127,7 @@ public class CognitionNoteTableRenderer implements BlockEntityRenderer<Cognition
             }
             if (paper != null && !paper.isEmpty()) {
                 VertexConsumer parchmentBuffer =
-                        buffer.getBuffer(arcaneresearch.client.renderers.TCRenderTypes.translucentPortal(PARCHMENT_TEXTURE));
+                        buffer.getBuffer(arcaneresearch.client.renderers.ArcaneRenderTypes.translucentPortal(PARCHMENT_TEXTURE));
                 for (int a = 0; a < 6; a++) {
                     poseStack.pushPose();
                     try {

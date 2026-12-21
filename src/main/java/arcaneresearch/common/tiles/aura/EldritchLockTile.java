@@ -117,7 +117,7 @@ public class EldritchLockTile extends TileArcaneresearch {
     }
 
     private void spawnWardenBossRoom(ServerLevel level, int cx, int cz, int exit) {
-        messageNearby(level, "tc.boss.warden");
+        messageNearby(level, "arcaneresearch.boss.warden");
         int x = cx * 16 + 16;
         int y = 50;
         int z = cz * 16 + 16;
@@ -175,7 +175,7 @@ public class EldritchLockTile extends TileArcaneresearch {
     }
 
     private void spawnGolemBossRoom(ServerLevel level, int cx, int cz, int exit) {
-        messageNearby(level, "tc.boss.golem");
+        messageNearby(level, "arcaneresearch.boss.golem");
         int x = cx * 16 + 16;
         int y = 50;
         int z = cz * 16 + 16;
@@ -229,7 +229,7 @@ public class EldritchLockTile extends TileArcaneresearch {
     }
 
     private void spawnCultistBossRoom(ServerLevel level, int cx, int cz, int exit) {
-        messageNearby(level, "tc.boss.crimson");
+        messageNearby(level, "arcaneresearch.boss.crimson");
         int x = cx * 16 + 16;
         int y = 50;
         int z = cz * 16 + 16;
@@ -266,7 +266,7 @@ public class EldritchLockTile extends TileArcaneresearch {
     }
 
     private void spawnTaintBossRoom(ServerLevel level, int cx, int cz, int exit) {
-        messageNearby(level, "tc.boss.taint");
+        messageNearby(level, "arcaneresearch.boss.taint");
         int x = cx * 16 + 16;
         int y = 50;
         int z = cz * 16 + 16;

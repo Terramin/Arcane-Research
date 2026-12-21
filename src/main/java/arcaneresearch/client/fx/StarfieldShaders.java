@@ -1,7 +1,7 @@
 package arcaneresearch.client.fx;
 
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import arcaneresearch.common.blocks.basic.BlockStarfieldGlass;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -43,7 +43,7 @@ public final class StarfieldShaders {
 
     public static RenderType renderType(BlockStarfieldGlass.Type type) {
         return TYPES.computeIfAbsent(type, t -> {
-            RenderSetup setup = RenderSetup.nonOitBuilder(TCRenderPipelines.STARFIELD)
+            RenderSetup setup = RenderSetup.nonOitBuilder(ArcaneRenderPipelines.STARFIELD)
                     .withTexture("Sampler0", TEXTURES.get(t))
                     .setTextureTransform(TIME_TEXTURING)
                     .sortOnUpload()

@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.tiles.devices.TileDioptra;
 
 public class DioptraRenderer implements BlockEntityRenderer<TileDioptra, ARBlockEntityRenderState<TileDioptra>> {
@@ -84,7 +84,7 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra, ARBlock
         poseStack.translate(-0.495, 0.501, -0.495);
         poseStack.scale(0.99f, 1.0f, 0.99f);
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(TCRenderTypes.additiveTextured(GRID_TEXTURE));
+        VertexConsumer vertexConsumer = buffer.getBuffer(ArcaneRenderTypes.additiveTextured(GRID_TEXTURE));
         Matrix4f matrix = poseStack.last().pose();
 
         float cr = Math.clamp(r * 0.8f, 0.0f, 1.0f);
@@ -180,7 +180,7 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra, ARBlock
         poseStack.translate(0, 1.0, 0);
         poseStack.rotate(Axis.ZP.rotationDegrees(270));
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(TCRenderTypes.additiveTexturedNoCull(SIDE_TEXTURE));
+        VertexConsumer vertexConsumer = buffer.getBuffer(ArcaneRenderTypes.additiveTexturedNoCull(SIDE_TEXTURE));
 
         float cr = Math.clamp(r, 0.0f, 1.0f);
         float cg = Math.clamp(g, 0.0f, 1.0f);

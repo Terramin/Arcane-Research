@@ -41,8 +41,8 @@ public class CardNotation extends TheorycraftCard {
 
     @Override
     public String getLocalizedText() {
-        String from = cat1 != null ? net.minecraft.network.chat.Component.translatable("tc.research_category." + cat1).getString() : "";
-        String to = cat2 != null ? net.minecraft.network.chat.Component.translatable("tc.research_category." + cat2).getString() : "";
+        String from = cat1 != null ? net.minecraft.network.chat.Component.translatable("arcaneresearch.research_category." + cat1).getString() : "";
+        String to = cat2 != null ? net.minecraft.network.chat.Component.translatable("arcaneresearch.research_category." + cat2).getString() : "";
         return net.minecraft.network.chat.Component.translatable("card.notation.text", from, to).getString();
     }
 

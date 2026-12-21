@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 
 public final class WandProjectileRender {
     public static final Identifier PARTICLES =
@@ -24,7 +24,7 @@ public final class WandProjectileRender {
         poseStack.rotate(camera);
         poseStack.scale(scale, scale, scale);
         Matrix4f matrix = poseStack.last().pose();
-        VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.additiveTexturedNoCull(PARTICLES));
+        VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.additiveTexturedNoCull(PARTICLES));
         consumer.addVertex(matrix, -0.5F, -0.5F, 0.0F).setColor(1.0F, 1.0F, 1.0F, alpha)
                 .setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_LIGHT)
                 .setNormal(0.0F, 1.0F, 0.0F);

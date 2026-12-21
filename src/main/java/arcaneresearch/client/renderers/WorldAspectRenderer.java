@@ -133,7 +133,7 @@ public class WorldAspectRenderer {
         // no depth write, no cull, NO_CARDINAL_LIGHTING) so the icon does not get shaded
         // by the direction-dependent entity lighting. The amount text stays in the
         // global see-through band.
-        collector.order(order).submitCustomGeometry(poseStack, TCRenderTypes.aspectTag(texture), (pose, buffer) -> {
+        collector.order(order).submitCustomGeometry(poseStack, ArcaneRenderTypes.aspectTag(texture), (pose, buffer) -> {
             Matrix4f matrix = pose.pose();
             // 1.20.1: colour components of the aspect, alpha 0.85 -> explicit 0xAARRGGBB.
             int argb = (TAG_ALPHA << 24) | (color & 0xFFFFFF);

@@ -57,28 +57,28 @@ public class ItemResonator extends Item {
             return InteractionResult.FAIL;
         }
         if (!(tile instanceof arcaneresearch.common.tiles.essentia.TileTubeBuffer) && et.getEssentiaType(side) != null) {
-            player.sendOverlayMessage(Component.translatable("tc.resonator1",
+            player.sendOverlayMessage(Component.translatable("arcaneresearch.resonator1",
                     String.valueOf(et.getEssentiaAmount(side)), et.getEssentiaType(side).getName()));
         } else if (tile instanceof arcaneresearch.common.tiles.essentia.TileTubeBuffer buffer
                 && buffer.getAspects().size() > 0) {
             for (Aspect aspect : buffer.getAspects().getAspectsSortedByName()) {
-                player.sendOverlayMessage(Component.translatable("tc.resonator1",
+                player.sendOverlayMessage(Component.translatable("arcaneresearch.resonator1",
                         String.valueOf(buffer.getAspects().getAmount(aspect)), aspect.getName()));
             }
         }
-        String suctionName = Component.translatable("tc.resonator3").getString();
+        String suctionName = Component.translatable("arcaneresearch.resonator3").getString();
         if (et.getSuctionType(side) != null) {
             suctionName = et.getSuctionType(side).getName();
         }
-        player.sendOverlayMessage(Component.translatable("tc.resonator2",
+        player.sendOverlayMessage(Component.translatable("arcaneresearch.resonator2",
                 String.valueOf(et.getSuctionAmount(side)), suctionName));
         level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                 SoundSource.BLOCKS, 0.5f, 1.9f + level.getRandom().nextFloat() * 0.1f);
         if (tile instanceof TileCondenser condenser) {
-            player.sendOverlayMessage(Component.translatable("tc.condenser1",
+            player.sendOverlayMessage(Component.translatable("arcaneresearch.condenser1",
                     String.valueOf(condenser.cost)));
             int seconds = condenser.interval / 20;
-            player.sendOverlayMessage(Component.translatable("tc.condenser2",
+            player.sendOverlayMessage(Component.translatable("arcaneresearch.condenser2",
                     String.valueOf(condenser.interval), String.valueOf(seconds)));
         }
         return InteractionResult.SUCCESS;

@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import arcaneresearch.Arcaneresearch;
 
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
-public final class TCRenderPipelines {
+public final class ArcaneRenderPipelines {
     public static final EntityRenderPipelineVariant ADDITIVE_CULL_VARIANT = entityVariant(
             "arcaneresearch_additive_cull", BlendFunction.LIGHTNING, false, null, true, true);
     public static final EntityRenderPipelineVariant ADDITIVE_NO_CULL_VARIANT = entityVariant(
@@ -236,7 +236,7 @@ public final class TCRenderPipelines {
         }
     }
 
-    private TCRenderPipelines() {
+    private ArcaneRenderPipelines() {
     }
 
     public static RenderPipeline legacyParticle(boolean additive, boolean depthTest, boolean depthWrite,

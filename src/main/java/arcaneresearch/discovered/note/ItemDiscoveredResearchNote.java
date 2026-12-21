@@ -97,7 +97,7 @@ public class ItemDiscoveredResearchNote extends Item {
                 tooltip.add(popup.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             }
         } else {
-            tooltip.add(Component.translatable("tc.discoveryunknown").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            tooltip.add(Component.translatable("arcaneresearch.discoveryunknown").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
 
         if (isNote && !complete) {
@@ -132,7 +132,7 @@ public class ItemDiscoveredResearchNote extends Item {
                     ChatFormatting color = done ? ChatFormatting.GREEN : ChatFormatting.GRAY;
                     MutableComponent line = Component.literal("  ")
                             .append(Component.literal(done ? "\u2713 " : "\u2717 ").withStyle(color))
-                            .append(Component.translatable("tc.aspect." + tag).withStyle(ChatFormatting.WHITE))
+                            .append(Component.translatable("arcaneresearch.aspect." + tag).withStyle(ChatFormatting.WHITE))
                             .append(Component.literal(": " + got + "/" + want).withStyle(ChatFormatting.GRAY));
                     byte failed = data.failed(tag);
                     if (failed > 0) {

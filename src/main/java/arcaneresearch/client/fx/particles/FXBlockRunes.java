@@ -132,7 +132,7 @@ public class FXBlockRunes extends ArcaneresearchParticle {
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        return FXGeneric.TC_NORMAL;
+        return FXGeneric.NORMAL_LAYER;
     }
 
     public void setScale(float scale) {

@@ -65,15 +65,15 @@ public class CardAnalyze extends TheorycraftCard {
     @Override
     public String getLocalizedName() {
         return Component.translatable("card.analyze.name", ChatFormatting.DARK_BLUE + "" + ChatFormatting.BOLD
-                + Component.translatable("tc.research_category." + cat).getString()
+                + Component.translatable("arcaneresearch.research_category." + cat).getString()
                 + ChatFormatting.RESET).getString();
     }
 
     @Override
     public String getLocalizedText() {
         return Component.translatable("card.analyze.text", ChatFormatting.BOLD
-                        + Component.translatable("tc.research_category." + cat).getString() + ChatFormatting.RESET,
-                ChatFormatting.BOLD + Component.translatable("tc.research_category.BASICS").getString()
+                        + Component.translatable("arcaneresearch.research_category." + cat).getString() + ChatFormatting.RESET,
+                ChatFormatting.BOLD + Component.translatable("arcaneresearch.research_category.BASICS").getString()
                         + ChatFormatting.RESET).getString();
     }
 

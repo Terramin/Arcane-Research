@@ -1,6 +1,6 @@
 package arcaneresearch.client.renderers.tile;
 
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -43,7 +43,7 @@ final class ObeliskCapModels {
         try {
             poseStack.translate(0.5D, 0.0D, 0.5D);
             poseStack.rotate(ROT_XN_90);
-            VertexConsumer consumer = buffer.getBuffer(TCRenderTypes.objSolidCulled(texture));
+            VertexConsumer consumer = buffer.getBuffer(ArcaneRenderTypes.objSolidCulled(texture));
             model.renderGroup(poseStack, consumer, "Cap", packedLight, packedOverlay,
                     1.0F, 1.0F, 1.0F, 1.0F);
         } finally {

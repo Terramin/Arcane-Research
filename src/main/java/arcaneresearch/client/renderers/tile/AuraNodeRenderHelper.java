@@ -24,7 +24,7 @@ import arcaneresearch.common.items.tools.ItemThaumometer;
 import arcaneresearch.common.lib.aura.INode;
 import arcaneresearch.common.lib.aura.NodeModifier;
 import arcaneresearch.common.lib.aura.NodeType;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 
 public class AuraNodeRenderHelper {
     private static final Identifier NODETEX =
@@ -35,11 +35,11 @@ public class AuraNodeRenderHelper {
     private static final int FULLBRIGHT = 0xF000F0;
     private static final float QUALITY = 16.0F;
 
-    private static final RenderType NODE_ADD = TCRenderTypes.additiveTexturedNoCull(NODETEX);
-    private static final RenderType NODE_ADD_XRAY = TCRenderTypes.additiveTexturedNoCullNoDepth(NODETEX);
-    private static final RenderType NODE_ALPHA = TCRenderTypes.translucentPortal(NODETEX);
-    private static final RenderType NODE_ALPHA_XRAY = TCRenderTypes.ghostXray(NODETEX);
-    private static final RenderType FLOATY = TCRenderTypes.additiveTexturedNoCull(WISPYTEX);
+    private static final RenderType NODE_ADD = ArcaneRenderTypes.additiveTexturedNoCull(NODETEX);
+    private static final RenderType NODE_ADD_XRAY = ArcaneRenderTypes.additiveTexturedNoCullNoDepth(NODETEX);
+    private static final RenderType NODE_ALPHA = ArcaneRenderTypes.translucentPortal(NODETEX);
+    private static final RenderType NODE_ALPHA_XRAY = ArcaneRenderTypes.ghostXray(NODETEX);
+    private static final RenderType FLOATY = ArcaneRenderTypes.additiveTexturedNoCull(WISPYTEX);
 
     private AuraNodeRenderHelper() {
     }

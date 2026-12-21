@@ -27,7 +27,7 @@ import arcaneresearch.debug.ArcaneLogger;
 import arcaneresearch.debug.LogLevel;
 import arcaneresearch.debug.ProfileCategory;
 import arcaneresearch.client.renderers.JarLabelRenderer;
-import arcaneresearch.client.renderers.TCRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
 import arcaneresearch.common.blocks.essentia.JarFacing;
 import arcaneresearch.common.config.ModConfig;
 import arcaneresearch.common.tiles.essentia.TileJarFillable;
@@ -42,7 +42,7 @@ public class JarRenderer implements BlockEntityRenderer<TileJarFillable, ARBlock
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/models/jarbrine.png");
 
     // 1.20.1 used entityCutoutNoCull; the fittings are drawn from inside the jar.
-    private static final RenderType BRINE_TYPE = TCRenderTypes.cutoutTexturedNoCull(BRINE_TEXTURE);
+    private static final RenderType BRINE_TYPE = ArcaneRenderTypes.cutoutTexturedNoCull(BRINE_TEXTURE);
     private static final RenderType LIQUID_TYPE = RenderTypes.entityTranslucent(LIQUID_TEXTURE);
 
     private static final Quaternionf ROT_XP_180 = Axis.XP.rotationDegrees(180.0F);

@@ -2,7 +2,7 @@ package arcaneresearch.client.fx;
 
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.portals.IPortalShape;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -166,7 +166,7 @@ public final class PortalWaveFx {
                 () -> "Arcaneresearch portal wave", RenderPassLayouts.COLOR_DEPTH,
                 main.getColorTextureView(), Optional.empty(),
                 main.getDepthTextureView(), OptionalDouble.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(TCRenderPipelines.PORTAL_WAVE, pass.activeSubpass()));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(ArcaneRenderPipelines.PORTAL_WAVE, pass.activeSubpass()));
             pass.setUniform("Projection", projection);
             pass.setUniform("Globals", globals);
             pass.setUniform("DynamicTransforms", dynamicTransforms);

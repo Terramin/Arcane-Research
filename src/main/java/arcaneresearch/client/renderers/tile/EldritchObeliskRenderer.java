@@ -24,8 +24,8 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import arcaneresearch.client.renderers.TCRenderTypes;
-import arcaneresearch.client.renderers.TCRenderPipelines;
+import arcaneresearch.client.renderers.ArcaneRenderTypes;
+import arcaneresearch.client.renderers.ArcaneRenderPipelines;
 import arcaneresearch.client.renderers.entity.TurretObjModel;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -86,13 +86,13 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     private static final RenderType PARTICLEFIELD32_TYPE = solidNoCull("obelisk_particlefield32", PARTICLEFIELD32);
     private static final RenderType SIDE_INNER_TYPE = sortedDepthNoCull("obelisk_side", SIDE);
     private static final RenderType SIDE_OUTER_TYPE = sortedDepthNoCull("obelisk_side_outer", SIDE_OUTER);
-    private static final RenderType CAP_INNER_TYPE = TCRenderTypes.golemGhost(CAP);
-    private static final RenderType CAP_OUTER_TYPE = TCRenderTypes.golemGhost(CAP_OUTER);
+    private static final RenderType CAP_INNER_TYPE = ArcaneRenderTypes.golemGhost(CAP);
+    private static final RenderType CAP_OUTER_TYPE = ArcaneRenderTypes.golemGhost(CAP_OUTER);
 
     private static RenderType sortedDepthNoCull(String name, Identifier texture) {
         RenderSetup setup = RenderSetup.builder(
                         stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
-                                TCRenderPipelines.TRANSLUCENT_DEPTH_NO_CULL_VARIANT, stage)))
+                                ArcaneRenderPipelines.TRANSLUCENT_DEPTH_NO_CULL_VARIANT, stage)))
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()
@@ -106,7 +106,7 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     private static RenderType unlitAlphaDepthNoCull(String name, Identifier texture) {
         RenderSetup setup = RenderSetup.builder(
                         stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
-                                TCRenderPipelines.UNLIT_ALPHA_DEPTH_NO_CULL_VARIANT, stage)))
+                                ArcaneRenderPipelines.UNLIT_ALPHA_DEPTH_NO_CULL_VARIANT, stage)))
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()
@@ -119,7 +119,7 @@ public class EldritchObeliskRenderer implements BlockEntityRenderer<EldritchObel
     private static RenderType solidNoCull(String name, Identifier texture) {
         RenderSetup setup = RenderSetup.builder(
                         stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(
-                                TCRenderPipelines.SOLID_NO_CULL_VARIANT, stage)))
+                                ArcaneRenderPipelines.SOLID_NO_CULL_VARIANT, stage)))
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()

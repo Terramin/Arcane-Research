@@ -83,10 +83,10 @@ class ParticleParityTest {
     @DisplayName("nitor particle types keep additive blending and depth testing")
     void nitorRenderTypesKeepBlendAndDepth() {
         String fx = RenderSources.source(PARTICLES + "FXGeneric.java");
-        assertTrue(fx.contains("new ParticleRenderType(\"TC_ADDITIVE\", ParticleRenderType.layer(TC_TEXTURE, true), true, true)"));
-        assertTrue(fx.contains("new ParticleRenderType(\"TC_NORMAL\", ParticleRenderType.layer(TC_TEXTURE, true), false, true)"));
-        assertTrue(fx.contains("new ParticleRenderType(\"TC_ADDITIVE_NO_DEPTH\", ParticleRenderType.layer(TC_TEXTURE, true), true, false)"));
-        assertTrue(fx.contains("new ParticleRenderType(\"TC_NORMAL_NO_DEPTH\", ParticleRenderType.layer(TC_TEXTURE, true), false, false)"));
+        assertTrue(fx.contains("new ParticleRenderType(\"ADDITIVE_LAYER\", ParticleRenderType.layer(ARCANE_TEXTURE, true), true, true)"));
+        assertTrue(fx.contains("new ParticleRenderType(\"NORMAL_LAYER\", ParticleRenderType.layer(ARCANE_TEXTURE, true), false, true)"));
+        assertTrue(fx.contains("new ParticleRenderType(\"ADDITIVE_NO_DEPTH_LAYER\", ParticleRenderType.layer(ARCANE_TEXTURE, true), true, false)"));
+        assertTrue(fx.contains("new ParticleRenderType(\"NORMAL_NO_DEPTH_LAYER\", ParticleRenderType.layer(ARCANE_TEXTURE, true), false, false)"));
 
         String dispatcher = RenderSources.source("arcaneresearch/client/fx/FXDispatcher.java");
         assertTrue(dispatcher.contains("particle.setParticles(264, 8, 1)"));
