@@ -4,12 +4,14 @@ import arcaneresearch.common.lib.utils.RegistrationId;
 import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.research.ScanningManager;
 import arcaneresearch.client.fx.FXDispatcher;
-import arcaneresearch.client.renderers.ScanPopupRenderer;
 import arcaneresearch.common.items.ItemTC;
 import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.misc.PacketAuraToClient;
 import arcaneresearch.common.lib.research.ResearchManager;
-import arcaneresearch.common.lib.utils.EntityUtils;
+import arcaneresearch.common.lib.scan.ScanKind;
+import arcaneresearch.common.lib.scan.ScanPlatform;
+import arcaneresearch.common.lib.scan.ScanResolver;
+import arcaneresearch.common.lib.scan.ScanTarget;
 import arcaneresearch.common.world.aura.AuraChunk;
 import arcaneresearch.common.world.aura.AuraHandler;
 import arcaneresearch.init.ModSounds;
@@ -31,12 +33,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemThaumometer extends ItemTC {
-    private static final double SCAN_RANGE = 9.0;
-    private static final double HIGHLIGHT_RANGE = 16.0;
+    private static final double HIGHLIGHT_RANGE = ScanResolver.HIGHLIGHT_RANGE;
     private static final int STUDY_DURATION = 25;
     private static final int STUDY_COMPLETE_AT = 5;
     private static final java.util.Map<java.util.UUID, String> CLIENT_KEY = new java.util.HashMap<>();
@@ -119,29 +119,15 @@ public class ItemThaumometer extends ItemTC {
     }
 
     private String steadyKey(Level level, Player player) {
-        Entity target = getTargetEntity(level, player, SCAN_RANGE, 0.0f);
-        if (target != null) {
-            return "E:" + target.getId();
-        }
-        BlockHitResult hit = getTargetBlock(level, player, SCAN_RANGE);
-        if (hit.getType() == HitResult.Type.BLOCK) {
-            BlockPos pos = hit.getBlockPos();
-            return "B:" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
-        }
-
-        if (player.getXRot() <= 0.0f
-                && level.canSeeSky(player.blockPosition().above())
-                && level.dimension().equals(Level.OVERWORLD)) {
-            return "SKY";
-        }
-
-        return "";
+        return ScanResolver.resolve(level, player).steadyKey();
     }
 
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull net.minecraft.server.level.ServerLevel level,
                               @NotNull Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
-        if (!(entity instanceof Player player) || slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND) return;
+        if (!(entity instanceof Player player)) return;
+        if (slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                && slot != net.minecraft.world.entity.EquipmentSlot.OFFHAND) return;
         if (entity.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
             updateAura(stack, level, serverPlayer);
         }
@@ -157,17 +143,12 @@ public class ItemThaumometer extends ItemTC {
     }
 
     private void doScan(Level level, Player player) {
-        Entity targetEntity = getTargetEntity(level, player, SCAN_RANGE, 0.0f);
-        if (targetEntity != null) {
-            ScanningManager.scanTheThing(player, targetEntity);
-            return;
+        ScanTarget target = ScanResolver.resolve(level, player);
+        switch (target.kind()) {
+            case ENTITY -> ScanningManager.scanTheThing(player, target.entity());
+            case BLOCK, NODE -> ScanningManager.scanTheThing(player, target.pos());
+            default -> ScanningManager.scanTheThing(player, null);
         }
-        BlockHitResult blockHit = getTargetBlock(level, player, SCAN_RANGE);
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            ScanningManager.scanTheThing(player, blockHit.getBlockPos());
-            return;
-        }
-        ScanningManager.scanTheThing(player, null);
     }
 
     private void updateAura(ItemStack stack, Level level, ServerPlayer player) {
@@ -185,42 +166,34 @@ public class ItemThaumometer extends ItemTC {
     }
 
     private void drawFX(Level level, Player player) {
-        Entity target = getTargetEntity(level, player, SCAN_RANGE, 0.0f);
-        if (target != null) {
+        ScanTarget target = ScanResolver.resolve(level, player);
+        if (target.kind() == ScanKind.ENTITY && target.entity() != null) {
+            Entity entity = target.entity();
             for (int a = 0; a < 10; ++a) {
-                FXDispatcher.INSTANCE.blockRunes(target.getX() - 0.5, target.getY() + target.getEyeHeight() / 2.0f,
-                        target.getZ() - 0.5, 0.3f + level.getRandom().nextFloat() * 0.7f, 0.0f,
-                        0.3f + level.getRandom().nextFloat() * 0.7f, (int) (target.getBbHeight() * 15.0f), 0.03f);
+                FXDispatcher.INSTANCE.blockRunes(entity.getX() - 0.5, entity.getY() + entity.getEyeHeight() / 2.0f,
+                        entity.getZ() - 0.5, 0.3f + level.getRandom().nextFloat() * 0.7f, 0.0f,
+                        0.3f + level.getRandom().nextFloat() * 0.7f, (int) (entity.getBbHeight() * 15.0f), 0.03f);
             }
-        } else {
-            BlockHitResult mop = getTargetBlock(level, player, SCAN_RANGE);
-            if (mop.getType() == HitResult.Type.BLOCK) {
-                BlockPos pos = mop.getBlockPos();
-                for (int a = 0; a < 10; ++a) {
-                    FXDispatcher.INSTANCE.blockRunes(pos.getX(), pos.getY() + 0.25, pos.getZ(),
-                            0.3f + level.getRandom().nextFloat() * 0.7f, 0.0f,
-                            0.3f + level.getRandom().nextFloat() * 0.7f, 15, 0.03f);
-                }
+        } else if ((target.kind() == ScanKind.BLOCK || target.kind() == ScanKind.NODE)
+                && target.pos() != null) {
+            BlockPos pos = target.pos();
+            for (int a = 0; a < 10; ++a) {
+                FXDispatcher.INSTANCE.blockRunes(pos.getX(), pos.getY() + 0.25, pos.getZ(),
+                        0.3f + level.getRandom().nextFloat() * 0.7f, 0.0f,
+                        0.3f + level.getRandom().nextFloat() * 0.7f, 15, 0.03f);
             }
         }
     }
 
     private void highlightScannables(Level level, Player player) {
-        Entity target = getTargetEntity(level, player, HIGHLIGHT_RANGE, 5.0f);
+        Entity target = ScanPlatform.pointedEntity(level, player, HIGHLIGHT_RANGE, ScanResolver.HIGHLIGHT_PADDING);
         if (target != null && ScanningManager.isThingStillScannable(player, target)) {
             FXDispatcher.INSTANCE.scanHighlight(target);
         }
-        ScanPopupRenderer.thaumTarget = target;
         BlockHitResult mop = getWildBlockHit(level, player);
         if (mop.getType() == HitResult.Type.BLOCK
                 && ScanningManager.isThingStillScannable(player, mop.getBlockPos())) {
             FXDispatcher.INSTANCE.scanHighlight(mop.getBlockPos());
-        }
-        BlockHitResult precise = getTargetBlock(level, player, HIGHLIGHT_RANGE);
-        if (precise.getType() == HitResult.Type.BLOCK) {
-            ScanPopupRenderer.thaumBlockTarget = precise.getBlockPos();
-        } else {
-            ScanPopupRenderer.thaumBlockTarget = null;
         }
     }
 
@@ -232,13 +205,5 @@ public class ItemThaumometer extends ItemTC {
         Vec3 targetPos = eyePos.add(look.scale(HIGHLIGHT_RANGE));
         return level.clip(new ClipContext(eyePos, targetPos,
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
-    }
-
-    private Entity getTargetEntity(Level level, Player player, double range, float padding) {
-        return EntityUtils.getPointedEntity(level, player, 1.0, range, padding, true);
-    }
-
-    private BlockHitResult getTargetBlock(Level level, Player player, double range) {
-        return EntityUtils.blockRay(level, player, range);
     }
 }

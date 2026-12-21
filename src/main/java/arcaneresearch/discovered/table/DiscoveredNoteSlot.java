@@ -8,6 +8,10 @@ import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.discovered.note.ItemDiscoveredResearchNote;
 import arcaneresearch.api.research.notes.NoteData;
 
+/**
+ * Table slot for a note that is not complete yet: a complete note is turned
+ * into a discovery by the table and can no longer be inserted.
+ */
 public class DiscoveredNoteSlot extends Slot {
     private final Player player;
 
@@ -18,11 +22,14 @@ public class DiscoveredNoteSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        if (!(stack.getItem() instanceof ItemDiscoveredResearchNote)
-                || NoteData.read(stack).isComplete()) {
+        if (!(stack.getItem() instanceof ItemDiscoveredResearchNote)) {
             return false;
         }
-        String key = NoteData.read(stack).key;
+        NoteData data = NoteData.read(stack);
+        if (data.isComplete()) {
+            return false;
+        }
+        String key = data.key();
         if (key == null || player == null) {
             return true;
         }

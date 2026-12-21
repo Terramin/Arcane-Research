@@ -30,6 +30,7 @@ import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.discovered.note.ItemDiscoveredResearchNote;
 import arcaneresearch.api.research.notes.NoteData;
 import arcaneresearch.discovered.note.DiscoveredNotes;
+import arcaneresearch.discovered.note.NotePipeline;
 import org.jetbrains.annotations.NotNull;
 
 public class CognitionNoteTableTile extends BlockEntity implements Container, MenuProvider {
@@ -304,14 +305,7 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
         try {
             ItemStack note = items.get(NOTE_SLOT);
             if (!note.isEmpty() && note.getItem() instanceof ItemDiscoveredResearchNote) {
-                NoteData data = NoteData.read(note);
-                if (data.tags != null) {
-                    for (Aspect aspect : data.tags) {
-                        if (aspect != null) {
-                            out.add(aspect);
-                        }
-                    }
-                }
+                out.addAll(NoteData.read(note).aspects());
             }
         } catch (Exception ignored) {
         }
@@ -439,12 +433,10 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
             progressed = true;
         }
         note = items.get(NOTE_SLOT);
-        if (note.getItem() instanceof ItemDiscoveredResearchNote) {
-            NoteData data = NoteData.read(note);
-            if (data.isComplete()) {
-                items.set(NOTE_SLOT, DiscoveredNotes.toDiscovery(note));
-                progressed = true;
-            }
+        if (note.getItem() instanceof ItemDiscoveredResearchNote
+                && NoteData.read(note).isComplete()) {
+            items.set(NOTE_SLOT, NotePipeline.toDiscovery(note));
+            progressed = true;
         }
         setChanged();
         return progressed;
@@ -464,54 +456,52 @@ public class CognitionNoteTableTile extends BlockEntity implements Container, Me
                 || !(note.getItem() instanceof ItemDiscoveredResearchNote)) {
             return false;
         }
-        boolean filled = false;
         try {
-            NoteData data = NoteData.read(note);
-            if (data.key == null || data.tags == null) {
+            NoteData before = NoteData.read(note);
+            if (before.key() == null) {
                 return false;
             }
-            for (int t = 0; t < data.tags.length; t++) {
-                Aspect tag = data.tags[t];
-                if (tag == null) {
-                    continue;
-                }
-                int want = data.need != null && t < data.need.length ? data.need[t] : 0;
-                int got = data.have != null && t < data.have.length
-                        ? Math.min(data.have[t], want) : 0;
-                while (got < want) {
-                    boolean consumed = false;
-                    for (int i = 0; i < INPUT_COUNT; i++) {
-                        ItemStack stack = items.get(i);
-                        if (stack.isEmpty()) {
-                            continue;
+            NotePipeline.Progress progress = NotePipeline.fillFromInputs(before,
+                    new NotePipeline.AspectSource() {
+                        @Override
+                        public int amount(Aspect aspect) {
+                            for (int i = 0; i < INPUT_COUNT; i++) {
+                                ItemStack stack = items.get(i);
+                                if (stack.isEmpty()) {
+                                    continue;
+                                }
+                                AspectList list = AspectHelper.getObjectAspects(stack);
+                                int per = list == null ? 0 : list.getAmount(aspect);
+                                if (per > 0) {
+                                    return per;
+                                }
+                            }
+                            return 0;
                         }
-                        AspectList list = AspectHelper.getObjectAspects(stack);
-                        int per = list == null ? 0 : list.getAmount(tag);
-                        if (per <= 0) {
-                            continue;
+
+                        @Override
+                        public boolean consume(Aspect aspect) {
+                            for (int i = 0; i < INPUT_COUNT; i++) {
+                                ItemStack stack = items.get(i);
+                                if (stack.isEmpty()) {
+                                    continue;
+                                }
+                                AspectList list = AspectHelper.getObjectAspects(stack);
+                                if (list != null && list.getAmount(aspect) > 0) {
+                                    stack.shrink(1);
+                                    return true;
+                                }
+                            }
+                            return false;
                         }
-                        int add = Math.min(per, want - got);
-                        data.have[t] = got + add;
-                        got += add;
-                        stack.shrink(1);
-                        filled = true;
-                        consumed = true;
-                        break;
-                    }
-                    if (!consumed) {
-                        break;
-                    }
-                }
-            }
-            if (filled) {
-                if (data.getTotalProgress() >= 1.0F) {
-                    data.stage1 = true;
-                }
-                NoteData.write(note, data);
+                    });
+            if (progress.progressed()) {
+                NoteData.write(note, progress.data());
                 setChanged();
             }
+            return progress.progressed();
         } catch (Exception ignored) {
+            return false;
         }
-        return filled;
     }
 }

@@ -11,22 +11,13 @@ import arcaneresearch.client.renderers.compat.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,28 +25,21 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
-import arcaneresearch.api.aspects.AspectHelper;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.research.ScanningManager;
-import arcaneresearch.client.lib.AspectRenderer;
 import arcaneresearch.client.fx.ScanRippleFx;
-import arcaneresearch.client.renderers.ScanPopupRenderer;
 import arcaneresearch.common.items.tools.ItemThaumometer;
-import arcaneresearch.common.lib.aura.INode;
-import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
-import arcaneresearch.common.lib.utils.EntityUtils;
+import arcaneresearch.common.lib.scan.ScanAspects;
+import arcaneresearch.common.lib.scan.ScanHandAnimation;
+import arcaneresearch.common.lib.scan.ScanReading;
+import arcaneresearch.client.renderers.ScanPopupRenderer;
 @EventBusSubscriber(modid = Arcaneresearch.MODID, value = Dist.CLIENT)
 public class ThaumometerHandRenderer {
     private static final Identifier SCANSCREEN =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/item/scanscreen.png");
     private static final Identifier UNKNOWN_TAG =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/aspects/_unknown.png");
-    private static final double SCAN_RANGE = 10.0D;
-    private static final int SWING_QUIET_TICKS = 8;
-    private static int useStartTick = -1000;
-    private static int useEndTick = -1000;
-    private static boolean wasUsing;
-    private static boolean wasDown;
+    private static final ScanHandAnimation ANIMATION = new ScanHandAnimation();
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
@@ -88,17 +72,7 @@ public class ThaumometerHandRenderer {
         boolean useDown = mc.options.keyUse.isDown()
                 && (isThaumometer(player.getMainHandItem())
                         || isThaumometer(player.getOffhandItem()));
-        if (useDown && !wasDown) {
-            useStartTick = player.tickCount;
-        }
-        wasDown = useDown;
-        if (!using && wasUsing) {
-            useEndTick = player.tickCount;
-        }
-        wasUsing = using;
-        boolean inWindow = player.tickCount - useStartTick < SWING_QUIET_TICKS
-                || player.tickCount - useEndTick < SWING_QUIET_TICKS;
-        float swing = (using || inWindow) ? 0.0F : event.getSwingProgress();
+        float swing = ANIMATION.swing(player.tickCount, useDown, using, event.getSwingProgress());
         pose.pushPose();
         float sqrtSwing = Mth.sqrt(swing);
         float ySwing = -0.2F * Mth.sin(swing * Mth.PI);
@@ -163,8 +137,7 @@ public class ThaumometerHandRenderer {
                 pose.scale(0.01125F, 0.01125F, 0.01125F);
                 int px = -baseX + posX * 16;
                 int py = -8 + posY * 16;
-                boolean known = ArcaneresearchCapabilities.isResearchKnown(player,
-                        "!" + aspect.getTag().toLowerCase());
+                boolean known = ScanAspects.isKnown(player, aspect);
                 Identifier icon = known
                         ? aspect.getImage()
                         : UNKNOWN_TAG;
@@ -189,9 +162,9 @@ public class ThaumometerHandRenderer {
                 pose.popPose();
                 posX++;
                 if (posX >= 5 - posY) {
+                    aa -= 5 - posY;
                     posX = 0;
                     posY++;
-                    aa -= 5 - posY;
                     baseX = Math.min(Math.max(5 - posY, 1), Math.max(aa, 1)) * 8;
                 }
             }
@@ -215,103 +188,17 @@ public class ThaumometerHandRenderer {
         pose.popPose();
     }
     private static Target resolveTarget(Player player, Level level) {
-        Entity pointed = null;
-        try {
-            pointed = EntityUtils.getPointedEntity(level, player, 0.5D, SCAN_RANGE, 0.0F, true);
-        } catch (Exception ignored) {
-        }
-        if (pointed != null) {
-            String name;
-            ItemStack stack = ItemStack.EMPTY;
-            if (pointed instanceof ItemEntity item) {
-                stack = item.getItem();
-                name = stack.isEmpty() ? "?" : stack.getHoverName().getString();
-            } else {
-                try {
-                    name = pointed.getName().getString();
-                } catch (Exception e) {
-                    name = "?";
-                }
-            }
-            AspectList aspects = !stack.isEmpty()
-                    ? AspectHelper.getObjectAspects(stack)
-                    : AspectHelper.getEntityAspects(pointed);
-            if (aspects != null && ScanningManager.isThingStillScannable(player, pointed)) {
-                aspects = null;
-            }
-            return new Target(name, aspects);
-        }
-        BlockHitResult mop = null;
-        try {
-            Vec3 eye = player.getEyePosition();
-            Vec3 look = player.getLookAngle();
-            mop = level.clip(new ClipContext(eye, eye.add(look.scale(SCAN_RANGE)),
-                    ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
-        } catch (Exception ignored) {
-        }
-        if (mop != null && mop.getType() == HitResult.Type.BLOCK) {
-            BlockPos pos = mop.getBlockPos();
-            BlockState state = level.getBlockState(pos);
-            if (!state.isAir()) {
-                INode node = null;
-                BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof INode n) {
-                    node = n;
-                }
-                ItemStack stack = ItemStack.EMPTY;
-                try {
-                    stack = state.getBlock().getCloneItemStack(level, pos, state, false, player);
-                } catch (Exception ignored) {
-                }
-                if (stack.isEmpty()) {
-                    try {
-                        stack = state.getBlock().getCloneItemStack(level, pos, state, false, player);
-                    } catch (Exception ignored) {
-                    }
-                }
-                if (stack.isEmpty()) {
-                    stack = new ItemStack(state.getBlock());
-                }
-                String name = stack.isEmpty() ? state.getBlock().getName().getString()
-                        : stack.getHoverName().getString();
-                AspectList aspects;
-                if (node != null) {
-                    aspects = node.getAspects();
-                    if (ScanningManager.isThingStillScannable(player, pos)) {
-                        aspects = null;
-                    }
-                } else {
-                    aspects = AspectHelper.getObjectAspects(stack);
-                    if (aspects != null && ScanningManager.isThingStillScannable(player, pos)) {
-                        aspects = null;
-                    }
-                }
-                return new Target(name, aspects);
-            }
-        }
-        Object cur = ScanPopupRenderer.getCurrentTarget(player);
-        AspectList aspects = ScanPopupRenderer.getCurrentAspects(player);
-        if (cur == null) {
+        ScanReading reading = ScanPopupRenderer.getCurrentReading(player);
+        if (reading == null) {
             return null;
         }
-        String name = "?";
-        try {
-            if (cur instanceof Entity e) {
-                name = e.getName().getString();
-                if (aspects != null && ScanningManager.isThingStillScannable(player, e)) {
-                    aspects = null;
-                }
-            } else if (cur instanceof BlockPos pos) {
-                BlockState state = level.getBlockState(pos);
-                ItemStack s = new ItemStack(state.getBlock());
-                name = s.isEmpty() ? "?" : s.getHoverName().getString();
-                if (aspects != null && ScanningManager.isThingStillScannable(player, pos)) {
-                    aspects = null;
-                }
-            }
-        } catch (Exception ignored) {
+        AspectList aspects = reading.aspects();
+        Object scanObject = reading.target().scanObject();
+        if (aspects != null && scanObject != null
+                && ScanningManager.isThingStillScannable(player, scanObject)) {
+            aspects = null;
         }
-        return new Target(name, aspects);
+        return new Target(reading.name(), aspects);
     }
     private record Target(String name, AspectList aspects) {
     }

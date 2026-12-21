@@ -17,6 +17,8 @@ import arcaneresearch.api.research.ResearchStage;
 import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.common.lib.research.ResearchManager;
 import arcaneresearch.api.research.notes.NoteData;
+import arcaneresearch.api.research.notes.NoteResearchIndex;
+import arcaneresearch.discovered.note.NotePipeline;
 
 public final class DiscoveredTableResearch {
     private static final Aspect[] EMPTY_ASPECTS = new Aspect[0];
@@ -74,25 +76,7 @@ public final class DiscoveredTableResearch {
     }
 
     public static ResearchEntry requiringResearch(String discoveryKey) {
-        if (discoveryKey == null) {
-            return null;
-        }
-        for (ResearchEntry entry : allEntries()) {
-            if (entry.getStages() == null) {
-                continue;
-            }
-            for (ResearchStage stage : entry.getStages()) {
-                if (stage == null || stage.getDiscovery() == null) {
-                    continue;
-                }
-                for (String d : stage.getDiscovery()) {
-                    if (discoveryKey.equals(d)) {
-                        return entry;
-                    }
-                }
-            }
-        }
-        return null;
+        return NoteResearchIndex.requiringResearch(discoveryKey);
     }
 
     public static boolean hasDiscoveryRequirement(ResearchEntry entry) {
@@ -140,33 +124,11 @@ public final class DiscoveredTableResearch {
     }
 
     public static List<String> discoveryKeys() {
-        LinkedHashSet<String> out = new LinkedHashSet<>();
-        for (ResearchEntry entry : allEntries()) {
-            if (entry.getStages() == null) {
-                continue;
-            }
-            for (ResearchStage stage : entry.getStages()) {
-                if (stage == null || stage.getDiscovery() == null) {
-                    continue;
-                }
-                for (String d : stage.getDiscovery()) {
-                    if (d != null && !d.isEmpty()) {
-                        out.add(d);
-                    }
-                }
-            }
-        }
-        return new ArrayList<>(out);
+        return NoteResearchIndex.discoveryKeys();
     }
 
     public static List<ResearchEntry> allEntries() {
-        List<ResearchEntry> out = new ArrayList<>();
-        for (ResearchCategory category : ResearchCategories.researchCategories.values()) {
-            if (category.research != null) {
-                out.addAll(category.research.values());
-            }
-        }
-        return out;
+        return NoteResearchIndex.allEntries();
     }
 
     public static String findMatchingResearch(Player player, Aspect[] tags, int[] amounts) {
@@ -245,7 +207,7 @@ public final class DiscoveredTableResearch {
     }
 
     public static int researchIterations(int amount) {
-        return 1 + amount / 2;
+        return NotePipeline.researchIterations(amount);
     }
 
     public static boolean progressTableResearch(Level level, Player researcher, ItemStack note,
@@ -264,7 +226,7 @@ public final class DiscoveredTableResearch {
         }
         var rng = level.getRandom();
         NoteData data = NoteData.read(note);
-        if (data.key == null) {
+        if (data.key() == null) {
             String key = findLostResearch(researcher);
             AspectList required = key == null ? null : requiredAspects(key);
             if (key == null || required == null) {
@@ -272,63 +234,13 @@ public final class DiscoveredTableResearch {
             }
             NoteData.write(note, NoteData.create(key, required));
             data = NoteData.read(note);
-        } else if (ArcaneresearchCapabilities.isResearchComplete(researcher, data.key)
-                || isDiscoverySpent(researcher, data.key)) {
+        } else if (ArcaneresearchCapabilities.isResearchComplete(researcher, data.key())
+                || isDiscoverySpent(researcher, data.key())) {
             return false;
         }
-        for (Aspect tag : inTags) {
-            if (tag != null && !contains(data.tags, tag) && data.getFailed(tag.getTag()) < 100) {
-                data.addFailed(tag.getTag(),
-                        (byte) Math.round((2 + rng.nextInt(baseLoss)) / 10.0F));
-            }
-        }
-        boolean progressed = false;
-        for (int t = 0; t < data.tags.length; t++) {
-            Aspect tag = data.tags[t];
-            if (tag == null) {
-                continue;
-            }
-            int entry = -1;
-            for (int i = 0; i < inTags.length; i++) {
-                if (inTags[i] == tag) {
-                    entry = i;
-                    break;
-                }
-            }
-            if (entry < 0) {
-                continue;
-            }
-            float chance = baseChance / 100.0F;
-            int tries = researchIterations(entry < inAmounts.length ? inAmounts[entry] : 0);
-            for (int a = 0; a < tries; a++) {
-                if (rng.nextFloat() <= chance) {
-                    int want = t < data.need.length ? data.need[t] : 0;
-                    int got = t < data.have.length ? data.have[t] : 0;
-                    if (got < want) {
-                        data.have[t] = got + 1;
-                        chance *= 0.9F;
-                        progressed = true;
-                        break;
-                    }
-                }
-            }
-        }
-        if (data.getTotalProgress() >= 1.0F) {
-            data.stage1 = true;
-        }
-        NoteData.write(note, data);
-        return progressed;
-    }
-
-    private static boolean contains(Aspect[] tags, Aspect tag) {
-        if (tags == null) {
-            return false;
-        }
-        for (Aspect t : tags) {
-            if (t == tag) {
-                return true;
-            }
-        }
-        return false;
+        NotePipeline.Progress progress =
+                NotePipeline.study(data, inTags, inAmounts, baseChance, baseLoss, rng);
+        NoteData.write(note, progress.data());
+        return progress.progressed();
     }
 }

@@ -149,7 +149,15 @@ public class ConfigResearch {
         }
     }
 
+    private static boolean SCANNABLES_INITIALIZED;
+
     private static void initScannables() {
+        // The registry is a static list and init() also runs from the reload
+        // command; registering twice would duplicate every scan thing.
+        if (SCANNABLES_INITIALIZED) {
+            return;
+        }
+        SCANNABLES_INITIALIZED = true;
         ScanningManager.addScannableThing(new ScanGeneric());
 
 

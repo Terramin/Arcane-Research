@@ -23,16 +23,80 @@ import java.util.List;
 
 public class ScanningManager {
 
+    /** Reaches the same distance as the thaumometer interaction range. */
+    private static final double SCAN_REACH = 9.0D;
 
-
-    private static final List<IScanThing> things = new ArrayList<>();
+    /**
+     * The one registry of scan things.
+     *
+     * <p>Registration order is the matching order; the first matching thing
+     * with a non-empty research key is the "primary" key of a target. The
+     * list is copy-on-write so it can be iterated safely from both game
+     * threads while a reload registers entries.</p>
+     */
+    private static final List<IScanThing> things = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static void addScannableThing(IScanThing obj) {
-        things.add(obj);
+        if (obj != null) {
+            things.add(obj);
+        }
     }
 
     public static boolean removeScannableThing(IScanThing obj) {
         return things.remove(obj);
+    }
+
+    /** Clears the registry (data reloads re-register everything). */
+    public static void clearScannableThings() {
+        things.clear();
+    }
+
+    /** Read-only snapshot of the registered things, in matching order. */
+    public static List<IScanThing> getScannableThings() {
+        return List.copyOf(things);
+    }
+
+    /**
+     * All non-empty research keys of the things matching this object, in
+     * registration order. Pure: {@code checkThing}/{@code getResearchKey}
+     * must not have side effects.
+     */
+    public static List<String> researchKeys(Player player, Object object) {
+        List<String> keys = new ArrayList<>();
+        if (player == null) {
+            return keys;
+        }
+        for (IScanThing thing : things) {
+            try {
+                if (thing.checkThing(player, object)) {
+                    String key = thing.getResearchKey(player, object);
+                    if (key != null && !key.isEmpty() && !keys.contains(key)) {
+                        keys.add(key);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return keys;
+    }
+
+    /** The first research key {@link #researchKeys} would return, or "". */
+    public static String primaryResearchKey(Player player, Object object) {
+        if (player == null) {
+            return "";
+        }
+        for (IScanThing thing : things) {
+            try {
+                if (thing.checkThing(player, object)) {
+                    String key = thing.getResearchKey(player, object);
+                    if (key != null && !key.isEmpty()) {
+                        return key;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return "";
     }
 
     public static void scanTheThing(Player player, Object object) {
@@ -158,7 +222,7 @@ public class ScanningManager {
         Vec3 lookVec = player.getLookAngle();
 
 
-        Vec3 endPos = eyePos.add(lookVec.x * 4, lookVec.y * 4, lookVec.z * 4);
+        Vec3 endPos = eyePos.add(lookVec.x * SCAN_REACH, lookVec.y * SCAN_REACH, lookVec.z * SCAN_REACH);
 
         return player.level().clip(new ClipContext(
                 eyePos, endPos,

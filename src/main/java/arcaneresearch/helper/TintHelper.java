@@ -305,15 +305,9 @@ public final class TintHelper {
             return WHITE;
         }
         try {
-            for (int i = 0; i < data.tags.length; i++) {
-                Aspect aspect = data.tags[i];
-                int got = i < data.have.length ? data.have[i] : 0;
-                if (aspect != null && got > 0) {
-                    return aspect.getColor();
-                }
-            }
-            if (data.tags.length > 0 && data.tags[0] != null) {
-                return data.tags[0].getColor();
+            Aspect aspect = data.tintAspect();
+            if (aspect != null) {
+                return aspect.getColor();
             }
         } catch (Exception ignored) {
         }

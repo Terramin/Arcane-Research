@@ -4,25 +4,31 @@ import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.items.IScribeTools;
 import arcaneresearch.api.research.IScanThing;
+import arcaneresearch.common.lib.scan.ScanAspects;
+import arcaneresearch.common.lib.scan.ScanPlatform;
+import arcaneresearch.common.lib.scan.ScanSkyModel;
 import arcaneresearch.common.lib.utils.InventoryUtils;
 import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.init.ModItems;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.MoonPhase;
 
 import java.util.ArrayList;
 import java.util.Set;
 
+/**
+ * The celestial scan thing: studying the sun, the moon or a star with the
+ * thaumometer.
+ *
+ * <p>Geometry lives in {@link ScanSkyAngles}, the platform sky values in
+ * {@link ScanPlatform} and the celestial research key in
+ * {@link ScanAspects#skyResearchKey}. This class only decides what note to
+ * hand out and what to research.</p>
+ */
 public class ScanSky implements IScanThing {
-
-    private static final int YAW_TOLERANCE = 10;
-    private static final int PITCH_TOLERANCE = 7;
 
     @Override
     public boolean checkThing(Player player, Object obj) {
@@ -32,8 +38,8 @@ public class ScanSky implements IScanThing {
         if (!player.level().canSeeSky(player.blockPosition().above())) return false;
         if (!player.level().dimension().equals(Level.OVERWORLD)) return false;
         if (!ArcaneresearchCapabilities.knowsResearchStrict(player, "CELESTIALSCANNING")) return false;
-        SkyState sky = computeSkyState(player, player.level());
-        return sky.aligned() || sky.isNight();
+        return !ScanSkyModel.resolve(ScanPlatform.sky(player.level(), player),
+                ScanAspects.aim(player), ScanPlatform.worldDay(player.level())).isNone();
     }
 
     @Override
@@ -45,41 +51,22 @@ public class ScanSky implements IScanThing {
         if (!level.canSeeSky(player.blockPosition().above())) return;
         if (!ArcaneresearchCapabilities.knowsResearchStrict(player, "CELESTIALSCANNING")) return;
 
-        SkyState sky = computeSkyState(player, level);
-        long worldDay = level.getOverworldClockTime() / 24000L;
-        String dayPrefix = "CEL_" + worldDay + "_";
-
-        if (sky.aligned()) {
-            int moonPhase = moonPhase(player, level);
-            String key = dayPrefix + (sky.isNight() ? ("Moon" + moonPhase) : "Sun");
-            if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
-                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
-                return;
-            }
-            if (hasScribingTools(player)
-                    && InventoryUtils.consumePlayerItem(player, new ItemStack(Items.PAPER), false, true)) {
-                giveNote(player, sky.isNight() ? 5 + moonPhase : 0);
-                ArcaneresearchApi.internalMethods.progressResearch(player, key);
-            } else {
-                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.2"));
-            }
-            cleanResearch(player, dayPrefix);
-        } else if (sky.isNight()) {
-            int starDirection = getStarDirection(player);
-            String key = dayPrefix + "Star" + starDirection;
-            if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
-                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
-                return;
-            }
-            if (hasScribingTools(player)
-                    && InventoryUtils.consumePlayerItem(player, new ItemStack(Items.PAPER), false, true)) {
-                giveNote(player, 1 + starDirection);
-                ArcaneresearchApi.internalMethods.progressResearch(player, key);
-            } else {
-                player.sendOverlayMessage(Component.translatable("tc.celestial.fail.2"));
-            }
-            cleanResearch(player, dayPrefix);
+        ScanSkyModel.Result result = ScanSkyModel.resolve(ScanPlatform.sky(level, player),
+                ScanAspects.aim(player), ScanPlatform.worldDay(level));
+        if (result.isNone()) return;
+        String key = result.key();
+        if (ArcaneresearchCapabilities.isResearchKnown(player, key)) {
+            player.sendOverlayMessage(Component.translatable("tc.celestial.fail.1"));
+            return;
         }
+        if (hasScribingTools(player)
+                && InventoryUtils.consumePlayerItem(player, new ItemStack(Items.PAPER), false, true)) {
+            giveNote(player, result.noteMeta());
+            ArcaneresearchApi.internalMethods.progressResearch(player, key);
+        } else {
+            player.sendOverlayMessage(Component.translatable("tc.celestial.fail.2"));
+        }
+        cleanResearch(player, "CEL_" + ScanPlatform.worldDay(level) + "_");
     }
 
     private boolean hasScribingTools(Player player) {
@@ -90,68 +77,6 @@ public class ScanSky implements IScanThing {
             }
         }
         return false;
-    }
-
-    private int getStarDirection(Player player) {
-        return switch (player.getDirection()) {
-            case NORTH -> 0;
-            case SOUTH -> 1;
-            case WEST -> 2;
-            default -> 3;
-        };
-    }
-
-    private record SkyState(boolean isNight, boolean aligned) {
-    }
-
-    private SkyState computeSkyState(Player player, Level level) {
-        int yaw = (int) Mth.wrapDegrees(player.getYRot() + 90.0f);
-        int pitch = (int) Math.abs(player.getXRot());
-
-        // 26.4 drives the sky through environment attributes (a timeline with an
-        // eased sun/moon angle), so the linear dayTime math used on 1.20.1 no
-        // longer points at the visible body. Read the same values the sky
-        // renderer uses; the 1.20.1 tolerances and note mapping stay unchanged.
-        var attributes = level.environmentAttributes();
-        float sunAngle = attributes.getValue(EnvironmentAttributes.SUN_ANGLE, player.position());
-        boolean isNight = elevation(sunAngle) < 0.0f;
-        float bodyAngleAbsolute = isNight
-                ? attributes.getValue(EnvironmentAttributes.MOON_ANGLE, player.position())
-                : sunAngle;
-        int bodyAngle = (int) Mth.wrapDegrees(bodyAngleAbsolute - 270.0f);
-        if (bodyAngle < 0) {
-            bodyAngle += 360;
-        }
-
-        boolean inRangeYaw;
-        boolean inRangePitch;
-        if (bodyAngle > 90) {
-            inRangeYaw = Math.abs(Math.abs(yaw) - 180) < YAW_TOLERANCE;
-            inRangePitch = Math.abs(180 - bodyAngle - pitch) < PITCH_TOLERANCE;
-        } else {
-            inRangeYaw = Math.abs(yaw) < YAW_TOLERANCE;
-            inRangePitch = Math.abs(bodyAngle - pitch) < PITCH_TOLERANCE;
-        }
-        return new SkyState(isNight, inRangeYaw && inRangePitch);
-    }
-
-    private int moonPhase(Player player, Level level) {
-        MoonPhase phase = level.environmentAttributes()
-                .getValue(EnvironmentAttributes.MOON_PHASE, player.position());
-        return phase == null ? (int) (level.getOverworldClockTime() / 24000L % 8L) : phase.index();
-    }
-
-    /**
-     * Height of a celestial body above the horizon, in degrees, from the 26.4
-     * sun/moon angle attribute (0 = zenith, 90 = setting/west horizon,
-     * 180 = nadir, 270 = rising/east horizon).
-     */
-    private static float elevation(float angle) {
-        float wrapped = angle % 360.0f;
-        if (wrapped < 0.0f) {
-            wrapped += 360.0f;
-        }
-        return wrapped <= 180.0f ? 90.0f - wrapped : wrapped - 270.0f;
     }
 
     private void giveNote(Player player, int meta) {

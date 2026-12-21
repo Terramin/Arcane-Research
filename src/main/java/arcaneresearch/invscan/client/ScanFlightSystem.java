@@ -3,7 +3,7 @@ package arcaneresearch.invscan.client;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.client.lib.AspectRenderer;
-import arcaneresearch.discovered.scan.ScanTargets;
+import arcaneresearch.common.lib.scan.ScanAspects;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Player;
@@ -63,7 +63,7 @@ public final class ScanFlightSystem {
             if (aspect == null) continue;
 
             int amount = aspects.getAmount(aspect);
-            boolean known = ScanTargets.known(player, aspect);
+            boolean known = ScanAspects.isKnown(player, aspect);
 
             long startsAt = now + (long) (idx * STAGGER_SEC * 1_000_000_000L);
             float endX = endBaseX - (idx % COLS) * STEP;

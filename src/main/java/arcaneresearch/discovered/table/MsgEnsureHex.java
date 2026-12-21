@@ -54,14 +54,14 @@ public class MsgEnsureHex implements CustomPacketPayload {
             } catch (Exception e) {
                 return;
             }
-            String key = data.key;
+            String key = data.key();
             if (key == null || key.isEmpty()) {
                 return;
             }
             if (!MsgPlaceAspect.stageOneComplete(stack)) {
                 int pct;
                 try {
-                    pct = (int) (data.getTotalProgress() * 100.0F);
+                    pct = (int) (data.progress() * 100.0F);
                 } catch (Exception e) {
                     pct = 0;
                 }

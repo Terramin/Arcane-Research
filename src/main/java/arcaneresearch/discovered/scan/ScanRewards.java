@@ -22,7 +22,7 @@ public final class ScanRewards {
         }
         if (aspects == null || aspects.isEmpty()) {
             if (!silent) {
-                player.sendOverlayMessage(Component.literal("Unknown object"));
+                player.sendOverlayMessage(Component.translatable("tc.unknownobject"));
             }
             return false;
         }
@@ -37,7 +37,7 @@ public final class ScanRewards {
                 if (!ScanTargets.known(player, aspect)) {
                     try {
                         ArcaneresearchApi.internalMethods.progressResearch(
-                                player, "!" + aspect.getTag());
+                                player, arcaneresearch.common.lib.scan.ScanAspects.aspectResearchKey(aspect));
                     } catch (Exception ignored) {
                     }
                     amount += 2;
@@ -52,8 +52,7 @@ public final class ScanRewards {
 
         if (granted.isEmpty()) {
             if (!silent) {
-                player.sendOverlayMessage(
-                        Component.literal("Unknown object: no aspects gained"));
+                player.sendOverlayMessage(Component.translatable("tc.unknownobject"));
             }
             return false;
         }

@@ -57,7 +57,7 @@ public class MsgWalletSync implements CustomPacketPayload {
         if (buf == null) {
             return;
         }
-        buf.writeVarInt(wallet.size());
+        buf.writeVarInt(encodableSize(wallet));
         for (Map.Entry<String, Integer> e : wallet.entrySet()) {
             String k = e.getKey();
             Integer v = e.getValue();
@@ -67,7 +67,7 @@ public class MsgWalletSync implements CustomPacketPayload {
             buf.writeUtf(k, MAX_KEY_LEN);
             buf.writeVarInt(v);
         }
-        buf.writeVarInt(bonus.size());
+        buf.writeVarInt(encodableSize(bonus));
         for (Map.Entry<String, Integer> e : bonus.entrySet()) {
             String k = e.getKey();
             Integer v = e.getValue();
@@ -77,6 +77,16 @@ public class MsgWalletSync implements CustomPacketPayload {
             buf.writeUtf(k, MAX_KEY_LEN);
             buf.writeVarInt(v);
         }
+    }
+
+    private static int encodableSize(Map<String, Integer> map) {
+        int size = 0;
+        for (Map.Entry<String, Integer> e : map.entrySet()) {
+            if (e.getKey() != null && e.getValue() != null) {
+                size++;
+            }
+        }
+        return size;
     }
 
     public MsgWalletSync(FriendlyByteBuf buf) {

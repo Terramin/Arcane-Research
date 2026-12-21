@@ -11,13 +11,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 import arcaneresearch.Arcaneresearch;
-import arcaneresearch.api.aspects.AspectList;
-import arcaneresearch.api.research.ScanningManager;
 import arcaneresearch.common.items.tools.ItemThaumometer;
-import arcaneresearch.discovered.scan.ScanRewards;
-import arcaneresearch.discovered.scan.ScanTargets;
 import arcaneresearch.discovered.scan.ScanWallet;
 import arcaneresearch.helper.RegsHelper;
 
@@ -52,22 +47,7 @@ public final class InvScanServer {
         if (!slot.hasItem() || slot instanceof ResultSlot || !slot.mayPickup(player)) {
             return;
         }
-        ItemStack stack = slot.getItem();
-        String key = itemScanKey(stack);
-        if (ScanWallet.hasScanned(player, key)) {
-            return;
-        }
-
-        arcaneresearch.api.aspects.AspectList aspects =
-                arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager
-                        .getObjectTags(stack);
-        if (aspects != null) {
-            aspects = aspects.copy();
-        }
-
-        if (ScanRewards.grant(player, key, aspects, true)) {
-            ScanningManager.scanTheThing(player, stack, true);
-        }
+        arcaneresearch.common.lib.scan.ScanService.scanInventorySlot(player, slot.getItem());
     }
 
     public static void handleSelf(ServerPlayer player) {
@@ -77,15 +57,7 @@ public final class InvScanServer {
         if (player.containerMenu != player.inventoryMenu) {
             return;
         }
-        if (ScanWallet.hasScanned(player, SELF_KEY)) {
-            return;
-        }
-
-        AspectList aspects = ScanTargets.entityAspects(player);
-
-        if (ScanRewards.grant(player, SELF_KEY, aspects, true)) {
-            ScanningManager.scanTheThing(player, player, true);
-        }
+        arcaneresearch.common.lib.scan.ScanService.scanSelf(player);
     }
 
     public static void pushScanned(ServerPlayer player, String key) {

@@ -45,7 +45,7 @@ public final class DiscoveredNotes {
         if (!(stack.getItem() instanceof ItemDiscoveredResearchNote)) {
             return false;
         }
-        return key.equals(NoteData.read(stack).key);
+        return key.equals(NoteData.read(stack).key());
     }
 
     @Deprecated
@@ -68,35 +68,15 @@ public final class DiscoveredNotes {
             return InteractionResult.PASS;
         }
         NoteData data = NoteData.read(stack);
-        if (data.key == null || !data.isComplete()
-                || ArcaneresearchCapabilities.isResearchComplete(player, data.key)) {
+        if (data.key() == null || !data.isComplete()
+                || ArcaneresearchCapabilities.isResearchComplete(player, data.key())) {
             return InteractionResult.PASS;
         }
-        boolean client = level.isClientSide();
-        if (!client) {
-            
-            
-            
-            arcaneresearch.api.capabilities.IPlayerKnowledge knowledge =
-                    ArcaneresearchCapabilities.getKnowledge(player);
-            if (knowledge != null) {
-                knowledge.addPresentedDiscovery(data.key);
-                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                    knowledge.sync(serverPlayer);
-                    Component title = researchName(data.key);
-                    StoryTellingAPI.send(new StoryMessage(
-                            title != null ? title : Component.literal(data.key),
-                            Component.translatable("message.arcaneresearch.discovery"),
-                            StoryMessage.NONE,
-                            0xFFFFD700, 0xFFFFFFFF,
-                            180, 900, false, true), serverPlayer);
-                }
-            }
-            // 1.20.1 restored the stack count in ServerPlayerGameMode.useItem for
-            // creative players; 26.4 no longer does that and expects the item to
-            // call consume, which skips the shrink when the owner has infinite
-            // materials. Keep the note in creative exactly like 1.20.1 did.
-            stack.consume(1, player);
+        if (!level.isClientSide()) {
+            // Presentation and consumption are one pipeline step each; the
+            // server is the only side that mutates the stack.
+            NotePipeline.present(player, data.key(), NotePipeline.Feedback.STORY);
+            NotePipeline.consume(player, stack);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.LEARN.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
         }
@@ -116,14 +96,7 @@ public final class DiscoveredNotes {
     }
 
     public static ItemStack toDiscovery(ItemStack note) {
-        if (note == null || DiscoveredNoteSetup.getDiscoveryItem() == null) {
-            return note == null ? ItemStack.EMPTY : note;
-        }
-        ItemStack out = new ItemStack(DiscoveredNoteSetup.getDiscoveryItem(), note.getCount());
-        StackNbtHelper.copyStackTag(note, out);
-        out.set(net.minecraft.core.component.DataComponents.RARITY,
-                net.minecraft.world.item.Rarity.RARE);
-        return out;
+        return NotePipeline.toDiscovery(note);
     }
 
     public static boolean isDiscoveryFor(ItemStack stack, String key) {
@@ -134,7 +107,7 @@ public final class DiscoveredNotes {
         if (stack.getItem() != DiscoveredNoteSetup.getDiscoveryItem()) {
             return false;
         }
-        return key.equals(NoteData.read(stack).key);
+        return key.equals(NoteData.read(stack).key());
     }
 
     public static boolean hasDiscovery(Player player, String key) {
@@ -147,30 +120,8 @@ public final class DiscoveredNotes {
     }
 
     public static boolean presentDiscovery(Player player, String key) {
-        if (player == null || key == null) {
-            return false;
-        }
-        arcaneresearch.api.capabilities.IPlayerKnowledge knowledge =
-                arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities.getKnowledge(player);
-        boolean added = knowledge != null && knowledge.addPresentedDiscovery(key);
-        if (added && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            if (knowledge != null) {
-                String target = arcaneresearch.api.research.ResearchCategories.getResearch(key) != null
-                        ? key
-                        : null;
-                if (target == null) {
-                    arcaneresearch.api.research.ResearchEntry req =
-                            arcaneresearch.discovered.table.DiscoveredTableResearch.requiringResearch(key);
-                    target = req == null ? null : req.getKey();
-                }
-                if (target != null && knowledge.isResearchKnown(target)) {
-                    knowledge.setResearchFlag(target,
-                            arcaneresearch.api.capabilities.IPlayerKnowledge.EnumResearchFlag.DISCOVERY);
-                }
-                knowledge.sync(serverPlayer);
-            }
-        }
-        return added;
+        return NotePipeline.present(player, key, NotePipeline.Feedback.TOAST)
+                == NotePipeline.Presentation.PRESENTED;
     }
 
     @Deprecated
@@ -183,7 +134,7 @@ public final class DiscoveredNotes {
             return false;
         }
         NoteData data = NoteData.read(stack);
-        return key.equals(data.key) && data.isComplete();
+        return key.equals(data.key()) && data.isComplete();
     }
 
     public static boolean consumeDiscovery(Player player, String key) {

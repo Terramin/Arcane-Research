@@ -2,25 +2,35 @@ package arcaneresearch.discovered.scan;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import arcaneresearch.api.aspects.AspectList;
+import arcaneresearch.common.lib.scan.ScanService;
+import arcaneresearch.common.lib.scan.ScanTarget;
 
+/**
+ * Client -> server request to finish studying a world target.
+ *
+ * <p>Wire format: {@code kind} byte (1 = block, 2 = entity, 3 = node), then
+ * the position or the entity id + type description id. The server never
+ * trusts these values: {@link ScanService#completeStudy} re-resolves the
+ * target before granting anything.</p>
+ */
 public class MsgStudyComplete implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<MsgStudyComplete> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("arcaneresearch", "study_complete"));
     public static final StreamCodec<FriendlyByteBuf, MsgStudyComplete> STREAM_CODEC =
             StreamCodec.of(
                     (buf, msg) -> msg.encode(buf), MsgStudyComplete::new);
+
+    private static final byte KIND_NONE = 0;
+    private static final byte KIND_BLOCK = 1;
+    private static final byte KIND_ENTITY = 2;
+    private static final byte KIND_NODE = 3;
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -35,23 +45,32 @@ public class MsgStudyComplete implements CustomPacketPayload {
     public MsgStudyComplete() {
     }
 
-    public MsgStudyComplete(ScanTargets.Target target) {
-        if (target == null || target.kind == null) {
-            this.kind = 0;
+    public MsgStudyComplete(ScanTarget target) {
+        if (target == null || target.kind() == null) {
+            this.kind = KIND_NONE;
             return;
         }
-        if (target.kind == ScanTargets.Kind.BLOCK && target.pos != null) {
-            this.kind = 1;
-            this.pos = target.pos;
-        } else if (target.kind == ScanTargets.Kind.NODE && target.pos != null) {
-            this.kind = 3;
-            this.pos = target.pos;
-        } else if (target.kind == ScanTargets.Kind.ENTITY && target.entity != null) {
-            this.kind = 2;
-            this.entityId = target.entity.getId();
-            this.entityType = target.entity.getType().getDescriptionId();
-        } else {
-            this.kind = 0;
+        switch (target.kind()) {
+            case BLOCK -> {
+                if (target.pos() != null) {
+                    this.kind = KIND_BLOCK;
+                    this.pos = target.pos();
+                }
+            }
+            case NODE -> {
+                if (target.pos() != null) {
+                    this.kind = KIND_NODE;
+                    this.pos = target.pos();
+                }
+            }
+            case ENTITY -> {
+                if (target.entity() != null) {
+                    this.kind = KIND_ENTITY;
+                    this.entityId = target.entity().getId();
+                    this.entityType = target.entity().getType().getDescriptionId();
+                }
+            }
+            default -> this.kind = KIND_NONE;
         }
     }
 
@@ -59,16 +78,16 @@ public class MsgStudyComplete implements CustomPacketPayload {
         if (buf == null) {
             return;
         }
-        if ((kind == 1 || kind == 3) && pos == null) {
-            kind = 0;
+        if ((kind == KIND_BLOCK || kind == KIND_NODE) && pos == null) {
+            kind = KIND_NONE;
         }
-        if (kind == 2 && entityType == null) {
+        if (kind == KIND_ENTITY && entityType == null) {
             entityType = "";
         }
         buf.writeByte(kind);
-        if (kind == 1 || kind == 3) {
+        if (kind == KIND_BLOCK || kind == KIND_NODE) {
             buf.writeBlockPos(pos);
-        } else if (kind == 2) {
+        } else if (kind == KIND_ENTITY) {
             buf.writeInt(entityId);
             buf.writeUtf(entityType, 128);
         }
@@ -76,17 +95,17 @@ public class MsgStudyComplete implements CustomPacketPayload {
 
     public MsgStudyComplete(FriendlyByteBuf buf) {
         if (buf == null) {
-            kind = 0;
+            kind = KIND_NONE;
             return;
         }
         kind = buf.readByte();
-        if (kind == 1 || kind == 3) {
+        if (kind == KIND_BLOCK || kind == KIND_NODE) {
             pos = buf.readBlockPos();
-        } else if (kind == 2) {
+        } else if (kind == KIND_ENTITY) {
             entityId = buf.readInt();
             entityType = buf.readUtf(128);
         } else {
-            kind = 0;
+            kind = KIND_NONE;
         }
     }
 
@@ -98,62 +117,25 @@ public class MsgStudyComplete implements CustomPacketPayload {
             if (!(ctx.player() instanceof ServerPlayer player)) {
                 return;
             }
-            ScanTargets.Target target = validate(player, msg);
+            ScanTarget target = decode(player, msg);
             if (target == null) {
                 return;
             }
-            Level level = player.level();
-            String key = ScanTargets.scannedKey(level, target, player);
-            if (key.isEmpty()) {
-                player.sendOverlayMessage(Component.literal("Unknown object"));
-                return;
-            }
-            if (ScanWallet.hasScanned(player, key)) {
-                return;
-            }
-            AspectList aspects = ScanTargets.aspectsFor(level, target, player);
-            ScanRewards.grant(player, key, aspects, false);
+            ScanService.completeStudy(player, target);
         });
     }
 
-    private static ScanTargets.Target validate(ServerPlayer player, MsgStudyComplete msg) {
+    /** Rebuilds the claimed target from the message, without trusting it. */
+    private static ScanTarget decode(ServerPlayer player, MsgStudyComplete msg) {
         if (player == null || msg == null) {
             return null;
         }
         try {
-            Level level = player.level();
-            if (msg.kind == 1 && msg.pos != null) {
-                if (player.getEyePosition().distanceTo(
-                        net.minecraft.world.phys.Vec3.atCenterOf(msg.pos)) > ScanTargets.RANGE + 1.0D) {
-                    return null;
-                }
-                BlockHitResult hit = ScanTargets.blockRay(level, player, ScanTargets.RANGE);
-                if (hit.getType() == HitResult.Type.BLOCK && msg.pos.equals(hit.getBlockPos())) {
-                    return new ScanTargets.Target(
-                            ScanTargets.Kind.BLOCK, msg.pos, null, "");
-                }
-                return null;
+            if ((msg.kind == KIND_BLOCK || msg.kind == KIND_NODE) && msg.pos != null) {
+                return msg.kind == KIND_NODE ? ScanTarget.node(msg.pos) : ScanTarget.block(msg.pos);
             }
-            if (msg.kind == 3 && msg.pos != null) {
-                if (player.getEyePosition().distanceTo(
-                        net.minecraft.world.phys.Vec3.atCenterOf(msg.pos)) > ScanTargets.RANGE + 1.0D) {
-                    return null;
-                }
-                BlockHitResult hit = ScanTargets.blockRay(level, player, ScanTargets.RANGE);
-                if (hit.getType() == HitResult.Type.BLOCK && msg.pos.equals(hit.getBlockPos())) {
-                    try {
-                        if (level.getBlockEntity(msg.pos)
-                                instanceof arcaneresearch.common.lib.aura.INode) {
-                            return new ScanTargets.Target(
-                                    ScanTargets.Kind.NODE, msg.pos, null, "");
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
-                return null;
-            }
-            if (msg.kind == 2) {
-                Entity entity = level.getEntity(msg.entityId);
+            if (msg.kind == KIND_ENTITY) {
+                Entity entity = player.level().getEntity(msg.entityId);
                 if (entity == null || !entity.isAlive()) {
                     return null;
                 }
@@ -161,12 +143,7 @@ public class MsgStudyComplete implements CustomPacketPayload {
                         || !msg.entityType.equals(entity.getType().getDescriptionId())) {
                     return null;
                 }
-                if (player.getEyePosition().distanceTo(entity.position())
-                        > ScanTargets.RANGE + entity.getBbHeight() + 1.0D) {
-                    return null;
-                }
-                return new ScanTargets.Target(
-                        ScanTargets.Kind.ENTITY, null, entity, "");
+                return ScanTarget.entity(entity);
             }
         } catch (Exception ignored) {
         }

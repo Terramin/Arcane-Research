@@ -88,9 +88,7 @@ public class DiscoveredNoteSetup {
         if (stack == null || stack.isEmpty()) {
             return stack;
         }
-        NoteData data = NoteData.read(stack);
-        data.revealed = true;
-        NoteData.write(stack, data);
+        NoteData.write(stack, NoteData.read(stack).withRevealed());
         return stack;
     }
 

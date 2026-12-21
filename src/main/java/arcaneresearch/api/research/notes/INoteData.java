@@ -1,43 +1,44 @@
 package arcaneresearch.api.research.notes;
 
-import net.minecraft.network.chat.Component;
+import arcaneresearch.api.aspects.Aspect;
 
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
 
-
-
-
-
-
-
+/**
+ * Read-only contract of a research note value.
+ *
+ * <p>{@link NoteData} is immutable, so every getter returns a stable snapshot
+ * and callers never have to treat the result as live mutable state.</p>
+ */
 public interface INoteData {
 
-    String getKey();
+    @Nullable
+    String key();
 
-    arcaneresearch.api.aspects.Aspect[] getTags();
+    List<NoteData.AspectRequirement> requirements();
 
-    int[] getNeed();
+    Map<String, Byte> failed();
 
-    int[] getHave();
+    boolean stage1();
 
-    java.util.Map<String, Byte> getFailed();
+    boolean stage2();
 
-    boolean isStage1();
+    boolean revealed();
 
-    boolean isStage2();
+    /** @return overall gathered fraction in {@code [0, 1]} */
+    float progress();
 
-    boolean isRevealed();
+    /** @return gathered fraction of one aspect, 0 when it is not required */
+    float tagProgress(@Nullable Aspect tag);
 
-    float getTotalProgress();
-
+    /** @return true when the note is ready to be presented as a discovery */
     boolean isComplete();
 
+    /** @return true when the owning research has a hex sheet */
     boolean requiresHex();
 
-    float getTagProgress(arcaneresearch.api.aspects.Aspect tag);
-
-    byte getFailed(String aspectTag);
-
-
-
-    void addFailed(String aspectTag, byte amount);
+    /** @return the current lifecycle stage */
+    NoteStage stage();
 }

@@ -62,9 +62,15 @@ public class MsgStudyReward implements CustomPacketPayload {
         if (buf == null) {
             return;
         }
-        int n = Math.min(tags.size(), amounts.size());
+        int size = Math.min(tags.size(), amounts.size());
+        int n = 0;
+        for (int i = 0; i < size; i++) {
+            if (tags.get(i) != null && amounts.get(i) != null) {
+                n++;
+            }
+        }
         buf.writeVarInt(n);
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < size; i++) {
             String tag = tags.get(i);
             Integer amount = amounts.get(i);
             if (tag == null || amount == null) {

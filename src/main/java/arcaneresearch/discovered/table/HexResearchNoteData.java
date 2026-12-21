@@ -10,6 +10,18 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Hex puzzle sheet of a research note.
+ *
+ * <p>This is the second layer stored in the same {@link NoteData#NBT_ROOT}
+ * compound as {@link NoteData}: the research note owns {@code tags/need/have},
+ * the stage flags and the failure counters, while this class owns
+ * {@code hexgrid}, {@code color}, {@code complete} and {@code copies}. Both
+ * layers share the {@code key} entry, so they must always describe the same
+ * research. Solvers advance the note through
+ * {@code NotePipeline#markHexSolved} instead of touching the stage flag
+ * themselves.</p>
+ */
 public class HexResearchNoteData {
     public static class HexEntry {
         public Aspect aspect;

@@ -112,11 +112,11 @@ public class MsgPlaceAspect implements CustomPacketPayload {
                 damageInk(player, menu);
                 if (HexResearchGame.checkCompletion(note, a -> HexResearchGame.isKnown(player, a))) {
                     try {
-                        arcaneresearch.api.research.notes.NoteData discovered;
-                        discovered = arcaneresearch.api.research.notes.NoteData.read(source);
-                        if (discovered.key != null && discovered.key.equals(note.key)) {
-                            discovered.stage2 = true;
-                            arcaneresearch.api.research.notes.NoteData.write(source, discovered);
+                        arcaneresearch.api.research.notes.NoteData discovered =
+                                arcaneresearch.api.research.notes.NoteData.read(source);
+                        if (discovered.key() != null && discovered.key().equals(note.key)) {
+                            arcaneresearch.api.research.notes.NoteData.write(source,
+                                    arcaneresearch.discovered.note.NotePipeline.markHexSolved(discovered));
                         }
                     } catch (Exception ignored) {
                     }
@@ -135,10 +135,10 @@ public class MsgPlaceAspect implements CustomPacketPayload {
         try {
             arcaneresearch.api.research.notes.NoteData data =
                     arcaneresearch.api.research.notes.NoteData.read(stack);
-            if (data.key == null || data.key.isEmpty()) {
+            if (data.key() == null || data.key().isEmpty()) {
                 return true;
             }
-            return data.getTotalProgress() >= 1.0F;
+            return data.isInsightComplete();
         } catch (Exception e) {
             return false;
         }
@@ -147,7 +147,7 @@ public class MsgPlaceAspect implements CustomPacketPayload {
     private static int stageOnePercent(ItemStack stack) {
         try {
             return (int) (arcaneresearch.api.research.notes.NoteData.read(stack)
-                    .getTotalProgress() * 100.0F);
+                    .progress() * 100.0F);
         } catch (Exception e) {
             return 0;
         }
