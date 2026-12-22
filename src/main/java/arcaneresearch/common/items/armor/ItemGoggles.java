@@ -25,11 +25,20 @@ public class ItemGoggles extends ArcaneArmorItem implements IVisDiscountGear, IR
         return 0;
     }
 
+    /**
+     * The armour material alone would give the helmet 325 durability (13 * 25), but
+     * 1.20.1 passed an explicit 350 to {@code Item.Properties#durability}, and
+     * {@code ArmorItem#defaultDurability} never replaces an existing value - the
+     * effective 1.20.1 durability was therefore 350. Keep that value explicit so it
+     * does not silently depend on the order of the property calls.
+     */
+    private static final int DURABILITY = 350;
+
     public ItemGoggles() {
         super(ArcaneArmorMaterials.GOGGLES, ArmorType.HELMET,
                 RegistrationId.item(new net.minecraft.world.item.Item.Properties())
                         .stacksTo(1)
-                        .rarity(Rarity.RARE), 350, ModItems.BRASS_INGOT.get(),
+                        .rarity(Rarity.RARE), DURABILITY, ModItems.BRASS_INGOT.get(),
                 ModItems.ENCHANTED_FABRIC.get());
     }
 

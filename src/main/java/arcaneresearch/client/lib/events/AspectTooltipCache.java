@@ -1,9 +1,9 @@
 package arcaneresearch.client.lib.events;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -40,7 +40,13 @@ final class AspectTooltipCache {
 
     private final int limit;
     private final Map<Integer, List<Entry>> byHash = new HashMap<>();
-    private final ArrayDeque<Entry> insertionOrder = new ArrayDeque<>();
+    /**
+     * Access-ordered recency list: a cache hit re-inserts the entry at the
+     * tail, so eviction always drops the least recently used entry. A plain
+     * insertion-order queue would be FIFO and evict hot entries that were
+     * just displayed.
+     */
+    private final LinkedHashMap<Entry, Boolean> recency = new LinkedHashMap<>(16, 0.75f, true);
     private long generation = Long.MIN_VALUE;
     private int size;
 
@@ -77,6 +83,8 @@ final class AspectTooltipCache {
         if (bucket != null) {
             for (Entry entry : bucket) {
                 if (ItemStack.isSameItemSameComponents(entry.stack(), stack)) {
+                    // Access-ordered map: touching the entry marks it as recently used.
+                    recency.get(entry);
                     return entry.aspects().copy();
                 }
             }
@@ -108,26 +116,28 @@ final class AspectTooltipCache {
     }
 
     private void insert(ItemStack stack, int hash, AspectList aspects) {
-        while (size >= limit && !insertionOrder.isEmpty()) {
-            evictOldest();
+        while (size >= limit && !recency.isEmpty()) {
+            evictLeastRecentlyUsed();
         }
         Entry entry = new Entry(stack.copyWithCount(1), aspects, hash);
         byHash.computeIfAbsent(hash, key -> new ArrayList<>(2)).add(entry);
-        insertionOrder.addLast(entry);
+        recency.put(entry, Boolean.TRUE);
         size++;
     }
 
-    private void evictOldest() {
-        Entry oldest = insertionOrder.pollFirst();
-        if (oldest == null) {
+    private void evictLeastRecentlyUsed() {
+        Iterator<Map.Entry<Entry, Boolean>> iterator = recency.entrySet().iterator();
+        if (!iterator.hasNext()) {
             return;
         }
+        Entry oldest = iterator.next().getKey();
+        iterator.remove();
         List<Entry> bucket = byHash.get(oldest.hash());
         if (bucket != null) {
-            Iterator<Entry> iterator = bucket.iterator();
-            while (iterator.hasNext()) {
-                if (iterator.next() == oldest) {
-                    iterator.remove();
+            Iterator<Entry> bucketIterator = bucket.iterator();
+            while (bucketIterator.hasNext()) {
+                if (bucketIterator.next() == oldest) {
+                    bucketIterator.remove();
                     break;
                 }
             }
@@ -140,7 +150,7 @@ final class AspectTooltipCache {
 
     private void clearLocked() {
         byHash.clear();
-        insertionOrder.clear();
+        recency.clear();
         size = 0;
     }
 }

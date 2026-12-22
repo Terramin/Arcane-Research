@@ -135,6 +135,7 @@ public class ArcaneresearchCapabilities {
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            KnowledgeMigration.migrateOnLogin(serverPlayer);
             syncAll(serverPlayer);
         }
     }

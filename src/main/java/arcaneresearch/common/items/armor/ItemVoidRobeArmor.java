@@ -34,6 +34,7 @@ public class ItemVoidRobeArmor extends ArcaneArmorItem
         return 0;
     }
 
+    /** 0x6A3880, matching {@code equipment/void_robe.json} ({@code color_when_undyed}). */
     private static final int DEFAULT_COLOR = 6961280;
 
     public ItemVoidRobeArmor(ArmorType type) {

@@ -3,7 +3,6 @@ package arcaneresearch.client.renderers.gui;
 import arcaneresearch.api.crafting.Part;
 import arcaneresearch.client.gui.BlueprintBlockAccess;
 import arcaneresearch.client.gui.BlueprintProjection;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
@@ -227,20 +226,14 @@ public final class BlueprintPipState implements PictureInPictureRenderState {
     }
 
     /**
-     * Queues this state for the picture-in-picture pass. The extractor's own
-     * render state is private in 26.4, but it is the exact same instance the
-     * game renderer owns ({@code Minecraft} constructs {@code Gui} with
-     * {@code gameRenderer.gameRenderState().guiRenderState}), so submitting
-     * through the renderer is equivalent and needs no accessor.
+     * Queues this state for the picture-in-picture pass through the public
+     * extractor API, so the state lands in the render state the extractor is
+     * actually drawing into.
      */
     public static void submit(GuiGraphicsExtractor graphics, @Nullable BlueprintPipState state) {
         if (graphics == null || state == null) {
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || minecraft.gameRenderer == null) {
-            return;
-        }
-        minecraft.gameRenderer.gameRenderState().guiRenderState.addPicturesInPictureState(state);
+        graphics.submitPictureInPictureRenderState(state);
     }
 }

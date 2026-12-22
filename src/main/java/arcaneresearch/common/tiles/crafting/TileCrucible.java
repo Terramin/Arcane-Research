@@ -111,11 +111,12 @@ public class TileCrucible extends TileArcaneresearch implements IAspectContainer
         }
 
         public void writeToNBT(CompoundTag tag) {
-            tag.store("tank", FluidStack.OPTIONAL_CODEC, getFluid());
+            CrucibleNbtRules.writeTank(tag, getFluid());
         }
 
         public void readFromNBT(CompoundTag tag) {
-            setFluid(tag.read("tank", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
+            // Also accepts the 1.20.1 Forge layout ("Tank" compound or flat fields).
+            setFluid(CrucibleNbtRules.readTank(tag));
         }
 
         public void setFluid(FluidStack stack) {

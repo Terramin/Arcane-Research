@@ -1,5 +1,6 @@
 package arcaneresearch.common.tiles.essentia;
 import arcaneresearch.common.lib.utils.WholeTagCodec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -52,6 +53,13 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     protected final StabilityJournal stabilityJournal = new StabilityJournal();
     protected int stability;
     protected long lastStabilityUpdate;
+
+    /**
+     * Extra state lives in its own child so loading does not have to copy the
+     * whole block-entity tag; legacy flat saves are still accepted.
+     */
+    private static final MapCodec<CompoundTag> EXTRA_CODEC =
+            WholeTagCodec.child("RiftJar", "stability", "lastStabUpdate");
 
     public TileRiftJar(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -161,7 +169,7 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
         super.saveAdditional(output);
         CompoundTag tag = new CompoundTag();
         portSaveExtra(tag);
-        output.store(WholeTagCodec.MAP_CODEC, tag);
+        output.store(EXTRA_CODEC, tag);
     }
 
     private void portSaveExtra(CompoundTag tag) {
@@ -172,7 +180,7 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     @Override
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read(WholeTagCodec.MAP_CODEC).ifPresent(this::portLoadExtra);
+        input.read(EXTRA_CODEC).ifPresent(this::portLoadExtra);
     }
 
     private void portLoadExtra(CompoundTag tag) {
@@ -208,9 +216,15 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
             ItemStack stack = resource.toStack(amount);
 
+            // The transfer API has no per-call simulate flag: a simulation is a
+            // transaction that is never committed. A transactional insert is
+            // therefore provisional until commit (and a null transaction runs
+            // immediately), which is the closest faithful mapping of the old flag.
+            boolean simulate = transaction != null;
             RiftJarVoidItemEvent event = new RiftJarVoidItemEvent(
-                    stack, rift, level, worldPosition, false, transaction);
-            if (!RiftJarVoidItemEvent.BUS.post(event)) {
+                    stack, rift, level, worldPosition, simulate, transaction);
+            RiftJarVoidItemEvent.BUS.post(event);
+            if (!event.isCanceled()) {
                 if (transaction != null) {
                     stabilityJournal.updateSnapshots(transaction);
                 }

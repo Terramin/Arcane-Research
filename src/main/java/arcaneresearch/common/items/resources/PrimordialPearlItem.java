@@ -17,12 +17,14 @@ import java.util.List;
 public class PrimordialPearlItem extends ItemTCBase {
 
     public static final int MAX_DAMAGE = 8;
+    /** 1.20.1 registered the pearl as {@code Rarity.EPIC}; keep one constant for the property and the stack override. */
+    public static final Rarity RARITY = Rarity.EPIC;
     private static final int MAX_USE_DAMAGE = MAX_DAMAGE - 1;
 
     public PrimordialPearlItem() {
         super(RegistrationId.item(RegistrationId.item(new Properties()))
                 .stacksTo(1)
-                .rarity(Rarity.UNCOMMON)
+                .rarity(RARITY)
                 .durability(MAX_DAMAGE), "primordial_pearl", "pearl", "nodule", "mote");
     }
 
@@ -112,7 +114,7 @@ public class PrimordialPearlItem extends ItemTCBase {
 
 
     public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.UNCOMMON;
+        return RARITY;
     }
 
     @Override

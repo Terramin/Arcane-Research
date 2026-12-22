@@ -5,11 +5,9 @@ import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +30,7 @@ import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.items.IArchitect;
 import arcaneresearch.api.wands.*;
+import arcaneresearch.common.lib.wands.StackSerialization;
 import arcaneresearch.common.lib.wands.WandAuraHelper;
 import arcaneresearch.common.lib.wands.WandRegistry;
 import arcaneresearch.proxies.Proxies;
@@ -52,7 +51,7 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
     private final DecimalFormat formatter = new DecimalFormat("#######.#");
 
     public ItemWand() {
-        super(RegistrationId.item(RegistrationId.item(new Properties())).stacksTo(1));
+        super(RegistrationId.item(RegistrationId.item(new Properties().rarity(Rarity.UNCOMMON))).stacksTo(1));
     }
 
     private static CompoundTag getCustomTag(ItemStack stack) {
@@ -63,17 +62,12 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
         CustomData.update(DataComponents.CUSTOM_DATA, stack, consumer);
     }
 
-    private static ItemStack loadStack(CompoundTag tag) {
-        return ItemStack.CODEC
-                .parse(RegistryOps.create(NbtOps.INSTANCE, RegistryAccess.EMPTY), tag)
-                .result().orElse(ItemStack.EMPTY);
+    private static ItemStack loadStack(CompoundTag tag, HolderLookup.Provider registries) {
+        return StackSerialization.load(tag, registries);
     }
 
-    private static CompoundTag saveStack(ItemStack stack) {
-        return ItemStack.CODEC
-                .encodeStart(RegistryOps.create(NbtOps.INSTANCE, RegistryAccess.EMPTY), stack)
-                .result().filter(CompoundTag.class::isInstance).map(CompoundTag.class::cast)
-                .orElseGet(CompoundTag::new);
+    private static CompoundTag saveStack(ItemStack stack, HolderLookup.Provider registries) {
+        return StackSerialization.save(stack, registries);
     }
 
     @SuppressWarnings("resource")
@@ -331,11 +325,11 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
 
     @Override
     public FocusItem getFocus(ItemStack stack) {
-        CompoundTag tag = getCustomTag(stack);
-        if (!tag.contains("focus")) {
-            return null;
-        }
-        ItemStack focusStack = loadStack(tag.getCompoundOrEmpty("focus"));
+        return getFocus(stack, StackSerialization.registryAccess());
+    }
+
+    public FocusItem getFocus(ItemStack stack, HolderLookup.Provider registries) {
+        ItemStack focusStack = getFocusStack(stack, registries);
         if (!focusStack.isEmpty() && focusStack.getItem() instanceof FocusItem basic) {
             return basic;
         }
@@ -344,15 +338,23 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
 
     @Override
     public ItemStack getFocusStack(ItemStack stack) {
+        return getFocusStack(stack, StackSerialization.registryAccess());
+    }
+
+    public ItemStack getFocusStack(ItemStack stack, HolderLookup.Provider registries) {
         CompoundTag tag = getCustomTag(stack);
         if (!tag.contains("focus")) {
             return ItemStack.EMPTY;
         }
-        return loadStack(tag.getCompoundOrEmpty("focus"));
+        return loadStack(tag.getCompoundOrEmpty("focus"), registries);
     }
 
     @Override
     public void setFocus(ItemStack stack, ItemStack focus) {
+        setFocus(stack, focus, StackSerialization.registryAccess());
+    }
+
+    public void setFocus(ItemStack stack, ItemStack focus, HolderLookup.Provider registries) {
         if (stack.isEmpty()) {
             return;
         }
@@ -360,7 +362,7 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
             updateCustomTag(stack, tag -> tag.remove("focus"));
             LOGGER.debug("Wand focus removed");
         } else {
-            CompoundTag saved = saveStack(focus);
+            CompoundTag saved = saveStack(focus, registries);
             updateCustomTag(stack, tag -> tag.put("focus", saved));
             LOGGER.debug("Wand focus set to {}", focus.getHoverName().getString());
         }
@@ -481,31 +483,37 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
         return getFocus(stack).getUpgradeLevel(getFocusStack(stack), FocusUpgradeType.extend);
     }
 
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.UNCOMMON;
-    }
-
-    public @NotNull String getDescriptionId(@NotNull ItemStack stack) {
+    @Override
+    public @NotNull Component getName(@NotNull ItemStack stack) {
         try {
             WandCap cap = getCap(stack);
             WandRod rod = getRod(stack);
             if (cap == null || rod == null) {
-                return super.getDescriptionId();
+                return super.getName(stack);
             }
-            String name = Component.translatable("item.Wand.name").getString();
-            name = name.replace("%CAP", Component.translatable("item.Wand." + cap.getTag() + ".cap").getString());
-            String rodTag = rod.getTag();
-            if (rodTag.contains("_staff")) {
-                rodTag = rodTag.substring(0, rodTag.indexOf("_staff"));
-            }
-            name = name.replace("%ROD", Component.translatable("item.Wand." + rodTag + ".rod").getString());
-            String obj = isStaff(stack) ? Component.translatable("item.Wand.staff.obj").getString()
-                    : (isSceptre(stack) ? Component.translatable("item.Wand.sceptre.obj").getString()
-                    : Component.translatable("item.Wand.wand.obj").getString());
-            return name.replace("%OBJ", obj);
+            return buildName(cap, rod, isStaff(stack), isSceptre(stack));
         } catch (Exception e) {
-            return super.getDescriptionId();
+            return super.getName(stack);
         }
+    }
+
+    /**
+     * Composes the 1.20.1-style display name ("Iron Capped Wooden Wand") from the
+     * wand's cap, rod and form. Package-private so it is unit-testable without a
+     * registered item.
+     */
+    static Component buildName(WandCap cap, WandRod rod, boolean staff, boolean sceptre) {
+        String name = Component.translatable("item.Wand.name").getString();
+        name = name.replace("%CAP", Component.translatable("item.Wand." + cap.getTag() + ".cap").getString());
+        String rodTag = rod.getTag();
+        if (rodTag.contains("_staff")) {
+            rodTag = rodTag.substring(0, rodTag.indexOf("_staff"));
+        }
+        name = name.replace("%ROD", Component.translatable("item.Wand." + rodTag + ".rod").getString());
+        String obj = staff ? Component.translatable("item.Wand.staff.obj").getString()
+                : (sceptre ? Component.translatable("item.Wand.sceptre.obj").getString()
+                : Component.translatable("item.Wand.wand.obj").getString());
+        return Component.literal(name.replace("%OBJ", obj));
     }
 
     @Override
@@ -699,6 +707,12 @@ public class ItemWand extends Item implements IFocusHostWand, IArchitect, IArchi
         return super.onEntitySwing(stack, entity, hand);
     }
 
+    /**
+     * 26.4 removed {@code Item.onBlockStartBreak}, so the focus no longer receives a
+     * cancellable "break start" callback. {@link FocusItem#onFocusBlockStartBreak} is
+     * now a notification fired after the block was broken and its boolean result is
+     * ignored: no focus in the mod returns {@code true}, so no cancellation is needed.
+     */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         if (entity instanceof Player player) {

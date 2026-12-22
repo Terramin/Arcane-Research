@@ -73,7 +73,7 @@ public class PoolStructure extends Structure {
         }
 
         if (groundY < heightAccessor.getMinY()
-                || groundY >= heightAccessor.getMaxY()) {
+                || groundY >= heightAccessor.getMaxY() + 1) {
             return Optional.empty();
         }
 

@@ -39,6 +39,11 @@ public class PacketBiomeChange implements net.minecraft.network.protocol.common.
         this.biomeId = biome.identifier().toString();
     }
 
+    /** Section-local index of a block coordinate inside a 16x16x16 biome container. */
+    static int biomeLocalIndex(int blockCoord) {
+        return blockCoord & 15;
+    }
+
     public PacketBiomeChange(int x, int y, int z, String biomeId) {
         this.x = x;
         this.y = y;
@@ -85,9 +90,10 @@ public class PacketBiomeChange implements net.minecraft.network.protocol.common.
             int sectionIndex = level.getSectionIndex(pos.getY());
             if (sectionIndex >= 0 && sectionIndex < chunk.getSections().length) {
                 LevelChunkSection section = chunk.getSection(sectionIndex);
-                int bx = (pos.getX() & 15) >> 2;
-                int by = (pos.getY() & 15) >> 2;
-                int bz = (pos.getZ() & 15) >> 2;
+                // 26.4 biome containers are 16x16x16 block-indexed; quart indexing would address the wrong cell.
+                int bx = biomeLocalIndex(pos.getX());
+                int by = biomeLocalIndex(pos.getY());
+                int bz = biomeLocalIndex(pos.getZ());
                 if (section.getBiomes() instanceof PalettedContainer<Holder<Biome>> biomes) {
                     biomes.set(bx, by, bz, biomeHolder);
                 }

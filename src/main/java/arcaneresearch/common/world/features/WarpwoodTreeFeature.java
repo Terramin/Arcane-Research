@@ -29,7 +29,9 @@ public class WarpwoodTreeFeature implements Feature {
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
 
         int height = random.nextInt(5) + 7;
-        if (origin.getY() < level.getMinY() + 1 || origin.getY() + height + 1 > level.getMaxY()) {
+        // 1.20.1 compared against the exclusive getMaxBuildHeight(); getMaxY() is inclusive in 26.4.
+        int maxBuild = level.getMaxY() + 1;
+        if (origin.getY() < level.getMinY() + 1 || origin.getY() + height + 1 > maxBuild) {
             return false;
         }
 
@@ -40,7 +42,7 @@ public class WarpwoodTreeFeature implements Feature {
             if (y >= origin.getY() + 1 + height - 2) spread = 3;
             for (int x = origin.getX() - spread; x <= origin.getX() + spread; x++) {
                 for (int z = origin.getZ() - spread; z <= origin.getZ() + spread; z++) {
-                    if (y >= level.getMinY() && y < level.getMaxY()) {
+                    if (y >= level.getMinY() && y < maxBuild) {
                         if (!canReplace(level, new BlockPos(x, y, z)) && y > origin.getY()) {
                             return false;
                         }
@@ -55,7 +57,7 @@ public class WarpwoodTreeFeature implements Feature {
         if (!canSustain(level, origin.below(), ground)) {
             return false;
         }
-        if (origin.getY() >= level.getMaxY() - height - 1) {
+        if (origin.getY() >= maxBuild - height - 1) {
             return false;
         }
 

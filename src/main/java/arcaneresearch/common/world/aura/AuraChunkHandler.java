@@ -1,5 +1,4 @@
 package arcaneresearch.common.world.aura;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -18,11 +17,6 @@ import arcaneresearch.common.config.ModConfig;
 @EventBusSubscriber(modid = Arcaneresearch.MODID)
 public class AuraChunkHandler {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.AURA);
-    private static final String TAG_ARCANERESEARCH = "arcaneresearch";
-    private static final String TAG_AURA = "aura";
-    private static final String TAG_BASE = "base";
-    private static final String TAG_VIS = "vis";
-    private static final String TAG_FLUX = "flux";
 
     @SubscribeEvent
     public static void onChunkDataLoad(ChunkDataEvent.Load event) {
@@ -38,34 +32,17 @@ public class AuraChunkHandler {
         ResourceKey<Level> dimension = level.dimension();
         ChunkPos chunkPos = chunk.getPos();
 
+        // 1.20.1 stored aura in the chunk NBT; it is captured from the raw tag before 26.4 parsing drops it.
+        // Consume unconditionally so a chunk reloaded before its first save does not leak a pending entry.
+        AuraChunkMigration.LegacyAura legacy = AuraChunkMigration.consume(dimension, chunkPos);
         AuraSavedData.ChunkAura saved = AuraSavedData.get(level).get(chunkPos);
         if (saved != null) {
             AuraHandler.addAuraChunk(dimension, chunk, saved.base(), saved.vis(), saved.flux());
             return;
         }
-        CompoundTag data = event.getData().write();
-        if (data.contains(TAG_ARCANERESEARCH)) {
-            CompoundTag arcaneresearchData = data.getCompoundOrEmpty(TAG_ARCANERESEARCH);
-            if (arcaneresearchData.contains(TAG_AURA)) {
-                CompoundTag auraData = arcaneresearchData.getCompoundOrEmpty(TAG_AURA);
-                short base = auraData.getShortOr(TAG_BASE, (short)0);
-                float vis = auraData.getFloatOr(TAG_VIS, 0F);
-                float flux = auraData.getFloatOr(TAG_FLUX, 0F);
-                AuraSavedData.get(level).put(chunkPos, base, vis, flux);
-                AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
-                return;
-            }
-        }
-        if (data.contains("Arcaneresearch")) {
-            CompoundTag arcaneresearchData = data.getCompoundOrEmpty("Arcaneresearch");
-            if (arcaneresearchData.contains("base")) {
-                short base = arcaneresearchData.getShortOr("base", (short)0);
-                float vis = arcaneresearchData.contains("vis") ? arcaneresearchData.getFloatOr("vis", 0F) : 0.0f;
-                float flux = arcaneresearchData.contains("flux") ? arcaneresearchData.getFloatOr("flux", 0F) : 0.0f;
-                AuraSavedData.get(level).put(chunkPos, base, vis, flux);
-                AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
-                return;
-            }
+        if (legacy != null) {
+            AuraSavedData.get(level).put(chunkPos, legacy.base(), legacy.vis(), legacy.flux());
+            AuraHandler.addAuraChunk(dimension, chunk, legacy.base(), legacy.vis(), legacy.flux());
         }
     }
     @SubscribeEvent

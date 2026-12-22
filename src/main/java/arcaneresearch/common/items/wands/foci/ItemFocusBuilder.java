@@ -4,6 +4,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +19,7 @@ import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.items.IArchitect;
 import arcaneresearch.api.wands.*;
 import arcaneresearch.common.lib.events.ServerEvents;
+import arcaneresearch.common.lib.wands.StackSerialization;
 import arcaneresearch.common.lib.utils.BlockUtils;
 
 import java.util.ArrayList;
@@ -65,12 +67,12 @@ public class ItemFocusBuilder extends FocusItem implements IArchitectExtended, I
                     }
                 } catch (Exception ignored) {
                 }
-                storePickedBlock(wandstack, picked);
+                storePickedBlock(wandstack, picked, level.registryAccess());
             }
             return false;
         }
 
-        ItemStack picked = getPickedBlock(wandstack);
+        ItemStack picked = getPickedBlock(wandstack, level.registryAccess());
         if (picked.isEmpty()) {
             return false;
         }
@@ -93,6 +95,10 @@ public class ItemFocusBuilder extends FocusItem implements IArchitectExtended, I
     }
 
     public void storePickedBlock(ItemStack stack, ItemStack picked) {
+        storePickedBlock(stack, picked, StackSerialization.registryAccess());
+    }
+
+    public void storePickedBlock(ItemStack stack, ItemStack picked, HolderLookup.Provider registries) {
         if (stack.isEmpty()) {
             return;
         }
@@ -100,18 +106,21 @@ public class ItemFocusBuilder extends FocusItem implements IArchitectExtended, I
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("picked"));
             return;
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("picked",
-                ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, picked).getOrThrow()));
+        CompoundTag saved = StackSerialization.save(picked, registries);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("picked", saved));
     }
 
     @Override
     public ItemStack getPickedBlock(ItemStack stack) {
+        return getPickedBlock(stack, StackSerialization.registryAccess());
+    }
+
+    public ItemStack getPickedBlock(ItemStack stack, HolderLookup.Provider registries) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.contains("picked")) {
             return ItemStack.EMPTY;
         }
-        ItemStack out = ItemStack.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.getCompoundOrEmpty("picked"))
-                .result().orElse(ItemStack.EMPTY);
+        ItemStack out = StackSerialization.load(tag.getCompoundOrEmpty("picked"), registries);
         return out.isEmpty() ? ItemStack.EMPTY : out;
     }
 

@@ -25,6 +25,20 @@ public final class GuiRenderHelper {
 
 
 
+    /**
+     * Draws an item on the current GUI plane.
+     *
+     * <p>1.20.1 rendered this item through a 3D pose at depth {@code z}
+     * (0.25 for the research table cards) so it stayed on the sheet instead
+     * of floating above every other element at the item renderer's hardcoded
+     * depth. 26.4's {@link GuiGraphicsExtractor#item(ItemStack, int, int)} is
+     * 2D - the pose is a {@code Matrix3x2f} and the depth plane no longer
+     * exists - so {@code z} cannot be applied. The draw-order intent is
+     * preserved anyway: the deferred GUI orders elements by submission order
+     * within a stratum, so an item submitted right after its sheet stays on
+     * that sheet and later cards are drawn above it. The parameter is kept so
+     * call sites stay identical to the 1.20.1 tree.</p>
+     */
     public static void renderItemOnLayer(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, float z) {
         if (stack.isEmpty()) {
             return;

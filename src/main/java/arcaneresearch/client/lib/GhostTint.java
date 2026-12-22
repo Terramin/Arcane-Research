@@ -17,6 +17,16 @@ public final class GhostTint {
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
+    /**
+     * Standard alpha fade: keeps the tint's RGB and scales its alpha, as
+     * 1.20.1's shader colour did. Always returns an explicit {@code 0xAARRGGBB}.
+     */
+    public static int fade(int tint, float alpha) {
+        int base = tint == -1 ? 0xFFFFFFFF : tint;
+        int a = clamp((int) (((base >>> 24) & 0xFF) * alpha));
+        return (a << 24) | (base & 0xFFFFFF);
+    }
+
     private static int clamp(int value) {
         return Math.max(0, Math.min(255, value));
     }

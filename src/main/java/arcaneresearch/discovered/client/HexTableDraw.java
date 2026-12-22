@@ -213,7 +213,9 @@ public class HexTableDraw {
     private void drawOrbSprite(GuiGraphicsExtractor graphics, int x, int y, int rgb) {
         int part = (int) (orbTick() % 8);
         int u = part * 16;
-        GuiBlitHelper.blit(graphics, ORB, x, y, u, 512, 16, 16, 1024, 1024, rgb);
+        // 1.20.1 drew the orb with blendFunc(SRC_ALPHA, ONE) - additive glow.
+        graphics.blit(arcaneresearch.client.lib.GuiPipelines.ADDITIVE_TEXTURED, ORB,
+                x, y, u, 512, 16, 16, 16, 16, 1024, 1024, rgb);
     }
 
     private static int rainbowOrb(long tick, float x, float y) {

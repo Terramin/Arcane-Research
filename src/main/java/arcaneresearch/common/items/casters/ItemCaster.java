@@ -13,6 +13,7 @@ import arcaneresearch.common.lib.enchantment.EnumInfusionEnchantment;
 import arcaneresearch.common.lib.network.PacketHandler;
 import arcaneresearch.common.lib.network.misc.PacketAuraToClient;
 import arcaneresearch.common.lib.utils.BlockUtils;
+import arcaneresearch.common.lib.wands.StackSerialization;
 import arcaneresearch.common.lib.wands.WandAuraHelper;
 import arcaneresearch.common.world.aura.AuraHandler;
 import arcaneresearch.common.items.wands.FocusManager;
@@ -20,12 +21,10 @@ import arcaneresearch.proxies.Proxies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -83,17 +82,12 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, consumer);
     }
 
-    private static ItemStack loadStack(CompoundTag tag) {
-        return ItemStack.CODEC
-                .parse(RegistryOps.create(NbtOps.INSTANCE, RegistryAccess.EMPTY), tag)
-                .result().orElse(ItemStack.EMPTY);
+    private static ItemStack loadStack(CompoundTag tag, HolderLookup.Provider registries) {
+        return StackSerialization.load(tag, registries);
     }
 
-    private static CompoundTag saveStack(ItemStack stack) {
-        return ItemStack.CODEC
-                .encodeStart(RegistryOps.create(NbtOps.INSTANCE, RegistryAccess.EMPTY), stack)
-                .result().filter(CompoundTag.class::isInstance).map(CompoundTag.class::cast)
-                .orElseGet(CompoundTag::new);
+    private static CompoundTag saveStack(ItemStack stack, HolderLookup.Provider registries) {
+        return StackSerialization.save(stack, registries);
     }
 
     public static ItemCaster createBasic() {
@@ -255,6 +249,10 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
 
     @Override
     public ItemStack getFocusStack(ItemStack stack) {
+        return getFocusStack(stack, StackSerialization.registryAccess());
+    }
+
+    public ItemStack getFocusStack(ItemStack stack, HolderLookup.Provider registries) {
         if (stack == null || !stack.has(DataComponents.CUSTOM_DATA)) {
             return ItemStack.EMPTY;
         }
@@ -262,18 +260,22 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         if (!tag.contains("focus")) {
             return ItemStack.EMPTY;
         }
-        return loadStack(tag.getCompoundOrEmpty("focus"));
+        return loadStack(tag.getCompoundOrEmpty("focus"), registries);
     }
 
     @Override
     public void setFocus(ItemStack stack, ItemStack focus) {
+        setFocus(stack, focus, StackSerialization.registryAccess());
+    }
+
+    public void setFocus(ItemStack stack, ItemStack focus, HolderLookup.Provider registries) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
         if (focus == null || focus.isEmpty()) {
             updateCustomTag(stack, tag -> tag.remove("focus"));
         } else {
-            CompoundTag saved = saveStack(focus);
+            CompoundTag saved = saveStack(focus, registries);
             updateCustomTag(stack, tag -> tag.put("focus", saved));
         }
     }
@@ -438,6 +440,10 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
 
     @Override
     public ItemStack getPickedBlock(ItemStack stack) {
+        return getPickedBlock(stack, StackSerialization.registryAccess());
+    }
+
+    public ItemStack getPickedBlock(ItemStack stack, HolderLookup.Provider registries) {
         if (stack == null || stack.isEmpty() || !stack.has(DataComponents.CUSTOM_DATA)) {
             return ItemStack.EMPTY;
         }
@@ -445,7 +451,7 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         if (!tag.contains("picked")) {
             return ItemStack.EMPTY;
         }
-        ItemStack focusStack = getFocusStack(stack);
+        ItemStack focusStack = getFocusStack(stack, registries);
         if (focusStack.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -455,17 +461,21 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         }
         for (var fe : fp.nodes) {
             if (fe instanceof IFocusBlockPicker) {
-                return loadStack(tag.getCompoundOrEmpty("picked"));
+                return loadStack(tag.getCompoundOrEmpty("picked"), registries);
             }
         }
         return ItemStack.EMPTY;
     }
 
     public void storePickedBlock(ItemStack stack, ItemStack pickedBlock) {
+        storePickedBlock(stack, pickedBlock, StackSerialization.registryAccess());
+    }
+
+    public void storePickedBlock(ItemStack stack, ItemStack pickedBlock, HolderLookup.Provider registries) {
         if (stack == null || pickedBlock == null) {
             return;
         }
-        CompoundTag saved = saveStack(pickedBlock);
+        CompoundTag saved = saveStack(pickedBlock, registries);
         updateCustomTag(stack, tag -> tag.put("picked", saved));
     }
 
@@ -577,7 +587,7 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
                             }
                         } catch (Exception ignored) {
                         }
-                        storePickedBlock(stack, picked);
+                        storePickedBlock(stack, picked, level.registryAccess());
                         LOGGER.debug("Caster stored picked block {} at {}", picked, pos);
                         return InteractionResult.SUCCESS;
                     }
@@ -693,6 +703,11 @@ public class ItemCaster extends Item implements IFocusHost, IArchitect {
         return super.onEntitySwing(stack, entity, hand);
     }
 
+    /**
+     * 26.4 removed {@code Item.onBlockStartBreak}, so {@link FocusItem#onFocusBlockStartBreak}
+     * is now a notification fired after the block was broken and its boolean result is
+     * ignored. No focus in the mod returns {@code true}, so no cancellation is needed.
+     */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         if (entity instanceof Player player) {

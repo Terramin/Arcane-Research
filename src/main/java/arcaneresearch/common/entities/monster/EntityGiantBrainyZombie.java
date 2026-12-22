@@ -14,6 +14,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import arcaneresearch.common.lib.utils.EntityMath;
 import arcaneresearch.init.ModEntities;
 public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     private static final EntityDataAccessor<Float> DATA_ANGER =
@@ -70,7 +71,8 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return super.getDefaultDimensions(pose).withEyeHeight(isBaby() ? 0.93f : 1.74f);
+        return super.getDefaultDimensions(pose)
+                .withEyeHeight(EntityMath.preScaleEyeHeight(isBaby(), getScale()));
     }
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {

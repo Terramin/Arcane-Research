@@ -41,6 +41,5 @@
     "max_inclusive": 7,
     "min_inclusive": 0
   },
-  "skybox": "overworld",
-  "timelines": "minecraft:moon"
+  "skybox": "overworld"
 }

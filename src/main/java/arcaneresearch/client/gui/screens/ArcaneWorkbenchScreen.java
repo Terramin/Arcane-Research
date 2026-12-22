@@ -4,13 +4,14 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aspects.AspectList;
 import arcaneresearch.api.crafting.IArcaneRecipe;
+import arcaneresearch.client.lib.GuiPipelines;
+import arcaneresearch.client.lib.GuiTints;
 import arcaneresearch.common.items.wands.FocusManager;
 import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
 import arcaneresearch.common.menu.ArcaneWorkbenchMenu;
@@ -52,15 +53,12 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
                     float centerX = x + ArcaneWorkbenchMenu.CRYSTAL_X[slotIndex] + 7.5f;
                     float centerY = y + ArcaneWorkbenchMenu.CRYSTAL_Y[slotIndex] + 8.0f;
                     int color = aspect.getColor();
-                    int tint = ARGB.colorFromFloat(0.33f,
-                            ((color >> 16) & 0xFF) / 255.0f,
-                            ((color >> 8) & 0xFF) / 255.0f,
-                            (color & 0xFF) / 255.0f);
+                    int tint = GuiTints.glowTint(color);
                     graphics.pose().pushMatrix();
                     graphics.pose().translate(centerX, centerY);
                     graphics.pose().rotate((float) Math.toRadians(slotIndex * 60 + ticks));
                     graphics.pose().scale(0.5f, 0.5f);
-                    graphics.blit(GuiPipeline.TEXTURED, TEXTURE, -32, -32, 192, 0, 64, 64, 256, 256, tint);
+                    graphics.blit(GuiPipelines.ADDITIVE_TEXTURED, TEXTURE, -32, -32, 192, 0, 64, 64, 256, 256, tint);
                     graphics.pose().popMatrix();
                 }
             }

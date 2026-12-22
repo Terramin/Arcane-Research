@@ -185,7 +185,14 @@ public class HudHandler {
     private static void renderKnowledgeGains(GuiGraphicsExtractor graphics, Minecraft mc, float partialTick) {
         int ww = mc.getWindow().getGuiScaledWidth();
         int hh = mc.getWindow().getGuiScaledHeight();
-        graphics.fakeItem(getThaumonomiconIcon(), ww - 17, hh - 17);
+        // 1.20.1 faded the book icon with setShaderColor(1,1,1, kgFade/40f).
+        // 26.4's item atlas blit has no colour, so the icon goes through the
+        // picture-in-picture path that can submit per-vertex alpha.
+        float fade = Math.max(0f, Math.min(1f, kgFade / 40f));
+        if (fade > 0.01f) {
+            arcaneresearch.client.lib.FadedItemPipState.submit(
+                    graphics, getThaumonomiconIcon(), fade, ww - 17, hh - 17);
+        }
         int depth = 0;
         for (KnowledgeGainTracker current : knowledgeGainTrackers.toArray(new KnowledgeGainTracker[0])) {
             Random rand = new Random(current.seed);

@@ -85,7 +85,8 @@ public class ObsidianTotemFeature implements Feature {
         if (BiomeHandler.isBiomeBlacklisted(level.getBiome(cursor))) return false;
 
         int minBuild = level.getMinY();
-        int maxBuild = level.getMaxY();
+        // 1.20.1 used the exclusive getMaxBuildHeight(); getMaxY() is inclusive in 26.4.
+        int maxBuild = level.getMaxY() + 1;
 
         int topY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
         if (topY <= minBuild + 1 || topY + 6 >= maxBuild) return false;

@@ -122,5 +122,6 @@ public class PechWandItem extends Item {
                                 @NotNull net.minecraft.world.item.component.TooltipDisplay display,
                                 @NotNull java.util.function.Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
         tooltip.accept(Component.translatable("item.curio.text").withStyle(style -> style.withColor(0x808080)));
+        super.appendHoverText(stack, context, display, tooltip, flag);
     }
 }

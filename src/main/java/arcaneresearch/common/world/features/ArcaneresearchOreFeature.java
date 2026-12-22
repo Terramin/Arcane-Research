@@ -80,9 +80,6 @@ public class ArcaneresearchOreFeature implements Feature {
         int attempts = Math.round(baseAttempts * (ModConfig.oreDensity / 100.0f));
         if (attempts <= 0) return false;
 
-        int minBuild = level.getMinY();
-        int maxY     = level.getMaxY() - 1;
-
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         boolean placedAny = false;
 
@@ -97,7 +94,7 @@ public class ArcaneresearchOreFeature implements Feature {
                         - random.nextInt(25);
                 case VISNERITE -> ANCIENT_DEBRIS_MIN_Y + random.nextInt(ANCIENT_DEBRIS_MAX_Y - ANCIENT_DEBRIS_MIN_Y + 1);
             };
-            py = Math.clamp(py, minBuild, maxY);
+            py = arcaneresearch.common.lib.utils.Utils.clampToBuildHeight(level, py);
 
             cursor.set(px, py, pz);
             BlockState current = level.getBlockState(cursor);

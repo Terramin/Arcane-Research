@@ -185,6 +185,26 @@ public class PlayerKnowledge {
             addAutoUnlockResearch();
         }
 
+        /**
+         * Imports a 1.20.1 knowledge capability payload (the value stored
+         * under {@code ForgeCaps/arcaneresearch:knowledge}) into this model.
+         * Anything already present wins over the legacy value, so a repeat
+         * import cannot roll back newer progress.
+         *
+         * @param legacyTag 1.20.1 capability tag
+         * @return {@code true} when something was imported
+         */
+        public boolean migrateLegacy(@Nullable CompoundTag legacyTag) {
+            PlayerKnowledgeData merged = new PlayerKnowledgeData();
+            merged.copyFrom(data);
+            if (!KnowledgeMigration.merge(merged, legacyTag)) {
+                return false;
+            }
+            data = merged;
+            addAutoUnlockResearch();
+            return true;
+        }
+
         private void addAutoUnlockResearch() {
             for (ResearchCategory cat : ResearchCategories.researchCategories.values()) {
                 for (ResearchEntry ri : cat.research.values()) {

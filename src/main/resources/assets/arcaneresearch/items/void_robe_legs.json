@@ -4,7 +4,8 @@
     "model": "arcaneresearch:item/void_robe_legs",
     "tints": [
       {
-        "type": "arcaneresearch:dyeable"
+        "type": "minecraft:dye",
+        "default": -9815936
       },
       {
         "type": "minecraft:constant",

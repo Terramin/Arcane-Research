@@ -59,7 +59,21 @@ public class ResearchPageScreen extends Screen {
     private static final int PAGE_WIDTH = 140;
     private static final int PAGE_HEIGHT = 210;
     private static final Deque<Identifier> history = new ArrayDeque<>();
-    private static final Map<Integer, String> keyCache = new HashMap<>();
+    private static final Map<RecipeCacheKey, RecipeCacheEntry> keyCache = new HashMap<>();
+
+    /**
+     * Cache key for {@link #findCraftingRecipe}. {@code ItemStack} does not
+     * override {@code hashCode} in 26.4 (it is the identity hash), so equal
+     * stacks always missed the old cache, and a GC-recycled identity hash
+     * could return another stack's recipe. Item and components are hashed
+     * explicitly and the count is part of the key.
+     */
+    private record RecipeCacheKey(int itemAndComponentsHash, int count) {
+    }
+
+    /** Cached lookup result; {@code recipe} is {@code null} for "no recipe". */
+    private record RecipeCacheEntry(ItemStack stack, String recipe) {
+    }
     private static final Identifier DUMMY_RESEARCH =
             Identifier.fromNamespaceAndPath(Arcaneresearch.MODID, "textures/aspects/_unknown.png");
     private static final Identifier DUMMY_MAP =
@@ -149,9 +163,11 @@ public class ResearchPageScreen extends Screen {
         if (stack.isEmpty() || player == null) {
             return null;
         }
-        int key = stack.hashCode();
-        if (keyCache.containsKey(key)) {
-            return keyCache.get(key);
+        RecipeCacheKey key = new RecipeCacheKey(
+                ItemStack.hashItemAndComponents(stack), stack.getCount());
+        RecipeCacheEntry cached = keyCache.get(key);
+        if (cached != null && ItemStack.matches(cached.stack(), stack)) {
+            return cached.recipe();
         }
         for (ResearchCategory rcl : ResearchCategories.researchCategories.values()) {
             for (ResearchEntry ri : rcl.research.values()) {
@@ -168,11 +184,11 @@ public class ResearchPageScreen extends Screen {
                             int result = findRecipePage(player, members.get(g), stack);
                             if (result != -1) {
                                 if (result == -99) {
-                                    keyCache.put(key, null);
+                                    keyCache.put(key, new RecipeCacheEntry(stack.copy(), null));
                                     return null;
                                 }
                                 String s = rec + ";" + g;
-                                keyCache.put(key, s);
+                                keyCache.put(key, new RecipeCacheEntry(stack.copy(), s));
                                 return s;
                             }
                         }
@@ -180,7 +196,7 @@ public class ResearchPageScreen extends Screen {
                 }
             }
         }
-        keyCache.put(key, null);
+        keyCache.put(key, new RecipeCacheEntry(stack.copy(), null));
         return null;
     }
     private static int findRecipePage(Player player, Identifier rk, ItemStack stack) {
@@ -1167,9 +1183,12 @@ public class ResearchPageScreen extends Screen {
                     // 26.4's enableScissor throws for a rectangle that leaves
                     // the render area, so the sheet is clipped to the screen
                     // first; an empty clip means the arrows are off-screen.
+                    // pageRect takes the recipe anchor (the paper centre, where
+                    // the recipe itself is rendered), not the paper top-left.
                     net.minecraft.client.gui.navigation.ScreenRectangle pageClip =
                             BlueprintPipState.clipToScreen(
-                                    BlueprintProjection.pageRect(x, y), this.width, this.height);
+                                    BlueprintProjection.pageRect(x + 128, y + 128),
+                                    this.width, this.height);
                     if (pageClip != null) {
                         graphics.enableScissor(pageClip.left(), pageClip.top(),
                                 pageClip.right(), pageClip.bottom());

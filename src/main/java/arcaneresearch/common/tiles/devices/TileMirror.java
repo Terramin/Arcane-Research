@@ -82,7 +82,9 @@ public class TileMirror extends TileMirrorBase implements Container {
     protected void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
         outputStacks.clear();
-        for (ItemStack stack : input.read("Items", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of())) {
+        // Decode element-wise: one corrupted entry must only lose that entry,
+        // not the whole buffered list (the 1.20.1 behaviour).
+        for (ItemStack stack : input.listOrEmpty("Items", ItemStack.OPTIONAL_CODEC)) {
             if (!stack.isEmpty()) {
                 outputStacks.add(stack);
             }

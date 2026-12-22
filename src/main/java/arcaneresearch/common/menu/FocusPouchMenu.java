@@ -56,7 +56,7 @@ public class FocusPouchMenu extends AbstractContainerMenu {
         };
 
         if (pouch.getItem() instanceof ItemFocusPouch pouchItem) {
-            NonNullList<ItemStack> contents = pouchItem.getInventory(pouch);
+            NonNullList<ItemStack> contents = pouchItem.getInventory(pouch, player.registryAccess());
             if (contents != null) {
                 int n = Math.min(contents.size(), POUCH_SIZE);
                 for (int i = 0; i < n; i++) {
@@ -76,12 +76,22 @@ public class FocusPouchMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 151 + row * 18, Slot.Section.CONTAINER));
+                int inventoryIndex = col + row * 9 + 9;
+                addSlot(new Slot(playerInventory, inventoryIndex, 8 + col * 18, 151 + row * 18,
+                        sectionForPlayerSlot(inventoryIndex)));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 209, Slot.Section.CONTAINER));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 209, sectionForPlayerSlot(col)));
         }
+    }
+
+    /**
+     * Player inventory indices 0-8 are the hotbar, the rest is the main inventory.
+     * Kept as a named helper so the slot layout is unit-testable without a live menu.
+     */
+    public static Slot.Section sectionForPlayerSlot(int inventoryIndex) {
+        return inventoryIndex < 9 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY;
     }
 
         public void containerChanged(@NotNull Container container) {
@@ -146,7 +156,7 @@ public class FocusPouchMenu extends AbstractContainerMenu {
             ItemStack stack = pouchInventory.getItem(i);
             contents.set(i, stack);
         }
-        pouchItem.setInventory(pouch, contents);
+        pouchItem.setInventory(pouch, contents, player.registryAccess());
         player.setItemInHand(hand, pouch);
     }
 

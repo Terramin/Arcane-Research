@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -81,83 +80,50 @@ public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
 
 
 
-    private static ItemStack resolveResult(IArcaneRecipe recipe, RegistryAccess registryAccess,
-                                           net.minecraft.world.level.Level level) {
+    /**
+     * Uses the book's arcane result resolver so JEI shows exactly what the
+     * Thaumonomicon shows. The previous local copy only knew four concrete
+     * classes and no wand recipe, so every dynamic wand entry had no output.
+     */
+    private static ItemStack resolveResult(IArcaneRecipe recipe) {
         try {
-            if (level != null) {
-                var context = net.minecraft.world.item.crafting.display.SlotDisplayContext
-                        .fromLevel(level);
-                var displays = recipe.display();
-                if (displays != null && !displays.isEmpty()) {
-                    ItemStack shown = displays.get(0).result().resolveForFirstStack(context);
-                    if (shown != null && !shown.isEmpty()) {
-                        return shown;
-                    }
-                }
-            }
+            return arcaneresearch.client.gui.RecipeRenderer.getArcaneResult(recipe);
         } catch (Exception ignored) {
+            return ItemStack.EMPTY;
         }
-        try {
-            if (recipe instanceof arcaneresearch.api.crafting.ShapedArcaneRecipe r) {
-                return r.getResultItem(registryAccess);
-            }
-            if (recipe instanceof arcaneresearch.api.crafting.ShapelessArcaneRecipe r) {
-                return r.getResultItem(registryAccess);
-            }
-            if (recipe instanceof arcaneresearch.common.lib.crafting.ShapedArcaneRecipe r) {
-                return r.getResultItem();
-            }
-            if (recipe instanceof arcaneresearch.common.lib.crafting.ShapelessArcaneRecipe r) {
-                return r.getResultItem();
-            }
-        } catch (Exception ignored) {
-        }
-        return ItemStack.EMPTY;
     }
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull IArcaneRecipe recipe, @NotNull IFocusGroup focuses) {
-        Minecraft mc = Minecraft.getInstance();
-        RegistryAccess registryAccess = mc.level != null
-                ? mc.level.registryAccess()
-                : RegistryAccess.EMPTY;
-
-        ItemStack result = resolveResult(recipe, registryAccess, mc.level);
+        ItemStack result = resolveResult(recipe);
         if (result != null && !result.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OX - 9, OY - 85)
                     .add(result);
         }
 
-        List<Ingredient> ingredients = recipe.placementInfo().ingredients();
-        if (ingredients.isEmpty()
-                && recipe instanceof arcaneresearch.common.lib.crafting.ArcaneWandDynamicRecipe wandRecipe) {
-            ingredients = wandRecipe.getIngredients();
-        }
-        int cols = 3;
-        int rows = 3;
+        int recipeWidth = 3;
+        int recipeHeight = 3;
         if (recipe instanceof arcaneresearch.common.lib.crafting.ShapedArcaneRecipe shaped) {
-            cols = Math.min(shaped.getWidth(), 3);
-            rows = Math.min(shaped.getHeight(), 3);
+            recipeWidth = Math.max(1, shaped.getWidth());
+            recipeHeight = Math.max(1, shaped.getHeight());
         } else if (recipe instanceof arcaneresearch.api.crafting.ShapedArcaneRecipe shaped) {
-            cols = Math.min(shaped.getWidth(), 3);
-            rows = Math.min(shaped.getHeight(), 3);
+            recipeWidth = Math.max(1, shaped.getWidth());
+            recipeHeight = Math.max(1, shaped.getHeight());
         }
-        int colOffset = (3 - cols) / 2;
-        int rowOffset = (3 - rows) / 2;
-        int limit = Math.min(ingredients.size(), 9);
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < cols; col++) {
-                int index = col + row * cols;
-                if (index >= limit) {
-                    continue;
-                }
-                Ingredient ingredient = ingredients.get(index);
-                if (ingredient.isEmpty()) {
+        List<Ingredient> fallback = recipe instanceof arcaneresearch.common.lib.crafting.ArcaneWandDynamicRecipe wandRecipe
+                ? wandRecipe.getIngredients()
+                : null;
+        Ingredient[] grid = ArcaneJeiLayout.grid(recipe.placementInfo(), fallback,
+                recipeWidth, recipeHeight);
+        for (int row = 0; row < ArcaneJeiLayout.GRID; row++) {
+            for (int col = 0; col < ArcaneJeiLayout.GRID; col++) {
+                Ingredient ingredient = grid[row * ArcaneJeiLayout.GRID + col];
+                if (ingredient == null) {
                     continue;
                 }
                 builder.addSlot(RecipeIngredientRole.INPUT,
-                                OX - 41 + (col + colOffset) * 32,
-                                OY - 41 + (row + rowOffset) * 32)
+                                OX - 41 + col * 32,
+                                OY - 41 + row * 32)
                         .add(ingredient);
             }
         }

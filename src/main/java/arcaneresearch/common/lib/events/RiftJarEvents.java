@@ -48,9 +48,6 @@ public final class RiftJarEvents {
 
     @SubscribeEvent
     public static void onItemVoid(RiftJarVoidItemEvent event) {
-        if (event.isSimulated()) {
-            return;
-        }
         ItemStack stack = event.getItemStack();
         if (!(stack.getItem() instanceof BlockRiftJarItem)
                 || !BlockRiftJarItem.hasRift(stack)) {
@@ -60,6 +57,9 @@ public final class RiftJarEvents {
         net.minecraft.core.BlockPos pos = event.getPosition();
         net.neoforged.neoforge.transfer.transaction.TransactionContext transaction = event.getTransaction();
         if (transaction == null) {
+            if (event.isSimulated()) {
+                return;
+            }
             destroyJar(level, pos);
             return;
         }

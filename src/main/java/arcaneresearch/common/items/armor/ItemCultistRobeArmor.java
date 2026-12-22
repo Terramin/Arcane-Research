@@ -21,10 +21,12 @@ public class ItemCultistRobeArmor extends ArcaneArmorItem implements IVisDiscoun
     }
 
     public ItemCultistRobeArmor(ArmorType type) {
+        // 26.4 repairs through the REPAIRABLE component, so iron has to be supplied here;
+        // isValidRepairItem below is only a Java-level helper and is never called by the game.
         super(ArcaneArmorMaterials.CULTIST_ROBE, type,
                 RegistrationId.item(new net.minecraft.world.item.Item.Properties())
                         .stacksTo(1)
-                        .rarity(Rarity.UNCOMMON));
+                        .rarity(Rarity.UNCOMMON), net.minecraft.world.item.Items.IRON_INGOT);
     }
 
     public static ItemCultistRobeArmor createHelmet() {

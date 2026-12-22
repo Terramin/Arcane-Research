@@ -85,7 +85,7 @@ public class NotifyHandler {
                 // setShaderColor(1, 1, 1, 0.8F - alpha / 320.0F): white RGB and the fade in the alpha channel.
                 // MOJANG_LOGO is the textured GUI pipeline using that SRC_ALPHA/ONE blend.
                 int sparkleAlpha = ((int) ((0.8F - alpha / 320.0F) * 255.0F)) & 0xFF;
-                graphics.blit(net.minecraft.client.gui.GuiPipeline.MOJANG_LOGO, sparkleTexture,
+                graphics.blit(GuiPipelines.ADDITIVE_TEXTURED, sparkleTexture,
                         0, 0, 0, 0, 16, 16, 16, 16,
                         (sparkleAlpha << 24) | 0xFFFFFF);
                 pose.popMatrix();
@@ -121,13 +121,7 @@ public class NotifyHandler {
                 double x = (1.0D - t) * (1.0D - t) * startX + 2.0D * (1.0D - t) * t * bezierX + t * t * endX;
                 double y = (1.0D - t) * (1.0D - t) * startY + 2.0D * (1.0D - t) * t * bezierY + t * t * endY;
 
-                float alpha = 1.0F;
-
-                if (t < 0.30000001192092896D) {
-                    alpha = (float) (t / 0.30000001192092896D);
-                } else if (t > 0.6600000262260437D) {
-                    alpha = (float) (1.0D - (t - 0.6600000262260437D) / 0.3400000035762787D);
-                }
+                float alpha = NotificationAlpha.at(t);
                 if (alpha > mainAlpha) mainAlpha = alpha;
 
                 pose.translate((float) x, (float) y);
@@ -140,7 +134,9 @@ public class NotifyHandler {
 
         if (mainAlpha > 0.0F) {
             try {
-                graphics.fakeItem(new net.minecraft.world.item.ItemStack(arcaneresearch.init.ModItems.THAUMONOMICON.get()), sw - 16, 0);
+                FadedItemPipState.submit(graphics,
+                        new net.minecraft.world.item.ItemStack(arcaneresearch.init.ModItems.THAUMONOMICON.get()),
+                        mainAlpha, sw - 16, 0);
             } catch (Exception ignored) {
             }
         }

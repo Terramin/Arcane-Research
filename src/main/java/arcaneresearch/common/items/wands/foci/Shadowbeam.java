@@ -80,12 +80,7 @@ public final class Shadowbeam {
                 .add(Aspect.ENTROPY, 15).add(Aspect.FIRE, 10);
 
         public ShadowbeamFocus() {
-            super("focus_shadowbeam", 0x4B0053);
-        }
-
-        @Override
-        public Rarity getRarity(ItemStack stack) {
-            return Rarity.EPIC;
+            super("focus_shadowbeam", 0x4B0053, Rarity.EPIC);
         }
 
         @Override

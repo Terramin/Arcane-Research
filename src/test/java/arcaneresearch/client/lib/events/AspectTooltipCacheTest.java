@@ -210,6 +210,56 @@ class AspectTooltipCacheTest {
     }
 
     @Test
+    @DisplayName("eviction drops the least recently used entry, not the oldest inserted")
+    void evictionIsLru() {
+        AspectTooltipCache cache = new AspectTooltipCache(2);
+        AtomicLong generation = new AtomicLong(1);
+        AtomicInteger calls = new AtomicInteger();
+        ItemStack a = named("a");
+        ItemStack b = named("b");
+        ItemStack c = named("c");
+
+        cache.get(a, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(1);
+        });
+        cache.get(b, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(2);
+        });
+        // Touch A so B becomes the least recently used entry.
+        cache.get(a, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(1);
+        });
+        assertEquals(2, calls.get(), "A was served from cache");
+
+        cache.get(c, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(3);
+        });
+        assertEquals(3, calls.get());
+
+        // A must still be cached; B was evicted and is resolved again.
+        cache.get(a, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(1);
+        });
+        assertEquals(3, calls.get(), "A was evicted although it was used recently");
+        cache.get(b, generation::get, s -> {
+            calls.incrementAndGet();
+            return fire(2);
+        });
+        assertEquals(4, calls.get(), "B should have been evicted as least recently used");
+    }
+
+    private static ItemStack named(String name) {
+        ItemStack stack = new ItemStack(Items.STONE);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    @Test
     @DisplayName("callers cannot mutate the cached entry through the returned list")
     void returnedListIsIndependent() {
         AspectTooltipCache cache = new AspectTooltipCache();

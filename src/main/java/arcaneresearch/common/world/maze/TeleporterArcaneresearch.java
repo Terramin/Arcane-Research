@@ -347,7 +347,7 @@ public class TeleporterArcaneresearch {
         int nx = near.getX();
         int nz = near.getZ();
         int minY = Math.max(level.getMinY(), near.getY() - 8);
-        int maxY = Math.min(level.getMaxY() - 1, near.getY() + 8);
+        int maxY = Math.min(level.getMaxY(), near.getY() + 8);
         if (minY > maxY) {
             return null;
         }

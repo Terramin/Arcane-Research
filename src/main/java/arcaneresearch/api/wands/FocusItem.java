@@ -42,11 +42,12 @@ public class FocusItem extends Item {
     }
 
     public FocusItem(String id, Identifier texture, int renderColor) {
-        this(id, texture, renderColor, RegistrationId.item(new Properties()));
+        this(id, texture, renderColor, RegistrationId.item(new Properties().rarity(Rarity.RARE)));
     }
 
     public FocusItem(String id, int renderColor) {
-        this(id, Identifier.fromNamespaceAndPath("arcaneresearch", "item/wand/focus"), renderColor, RegistrationId.item(new Properties()));
+        this(id, Identifier.fromNamespaceAndPath("arcaneresearch", "item/wand/focus"), renderColor,
+                RegistrationId.item(new Properties().rarity(Rarity.RARE)));
     }
 
     public int getFocusColor(ItemStack focusstack) {
@@ -132,10 +133,6 @@ public class FocusItem extends Item {
 
     public boolean isVisCostPerTick(ItemStack focusstack) {
         return false;
-    }
-
-    public Rarity getRarity(ItemStack focusstack) {
-        return Rarity.RARE;
     }
 
     public enum WandFocusAnimation {

@@ -4,6 +4,23 @@
     "arcaneresearch:giant_brainy_zombie",
     "arcaneresearch:inhabited_zombie",
     "arcaneresearch:eldritch_guardian",
-    "arcaneresearch:turret_eldritch"
+    "arcaneresearch:turret_eldritch",
+    "arcaneresearch:cultist",
+    "arcaneresearch:cultist_knight",
+    "arcaneresearch:cultist_cleric",
+    "arcaneresearch:cultist_leader",
+    "arcaneresearch:cultist_portal_lesser",
+    "arcaneresearch:cultist_portal_greater",
+    "arcaneresearch:pech",
+    "arcaneresearch:taint_seed",
+    "arcaneresearch:taint_seed_prime",
+    "arcaneresearch:taint_swarm",
+    "arcaneresearch:taintacle",
+    "arcaneresearch:taintacle_small",
+    "arcaneresearch:taintacle_giant",
+    "arcaneresearch:eldritch_warden",
+    "arcaneresearch:eldritch_golem",
+    "arcaneresearch:fire_bat",
+    "arcaneresearch:spell_bat"
   ]
 }

@@ -1,10 +1,11 @@
 package arcaneresearch.common.items.wands.foci;
 
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -25,6 +26,7 @@ import arcaneresearch.api.wands.IFocusHost;
 import arcaneresearch.api.wands.FocusItem;
 import arcaneresearch.common.items.wands.FocusManager;
 import arcaneresearch.common.lib.events.ServerEvents;
+import arcaneresearch.common.lib.wands.StackSerialization;
 import arcaneresearch.common.lib.utils.BlockUtils;
 
 import java.util.ArrayList;
@@ -109,13 +111,13 @@ public class ItemFocusTrade extends FocusItem implements IArchitect, IFocusPicke
                     }
                 } catch (Exception ignored) {
                 }
-                storePickedBlock(wandstack, picked);
+                storePickedBlock(wandstack, picked, level.registryAccess());
             }
             return false;
         }
 
         BlockHitResult target = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        ItemStack picked = getPickedBlock(wandstack);
+        ItemStack picked = getPickedBlock(wandstack, level.registryAccess());
         if (picked.isEmpty()) {
             return false;
         }
@@ -154,7 +156,7 @@ public class ItemFocusTrade extends FocusItem implements IArchitect, IFocusPicke
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return super.onEntitySwing(stack, entity, hand);
         }
-        ItemStack picked = getPickedBlock(stack);
+        ItemStack picked = getPickedBlock(stack, level.registryAccess());
         BlockHitResult mop = getMovingObjectPositionFromPlayer(level, player);
         if (mop != null && !picked.isEmpty() && level.getBlockEntity(mop.getBlockPos()) == null) {
             ServerEvents.addSwapper(level, mop.getBlockPos(),
@@ -166,6 +168,10 @@ public class ItemFocusTrade extends FocusItem implements IArchitect, IFocusPicke
     }
 
     public void storePickedBlock(ItemStack stack, ItemStack picked) {
+        storePickedBlock(stack, picked, StackSerialization.registryAccess());
+    }
+
+    public void storePickedBlock(ItemStack stack, ItemStack picked, HolderLookup.Provider registries) {
         if (stack.isEmpty()) {
             return;
         }
@@ -173,18 +179,21 @@ public class ItemFocusTrade extends FocusItem implements IArchitect, IFocusPicke
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("picked"));
             return;
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("picked",
-                ItemStack.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, picked).getOrThrow()));
+        CompoundTag saved = StackSerialization.save(picked, registries);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("picked", saved));
     }
 
     @Override
     public ItemStack getPickedBlock(ItemStack stack) {
+        return getPickedBlock(stack, StackSerialization.registryAccess());
+    }
+
+    public ItemStack getPickedBlock(ItemStack stack, HolderLookup.Provider registries) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.contains("picked")) {
             return ItemStack.EMPTY;
         }
-        ItemStack out = ItemStack.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.getCompoundOrEmpty("picked"))
-                .result().orElse(ItemStack.EMPTY);
+        ItemStack out = StackSerialization.load(tag.getCompoundOrEmpty("picked"), registries);
         return out.isEmpty() ? ItemStack.EMPTY : out;
     }
 

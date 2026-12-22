@@ -4,7 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import arcaneresearch.api.capabilities.IRiftJar;
 
 
@@ -12,7 +14,11 @@ import arcaneresearch.api.capabilities.IRiftJar;
 
 
 public class RiftJarVoidItemEvent extends Event implements ICancellableEvent {
-    public static final ModEventBus<RiftJarVoidItemEvent> BUS = ModEventBus.create(RiftJarVoidItemEvent.class);
+    /**
+     * Posted on the game bus, where addons listened on 1.20.1
+     * ({@code MinecraftForge.EVENT_BUS}) so their listeners keep working.
+     */
+    public static final IEventBus BUS = NeoForge.EVENT_BUS;
      
     protected final ItemStack stack;
     protected final IRiftJar jar;
@@ -54,6 +60,14 @@ public class RiftJarVoidItemEvent extends Event implements ICancellableEvent {
         return pos;
     }
 
+    /**
+     * Whether the insertion is provisional. The transfer API has no per-call
+     * simulate flag - a simulation is simply a transaction that is never
+     * committed - so a transactional insert ({@link #getTransaction()} != null)
+     * reports {@code true} and a direct insert reports {@code false}. Listeners
+     * must defer world side effects to the transaction instead of relying on
+     * this flag.
+     */
     public boolean isSimulated() {
         return simulate;
     }

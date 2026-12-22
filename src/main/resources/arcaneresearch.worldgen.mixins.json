@@ -6,7 +6,8 @@
   "mixins": [
     "RegistryLoadTaskMixin",
     "HolderReferenceInvoker",
-    "ResourceManagerRegistryLoadTaskAccessor"
+    "ResourceManagerRegistryLoadTaskAccessor",
+    "SerializableChunkDataMixin"
   ],
   "injectors": {
     "defaultRequire": 1

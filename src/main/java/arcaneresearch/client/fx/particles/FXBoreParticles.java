@@ -125,6 +125,14 @@ public class FXBoreParticles extends ArcaneresearchParticle {
         if (pos == null) return this;
 
         if (this.blockState == null || this.level.getBlockState(pos) != this.blockState) {
+            if (this.itemStack != null) {
+                int color = ItemParticleTint.resolve(this.itemStack);
+                if (color != -1) {
+                    this.rCol = ParticleTint.red(this.rCol, color);
+                    this.gCol = ParticleTint.green(this.gCol, color);
+                    this.bCol = ParticleTint.blue(this.bCol, color);
+                }
+            }
             return this;
         }
 

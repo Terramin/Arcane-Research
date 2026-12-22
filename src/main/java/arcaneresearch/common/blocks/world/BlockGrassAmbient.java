@@ -26,8 +26,9 @@ public class BlockGrassAmbient extends GrassBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
         int skyLight = level.getBrightness(LightLayer.SKY, pos.above());
-        float celestialAngle = level.environmentAttributes().getValue(
-                net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, pos) * (float) (Math.PI / 180.0);
+        float sunAngleDegrees = level.environmentAttributes().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, pos);
+        float celestialAngle = legacySunAngle(sunAngleDegrees);
         float adjustedAngle = celestialAngle;
         float targetAngle = (celestialAngle < (float) Math.PI) ? 0.0f : (float) (Math.PI * 2);
         adjustedAngle += (targetAngle - celestialAngle) * 0.2f;
@@ -49,5 +50,19 @@ public class BlockGrassAmbient extends GrassBlock {
                 FXDispatcher.INSTANCE.drawWispyMotesOnBlock(searchPos.above(), 400, -0.01f);
             }
         }
+    }
+
+    /**
+     * 1.20.1 {@code Level#getSunAngle} returned {@code DimensionType#timeOfDay(dayTime) * 2π}, and the
+     * non-fixed-time path of {@code timeOfDay} cosine-eases the day fraction:
+     * {@code (d*2 + (0.5 - cos(dπ)/2)) / 3}. 26.4 exposes the sun angle directly in degrees
+     * (0 = noon, 180 = midnight), so convert back to the day fraction and apply the same easing
+     * instead of feeding the linear angle to {@code Mth.cos}.
+     */
+    static float legacySunAngle(float sunAngleDegrees) {
+        float dayFraction = Mth.frac(sunAngleDegrees / 360.0f);
+        float eased = (dayFraction * 2.0f
+                + (0.5f - Mth.cos(dayFraction * (float) Math.PI) / 2.0f)) / 3.0f;
+        return eased * (float) (Math.PI * 2.0);
     }
 }

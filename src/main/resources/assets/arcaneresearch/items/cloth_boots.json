@@ -4,7 +4,8 @@
     "model": "arcaneresearch:item/cloth_boots",
     "tints": [
       {
-        "type": "arcaneresearch:dyeable"
+        "type": "minecraft:dye",
+        "default": -9810944
       },
       {
         "type": "minecraft:constant",

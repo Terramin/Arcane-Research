@@ -97,7 +97,8 @@ public class CrystalClusterFeature implements Feature {
         if (attempts <= 0) return false;
 
         int minY = level.getMinY();
-        int maxY = level.getMaxY();
+        // getMaxBuildHeight() equivalent: 1.20.1 compared against the exclusive bound.
+        int maxY = level.getMaxY() + 1;
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int cc = 0;

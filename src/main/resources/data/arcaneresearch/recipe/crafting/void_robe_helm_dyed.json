@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "group": "dyed_armor",
+  "dye": "#minecraft:dyes",
+  "target": "arcaneresearch:void_robe_helm",
+  "result": {
+    "id": "arcaneresearch:void_robe_helm"
+  }
+}

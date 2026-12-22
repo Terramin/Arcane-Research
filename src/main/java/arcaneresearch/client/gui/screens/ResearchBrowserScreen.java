@@ -127,7 +127,8 @@ public class ResearchBrowserScreen extends Screen {
         int cell = 2048 / 32;
         int u = (frame % 32) * cell;
         int v = (frame / 32) * cell;
-        graphics.blit(GuiPipeline.TEXTURED, NODE_TEXTURE, -45, -45, u, v, 90, 90, cell, cell, 2048, 2048, 0xE5540070);
+        graphics.blit(arcaneresearch.client.lib.GuiPipelines.ADDITIVE_TEXTURED,
+                NODE_TEXTURE, -45, -45, u, v, 90, 90, cell, cell, 2048, 2048, 0xE5540070);
         graphics.pose().popMatrix();
     }
 

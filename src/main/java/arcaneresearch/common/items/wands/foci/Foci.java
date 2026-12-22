@@ -101,8 +101,12 @@ public final class Foci {
 
     public abstract static class TtFocusBase extends FocusItem {
         protected TtFocusBase(String texture, int renderColor) {
+            this(texture, renderColor, Rarity.RARE);
+        }
+
+        protected TtFocusBase(String texture, int renderColor, Rarity rarity) {
             super(texture, Identifier.fromNamespaceAndPath(Arcaneresearch.MODID,
-                    "item/wand/" + texture), renderColor);
+                    "item/wand/" + texture), renderColor, RegistrationId.item(new Properties().rarity(rarity)));
         }
     }
 
@@ -756,17 +760,12 @@ public final class Foci {
         private int lastGiven;
 
         public XpDrainFocus() {
-            super("focus_xp_drain", 0xFFFFFF);
+            super("focus_xp_drain", 0xFFFFFF, Rarity.EPIC);
         }
 
         public static void useClientTicks(IntSupplier source) {
             ticks = source;
             clientTicks = true;
-        }
-
-        @Override
-        public Rarity getRarity(ItemStack stack) {
-            return Rarity.EPIC;
         }
 
         @Override

@@ -50,6 +50,23 @@ public final class GhostItem {
     public static void render(ItemStack stack, ItemDisplayContext context, float alpha,
                               PoseStack poseStack, SubmitNodeCollector collector,
                               Level level, int packedLight) {
+        render(stack, context, alpha, poseStack, collector, level, packedLight, true);
+    }
+
+    /**
+     * Draws the item with a plain alpha fade (no ghost palette, standard
+     * translucent blending), for HUD icons that 1.20.1 tinted with
+     * {@code RenderSystem.setShaderColor(1, 1, 1, alpha)}.
+     */
+    public static void renderFaded(ItemStack stack, ItemDisplayContext context, float alpha,
+                                   PoseStack poseStack, SubmitNodeCollector collector,
+                                   Level level, int packedLight) {
+        render(stack, context, alpha, poseStack, collector, level, packedLight, false);
+    }
+
+    private static void render(ItemStack stack, ItemDisplayContext context, float alpha,
+                               PoseStack poseStack, SubmitNodeCollector collector,
+                               Level level, int packedLight, boolean ghost) {
         if (stack.isEmpty()) {
             return;
         }
@@ -61,7 +78,7 @@ public final class GhostItem {
             // in submission order instead of the per-RenderType hash order.
             MultiBufferSource.BufferSource buffer =
                     new MultiBufferSource.BufferSource(poseStack, collector);
-            state.submit(poseStack, new GhostCollector(buffer, alpha), packedLight,
+            state.submit(poseStack, new GhostCollector(buffer, alpha, ghost), packedLight,
                     OverlayTexture.NO_OVERLAY, 0);
             buffer.endBatch();
         } catch (Throwable t) {
@@ -72,10 +89,12 @@ public final class GhostItem {
     private static final class GhostCollector implements SubmitNodeCollector {
         private final MultiBufferSource.BufferSource buffer;
         private final float alpha;
+        private final boolean ghost;
 
-        private GhostCollector(MultiBufferSource.BufferSource buffer, float alpha) {
+        private GhostCollector(MultiBufferSource.BufferSource buffer, float alpha, boolean ghost) {
             this.buffer = buffer;
             this.alpha = alpha;
+            this.ghost = ghost;
         }
 
         @Override
@@ -97,7 +116,9 @@ public final class GhostItem {
             Map<RenderType, List<GhostQuad>> grouped = new LinkedHashMap<>();
             for (BakedQuad quad : quads.all()) {
                 BakedQuad.MaterialInfo material = quad.materialInfo();
-                RenderType renderType = ghostRenderType(material, foilType);
+                RenderType renderType = this.ghost
+                        ? GhostRenderTypes.of(material.sprite().atlasLocation(), foilType)
+                        : vanillaRenderType(material, foilType);
                 int tint = material.isTinted() ? layerColor(tintLayers, material.tintIndex()) : -1;
                 grouped.computeIfAbsent(renderType, ignored -> new ArrayList<>())
                         .add(new GhostQuad(quad, tint));
@@ -111,7 +132,9 @@ public final class GhostItem {
                 instance.setLightCoords(lightCoords);
                 instance.setOverlayCoords(overlayCoords);
                 for (GhostQuad ghostQuad : batch) {
-                    instance.setColor(GhostTint.color(ghostQuad.tint(), this.alpha));
+                    instance.setColor(this.ghost
+                            ? GhostTint.color(ghostQuad.tint(), this.alpha)
+                            : GhostTint.fade(ghostQuad.tint(), this.alpha));
                     if (decalPose != null) {
                         buffer.putBakedQuadWithGlint(pose, ghostQuad.quad(), instance, decalPose);
                     } else {
@@ -121,8 +144,8 @@ public final class GhostItem {
             });
         }
 
-        private static RenderType ghostRenderType(BakedQuad.MaterialInfo material,
-                                                  ItemStackRenderState.FoilType foilType) {
+        private static RenderType vanillaRenderType(BakedQuad.MaterialInfo material,
+                                                    ItemStackRenderState.FoilType foilType) {
             boolean blockAtlas = TextureAtlas.LOCATION_BLOCKS.equals(material.sprite().atlasLocation());
             return switch (foilType) {
                 case STANDARD -> blockAtlas

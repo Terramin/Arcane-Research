@@ -35,11 +35,20 @@ public class ItemBootsTraveller extends ArcaneArmorItem implements IRechargable,
             Identifier.fromNamespaceAndPath("arcaneresearch", "traveller_step");
     private static final double STEP_BONUS = 0.4;
 
+    /**
+     * The armour material alone would give the boots 275 durability (11 * 25), but
+     * 1.20.1 passed an explicit 350 to {@code Item.Properties#durability}, and
+     * {@code ArmorItem#defaultDurability} never replaces an existing value - the
+     * effective 1.20.1 durability was therefore 350. Keep that value explicit so it
+     * does not silently depend on the order of the property calls.
+     */
+    private static final int DURABILITY = 350;
+
     public ItemBootsTraveller() {
         super(ArcaneArmorMaterials.TRAVELLER, ArmorType.BOOTS,
                 RegistrationId.item(new Item.Properties())
                         .stacksTo(1)
-                        .rarity(Rarity.RARE), 350, net.minecraft.world.item.Items.LEATHER,
+                        .rarity(Rarity.RARE), DURABILITY, net.minecraft.world.item.Items.LEATHER,
                 arcaneresearch.init.ModItems.ENCHANTED_FABRIC.get());
     }
 

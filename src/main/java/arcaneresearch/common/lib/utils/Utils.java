@@ -518,6 +518,29 @@ public class Utils {
 
 
 
+    /**
+     * Clamps a block Y to the level's build height. In 26.4 {@link net.minecraft.world.level.LevelHeightAccessor#getMaxY()}
+     * is the highest <em>inclusive</em> block Y (the old {@code getMaxBuildHeight() - 1}).
+     */
+    public static int clampToBuildHeight(net.minecraft.world.level.LevelHeightAccessor level, int y) {
+        if (level == null) return y;
+        return Math.clamp(y, level.getMinY(), level.getMaxY());
+    }
+
+    /**
+     * Resolver for {@link net.minecraft.world.level.chunk.LevelChunkSection#fillBiome}: keeps every biome except the
+     * full block column at {@code (targetX, targetZ)}, which becomes {@code biome}. 26.4 biome containers are
+     * 16x16x16 block-indexed, so the section-local coordinates are {@code & 15} (not quart coordinates).
+     */
+    static net.minecraft.world.level.biome.BiomeResolver columnBiomeResolver(
+            net.minecraft.world.level.chunk.PalettedContainerRO<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> oldBiomes,
+            int targetX, int targetZ,
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
+        return (x, y, z) -> (x == targetX && z == targetZ)
+                ? biome
+                : oldBiomes.get(x & 15, y & 15, z & 15);
+    }
+
     public static void setBiomeAt(net.minecraft.world.level.LevelAccessor level, int x, int z, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biomeKey) {
         if (level == null || biomeKey == null) return;
         if (!(level.getChunk(x >> 4, z >> 4) instanceof LevelChunk chunk)) return;
@@ -525,20 +548,13 @@ public class Utils {
         var holderOpt = registry.get(biomeKey);
         if (holderOpt.isEmpty()) return;
         var holder = holderOpt.get();
-        int qx = net.minecraft.core.QuartPos.fromBlock(x) & 3;
-        int qz = net.minecraft.core.QuartPos.fromBlock(z) & 3;
-        for (var section : chunk.getSections()) {
+        int minX = chunk.getPos().getMinBlockX();
+        int minZ = chunk.getPos().getMinBlockZ();
+        for (int sectionY = chunk.getMinSectionY(); sectionY <= chunk.getMaxSectionY(); sectionY++) {
+            var section = chunk.getSection(chunk.getSectionIndexFromSectionY(sectionY));
             if (section == null) continue;
-            var biomesRO = section.getBiomes();
-            if (!(biomesRO instanceof net.minecraft.world.level.chunk.PalettedContainer<?> pc)) continue;
-            @SuppressWarnings("unchecked")
-            var biomes = (net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>>) pc;
-            for (int qy = 0; qy < 4; qy++) {
-                try {
-                    biomes.set(qx, qy, qz, holder);
-                } catch (Throwable ignored) {
-                }
-            }
+            section.fillBiome(columnBiomeResolver(section.getBiomes(), x, z, holder),
+                    minX, net.minecraft.core.SectionPos.sectionToBlockCoord(sectionY), minZ);
         }
         chunk.markUnsaved();
     }

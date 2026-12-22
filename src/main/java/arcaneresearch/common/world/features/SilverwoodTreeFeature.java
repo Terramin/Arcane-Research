@@ -56,7 +56,8 @@ public class SilverwoodTreeFeature implements Feature {
 
 
         int minY = level.getMinY();
-        int maxY = level.getMaxY();
+        // 1.20.1 compared against the exclusive getMaxBuildHeight(); getMaxY() is inclusive in 26.4.
+        int maxY = level.getMaxY() + 1;
         if (y <= minY || y + height + 1 > maxY) return false;
 
         BlockPos soilPos = new BlockPos(x, y - 1, z);
@@ -98,7 +99,8 @@ public class SilverwoodTreeFeature implements Feature {
 
     private boolean hasSpaceForTree(WorldGenLevel level, int x, int y, int z, int height) {
         int minY = level.getMinY();
-        int maxY = level.getMaxY();
+        // 1.20.1 compared against the exclusive getMaxBuildHeight(); getMaxY() is inclusive in 26.4.
+        int maxY = level.getMaxY() + 1;
 
         for (int i1 = y; i1 <= y + 1 + height; ++i1) {
             if (i1 < minY || i1 >= maxY) return false;
