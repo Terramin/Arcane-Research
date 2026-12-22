@@ -3,6 +3,14 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+/**
+ * Legacy fluid-item ghost slot.
+ * <p>
+ * Kept as-is: {@link arcaneresearch.common.menu.slot.GhostSlot} has no fluid-handler predicate,
+ * so there is no current equivalent to delegate to without changing behavior.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.slot.GhostSlot} where a plain ghost slot suffices.
+ */
 @Deprecated
 public class SlotGhostFluid extends SlotGhost {
     public SlotGhostFluid(Container container, int slot, int x, int y) {

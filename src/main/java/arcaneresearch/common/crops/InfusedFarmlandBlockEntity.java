@@ -86,6 +86,10 @@ public final class InfusedFarmlandBlockEntity extends BlockEntity implements IAs
     }
 
     @Override
+    /**
+     * @deprecated use the per-aspect overload {@link #takeFromContainer(Aspect, int)};
+     *             no equivalent single call exists.
+     */
     @Deprecated
     public boolean takeFromContainer(AspectList aspects) {
         return false;

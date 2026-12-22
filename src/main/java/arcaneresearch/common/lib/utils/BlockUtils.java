@@ -39,6 +39,9 @@ public class BlockUtils {
 
     private static final Direction[] DIRECTIONS = Direction.values();
 
+    /**
+     * @deprecated use {@link #getPortableHoleBlackList()}; the field is kept for source compatibility.
+     */
     @Deprecated
     public static final ArrayList<String> portableHoleBlackList = new ArrayList<>();
 

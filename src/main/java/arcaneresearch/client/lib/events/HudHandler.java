@@ -352,6 +352,10 @@ public class HudHandler {
         graphics.pose().popPose();
         RenderSystem.disableBlend();
     }
+    /**
+     * @deprecated unused legacy HUD; kept for reference. {@link ScanPopupRenderer#getCurrentAspects(Player)}
+     *             and {@link ScanPopupRenderer#getCurrentTarget(Player)} are the current model.
+     */
     @Deprecated(forRemoval = true)
     private static void renderScanTargetHud(GuiGraphics graphics, Minecraft mc, Player player,
                                             int screenWidth, int screenHeight) {

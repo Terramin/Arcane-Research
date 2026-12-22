@@ -1,20 +1,16 @@
 package arcaneresearch.common.container.slot;
-import net.minecraft.world.item.ArrowItem;
-import net.minecraft.world.item.ItemStack;
+
 import arcaneresearch.common.entities.construct.EntityTurretCrossbow;
+import arcaneresearch.common.menu.slot.ArrowSlot;
+
+/**
+ * Compatibility facade for {@link ArrowSlot}.
+ *
+ * @deprecated use {@link ArrowSlot} directly; this class only delegates to it.
+ */
 @Deprecated
-public class SlotTurretBasic extends SlotMobEquipment {
+public class SlotTurretBasic extends ArrowSlot {
     public SlotTurretBasic(EntityTurretCrossbow turret, int slot, int x, int y) {
         super(turret, slot, x, y);
-    }
-    public static boolean isValidArrow(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.getItem() instanceof ArrowItem;
-    }
-    @Override
-    public boolean mayPlace(ItemStack stack) {
-        return isValidArrow(stack);
-    }
-    @Override
-    public void setChanged() {
     }
 }

@@ -22,6 +22,15 @@ import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
 import arcaneresearch.common.tiles.crafting.TileArcaneWorkbench;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModMenuTypes;
+/**
+ * Legacy arcane workbench menu.
+ * <p>
+ * Kept as-is: its public mutable fields ({@code craftResult}, {@code xx}, {@code yy}) and protected
+ * static helpers are part of its API, while {@link arcaneresearch.common.menu.ArcaneWorkbenchMenu}
+ * keeps the result container private, so no facade could stay source-compatible.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.ArcaneWorkbenchMenu}.
+ */
 @Deprecated
 public class ContainerArcaneWorkbench extends AbstractContainerMenu {
     public static final int OUTPUT_SLOT = 0;

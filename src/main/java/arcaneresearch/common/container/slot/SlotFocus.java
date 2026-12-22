@@ -1,29 +1,24 @@
 package arcaneresearch.common.container.slot;
+
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import arcaneresearch.common.items.casters.ItemFocus;
+import arcaneresearch.common.menu.slot.FocusSlot;
+
+/**
+ * Compatibility facade for {@link FocusSlot}.
+ *
+ * @deprecated use {@link FocusSlot} directly; this class only delegates to it.
+ */
 @Deprecated
-public class SlotFocus extends Slot {
+public class SlotFocus extends FocusSlot {
     protected int limit;
+
     public SlotFocus(Container container, int slot, int x, int y) {
         super(container, slot, x, y);
         this.limit = 64;
     }
+
     public SlotFocus(int limit, Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
-        this.limit = 64;
+        super(container, slot, x, y, limit);
         this.limit = limit;
-    }
-    public static boolean isValidFocus(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.getItem() instanceof ItemFocus;
-    }
-    @Override
-    public boolean mayPlace(ItemStack stack) {
-        return isValidFocus(stack);
-    }
-    @Override
-    public int getMaxStackSize() {
-        return limit;
     }
 }

@@ -22,6 +22,15 @@ import arcaneresearch.common.lib.network.misc.PacketItemToClientContainer;
 import arcaneresearch.init.ModMenuTypes;
 import java.util.TreeMap;
 import java.util.List;
+/**
+ * Legacy logistics menu.
+ * <p>
+ * Kept as-is: its constructor only takes a {@code Level}, while
+ * {@link arcaneresearch.common.menu.LogisticsMenu} needs a target {@code BlockPos} and direction,
+ * so there is no equivalent constructor to delegate to.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.LogisticsMenu}.
+ */
 @Deprecated
 public class ContainerLogistics extends AbstractContainerMenu implements ContainerListener {
     private final ContainerData data;

@@ -19,6 +19,16 @@ import arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager;
 import arcaneresearch.common.lib.utils.PlayerItemHelper;
 import arcaneresearch.common.menu.ArcaneWorkbenchMenu;
 import arcaneresearch.common.tiles.crafting.TileArcaneWorkbench;
+/**
+ * Legacy arcane workbench result slot.
+ * <p>
+ * Kept as-is: its protected mutable state ({@code craftMatrix}, {@code player},
+ * {@code amountCrafted}, {@code tile}) and craft hooks are part of its subclass contract.
+ * {@link arcaneresearch.common.menu.slot.ArcaneWorkbenchResultSlot} keeps that state private,
+ * so a facade could not stay source- or behavior-compatible.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.slot.ArcaneWorkbenchResultSlot}.
+ */
 @Deprecated
 public class SlotCraftingArcaneWorkbench extends Slot {
     protected CraftingContainer craftMatrix;

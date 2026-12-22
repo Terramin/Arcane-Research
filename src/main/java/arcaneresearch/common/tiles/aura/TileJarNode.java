@@ -216,7 +216,7 @@ public class TileJarNode extends TileArcaneresearch implements INode, IWandable 
         for (Aspect tt : ot.getAspects()) {
             if (tt == null) continue;
 
-            if (this.aspects.getAmount(tt) < ot.getAmount(tt)) {
+            if (!doesContainerContainAmount(tt, ot.getAmount(tt))) {
                 return false;
             }
         }

@@ -2,6 +2,13 @@ package arcaneresearch.common.container.slot;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+/**
+ * Legacy slot limited to one item type.
+ * <p>
+ * Kept as-is: the current slot API has no equivalent, so there is nothing to delegate to.
+ *
+ * @deprecated no replacement exists; prefer a {@code LimitedByClassSlot} or a custom predicate.
+ */
 @Deprecated
 public class SlotLimitedByItemstack extends Slot {
     protected ItemStack limitItem;

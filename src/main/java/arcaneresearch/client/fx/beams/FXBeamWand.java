@@ -341,6 +341,9 @@ public class FXBeamWand extends TextureSheetParticle {
     public void setRotationSpeed(int rotationSpeed) {
         this.rotationSpeed = rotationSpeed;
     }
+    /**
+     * @deprecated exposes internal particle state; no current replacement accessor exists.
+     */
     @Deprecated
     public LivingEntity getSourceEntity() {
         return sourceEntity;

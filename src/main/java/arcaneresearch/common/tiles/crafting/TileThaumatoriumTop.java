@@ -91,12 +91,20 @@ public class TileThaumatoriumTop extends TileArcaneresearch implements IAspectCo
         return t != null && t.takeFromContainer(tt, am);
     }
 
+    /**
+     * @deprecated use the per-aspect overload {@link #takeFromContainer(Aspect, int)};
+     *             no equivalent single call exists.
+     */
     @Override
     @Deprecated
     public boolean takeFromContainer(AspectList ot) {
         return false;
     }
 
+    /**
+     * @deprecated use {@link #doesContainerContainAmount(Aspect, int)} per aspect;
+     *             no equivalent single call exists.
+     */
     @Override
     @Deprecated
     public boolean doesContainerContain(AspectList ot) {

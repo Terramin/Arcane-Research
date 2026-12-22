@@ -397,6 +397,10 @@ public final class Funnel {
             return false;
         }
 
+        /**
+         * @deprecated use the per-aspect overload {@link #takeFromContainer(Aspect, int)};
+         *             no equivalent single call exists.
+         */
         @Override
         @Deprecated
         public boolean takeFromContainer(AspectList aspects) {
@@ -408,6 +412,10 @@ public final class Funnel {
             return false;
         }
 
+        /**
+         * @deprecated use {@link #doesContainerContainAmount(Aspect, int)} per aspect;
+         *             no equivalent single call exists.
+         */
         @Override
         @Deprecated
         public boolean doesContainerContain(AspectList aspects) {

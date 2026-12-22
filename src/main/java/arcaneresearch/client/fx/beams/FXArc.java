@@ -104,6 +104,10 @@ public class FXArc extends TextureSheetParticle {
         }
         ParticleHandler.schedule(() -> mc.particleEngine.add(fb), delay);
     }
+    /**
+     * @deprecated use {@link Utils#calculateVelocity(Vec3, Vec3, double, double)}; this legacy formula is kept
+     *             unchanged because its result differs from the current helper.
+     */
     @Deprecated
     protected Vec3 calculateVelocity(Vec3 start, Vec3 end, double height, double gravity) {
         double dx = end.x - start.x;

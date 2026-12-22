@@ -17,6 +17,15 @@ import arcaneresearch.common.tiles.crafting.TileResearchTable;
 import arcaneresearch.init.ModBlocks;
 import arcaneresearch.init.ModMenuTypes;
 import java.util.HashMap;
+/**
+ * Legacy research table menu.
+ * <p>
+ * Kept as-is: its public {@code tileEntity} field, package-private fields and protected
+ * {@code bindPlayerInventory} hook are part of its API, but
+ * {@link arcaneresearch.common.menu.ResearchTableMenu} keeps that state private.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.ResearchTableMenu}.
+ */
 @Deprecated
 public class ContainerResearchTable extends AbstractContainerMenu {
     private static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.RESEARCH);

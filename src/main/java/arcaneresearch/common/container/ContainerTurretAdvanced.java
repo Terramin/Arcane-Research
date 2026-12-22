@@ -8,6 +8,14 @@ import net.minecraft.world.level.Level;
 import arcaneresearch.common.container.slot.SlotTurretBasic;
 import arcaneresearch.common.entities.construct.EntityTurretCrossbowAdvanced;
 import arcaneresearch.init.ModMenuTypes;
+/**
+ * Legacy advanced turret menu.
+ * <p>
+ * Kept as-is: its target-toggle {@code clickMenuButton} handling has no equivalent in
+ * {@link arcaneresearch.common.menu.TurretMenu}, so delegating would drop behavior.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.TurretMenu}.
+ */
 @Deprecated
 public class ContainerTurretAdvanced extends AbstractContainerMenu {
     private EntityTurretCrossbowAdvanced turret;
