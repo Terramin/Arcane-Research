@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import arcaneresearch.client.fx.WandFX;
+import arcaneresearch.common.lib.utils.EntityMath;
 import arcaneresearch.common.entities.monster.EntityEldritchGuardian;
 import arcaneresearch.common.entities.projectile.EntityGolemOrb;
 import arcaneresearch.init.ModEntities;
@@ -168,7 +169,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
         if (isRitualist() && hasHome()) {
             BlockPos home = getHomePos();
             double dx = home.getX() + 0.5 - getX();
-            double dy = home.getY() + 1.5 - getY() + getEyeHeight();
+            double dy = EntityMath.cultistAimDeltaY(home.getY(), getY(), getEyeHeight());
             double dz = home.getZ() + 0.5 - getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             float targetYaw = (float) (Math.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0f;

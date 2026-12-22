@@ -92,12 +92,8 @@ public class TileMirror extends TileMirrorBase implements Container {
         super.load(tag);
         outputStacks.clear();
         ListTag itemList = tag.getList("Items", Tag.TAG_COMPOUND);
-        for (int i = 0, n = itemList.size(); i < n; i++) {
-            ItemStack stack = ItemStack.of(itemList.getCompound(i));
-            if (!stack.isEmpty()) {
-                outputStacks.add(stack);
-            }
-        }
+        // Entry by entry: one corrupted stack must not clear the whole buffer.
+        outputStacks.addAll(MirrorBufferRules.decodeEach(itemList, ItemStack::of, stack -> !stack.isEmpty()));
     }
 
     /**

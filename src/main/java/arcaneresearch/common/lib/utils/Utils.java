@@ -506,6 +506,13 @@ public class Utils {
     }
 
     /**
+     * Index of a block inside one axis of the 4x4x4 quart biome cell used by 1.20.1 section containers.
+     */
+    public static int quartBiomeIndex(int blockCoord) {
+        return BiomeSectionIndex.quartIndex(blockCoord);
+    }
+
+    /**
      * 1.20.1 faithful equivalent of TC 1.7.10 Utils.setBiomeAt: sets biome for the
      * column at (x,z) across all sections. Used by OUTERLANDS taint features.
      */
@@ -516,8 +523,8 @@ public class Utils {
         var holderOpt = registry.getHolder(biomeKey);
         if (holderOpt.isEmpty()) return;
         var holder = holderOpt.get();
-        int qx = net.minecraft.core.QuartPos.fromBlock(x) & 3;
-        int qz = net.minecraft.core.QuartPos.fromBlock(z) & 3;
+        int qx = quartBiomeIndex(x);
+        int qz = quartBiomeIndex(z);
         for (var section : chunk.getSections()) {
             if (section == null) continue;
             var biomesRO = section.getBiomes();

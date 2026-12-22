@@ -7,7 +7,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import arcaneresearch.api.crafting.IArcaneresearchRecipe;
 import arcaneresearch.api.internal.CommonInternals;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,13 +47,10 @@ public class RecipeGroups {
         groups.clear();
         for (Recipe<?> recipe : manager.getRecipes()) {
             String group = recipe.getGroup();
-            if (group == null || group.trim().isEmpty() || group.startsWith("minecraft")) {
+            if (group == null || group.startsWith("minecraft")) {
                 continue;
             }
-            if (!group.contains(":")) {
-                continue;
-            }
-            groups.computeIfAbsent(group, k -> new ArrayList<>()).add(recipe.getId());
+            RecipeGroupRules.add(groups, recipe.getId(), group);
         }
         for (Map.Entry<ResourceLocation, IArcaneresearchRecipe> e : CommonInternals.craftingRecipeCatalog.entrySet()) {
             addCatalogGroup(e.getKey(), e.getValue() == null ? null : e.getValue().getGroup());
@@ -71,9 +67,6 @@ public class RecipeGroups {
         }
     }
     private static void addCatalogGroup(ResourceLocation id, String group) {
-        if (group == null || group.trim().isEmpty() || !group.contains(":")) {
-            return;
-        }
-        groups.computeIfAbsent(group, k -> new ArrayList<>()).add(id);
+        RecipeGroupRules.add(groups, id, group);
     }
 }

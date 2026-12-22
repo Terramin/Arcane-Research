@@ -26,6 +26,10 @@ public class BlockGlyphedStone extends Block {
     @Override
     public int getExpDrop(BlockState state, LevelReader level, RandomSource randomSource, BlockPos pos,
                           int fortuneLevel, int silkTouchLevel) {
+        return expDrop(silkTouchLevel, randomSource);
+    }
+
+    static int expDrop(int silkTouchLevel, RandomSource randomSource) {
         if (silkTouchLevel > 0) return 0;
         return 1 + randomSource.nextInt(4);
     }

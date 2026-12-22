@@ -109,6 +109,30 @@
           "items": { "type": "string" },
           "description": "Entries are 'KEY' or 'KEY;icon'. KEY may reference a full research entry or a virtual scan flag (shown as '?'/map/flask/chest glyph). An optional second segment overrides the displayed icon texture. Prefixes: 'm_' map, 'f_' flask, 'c_' chest, '!' hidden internal flag."
         },
+        "structure": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Multiblock the player must assemble for this stage, one 'x,y,z:blockid' per position relative to the anchor (e.g. '0,0,0:arcaneresearch:table'). Parsed by ResearchManager.parseStageJson."
+        },
+        "required_discovery": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "type": ["string", "boolean"] },
+              "description": "Discovery keys the player must already have made ('#' prefix stripped). A boolean entry toggles the HEX flag (true) for the page."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "keys": { "type": "array", "items": { "type": "string" } },
+                "hex": { "type": "boolean" }
+              },
+              "required": ["keys"],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Discoveries required for this stage. Either an array of keys (a bare boolean sets the HEX flag) or an object {keys, hex}. Parsed by ResearchManager.parseStageJson."
+        },
         "warp": {
           "type": "integer",
           "minimum": 0,

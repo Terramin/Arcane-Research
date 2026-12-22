@@ -33,29 +33,10 @@ public class AuraChunkHandler {
         if (!(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
-        CompoundTag data = event.getData();
         ResourceKey<Level> dimension = level.dimension();
-        ChunkPos chunkPos = chunk.getPos();
-        if (data.contains(TAG_ARCANERESEARCH)) {
-            CompoundTag arcaneresearchData = data.getCompound(TAG_ARCANERESEARCH);
-            if (arcaneresearchData.contains(TAG_AURA)) {
-                CompoundTag auraData = arcaneresearchData.getCompound(TAG_AURA);
-                short base = auraData.getShort(TAG_BASE);
-                float vis = auraData.getFloat(TAG_VIS);
-                float flux = auraData.getFloat(TAG_FLUX);
-                AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
-                return;
-            }
-        }
-        if (data.contains("Arcaneresearch")) {
-            CompoundTag arcaneresearchData = data.getCompound("Arcaneresearch");
-            if (arcaneresearchData.contains("base")) {
-                short base = arcaneresearchData.getShort("base");
-                float vis = arcaneresearchData.contains("vis") ? arcaneresearchData.getFloat("vis") : 0.0f;
-                float flux = arcaneresearchData.contains("flux") ? arcaneresearchData.getFloat("flux") : 0.0f;
-                AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
-                return;
-            }
+        AuraChunkMigration.LegacyAura legacy = AuraChunkMigration.readLegacyAura(event.getData());
+        if (legacy != null) {
+            AuraHandler.addAuraChunk(dimension, chunk, legacy.base(), legacy.vis(), legacy.flux());
         }
     }
     @SubscribeEvent

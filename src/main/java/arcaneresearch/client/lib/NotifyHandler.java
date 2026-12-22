@@ -151,13 +151,7 @@ public class NotifyHandler {
                 double x = (1.0D - t) * (1.0D - t) * startX + 2.0D * (1.0D - t) * t * bezierX + t * t * endX;
                 double y = (1.0D - t) * (1.0D - t) * startY + 2.0D * (1.0D - t) * t * bezierY + t * t * endY;
 
-                float alpha = 1.0F;
-
-                if (t < 0.30000001192092896D) {
-                    alpha = (float) (t / 0.30000001192092896D);
-                } else if (t > 0.6600000262260437D) {
-                    alpha = (float) (1.0D - (t - 0.6600000262260437D) / 0.3400000035762787D);
-                }
+                float alpha = NotificationAlpha.at(t);
                 if (alpha > mainAlpha) mainAlpha = alpha;
 
                 pose.translate(x, y, 0.0D);

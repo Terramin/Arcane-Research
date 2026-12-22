@@ -136,9 +136,9 @@ public class FXBoreParticles extends ArcaneresearchParticle {
             if (this.itemStack != null) {
                 try {
                     int color = Minecraft.getInstance().getItemColors().getColor(this.itemStack, 0);
-                    this.rCol *= (color >> 16 & 0xFF) / 255.0f;
-                    this.gCol *= (color >> 8 & 0xFF) / 255.0f;
-                    this.bCol *= (color & 0xFF) / 255.0f;
+                    this.rCol = ParticleTint.red(this.rCol, color);
+                    this.gCol = ParticleTint.green(this.gCol, color);
+                    this.bCol = ParticleTint.blue(this.bCol, color);
                 } catch (Exception ignored) {
                 }
             }

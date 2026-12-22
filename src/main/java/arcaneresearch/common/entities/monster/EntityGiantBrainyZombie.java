@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import arcaneresearch.common.lib.utils.EntityMath;
 import arcaneresearch.init.ModEntities;
 public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     private static final EntityDataAccessor<Float> DATA_ANGER =
@@ -69,13 +70,7 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        float baseHeight = 1.74f;
-        float scale = getScale();
-        float height = baseHeight * scale;
-        if (isBaby()) {
-            height -= 0.81f;
-        }
-        return height;
+        return EntityMath.giantBrainyZombieEyeHeight(isBaby(), getScale());
     }
     @Override
     public boolean hurt(DamageSource source, float amount) {
