@@ -13,7 +13,6 @@ This release ships both loader jars: `Beta.Build.v25.Forge.1.20.1.jar` and `Beta
 - **Shared note subsystem** (`NoteData`, `NoteStage`, `NoteDataCodec`, `NoteStorage`, `NoteResearchIndex`, `NoteDisplay`, `NotePipeline`) and **shared scan subsystem** (`ScanKind`, `ScanTarget`, `ScanResolver`, `ScanAspects`, `ScanPlatform`, `ScanService`, `ScanSkyAngles`, `ScanSkyModel`, `ScanStudyTracker`, `ScanHandAnimation`), with the same class layout in both projects and a platform seam for the version-specific APIs.
 - **Sky-scan simulation test** covering a full day cycle, the visible sun/moon, moon phases, hidden-body rejection and the inherited zenith-yaw quirk.
 - **Wand-tip architecture** (`WandPose`, `WandTipTracker`): one pose builder shared by the hand renderer and the tip solver, per-hand owner-scoped tracker state, per-slot scratch objects and no global mutable statics.
-- **Runtime migration for the legacy biome-modifier id**: worlds/datapacks that still ship `arcaneresearch:add_thaumcraft_ores` are reconciled at load (an old override wins under the new canonical id, an old-only entry is migrated, never both), with one log line per world load. A temporary note (`TEMPORARY_BIOME_MODIFIER_MIGRATION.md`) documents its removal.
 
 ### Changed
 

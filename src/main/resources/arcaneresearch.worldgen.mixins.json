@@ -4,9 +4,6 @@
   "package": "arcaneresearch.common.world.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "RegistryLoadTaskMixin",
-    "HolderReferenceInvoker",
-    "ResourceManagerRegistryLoadTaskAccessor",
     "SerializableChunkDataMixin"
   ],
   "injectors": {
