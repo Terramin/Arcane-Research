@@ -4,6 +4,14 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import arcaneresearch.common.entities.monster.EntityPech;
+/**
+ * Legacy Pech trade inventory.
+ * <p>
+ * Kept as-is: {@link arcaneresearch.common.menu.PechMenu} uses an anonymous {@code SimpleContainer}
+ * for its trades, so there is no named current type to delegate to.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.PechMenu}.
+ */
 @Deprecated
 public class InventoryPech extends SimpleContainer {
     private final EntityPech merchant;

@@ -7,6 +7,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import arcaneresearch.api.crafting.IArcaneWorkbench;
 import java.util.List;
+/**
+ * Legacy arcane workbench crafting matrix.
+ * <p>
+ * Kept as-is: {@link arcaneresearch.common.lib.crafting.ArcaneWorkbenchCraftingContainer} is the current
+ * crafting matrix, but it is tile-backed and does not extend {@code SimpleContainer}, so it cannot be
+ * delegated to without breaking this class's {@code SimpleContainer} contract.
+ *
+ * @deprecated use {@link arcaneresearch.common.lib.crafting.ArcaneWorkbenchCraftingContainer}.
+ */
 @Deprecated
 public class InventoryArcaneWorkbench extends SimpleContainer implements CraftingContainer, IArcaneWorkbench {
     private final BlockEntity workbench;

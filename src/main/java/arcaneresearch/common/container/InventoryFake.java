@@ -4,6 +4,14 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
+/**
+ * Legacy in-memory container used for display and tests.
+ * <p>
+ * Kept as-is: there is no current named equivalent to delegate to (the menus use
+ * {@code SimpleContainer} directly).
+ *
+ * @deprecated use {@code SimpleContainer} directly.
+ */
 @Deprecated
 public class InventoryFake extends SimpleContainer {
     public InventoryFake(int size) {

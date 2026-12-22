@@ -324,6 +324,9 @@ public class FXBeamWand extends ArcaneresearchParticle {
     public void setRotationSpeed(int rotationSpeed) {
         this.rotationSpeed = rotationSpeed;
     }
+    /**
+     * @deprecated exposes internal particle state; no current replacement accessor exists.
+     */
     @Deprecated
     public LivingEntity getSourceEntity() {
         return sourceEntity;

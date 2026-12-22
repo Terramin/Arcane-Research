@@ -1,29 +1,11 @@
 package arcaneresearch.common.lib.research.theorycraft;
 
-import net.minecraft.world.entity.player.Player;
-import arcaneresearch.api.research.theorycraft.ResearchTableData;
-import arcaneresearch.api.research.theorycraft.TheorycraftCard;
-
+/**
+ * Compatibility alias for {@link arcaneresearch.api.research.theorycraft.CardReject}.
+ *
+ * @deprecated use {@link arcaneresearch.api.research.theorycraft.CardReject} directly;
+ *         this class only delegates to it and is kept for source compatibility.
+ */
 @Deprecated(forRemoval = true)
-public class CardReject extends TheorycraftCard {
-    @Override
-    public int getInspirationCost() {
-        return 0;
-    }
-
-    @Override
-    public String getLocalizedName() {
-        return "card.reject.name";
-    }
-
-    @Override
-    public String getLocalizedText() {
-        return "card.reject.text";
-    }
-
-    @Override
-    public boolean activate(Player player, ResearchTableData data) {
-        data.addTotal("BASICS", 3);
-        return true;
-    }
+public class CardReject extends arcaneresearch.api.research.theorycraft.CardReject {
 }

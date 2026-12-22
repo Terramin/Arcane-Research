@@ -32,6 +32,10 @@ public class GolemHelper {
     }
 
      
+    /**
+     * @deprecated use {@link #getProvisionRequests(ResourceKey)}; the map is internal state and is only
+     *             exposed here for source compatibility.
+     */
     @Deprecated
     public static HashMap<ResourceKey<Level>, ArrayList<ProvisionRequest>> getProvisionRequestMap() {
         return provisionRequests;

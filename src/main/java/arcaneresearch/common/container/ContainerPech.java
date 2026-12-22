@@ -14,6 +14,15 @@ import arcaneresearch.common.entities.monster.EntityPech;
 import arcaneresearch.init.ModMenuTypes;
 import arcaneresearch.init.ModSounds;
 import java.util.ArrayList;
+/**
+ * Legacy Pech trading menu.
+ * <p>
+ * Kept as-is: {@link #getMerchantInventory()} returns {@link InventoryPech}, but
+ * {@link arcaneresearch.common.menu.PechMenu} stores an anonymous {@code SimpleContainer},
+ * so the legacy return type cannot be aliased.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.PechMenu}.
+ */
 @Deprecated
 public class ContainerPech extends AbstractContainerMenu {
     private EntityPech pech;

@@ -362,6 +362,9 @@ public final class DiscoveredResearchAspects {
         return list == null ? null : list.copy();
     }
 
+    /**
+     * @deprecated no current equivalent; use {@link #get(String)} with known keys.
+     */
     @Deprecated
     public static List<String> keys() {
         List<String> out = new ArrayList<>();

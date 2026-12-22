@@ -306,6 +306,10 @@ public class HudHandler {
         graphics.blit(GuiPipeline.TEXTURED, HUD_TEXTURE, 2, (int) (8 + (1 - base) * 64), 88, 84, 14, 5, 192, 128);
         graphics.pose().popMatrix();
     }
+    /**
+     * @deprecated unused legacy HUD; kept for reference. {@link ScanPopupRenderer#getCurrentReading(Player)}
+     *             is the current model.
+     */
     @Deprecated(forRemoval = true)
     private static void renderScanTargetHud(GuiGraphicsExtractor graphics, Minecraft mc, Player player,
                                             int screenWidth, int screenHeight) {

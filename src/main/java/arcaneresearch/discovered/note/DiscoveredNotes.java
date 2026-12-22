@@ -48,6 +48,9 @@ public final class DiscoveredNotes {
         return key.equals(NoteData.read(stack).key());
     }
 
+    /**
+     * @deprecated no current equivalent: note lookup moved into research data; kept for source compatibility.
+     */
     @Deprecated
     public static int findNoteSlot(Player player, String key) {
         if (player == null || key == null) {
@@ -124,6 +127,9 @@ public final class DiscoveredNotes {
                 == NotePipeline.Presentation.PRESENTED;
     }
 
+    /**
+     * @deprecated use {@link NoteData#isComplete()}; no single current helper combines the item check with it.
+     */
     @Deprecated
     public static boolean isCompleteNoteFor(ItemStack stack, String key) {
         if (stack == null || stack.isEmpty() || key == null
@@ -155,6 +161,10 @@ public final class DiscoveredNotes {
         return stack;
     }
 
+    /**
+     * @deprecated no current equivalent: notes are consumed individually through
+     *             {@link NotePipeline#consume}; no bulk inventory clear exists.
+     */
     @Deprecated
     public static int clearNotes(Player player) {
         if (player == null) {
@@ -178,6 +188,10 @@ public final class DiscoveredNotes {
         return removed;
     }
 
+    /**
+     * @deprecated ink is now consumed from the research table via
+     *             {@code TileResearchTable#consumeInkFromTable()}; no player-inventory equivalent exists.
+     */
     @Deprecated
     public static boolean consumeInk(Player player, boolean doIt) {
         if (player == null) {
@@ -196,6 +210,10 @@ public final class DiscoveredNotes {
         return false;
     }
 
+    /**
+     * @deprecated paper is now consumed from the research table via
+     *             {@code TileResearchTable#consumePaperFromTable()}; no player-inventory equivalent exists.
+     */
     @Deprecated
     public static boolean consumePaper(Player player) {
         if (player == null) {
@@ -211,6 +229,9 @@ public final class DiscoveredNotes {
         return false;
     }
 
+    /**
+     * @deprecated no current equivalent: notes are created by the research table, not from player supplies.
+     */
     @Deprecated
     public static ItemStack createNoteFromSupplies(Player player, String key, AspectList required) {
         if (player == null) {

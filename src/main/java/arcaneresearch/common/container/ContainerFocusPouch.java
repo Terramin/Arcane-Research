@@ -13,6 +13,14 @@ import arcaneresearch.common.container.slot.SlotLimitedByClass;
 import arcaneresearch.common.items.casters.ItemFocus;
 import arcaneresearch.common.items.casters.ItemFocusPouch;
 import arcaneresearch.init.ModMenuTypes;
+/**
+ * Legacy focus pouch menu.
+ * <p>
+ * Kept as-is: its constructor takes a {@code Level} plus coordinates, which cannot be mapped to the
+ * {@code InteractionHand}-based {@link arcaneresearch.common.menu.FocusPouchMenu}.
+ *
+ * @deprecated use {@link arcaneresearch.common.menu.FocusPouchMenu}.
+ */
 @Deprecated
 public class ContainerFocusPouch extends AbstractContainerMenu {
     public Container input;

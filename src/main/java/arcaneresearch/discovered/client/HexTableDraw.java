@@ -475,6 +475,9 @@ public class HexTableDraw {
         return tip;
     }
 
+    /**
+     * @deprecated debug-only helper with no current equivalent; kept for development use.
+     */
     @Deprecated(forRemoval = true)
     void drawPickDebug(GuiGraphicsExtractor graphics, int mx, int my) {
         if (!shiftDown() || s.note == null) {

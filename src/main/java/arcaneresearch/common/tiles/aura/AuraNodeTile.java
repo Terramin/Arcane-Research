@@ -255,6 +255,10 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
         return this.aspects.reduce(aspect, amount);
     }
 
+    /**
+     * @deprecated use the per-aspect overload {@link #takeFromContainer(Aspect, int)};
+     *             no equivalent single call exists.
+     */
     @Override
     @Deprecated
     public boolean takeFromContainer(AspectList ot) {
@@ -266,6 +270,10 @@ public class AuraNodeTile extends TileArcaneresearch implements INode, IWandable
         return false;
     }
 
+    /**
+     * @deprecated use {@link #doesContainerContainAmount(Aspect, int)} per aspect;
+     *             no equivalent single call exists.
+     */
     @Override
     @Deprecated
     public boolean doesContainerContain(AspectList ot) {
