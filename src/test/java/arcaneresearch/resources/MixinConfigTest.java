@@ -22,8 +22,7 @@ class MixinConfigTest {
             "arcaneresearch.crit.mixins.json",
             "arcaneresearch.lore.mixins.json",
             "arcaneresearch.helper.mixins.json",
-            "arcaneresearch.wards.mixins.json",
-            "arcaneresearch.worldgen.mixins.json");
+            "arcaneresearch.wards.mixins.json");
 
     @Test
     void allConfigsArePresentAndDeclareRequiredMetadata() {

@@ -30,7 +30,6 @@ minecraft {
             args "-mixin.config=${mod_id}.helper.mixins.json"
             args "-mixin.config=${mod_id}.crit.mixins.json"
             args "-mixin.config=${mod_id}.wards.mixins.json"
-            args "-mixin.config=${mod_id}.worldgen.mixins.json"
 
             property 'forge.logging.markers', 'REGISTRIES'
 
@@ -86,7 +85,6 @@ mixin {
     config "${mod_id}.mixins.json"
     config "${mod_id}.crit.mixins.json"
     config "${mod_id}.wards.mixins.json"
-    config "${mod_id}.worldgen.mixins.json"
 }
 
 
@@ -171,7 +169,7 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                'MixinConfigs'            : "${mod_id}.mixins.json,${mod_id}.lore.mixins.json,${mod_id}.helper.mixins.json,${mod_id}.crit.mixins.json,${mod_id}.wards.mixins.json,${mod_id}.worldgen.mixins.json"
+                'MixinConfigs'            : "${mod_id}.mixins.json,${mod_id}.lore.mixins.json,${mod_id}.helper.mixins.json,${mod_id}.crit.mixins.json,${mod_id}.wards.mixins.json"
         ])
     }
 
