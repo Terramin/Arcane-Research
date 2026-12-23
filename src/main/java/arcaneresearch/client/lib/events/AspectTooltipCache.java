@@ -94,13 +94,15 @@ final class AspectTooltipCache {
             resolved = new AspectList();
         }
         // Resolving may register new aspects as a side effect (recipe fallback
-        // caches its result). Anything cached before that point can be stale,
-        // so restart from the post-resolution generation instead of keeping
-        // entries that would be invalidated on the next call anyway.
+        // caches its result). The value we just resolved was computed against
+        // the old state, so if the generation moved it must not be inserted
+        // under the new generation: drop everything and resolve again next
+        // call instead of serving a possibly stale entry.
         long afterResolution = generationSupplier.getAsLong();
         if (afterResolution != generation) {
             clearLocked();
             generation = afterResolution;
+            return resolved;
         }
         insert(stack, hash, resolved.copy());
         return resolved;

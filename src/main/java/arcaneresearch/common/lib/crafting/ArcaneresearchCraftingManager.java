@@ -421,10 +421,11 @@ public class ArcaneresearchCraftingManager {
     }
 
     private static boolean isPlainKnownStack(ItemStack stack) {
-        net.minecraft.nbt.CompoundTag tag = stack.getOrDefault(
-                net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-        if (!tag.isEmpty()) {
+        // The fast path is only valid when the aspect lookup key is the bare
+        // item id, i.e. the stack has no component patch at all. Checking only
+        // CUSTOM_DATA would treat a potion or enchanted book as "plain" while
+        // its lookup key is the full patch.
+        if (!stack.getComponentsPatch().isEmpty()) {
             return false;
         }
         if (stack.getItem() instanceof IEssentiaContainerItem) {

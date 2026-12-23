@@ -79,8 +79,7 @@ public abstract class InventoryScanHighlightMixin {
                 && player != null
                 && slot != null
                 && InvScanClient.isScannableSlot(screen, slot)
-                && !InvScanClient.hasBeenScanned(
-                InvScanServer.itemScanKey(stack));
+                && !InvScanClient.isScanned(stack);
 
         if (sway) {
             double elapsed = (System.nanoTime() - this.invscan$swayStartedAt) / 1.0E9;

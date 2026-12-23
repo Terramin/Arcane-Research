@@ -56,6 +56,9 @@ public final class ServerRecipeEvents {
         if (server == null) {
             return;
         }
+        // The recipe index is data-derived: a reload path must drop it, not
+        // only the JEI plugin.
+        arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager.invalidateCaches();
         ConfigAspects.registerPotionAspects(server.getRecipeManager());
         ConfigResearch.registerScannableEnchantments(server.registryAccess());
     }

@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import arcaneresearch.Arcaneresearch;
 import arcaneresearch.ingametest.AspectCoverageGameTest;
+import arcaneresearch.ingametest.AspectSystemGameTest;
 import arcaneresearch.ingametest.AuraNodeDropSimulationTest;
 import arcaneresearch.ingametest.DeviceSimulationTest;
 import arcaneresearch.ingametest.DropSimulationTest;
@@ -55,6 +56,14 @@ public final class ModGameTests {
         test(event, "collect_vanilla_items_without_aspects", AspectCoverageGameTest::collectVanillaItemsWithoutAspects);
         test(event, "collect_entities_without_aspects", AspectCoverageGameTest::collectEntitiesWithoutAspects);
         test(event, "mod_item_aspects", AspectCoverageGameTest::modItemAspects);
+        test(event, "aspect_scan_identity_is_component_aware",
+                AspectSystemGameTest::scanIdentityIsComponentAware);
+        test(event, "aspect_empty_exact_does_not_shadow",
+                AspectSystemGameTest::emptyExactDoesNotShadow);
+        test(event, "aspect_cosmetic_components_are_ignored",
+                AspectSystemGameTest::cosmeticComponentsAreIgnored);
+        test(event, "aspect_reload_drops_derived_only",
+                AspectSystemGameTest::reloadDropsDerivedOnly);
 
         test(event, "knot_drops_each_aspect_once", AuraNodeDropSimulationTest::knotDropsEachAspectOnce);
 

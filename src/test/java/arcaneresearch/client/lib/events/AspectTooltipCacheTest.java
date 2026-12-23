@@ -127,7 +127,7 @@ class AspectTooltipCacheTest {
     }
 
     @Test
-    @DisplayName("resolution side effects (new generation) do not leave stale entries behind")
+    @DisplayName("a value resolved across a generation change is not cached under the new generation")
     void generationChangedDuringResolutionIsHandled() {
         AspectTooltipCache cache = new AspectTooltipCache();
         AtomicLong generation = new AtomicLong(1);
@@ -143,7 +143,7 @@ class AspectTooltipCacheTest {
             return fire(3);
         });
 
-        assertEquals(0, calls.get());
+        assertEquals(1, calls.get(), "the value was resolved against the old generation and must not be served");
         assertEquals(3, after.getAmount(Aspect.FIRE));
     }
 

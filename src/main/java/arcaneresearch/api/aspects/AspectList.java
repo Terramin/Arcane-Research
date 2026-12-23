@@ -27,6 +27,13 @@ public class AspectList implements Serializable {
 
     private final LinkedHashMap<Aspect, Integer> aspects = new LinkedHashMap<>();
 
+    /**
+     * Sorted views are rebuilt lazily after a mutation instead of being
+     * sorted on every tooltip frame.
+     */
+    private transient Aspect[] sortedByName;
+    private transient Aspect[] sortedByAmount;
+
 
 
 
@@ -75,6 +82,7 @@ public class AspectList implements Serializable {
      
     public void clear() {
         aspects.clear();
+        invalidateViews();
     }
 
 
@@ -110,17 +118,33 @@ public class AspectList implements Serializable {
 
      
     public Aspect[] getAspectsSortedByName() {
-        return aspects.keySet().stream()
-                .sorted(Comparator.comparing(Aspect::getTag))
-                .toArray(Aspect[]::new);
+        Aspect[] cached = sortedByName;
+        if (cached == null) {
+            cached = aspects.keySet().stream()
+                    .sorted(Comparator.comparing(Aspect::getTag))
+                    .toArray(Aspect[]::new);
+            sortedByName = cached;
+        }
+        return cached.clone();
     }
 
      
     public Aspect[] getAspectsSortedByAmount() {
-        return aspects.entrySet().stream()
-                .sorted(Map.Entry.<Aspect, Integer>comparingByValue().reversed())
-                .map(Map.Entry::getKey)
-                .toArray(Aspect[]::new);
+        Aspect[] cached = sortedByAmount;
+        if (cached == null) {
+            cached = aspects.entrySet().stream()
+                    .sorted(Map.Entry.<Aspect, Integer>comparingByValue().reversed())
+                    .map(Map.Entry::getKey)
+                    .toArray(Aspect[]::new);
+            sortedByAmount = cached;
+        }
+        return cached.clone();
+    }
+
+    /** Drops the cached sorted views after a mutation. */
+    private void invalidateViews() {
+        sortedByName = null;
+        sortedByAmount = null;
     }
 
 
@@ -145,6 +169,7 @@ public class AspectList implements Serializable {
     public boolean reduce(Aspect key, int amount) {
         if (getAmount(key) >= amount) {
             aspects.put(key, getAmount(key) - amount);
+            invalidateViews();
             return true;
         }
         return false;
@@ -164,6 +189,7 @@ public class AspectList implements Serializable {
         } else {
             aspects.put(key, remaining);
         }
+        invalidateViews();
         return this;
     }
 
@@ -175,6 +201,7 @@ public class AspectList implements Serializable {
 
     public AspectList remove(Aspect key) {
         aspects.remove(key);
+        invalidateViews();
         return this;
     }
 
@@ -195,6 +222,7 @@ public class AspectList implements Serializable {
             amount += oldAmount;
         }
         aspects.put(aspect, amount);
+        invalidateViews();
         return this;
     }
 
@@ -214,6 +242,7 @@ public class AspectList implements Serializable {
             amount = oldAmount;
         }
         aspects.put(aspect, amount);
+        invalidateViews();
         return this;
     }
 
@@ -303,6 +332,7 @@ public class AspectList implements Serializable {
         AspectList loaded = AspectListCodec.read(nbt, label);
         aspects.clear();
         aspects.putAll(loaded.aspects);
+        invalidateViews();
     }
 
 

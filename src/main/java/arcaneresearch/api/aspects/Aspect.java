@@ -29,7 +29,7 @@ public class Aspect {
     private final int blend;
 
      
-    public static final Map<String, Aspect> aspects = AspectRegistry.view();
+    public static final Map<String, Aspect> aspects = AspectRegistry.liveView();
 
 
 

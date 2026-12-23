@@ -27,25 +27,93 @@ public class AspectHelper {
      * patch, so two potions (or two enchanted books) of the same item no longer
      * share one registration.
      */
-    private record ObjectKey(Identifier itemId, DataComponentPatch patch) {
+    private static final class ObjectKey {
+        private final Identifier itemId;
+        private final DataComponentPatch patch;
+        private final int hash;
+
+        ObjectKey(Identifier itemId, DataComponentPatch patch) {
+            this.itemId = itemId;
+            this.patch = patch;
+            // Cached: the patch hash walks the whole component map and a
+            // lookup recomputes it for every probe otherwise.
+            this.hash = 31 * itemId.hashCode() + patch.hashCode();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            return other instanceof ObjectKey key
+                    && hash == key.hash
+                    && itemId.equals(key.itemId)
+                    && patch.equals(key.patch);
+        }
+
+        @Override
+        public int hashCode() {
+            return hash;
+        }
     }
 
     private static final Map<ObjectKey, AspectList> objectTags = new ConcurrentHashMap<>();
     private static final Map<String, AspectList> entityTags = new ConcurrentHashMap<>();
     private static final Map<String, List<EntityVariant>> entityVariants = new ConcurrentHashMap<>();
+    /** Item keys registered through the reloadable (tag/recipe-derived) layer. */
+    private static final java.util.Set<ObjectKey> derivedObjectKeys = ConcurrentHashMap.newKeySet();
     private static final AtomicLong GENERATION = new AtomicLong();
+    private static final Object BATCH_LOCK = new Object();
+    private static int batchDepth;
+    private static boolean batchDirty;
 
     /**
      * Monotonic counter bumped whenever registered aspects change. Client-side
      * caches (such as the tooltip aspect cache) use it to drop stale entries
-     * without polling the whole registry.
+     * without polling the whole registry. Aspect-definition registrations are
+     * part of the same signal, since they can change combination results.
      */
     public static long aspectGeneration() {
-        return GENERATION.get();
+        return GENERATION.get() + AspectRegistry.generation();
     }
 
     private static void bumpGeneration() {
+        synchronized (BATCH_LOCK) {
+            if (batchDepth > 0) {
+                batchDirty = true;
+                return;
+            }
+        }
         GENERATION.incrementAndGet();
+    }
+
+    /**
+     * Starts a batch of registrations: the generation is bumped once by the
+     * matching {@link #endBatch()} instead of once per registration, so a
+     * reload publishes a single new generation.
+     */
+    public static void beginBatch() {
+        synchronized (BATCH_LOCK) {
+            batchDepth++;
+        }
+    }
+
+    /** Ends a registration batch and publishes at most one generation bump. */
+    public static void endBatch() {
+        boolean bump;
+        synchronized (BATCH_LOCK) {
+            if (batchDepth == 0) {
+                return;
+            }
+            batchDepth--;
+            bump = batchDepth == 0 && batchDirty;
+            if (bump) {
+                batchDirty = false;
+            }
+        }
+        if (bump) {
+            GENERATION.incrementAndGet();
+        }
     }
 
      
@@ -65,6 +133,13 @@ public class AspectHelper {
 
 
 
+    /**
+     * Resolves item aspects through the key cascade (exact components,
+     * damage-agnostic, cosmetic-agnostic, bare id).
+     *
+     * <p>The returned list is a defensive copy: callers own it and may mutate
+     * it without affecting the registry.</p>
+     */
     @Nullable
     public static AspectList getObjectAspects(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -77,24 +152,52 @@ public class AspectHelper {
         DataComponentPatch patch = stack.getComponentsPatch();
         ObjectKey bare = new ObjectKey(itemId, DataComponentPatch.EMPTY);
         if (patch.isEmpty()) {
-            return objectTags.get(bare);
+            return copyOrNull(objectTags.get(bare));
         }
         AspectList found = objectTags.get(new ObjectKey(itemId, patch));
-        if (found != null) {
-            return found;
+        if (found != null && !found.isEmpty()) {
+            return found.copy();
         }
-        // Same cascade as the 1.20.1 NBT lookup: exact tag, tag without the
-        // damage value, then the bare item id.
-        if (patch.isPatched(DataComponents.DAMAGE)) {
-            DataComponentPatch withoutDamage = patch.forget(type -> type == DataComponents.DAMAGE);
-            if (!withoutDamage.equals(patch)) {
-                found = objectTags.get(new ObjectKey(itemId, withoutDamage));
-                if (found != null) {
-                    return found;
-                }
+        // An empty exact entry is only a negative marker. It must not shadow
+        // broader registrations: a damaged tool, a renamed potion or a stack
+        // with block-entity data still has to reach its tag/bare/recipe entry.
+        DataComponentPatch withoutDamage = patch.forget(type -> type == DataComponents.DAMAGE);
+        if (!withoutDamage.equals(patch)) {
+            found = objectTags.get(new ObjectKey(itemId, withoutDamage));
+            if (found != null && !found.isEmpty()) {
+                return found.copy();
             }
         }
-        return objectTags.get(bare);
+        DataComponentPatch withoutCosmetics = withoutCosmetics(patch);
+        if (!withoutCosmetics.equals(patch) && !withoutCosmetics.equals(withoutDamage)) {
+            found = objectTags.get(new ObjectKey(itemId, withoutCosmetics));
+            if (found != null && !found.isEmpty()) {
+                return found.copy();
+            }
+        }
+        return copyOrNull(objectTags.get(bare));
+    }
+
+    /**
+     * The stack identity without cosmetic components: a custom name, lore or
+     * a hidden tooltip does not change what an item is made of, so those
+     * components are ignored by the lookup cascade.
+     */
+    private static DataComponentPatch withoutCosmetics(DataComponentPatch patch) {
+        return patch.forget(type ->
+                type == DataComponents.CUSTOM_NAME
+                || type == DataComponents.ITEM_NAME
+                || type == DataComponents.LORE
+                || type == DataComponents.CUSTOM_MODEL_DATA
+                || type == DataComponents.TOOLTIP_DISPLAY
+                || type == DataComponents.RARITY
+                || type == DataComponents.REPAIR_COST
+                || type == DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+    }
+
+    @Nullable
+    private static AspectList copyOrNull(@Nullable AspectList aspects) {
+        return aspects == null || aspects.isEmpty() ? null : aspects.copy();
     }
 
 
@@ -163,8 +266,11 @@ public class AspectHelper {
         if (itemId == null || aspects == null) {
             return;
         }
-        objectTags.put(new ObjectKey(itemId,
-                patch == null ? DataComponentPatch.EMPTY : patch), aspects.copy());
+        ObjectKey key = new ObjectKey(itemId,
+                patch == null ? DataComponentPatch.EMPTY : patch);
+        objectTags.put(key, aspects.copy());
+        // A direct registration supersedes the derived layer for this key.
+        derivedObjectKeys.remove(key);
         bumpGeneration();
     }
 
@@ -192,6 +298,7 @@ public class AspectHelper {
             }
             return merged;
         });
+        derivedObjectKeys.remove(key);
         bumpGeneration();
     }
 
@@ -222,6 +329,7 @@ public class AspectHelper {
     public static void registerEntityTag(Identifier entityId, AspectList aspects) {
         if (entityId != null && aspects != null) {
             entityTags.put(entityId.toString(), aspects.copy());
+            bumpGeneration();
         }
     }
 
@@ -245,6 +353,7 @@ public class AspectHelper {
         synchronized (variants) {
             variants.add(variant);
         }
+        bumpGeneration();
     }
 
 
@@ -258,7 +367,8 @@ public class AspectHelper {
         if (entityId == null) {
             return null;
         }
-        return entityTags.get(entityId.toString());
+        AspectList found = entityTags.get(entityId.toString());
+        return found == null ? null : found.copy();
     }
 
 
@@ -285,7 +395,8 @@ public class AspectHelper {
                 snapshot = new ArrayList<>(variants);
             }
             if (!snapshot.isEmpty()) {
-                TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+                TagValueOutput output = TagValueOutput.createWithContext(
+                        ProblemReporter.DISCARDING, entity.registryAccess());
                 entity.saveWithoutId(output);
                 CompoundTag tag = output.buildResult();
                 AspectList found = null;
@@ -295,7 +406,7 @@ public class AspectHelper {
                     }
                 }
                 if (found != null) {
-                    return found;
+                    return found.copy();
                 }
             }
         }
@@ -327,8 +438,38 @@ public class AspectHelper {
     }
 
      
+    /**
+     * Registers aspects in the reloadable layer. Entries written here are
+     * dropped by {@link #clearDerivedTags()} when tags or recipes reload,
+     * because they are derived from data rather than declared by code.
+     */
+    public static void putDerivedOverride(ItemStack stack, AspectList aspects) {
+        Identifier itemId = itemId(stack);
+        if (itemId == null || aspects == null) {
+            return;
+        }
+        ObjectKey key = new ObjectKey(itemId, stack.getComponentsPatch());
+        objectTags.put(key, aspects.copy());
+        derivedObjectKeys.add(key);
+        bumpGeneration();
+    }
+
+    /**
+     * Drops every entry registered through the derived layer. Called by the
+     * tag/recipe reload path before the retained registrations are re-applied.
+     */
+    public static void clearDerivedTags() {
+        for (ObjectKey key : derivedObjectKeys) {
+            objectTags.remove(key);
+        }
+        derivedObjectKeys.clear();
+        bumpGeneration();
+    }
+
+    /** Clears item aspects, entity aspects and entity NBT variants. */
     public static void clearTags() {
         objectTags.clear();
+        derivedObjectKeys.clear();
         entityTags.clear();
         entityVariants.clear();
         bumpGeneration();

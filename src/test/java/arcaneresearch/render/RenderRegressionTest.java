@@ -324,7 +324,9 @@ class RenderRegressionTest {
                         + "Ljava/util/Optional;Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;"
                         + "IIZLnet/minecraft/resources/Identifier;I)V\""),
                 "the injection must target the tooltip overload that lost GatherComponents");
-        assertTrue(mixin.contains("ClientHooks.gatherTooltipComponentsFromElements(this.tooltipStack,elements,xo"),
+        assertTrue(mixin.contains("TooltipStackContext.current()"),
+                "the handler must use the explicit context, not the leaked tooltipStack field");
+        assertTrue(mixin.contains("ClientHooks.gatherTooltipComponentsFromElements(stack,elements,xo"),
                 "the handler must rebuild the tooltip through the NeoForge gather hook");
         assertTrue(mixin.contains("this.setTooltipForNextFrameInternal(font,components,xo,yo,positioner,style,"
                 + "replaceExisting,linesBeforeExtraSpace);"));

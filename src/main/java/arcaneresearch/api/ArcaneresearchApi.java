@@ -48,6 +48,12 @@ public class ArcaneresearchApi {
 
      
     private static final List<PendingTag> PENDING_TAGS = new ArrayList<>();
+    /**
+     * Every tag registration ever queued, in order. Re-applied after a tag or
+     * recipe reload so a reload really rebuilds the data-derived layer
+     * instead of dropping it one-shot.
+     */
+    private static final List<PendingTag> RETAINED_TAGS = new ArrayList<>();
 
     public static void registerResearchLocation(Identifier loc) {
         if (loc != null) {
@@ -245,6 +251,10 @@ public class ArcaneresearchApi {
             return;
         }
         TagKey<Item> tagKey = ItemTags.create(tagLoc);
+        PendingTag registration = new PendingTag(tagName, aspects.copy(), complex);
+        if (!RETAINED_TAGS.contains(registration)) {
+            RETAINED_TAGS.add(registration);
+        }
         try {
             HolderSet.Named<Item> tag = getItemTag(tagKey);
             if (tag == null || !tag.isBound()) {
@@ -275,29 +285,87 @@ public class ArcaneresearchApi {
                 return;
             }
             for (Holder<Item> item : tag) {
-                if (complex) {
-                    registerComplexObjectTag(new ItemStack(item), aspects.copy());
-                } else {
-                    registerObjectTag(new ItemStack(item), aspects.copy());
-                }
+                registerDerived(new ItemStack(item), aspects.copy(), complex);
             }
         } catch (Exception e) {
             arcaneresearch.Arcaneresearch.LOGGER.warn("Cannot apply aspect tag {}: {}", tagName, e.toString());
         }
     }
 
+    /**
+     * Writes a tag-derived registration into the reloadable layer: it is
+     * dropped and rebuilt on the next tag/recipe reload.
+     */
+    private static void registerDerived(ItemStack item, AspectList aspects, boolean complex) {
+        if (item == null || item.isEmpty()) {
+            return;
+        }
+        AspectList incoming = aspects == null ? new AspectList() : aspects.copy();
+        if (!complex) {
+            AspectHelper.putDerivedOverride(item, incoming);
+            return;
+        }
+        AspectList existing = AspectHelper.getObjectAspects(item);
+        AspectList merged = existing == null ? incoming : existing.copy().merge(incoming);
+        AspectHelper.putDerivedOverride(item, merged);
+    }
+
      
+    /**
+     * Applies pending tag registrations whose tags are now bound. Tags that
+     * still cannot be resolved stay pending for the next update instead of
+     * being dropped.
+     */
     public static void flushPendingTags() {
         if (PENDING_TAGS.isEmpty()) {
             return;
         }
+        List<PendingTag> remaining = new ArrayList<>();
         for (PendingTag pending : PENDING_TAGS) {
             Identifier loc = Identifier.tryParse(pending.name());
-            if (loc != null) {
-                applyTag(pending.name(), ItemTags.create(loc), pending.aspects(), pending.complex());
+            TagKey<Item> tagKey = loc == null ? null : ItemTags.create(loc);
+            HolderSet.Named<Item> tag = tagKey == null ? null : getItemTag(tagKey);
+            if (tag == null || !tag.isBound()) {
+                remaining.add(pending);
+                continue;
             }
+            applyTag(pending.name(), tagKey, pending.aspects(), pending.complex());
         }
         PENDING_TAGS.clear();
+        PENDING_TAGS.addAll(remaining);
+    }
+
+    /**
+     * Rebuilds every data-derived aspect layer after a tag or recipe reload:
+     * drops derived entries, re-applies the retained tag registrations,
+     * rebuilds the recipe output index and publishes one generation bump.
+     *
+     * <p>The code-defined aspect registry is never cleared; direct
+     * registrations stay in place. Potion stacks are re-registered by the
+     * server reload listener after this, because their aspects depend on
+     * brewing recipes.</p>
+     */
+    public static void reloadAspectTags() {
+        AspectHelper.beginBatch();
+        try {
+            arcaneresearch.common.lib.crafting.ArcaneresearchCraftingManager.invalidateCaches();
+            AspectHelper.clearDerivedTags();
+            for (PendingTag retained : RETAINED_TAGS) {
+                Identifier loc = Identifier.tryParse(retained.name());
+                if (loc != null) {
+                    applyTag(retained.name(), ItemTags.create(loc), retained.aspects(), retained.complex());
+                }
+            }
+            // A pending registration whose tag is now bound was just applied;
+            // keep only the tags that still cannot resolve.
+            PENDING_TAGS.removeIf(pending -> {
+                Identifier loc = Identifier.tryParse(pending.name());
+                HolderSet.Named<Item> tag = loc == null ? null : getItemTag(ItemTags.create(loc));
+                return tag != null && tag.isBound();
+            });
+        } finally {
+            AspectHelper.endBatch();
+        }
     }
 
     public static void registerComplexObjectTag(ItemStack item, AspectList aspects) {

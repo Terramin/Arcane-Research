@@ -7,6 +7,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -26,8 +27,31 @@ public final class InvScanServer {
     private InvScanServer() {
     }
 
+    /**
+     * Wallet reward key. Deliberately the legacy item-only identity: existing
+     * scan progress is keyed by it and must not be lost.
+     */
     public static String itemScanKey(ItemStack stack) {
         return ITEM_SCAN_PREFIX + RegsHelper.itemKey(stack.getItem());
+    }
+
+    /**
+     * Display identity of a scanned stack: the item id plus the full component
+     * patch, so a potion, an enchanted book and a damaged tool no longer share
+     * one display cache entry.
+     */
+    public static String displayScanKey(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return ITEM_SCAN_PREFIX + "empty";
+        }
+        Identifier id = RegsHelper.itemKey(stack.getItem());
+        if (id == null) {
+            return ITEM_SCAN_PREFIX + "empty";
+        }
+        net.minecraft.core.component.DataComponentPatch patch = stack.getComponentsPatch();
+        return patch.isEmpty()
+                ? ITEM_SCAN_PREFIX + id
+                : ITEM_SCAN_PREFIX + id + "#" + patch;
     }
 
     private static boolean holdingThaumometerOnCursor(ServerPlayer player) {
