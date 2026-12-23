@@ -118,7 +118,11 @@ class CrucibleWiringTest {
 
         String handler = java("arcaneresearch/common/lib/events/TagReloadHandler.java");
         assertTrue(handler.contains("TagsUpdatedEvent"));
-        assertTrue(handler.contains("ArcaneresearchApi.flushPendingTags()"));
+        // The reload entry point rebuilds the retained tag layer and applies
+        // any pending registration whose tag is now bound.
+        assertTrue(handler.contains("ArcaneresearchApi.reloadAspectTags()"));
+        assertTrue(api.contains("publicstaticvoidreloadAspectTags()"));
+        assertTrue(api.contains("RETAINED_TAGS"));
     }
 
     @Test
