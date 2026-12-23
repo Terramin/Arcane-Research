@@ -24,6 +24,7 @@ public class FocusPouchMenu extends AbstractContainerMenu implements ContainerLi
 
     private final Player player;
     private final ItemStack pouch;
+    private final ItemStack pouchSnapshot;
     private final InteractionHand hand;
     private final int blockedSlot;
     private final SimpleContainer pouchInventory;
@@ -37,9 +38,11 @@ public class FocusPouchMenu extends AbstractContainerMenu implements ContainerLi
         this.player = playerInventory.player;
         this.hand = hand;
         this.pouch = player.getItemInHand(hand);
-        this.blockedSlot = (hand == InteractionHand.MAIN_HAND)
-                ? playerInventory.selected + POUCH_SIZE + 27
-                : -1;
+        // Snapshot of the pouch the menu was opened for: the held stack may be
+        // replaced by a different pouch while the menu stays open.
+        this.pouchSnapshot = pouch.copy();
+        int blockedHotbar = blockedHotbarIndex(hand, playerInventory.selected);
+        this.blockedSlot = blockedHotbar >= 0 ? blockedHotbar + POUCH_SIZE + 27 : -1;
 
         this.pouchInventory = new SimpleContainer(POUCH_SIZE) {
             @Override
@@ -127,7 +130,30 @@ public class FocusPouchMenu extends AbstractContainerMenu implements ContainerLi
 
     @Override
     public boolean stillValid(@NotNull Player player) {
-        return player.getItemInHand(hand).getItem() instanceof ItemFocusPouch;
+        ItemStack held = player.getItemInHand(hand);
+        return held.getItem() instanceof ItemFocusPouch && isSamePouch(held, pouchSnapshot);
+    }
+
+    /**
+     * Identity check for the pouch the menu was opened for: the held stack must
+     * be the same item, count and components/NBT. A plain item-type check would
+     * keep the menu bound to a pouch that is no longer in the player's hand.
+     */
+    public static boolean isSamePouch(ItemStack held, ItemStack opened) {
+        if (held == null || opened == null || held.isEmpty() || opened.isEmpty()) {
+            return false;
+        }
+        return held.getCount() == opened.getCount()
+                && ItemStack.isSameItemSameTags(held, opened);
+    }
+
+    /**
+     * Hotbar index whose slot must stay blocked while the pouch GUI is open, or -1 when nothing
+     * is blocked. Only a pouch held in the main hand occupies a hotbar slot; an off-hand pouch
+     * must leave the whole hotbar usable.
+     */
+    public static int blockedHotbarIndex(InteractionHand hand, int selectedSlot) {
+        return hand == InteractionHand.MAIN_HAND ? selectedSlot : -1;
     }
 
     @Override
@@ -136,17 +162,26 @@ public class FocusPouchMenu extends AbstractContainerMenu implements ContainerLi
         if (player.level().isClientSide) return;
         if (!(pouch.getItem() instanceof ItemFocusPouch pouchItem)) return;
 
-        if (player.getItemInHand(hand) != pouch) {
-            return;
-        }
-
         NonNullList<ItemStack> contents = NonNullList.withSize(POUCH_SIZE, ItemStack.EMPTY);
         for (int i = 0; i < POUCH_SIZE; i++) {
-            ItemStack stack = pouchInventory.getItem(i);
-            contents.set(i, stack);
+            contents.set(i, pouchInventory.getItem(i));
         }
+        boolean stillHeld = savePouchContents(pouchItem, pouch, contents, player.getItemInHand(hand));
+        if (stillHeld) {
+            player.setItemInHand(hand, pouch);
+        }
+    }
+
+    /**
+     * Writes the GUI contents back into the pouch stack and reports whether the pouch is still
+     * the stack in the player's hand. The contents are saved even when the pouch moved to
+     * another slot (off-hand swap, drop, ...), otherwise every focus placed in the GUI would be
+     * lost; the held stack is only refreshed when it still is the pouch.
+     */
+    public static boolean savePouchContents(ItemFocusPouch pouchItem, ItemStack pouch,
+                                            NonNullList<ItemStack> contents, ItemStack inHand) {
         pouchItem.setInventory(pouch, contents);
-        player.setItemInHand(hand, pouch);
+        return inHand == pouch;
     }
 
     public Container getPouchInventory() {

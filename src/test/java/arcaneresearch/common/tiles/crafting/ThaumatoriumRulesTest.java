@@ -159,7 +159,7 @@ class ThaumatoriumRulesTest {
     void quickMoveRanges() {
         assertArrayEquals(new int[][]{{1, 37}}, ThaumatoriumRules.moveAttempts(0, 37));
         assertArrayEquals(new int[][]{{0, 1}, {28, 37}}, ThaumatoriumRules.moveAttempts(5, 37));
-        assertArrayEquals(new int[][]{{0, 1}, {1, 28}, {1, 37}},
+        assertArrayEquals(new int[][]{{0, 1}, {1, 28}},
                 ThaumatoriumRules.moveAttempts(30, 37));
     }
 

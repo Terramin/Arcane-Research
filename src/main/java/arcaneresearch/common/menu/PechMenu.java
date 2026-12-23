@@ -171,7 +171,7 @@ public class PechMenu extends AbstractContainerMenu implements ContainerListener
                 return;
             }
             if (ItemStack.isSameItemSameTags(existing, s)
-                    && existing.getCount() + s.getCount() < existing.getMaxStackSize()) {
+                    && existing.getCount() + s.getCount() <= existing.getMaxStackSize()) {
                 existing.grow(s.getCount());
                 return;
             }

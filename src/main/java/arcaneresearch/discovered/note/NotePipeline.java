@@ -97,8 +97,7 @@ public final class NotePipeline {
         for (Aspect tag : tags) {
             if (tag != null && !working.hasAspect(tag)
                     && Byte.toUnsignedInt(working.failed(tag.getTag())) < 100) {
-                working = working.addFailed(tag.getTag(),
-                        (byte) Math.round((2 + rng.nextInt(loss)) / 10.0F));
+                working = working.addFailed(tag.getTag(), failureWeight(rng, loss));
             }
         }
 
@@ -134,6 +133,16 @@ public final class NotePipeline {
         }
         NoteData updated = markInsightStage(working.withRequirements(requirements));
         return new Progress(updated, progressed);
+    }
+
+    /**
+     * Failure mark of one wrong aspect. The roll is a fraction of a point, but
+     * the counter is a byte and the UI only reacts at whole steps, so it is
+     * rounded up to at least one - otherwise every real loss value (1..3)
+     * produced 0 and the counter never moved.
+     */
+    private static byte failureWeight(RandomSource rng, int loss) {
+        return (byte) Math.max(1, Math.round((2 + rng.nextInt(loss)) / 10.0F));
     }
 
     /**

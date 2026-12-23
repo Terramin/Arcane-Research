@@ -194,7 +194,27 @@ public class SealMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NotNull Player player) {
-        return true;
+        if (player == null || seal == null || seal.getSeal() == null || seal.getSealPos() == null) {
+            return false;
+        }
+        BlockPos pos = seal.getSealPos().pos;
+        if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
+            return false;
+        }
+        Level level = player.level();
+        return level != null
+                && SealHandler.getSealEntity(level.dimension(), seal.getSealPos()) != null;
+    }
+
+    /**
+     * Seal settings are owner-only. A seal without an owner (saved by an older
+     * version before ownership existed) stays editable so it cannot become
+     * permanently locked out.
+     */
+    private boolean canModify(Player player) {
+        if (player == null || seal == null) return false;
+        String owner = seal.getOwner();
+        return owner == null || owner.isEmpty() || owner.equals(player.getUUID().toString());
     }
 
     @Override
@@ -219,6 +239,7 @@ public class SealMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(@NotNull Player player, int buttonId) {
+        if (!canModify(player)) return false;
         boolean result = handleButton(buttonId);
         if (result && !player.level().isClientSide) {
             syncSeal(player);
@@ -321,6 +342,7 @@ public class SealMenu extends AbstractContainerMenu {
         if (slotId >= 0 && slotId < slots.size() && currentCategory == ISealGui.CAT_FILTER) {
             Slot slot = slots.get(slotId);
             if (slot instanceof GhostSlot && seal.getSeal() instanceof ISealConfigFilter) {
+                if (!canModify(player)) return;
                 if (!player.level().isClientSide) {
                     handleGhostSlotClick(slot, button, clickType);
                 }

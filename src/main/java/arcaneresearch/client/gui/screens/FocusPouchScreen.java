@@ -21,12 +21,14 @@ public class FocusPouchScreen extends AbstractContainerScreen<FocusPouchMenu> {
         this.imageWidth = 175;
         this.imageHeight = 232;
         this.inventoryLabelY = this.imageHeight - 94;
-        this.blockSlot = playerInventory.selected;
+        // Only a main-hand pouch occupies a blocked hotbar slot; an off-hand pouch has none.
+        this.blockSlot = FocusPouchMenu.blockedHotbarIndex(menu.getHand(), playerInventory.selected);
     }
     @Override
     protected void containerTick() {
         super.containerTick();
         if (this.minecraft != null && this.minecraft.player != null
+                && this.blockSlot >= 0
                 && this.minecraft.player.getInventory().getItem(this.blockSlot).isEmpty()) {
             this.minecraft.player.closeContainer();
         }
@@ -43,14 +45,16 @@ public class FocusPouchScreen extends AbstractContainerScreen<FocusPouchMenu> {
         int x = this.leftPos;
         int y = this.topPos;
         graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
-        graphics.blit(TEXTURE, x + 8 + blockSlot * 18, y + 209, 240, 0, 16, 16);
+        if (blockSlot >= 0) {
+            graphics.blit(TEXTURE, x + 8 + blockSlot * 18, y + 209, 240, 0, 16, 16);
+        }
     }
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
     }
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.minecraft != null) {
+        if (this.blockSlot >= 0 && this.minecraft != null) {
             for (KeyMapping hotbarKey : this.minecraft.options.keyHotbarSlots) {
                 if (hotbarKey.matches(keyCode, scanCode)) {
                     return true;

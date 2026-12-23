@@ -8,7 +8,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import arcaneresearch.api.capabilities.IRiftJar;
+import arcaneresearch.api.capabilities.IRiftState;
 import arcaneresearch.common.entities.EntityFluxRift;
+import arcaneresearch.common.lib.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.common.lib.utils.EntityUtils;
 import arcaneresearch.common.tiles.TileArcaneresearch;
 import arcaneresearch.init.ModBlockEntities;
@@ -117,17 +120,39 @@ public class TileRiftMonitor extends TileArcaneresearch {
     }
 
     public int getComparatorOutput() {
-        Entity entity = target.get();
-        if (entity instanceof EntityFluxRift rift) {
+        IRiftState state = getRiftState();
+        if (state != null) {
             double ratio;
             if (mode) {
-                ratio = ((double) rift.getRiftStability() + 100.0) / 200.0;
+                ratio = ((double) state.getRiftStability() + 100.0) / 200.0;
             } else {
-                ratio = Math.min((double) rift.getRiftSize() / 200.0, 200.0);
+                ratio = Math.min((double) state.getRiftSize() / 200.0, 200.0);
             }
             return (int) (Math.floor(ratio * 14.0) + Math.signum(ratio));
         }
         return 0;
+    }
+
+    /**
+     * The monitored state: the watched rift entity, or the rift stored in the
+     * jar directly below. Both are read through {@link IRiftState}.
+     */
+    @Nullable
+    public IRiftState getRiftState() {
+        Entity entity = target.get();
+        if (entity instanceof IRiftState state) {
+            return state;
+        }
+        if (level != null) {
+            net.minecraft.world.level.block.entity.BlockEntity below =
+                    level.getBlockEntity(worldPosition.below());
+            IRiftJar jar = below == null ? null
+                    : below.getCapability(ArcaneresearchCapabilities.RIFT_JAR).orElse(null);
+            if (jar != null && jar.hasRift()) {
+                return jar;
+            }
+        }
+        return null;
     }
 
     protected void loadTargetFromID() {

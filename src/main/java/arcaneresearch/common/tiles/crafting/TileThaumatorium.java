@@ -156,7 +156,11 @@ public class TileThaumatorium extends TileArcaneresearchInventory implements IAs
         boolean done = true;
         tile.currentSuction = null;
 
-        AspectList need = tile.recipeEssentia.get(tile.currentCraft);
+        // The selected recipe is authoritative. recipeEssentia is only the
+        // synchronized display copy and may still be empty right after a chunk
+        // load; using it here would make the furnace think it is done and then
+        // fail completeRecipe() forever without ever requesting essentia.
+        AspectList need = aspectsForCraft(tile);
 
         for (Aspect aspect : need.getAspectsSortedByName()) {
             if (!ThaumatoriumRules.isSatisfied(
@@ -311,6 +315,20 @@ public class TileThaumatorium extends TileArcaneresearchInventory implements IAs
         currentSuction = null;
     }
 
+    /**
+     * Aspects required by the craft in progress. The resolved recipe wins over
+     * the synchronized display list so a late catalogue cannot stall the craft.
+     */
+    private static AspectList aspectsForCraft(TileThaumatorium tile) {
+        if (tile.currentRecipe != null) {
+            return tile.currentRecipe.getAspects();
+        }
+        if (ThaumatoriumRules.isRecipeSlotValid(tile.currentCraft, tile.recipeEssentia.size())) {
+            return tile.recipeEssentia.get(tile.currentCraft);
+        }
+        return new AspectList();
+    }
+
     private void ensureTopBlock() {
         if (level == null || level.isClientSide) return;
 
@@ -412,7 +430,9 @@ public class TileThaumatorium extends TileArcaneresearchInventory implements IAs
     }
 
     void fill() {
-        if (level == null || currentSuction == null) return;
+        // Without a resolved recipe addToContainer() rejects the essentia and
+        // the unit taken from the tube would be destroyed.
+        if (level == null || currentSuction == null || currentRecipe == null) return;
 
         Direction facing = getFacing();
         int suction = ThaumatoriumRules.SUCTION;
@@ -516,12 +536,14 @@ public class TileThaumatorium extends TileArcaneresearchInventory implements IAs
 
     @Override
     public boolean isConnectable(Direction face) {
-        return face != getFacing();
+        // The facing side is the item output. It is not an essentia output,
+        // so transports attached there must still be able to feed the furnace.
+        return face != null;
     }
 
     @Override
     public boolean canInputFrom(Direction face) {
-        return face != getFacing();
+        return face != null;
     }
 
     @Override
