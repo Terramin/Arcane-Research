@@ -2,7 +2,7 @@
 
 A **Thaumcraft-like magic mod** for Minecraft - aspects, aura, research, wands, alchemy, golemancy and eldritch secrets.
 
-Available for Minecraft 1.20.1 Forge (stable) and NeoForge 26.4 (development).
+Available for Minecraft 1.20.1 Forge and NeoForge 26.4
 
 
 
@@ -21,6 +21,7 @@ Clone a specific branch:
 
 ```sh
 git clone -b forge/1.20.1 https://github.com/Terramin/Arcane-Research.git
+git clone -b neoforge/26.4 https://github.com/Terramin/Arcane-Research.git
 ```
 
 ## Contributors
