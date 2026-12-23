@@ -66,9 +66,8 @@ public class ArcaneresearchPlantFeature extends Feature<NoneFeatureConfiguration
                                          PlantType type, int x, int y, int z,
                                          BlockPos.MutableBlockPos scratch) {
         if (type.requiresSand()) {
-            return ground.is(Blocks.SAND)
-                    || ground.is(Blocks.RED_SAND)
-                    || ground.is(Blocks.GRASS_BLOCK);
+            return ground.is(BlockTags.SAND)
+                    || ground.is(net.minecraftforge.common.Tags.Blocks.SAND);
         }
         if (type.requiresCave()) {
             boolean caveOk = (ground.is(BlockTags.BASE_STONE_OVERWORLD)

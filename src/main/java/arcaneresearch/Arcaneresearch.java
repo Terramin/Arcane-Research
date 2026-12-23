@@ -69,7 +69,7 @@ import java.util.Objects;
 public class Arcaneresearch {
     public static final String MODID = "arcaneresearch";
     public static final String MODNAME = "Arcaneresearch";
-    public static final String VERSION = "6.2.0";
+    public static final String VERSION = "1.0.0";
     public static final ArcaneLogger LOGGER = ArcaneLogger.forCategory(ProfileCategory.CORE);
     private static Arcaneresearch instance;
     public Arcaneresearch(FMLJavaModLoadingContext context) {

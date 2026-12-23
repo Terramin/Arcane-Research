@@ -36,15 +36,12 @@ public class BlockCinderpearl extends BushBlock {
         return SHAPE;
     }
     /**
-     * Allows placement on sand, dirt, terracotta, and sandstone-like soils.
+     * Allows placement on sand only.
      */
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return state.is(BlockTags.SAND)
-                || state.is(BlockTags.DIRT)
-                || state.is(BlockTags.TERRACOTTA)
-                || state.is(net.minecraftforge.common.Tags.Blocks.SAND)
-                || state.is(net.minecraftforge.common.Tags.Blocks.SANDSTONE);
+                || state.is(net.minecraftforge.common.Tags.Blocks.SAND);
     }
 
     @Override
