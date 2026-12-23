@@ -170,7 +170,7 @@ public class PechMenu extends AbstractContainerMenu {
                 return;
             }
             if (ItemStack.isSameItemSameComponents(existing, s)
-                    && existing.getCount() + s.getCount() < existing.getMaxStackSize()) {
+                    && existing.getCount() + s.getCount() <= existing.getMaxStackSize()) {
                 existing.grow(s.getCount());
                 return;
             }

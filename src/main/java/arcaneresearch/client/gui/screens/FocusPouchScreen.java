@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 import arcaneresearch.Arcaneresearch;
@@ -19,7 +18,7 @@ public class FocusPouchScreen extends AbstractContainerScreen<FocusPouchMenu> {
         super(menu, playerInventory, title, 175, 232);
         this.inventoryLabelY = this.imageHeight - 94;
         // Only a main-hand pouch occupies a blocked hotbar slot; an off-hand pouch has none.
-        this.blockSlot = menu.getHand() == InteractionHand.MAIN_HAND ? playerInventory.getSelectedSlot() : -1;
+        this.blockSlot = FocusPouchMenu.blockedHotbarIndex(menu.getHand(), playerInventory.getSelectedSlot());
     }
     @Override
     protected void containerTick() {

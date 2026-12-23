@@ -2,12 +2,14 @@ package arcaneresearch.common.lib.network.misc;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import arcaneresearch.api.capabilities.ArcaneresearchCapabilities;
 import arcaneresearch.api.crafting.CrucibleRecipe;
+import arcaneresearch.common.menu.ThaumatoriumMenu;
+import arcaneresearch.common.tiles.crafting.ThaumatoriumRules;
 import arcaneresearch.common.tiles.crafting.TileThaumatorium;
 
 import java.util.function.Supplier;
@@ -61,42 +63,57 @@ public class PacketSelectThaumotoriumRecipeToServer implements net.minecraft.net
     public void handle(net.neoforged.neoforge.network.handling.IPayloadContext ctx) {
         PacketSelectThaumotoriumRecipeToServer packet = this;
         ctx.enqueueWork(() -> {
-            ServerPlayer player = (ServerPlayer) ctx.player();
+            Player player = ctx.player();
             if (player == null) return;
-            Level level = player.level();
-            BlockPos bp = BlockPos.of(packet.pos);
-            if (level == null || bp == null) return;
-            BlockEntity be = level.getBlockEntity(bp);
-            if (!(be instanceof TileThaumatorium thaumatorium)) return;
-            boolean flag = false;
-            int i = 0;
-            for (int idx = 0; idx < thaumatorium.recipeHash.size(); idx++) {
-                if (packet.recipeHash == thaumatorium.recipeHash.get(idx)) {
-                    thaumatorium.recipeEssentia.remove(idx);
-                    thaumatorium.recipePlayer.remove(idx);
-                    thaumatorium.recipeHash.remove(idx);
-                    thaumatorium.clearCurrentRecipe();
-                    flag = true;
-                    break;
-                }
-                i++;
-            }
-            if (!flag && arcaneresearch.common.tiles.crafting.ThaumatoriumRules.canAddRecipe(
-                    thaumatorium.recipeHash.size(), thaumatorium.maxRecipes)) {
-                for (CrucibleRecipe cr : thaumatorium.recipes) {
-                    if (cr.hash == packet.recipeHash) {
-                        thaumatorium.recipeEssentia.add(cr.getAspects().copy());
-                        thaumatorium.recipePlayer.add(player.getName().getString());
-                        thaumatorium.recipeHash.add(cr.hash);
-                        flag = true;
-                        break;
-                    }
-                }
-            }
-            if (flag) {
-                thaumatorium.setChanged();
-                thaumatorium.syncTile(false);
-            }
+            applySelection(player, BlockPos.of(packet.pos), packet.recipeHash);
         });
+    }
+
+    /**
+     * Applies a recipe selection after validating the sender: the furnace must
+     * exist, the sender must have its menu open and be within interaction
+     * distance, and a recipe may only be added when the sender can select it.
+     * Rejected requests leave the furnace untouched.
+     *
+     * @return true when the furnace's recipe lists changed
+     */
+    public static boolean applySelection(Player player, BlockPos pos, int recipeHash) {
+        if (player == null || pos == null) return false;
+        Level level = player.level();
+        if (level == null || level.isClientSide()) return false;
+        BlockEntity be = level.getBlockEntity(pos);
+        if (!(be instanceof TileThaumatorium thaumatorium)) return false;
+        if (!(player.containerMenu instanceof ThaumatoriumMenu menu)
+                || menu.getBlockEntity() != thaumatorium) {
+            return false;
+        }
+        if (!thaumatorium.stillValid(player)) return false;
+
+        boolean changed = false;
+        int index = thaumatorium.recipeHash.indexOf(recipeHash);
+        if (index >= 0) {
+            thaumatorium.recipeEssentia.remove(index);
+            thaumatorium.recipePlayer.remove(index);
+            thaumatorium.recipeHash.remove(index);
+            thaumatorium.clearCurrentRecipe();
+            changed = true;
+        } else if (ThaumatoriumRules.canAddRecipe(
+                thaumatorium.recipeHash.size(), thaumatorium.maxRecipes)) {
+            for (CrucibleRecipe cr : thaumatorium.recipes) {
+                if (cr.hash != recipeHash) continue;
+                if (!cr.catalystMatches(thaumatorium.getItem(0))) break;
+                if (!ArcaneresearchCapabilities.knowsResearchStrict(player, cr.getResearch())) break;
+                thaumatorium.recipeEssentia.add(cr.getAspects().copy());
+                thaumatorium.recipePlayer.add(player.getName().getString());
+                thaumatorium.recipeHash.add(cr.hash);
+                changed = true;
+                break;
+            }
+        }
+        if (changed) {
+            thaumatorium.setChanged();
+            thaumatorium.syncTile(false);
+        }
+        return changed;
     }
 }

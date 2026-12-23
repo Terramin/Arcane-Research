@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:gui_audit_hex_economy_wallet",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:warp_arena"
+}

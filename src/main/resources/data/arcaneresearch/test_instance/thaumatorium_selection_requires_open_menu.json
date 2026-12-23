@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:thaumatorium_selection_requires_open_menu",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:warp_arena"
+}

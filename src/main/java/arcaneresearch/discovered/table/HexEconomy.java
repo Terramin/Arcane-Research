@@ -57,10 +57,12 @@ public final class HexEconomy {
         }
         if (hasWallet) {
             try {
-                ScanWallet.remove(player, aspect, 1);
-            } catch (Exception ignored) {
+                // Only report success when the wallet was actually debited;
+                // otherwise the aspect would be placed for free.
+                return ScanWallet.remove(player, aspect, 1) > 0;
+            } catch (Exception e) {
+                return false;
             }
-            return true;
         }
         if (tile == null) {
             return false;

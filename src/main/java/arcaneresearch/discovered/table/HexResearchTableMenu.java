@@ -22,7 +22,6 @@ public class HexResearchTableMenu extends AbstractContainerMenu {
                                 HexNoteTableTile tile) {
         this(type, id, playerInventory,
                 tile == null ? new SimpleContainer(HexNoteTableTile.SIZE) : tile,
-                false,
                 tile == null ? null : tile.getBlockPos());
     }
 
@@ -32,15 +31,16 @@ public class HexResearchTableMenu extends AbstractContainerMenu {
 
     private HexResearchTableMenu(MenuType<?> type, int id, Inventory playerInventory,
                                  ClientInit init) {
-        this(type, id, playerInventory, init.container,
-                init.container instanceof SimpleContainer, init.pos);
+        this(type, id, playerInventory, init.container, init.pos);
     }
 
     private HexResearchTableMenu(MenuType<?> type, int id, Inventory playerInventory,
-                                 Container tableInv, boolean owned, BlockPos tilePos) {
+                                 Container tableInv, BlockPos tilePos) {
         super(type, id);
         this.tableInv = tableInv;
-        this.owned = owned;
+        // "owned" means the menu itself owns a detached fallback container, so
+        // its contents must be handed back to the player when the menu closes.
+        this.owned = tableInv instanceof SimpleContainer;
         this.tilePos = tilePos;
         this.addSlot(new Slot(tableInv, 0, 14, 10, net.minecraft.world.inventory.Slot.Section.INPUT) {
             @Override
@@ -119,8 +119,14 @@ public class HexResearchTableMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NotNull Player player) {
-        if (owned || tilePos == null) {
-            return true;
+        if (player == null || tilePos == null) {
+            return false;
+        }
+        // Without a bound table there is nothing the player could still be
+        // using, so a detached menu (e.g. the client failed to find the tile)
+        // must not stay valid just because it owns its fallback container.
+        if (!(tableInv instanceof HexNoteTableTile)) {
+            return false;
         }
         return player.distanceToSqr(
                 tilePos.getX() + 0.5D, tilePos.getY() + 0.5D,

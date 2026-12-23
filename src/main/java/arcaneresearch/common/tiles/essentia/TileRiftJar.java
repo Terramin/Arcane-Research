@@ -7,7 +7,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -33,14 +32,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 
-
-
-
-
-
-
-
-
+/**
+ * Block entity of the Rift in a Jar.
+ *
+ * <p>The complete rift state (seed, size, instability, collapse flag and age)
+ * lives in the {@link RiftJar} capability; the block entity only persists and
+ * syncs it. While the jar contains a rift it exposes a void item handler:
+ * inserted items are destroyed and destabilise the rift.</p>
+ */
 public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch {
     protected final RiftJar rift = new RiftJar(0, 0) {
         @Override
@@ -51,15 +50,15 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     };
     protected final ResourceHandler<ItemResource> voidInventory = new VoidInventory();
     protected final StabilityJournal stabilityJournal = new StabilityJournal();
-    protected int stability;
-    protected long lastStabilityUpdate;
 
     /**
      * Extra state lives in its own child so loading does not have to copy the
-     * whole block-entity tag; legacy flat saves are still accepted.
+     * whole block-entity tag; legacy flat saves are still accepted. Every key
+     * written by {@link #portSaveExtra} must be listed here or the filtered
+     * decoder silently drops it.
      */
     private static final MapCodec<CompoundTag> EXTRA_CODEC =
-            WholeTagCodec.child("RiftJar", "stability", "lastStabUpdate");
+            WholeTagCodec.child("RiftJar", "stability", "lastStabUpdate", "collapse", "age");
 
     public TileRiftJar(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -70,27 +69,81 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, TileRiftJar tile) {
-        if (level.getGameTime() - tile.lastStabilityUpdate >= 100L) {
-
-
-
-            tile.setRiftStability(Math.min(0,
-                    (int) ((long) tile.stability + tile.lastStabilityUpdate / 100L)));
+        if (level.isClientSide()) {
+            return;
+        }
+        // Recovery is elapsed-time based and owned by the rift state itself.
+        if (tile.rift.tick(level.getGameTime())) {
+            tile.onStabilityChanged();
         }
     }
 
-    public void setRiftStability(int newStability) {
-        if (this.stability == newStability) {
+    public void setRiftStability(float newStability) {
+        float before = rift.getRiftStability();
+        rift.setRiftStability(newStability);
+        if (rift.getRiftStability() == before) {
             return;
         }
-        this.stability = newStability;
-        this.lastStabilityUpdate = level != null ? level.getGameTime() : 0L;
+        if (level != null) {
+            // Any external change restarts the recovery timer, as in the original.
+            rift.setLastUpdate(level.getGameTime());
+        }
+        onStabilityChanged();
+    }
+
+    public float getStability() {
+        return rift.getRiftStability();
+    }
+
+    public boolean hasRift() {
+        return rift.hasRift();
+    }
+
+    public FluxRiftReconstructor getRift() {
+        return rift.getRift();
+    }
+
+    public IRiftJar getRiftJar() {
+        return rift;
+    }
+
+    public void readRiftFromItem(ItemStack stack) {
+        if (!BlockRiftJarItem.hasRiftTag(stack)) {
+            return;
+        }
+        RiftJar stored = BlockRiftJarItem.readState(stack);
+        rift.setRift(stored.getRift());
+        rift.setRiftStability(stored.getRiftStability());
+        rift.setCollapsing(stored.isCollapsing());
+        rift.setRiftAge(stored.getRiftAge());
+        // The item may have been in a chest for a long time: re-anchor recovery.
+        rift.setLastUpdate(level != null ? level.getGameTime() : 0L);
+        // setRift synced before the rest of the state was applied; sync again.
+        onRiftChanged();
+    }
+
+    public void writeRiftToItem(ItemStack stack) {
+        BlockRiftJarItem.writeState(stack, rift);
+    }
+
+    protected void onRiftChanged() {
+        if (level != null && !level.isClientSide()) {
+            syncTile(true);
+        }
+    }
+
+    /**
+     * Sends the instability to nearby clients (and plays the local spark on the
+     * client that receives it), matching the original packet behaviour.
+     */
+    protected void onStabilityChanged() {
         if (level == null) {
             return;
         }
         if (!level.isClientSide()) {
+            setChanged();
             CompoundTag tag = new CompoundTag();
-            tag.putInt("stability", stability);
+            tag.putFloat("stability", rift.getRiftStability());
             PacketHandler.sendToNear(new PacketTileToClient(worldPosition, tag),
                     new arcaneresearch.common.lib.network.PacketHandler.TargetPoint(
                             worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
@@ -106,47 +159,6 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
                     worldPosition.getY() + rand.nextDouble() * 0.75,
                     worldPosition.getZ() + 0.1865 + rand.nextDouble() * 0.626,
                     1.5f, r, g, b, 1.0f);
-        }
-    }
-
-    public int getStability() {
-        return stability;
-    }
-
-    public boolean hasRift() {
-        return rift.hasRift();
-    }
-
-    public FluxRiftReconstructor getRift() {
-        return rift.getRift();
-    }
-
-
-
-
-
-    public IRiftJar getRiftJar() {
-        return rift;
-    }
-
-    public void readRiftFromItem(ItemStack stack) {
-        CompoundTag stackTag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-        if (stackTag.getInt("seed").isPresent()) {
-            rift.setRift(new FluxRiftReconstructor(
-                    BlockRiftJarItem.getRiftSeed(stack), BlockRiftJarItem.getRiftSize(stack)));
-        }
-    }
-
-    public void writeRiftToItem(ItemStack stack) {
-        if (rift.getRift() != null) {
-            BlockRiftJarItem.setRift(stack, rift.getRift().getRiftSeed(), rift.getRift().getRiftSize());
-        }
-    }
-
-    protected void onRiftChanged() {
-        if (level != null && !level.isClientSide()) {
-            syncTile(true);
         }
     }
 
@@ -173,8 +185,10 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
     }
 
     private void portSaveExtra(CompoundTag tag) {
-        tag.putInt("stability", stability);
-        tag.putLong("lastStabUpdate", lastStabilityUpdate);
+        tag.putFloat("stability", rift.getRiftStability());
+        tag.putLong("lastStabUpdate", rift.getLastUpdate());
+        tag.putBoolean("collapse", rift.isCollapsing());
+        tag.putInt("age", rift.getRiftAge());
     }
 
     @Override
@@ -185,17 +199,28 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
 
     private void portLoadExtra(CompoundTag tag) {
         if (tag.contains("stability")) {
-            stability = tag.getIntOr("stability", 0);
+            // Legacy saves used an int for stability; accept both layouts.
+            float stored = tag.getFloat("stability")
+                    .orElseGet(() -> (float) tag.getIntOr("stability", 0));
+            rift.setRiftStability(stored);
         }
         if (tag.contains("lastStabUpdate")) {
-            lastStabilityUpdate = tag.getLongOr("lastStabUpdate", 0L);
+            rift.setLastUpdate(tag.getLongOr("lastStabUpdate", 0L));
+        }
+        if (tag.contains("collapse")) {
+            rift.setCollapsing(tag.getBooleanOr("collapse", false));
+        }
+        if (tag.contains("age")) {
+            rift.setRiftAge(tag.getIntOr("age", 0));
         }
     }
 
     @Override
     public void messageFromServer(CompoundTag nbt) {
+        float stored = nbt.getFloat("stability")
+                .orElseGet(() -> (float) nbt.getIntOr("stability", 0));
         if (nbt.contains("stability")) {
-            setRiftStability(nbt.getIntOr("stability", 0));
+            setRiftStability(stored);
         }
     }
 
@@ -228,7 +253,7 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
                 if (transaction != null) {
                     stabilityJournal.updateSnapshots(transaction);
                 }
-                setRiftStability(Math.max(stability - amount * 3, -200));
+                setRiftStability(rift.getRiftStability() - amount * RiftJar.STABILITY_PER_ITEM);
                 return amount;
             }
             return 0;
@@ -269,17 +294,17 @@ public class TileRiftJar extends arcaneresearch.common.tiles.TileArcaneresearch 
      * Makes the stability drained by voided items transactional: when the
      * insertion is aborted (a simulated probe), the stability is restored.
      */
-    protected class StabilityJournal extends SnapshotJournal<Integer> {
+    protected class StabilityJournal extends SnapshotJournal<Float> {
         @Override
-        protected Integer createSnapshot() {
-            return stability;
+        protected Float createSnapshot() {
+            return rift.getRiftStability();
         }
 
         @Override
-        protected void revertToSnapshot(Integer snapshot) {
-            long previousUpdate = lastStabilityUpdate;
+        protected void revertToSnapshot(Float snapshot) {
+            long previousUpdate = rift.getLastUpdate();
             setRiftStability(snapshot);
-            lastStabilityUpdate = previousUpdate;
+            rift.setLastUpdate(previousUpdate);
         }
     }
 }

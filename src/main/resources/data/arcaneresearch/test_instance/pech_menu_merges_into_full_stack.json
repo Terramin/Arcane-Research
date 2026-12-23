@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:pech_menu_merges_into_full_stack",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:warp_arena"
+}

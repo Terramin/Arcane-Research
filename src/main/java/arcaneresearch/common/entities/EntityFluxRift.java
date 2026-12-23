@@ -31,6 +31,7 @@ import arcaneresearch.api.ArcaneresearchApi;
 import arcaneresearch.api.aspects.Aspect;
 import arcaneresearch.api.aura.AuraHelper;
 import arcaneresearch.api.capabilities.IPlayerWarp;
+import arcaneresearch.api.capabilities.IRiftState;
 import arcaneresearch.api.casters.FocusEngine;
 import arcaneresearch.api.casters.FocusMediumRoot;
 import arcaneresearch.api.casters.FocusPackage;
@@ -51,7 +52,7 @@ import arcaneresearch.init.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-public class EntityFluxRift extends Entity {
+public class EntityFluxRift extends Entity implements IRiftState {
     private static final EntityDataAccessor<Integer> DATA_SEED =
             SynchedEntityData.defineId(EntityFluxRift.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SIZE =
@@ -160,7 +161,7 @@ public class EntityFluxRift extends Entity {
         return this.entityData.get(DATA_STABILITY);
     }
     public void setRiftStability(float stability) {
-        this.entityData.set(DATA_STABILITY, Math.clamp(stability, -100.0f, 100.0f));
+        this.entityData.set(DATA_STABILITY, Math.clamp(stability, IRiftState.MIN_STABILITY, IRiftState.MAX_STABILITY));
     }
     public boolean isCollapsing() {
         return this.entityData.get(DATA_COLLAPSE);
@@ -173,6 +174,10 @@ public class EntityFluxRift extends Entity {
     }
     public void addStability(float amount) {
         setRiftStability(getRiftStability() + amount);
+    }
+    @Override
+    public int getRiftAge() {
+        return tickCount;
     }
     public EnumStability getStability() {
         float stability = getRiftStability();

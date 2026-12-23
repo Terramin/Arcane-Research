@@ -69,7 +69,8 @@ public void renderByItem(ItemStack stack, ItemDisplayContext transform, PoseStac
             try {
                 poseStack.translate(0.5, 0.375, 0.5);
                 RiftGeometry.applyJarScale(poseStack, rift);
-                geometry.render(poseStack, buffer, rift, 0.0f, time, 6);
+                geometry.render(poseStack, buffer, rift,
+                        BlockRiftJarItem.getStability(stack), time, 6);
             } finally {
                 poseStack.popPose();
             }

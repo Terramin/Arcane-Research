@@ -76,7 +76,7 @@ public void render(@NotNull TileRiftJar tile, float partialTicks, @NotNull PoseS
             poseStack.translate(0.5, 0.375, 0.5);
             poseStack.rotate(Axis.YP.rotationDegrees(facing.toYRot()));
             RiftGeometry.applyJarScale(poseStack, rift);
-            geometry.render(poseStack, buffer, rift, 0.0f,
+            geometry.render(poseStack, buffer, rift, tile.getStability(),
                     level.getGameTime() + partialTicks, tess);
         } finally {
             poseStack.popPose();

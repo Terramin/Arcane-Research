@@ -9,6 +9,7 @@ import arcaneresearch.ingametest.AuraNodeDropSimulationTest;
 import arcaneresearch.ingametest.DeviceSimulationTest;
 import arcaneresearch.ingametest.DropSimulationTest;
 import arcaneresearch.ingametest.GolemSimulationTest;
+import arcaneresearch.ingametest.GuiAuditRegressionGameTest;
 import arcaneresearch.ingametest.LifestealSimulationTest;
 import arcaneresearch.ingametest.PlayerDeathPersistenceSimulationTest;
 import arcaneresearch.ingametest.SealSimulationTest;
@@ -110,6 +111,19 @@ public final class ModGameTests {
         test(event, "warp_event_spawns_deep_mist_guardians", WarpSpawnSimulationTest::warpEventSpawnsDeepMistGuardians);
         test(event, "warp_event_roll_spawns_someone", WarpSpawnSimulationTest::warpEventRollSpawnsSomeone);
 
+
+        test(event, "gui_audit_research_shift_click",
+                GuiAuditRegressionGameTest::researchShiftClickDamageableItem);
+        test(event, "gui_audit_research_card_activation",
+                GuiAuditRegressionGameTest::researchCardActivationGuards);
+        test(event, "gui_audit_research_menu_client_factory",
+                GuiAuditRegressionGameTest::researchMenuClientFactory);
+        test(event, "gui_audit_hex_menu_binding",
+                GuiAuditRegressionGameTest::hexMenuBindingAndOwnership);
+        test(event, "gui_audit_hex_economy_wallet",
+                GuiAuditRegressionGameTest::hexEconomyWalletFailure);
+        test(event, "gui_audit_focus_pouch_identity",
+                GuiAuditRegressionGameTest::focusPouchIdentity);
 
         test(event, "structures_and_templates_are_wired", StructuresGameTest::structuresAndTemplatesAreWired);
         test(event, "altar_feature_places_template_and_spawns_cultists",

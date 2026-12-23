@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:gui_audit_focus_pouch_identity",
+  "max_ticks": 400,
+  "structure": "arcaneresearch:warp_arena"
+}

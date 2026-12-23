@@ -1,6 +1,7 @@
 package arcaneresearch.common.tiles.essentia;
 
 import arcaneresearch.api.event.RiftJarVoidItemEvent;
+import arcaneresearch.api.capabilities.RiftJar;
 import arcaneresearch.testutil.TestGame;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.item.ItemStack;
@@ -80,14 +81,23 @@ class RiftJarVoidSimulateTest {
     }
 
     @Test
+    @DisplayName("voiding items drains stability and clamps at the rift minimum")
+    void voidingClampsAtMinimum() {
+        TileRiftJar jar = jar();
+        jar.voidInventory.insert(0, stone(), 1000, null);
+
+        assertEquals(RiftJar.MIN_STABILITY, jar.getStability());
+    }
+
+    @Test
     @DisplayName("aborting the transaction restores the rift stability")
     void abortedTransactionRestoresStability() {
         TileRiftJar jar = jar();
-        int before = jar.stability;
+        float before = jar.getStability();
         try (Transaction tx = Transaction.openRoot()) {
             jar.voidInventory.insert(0, stone(), 4, tx);
-            assertEquals(before - 12, jar.stability);
+            assertEquals(before - 12.0f, jar.getStability());
         }
-        assertEquals(before, jar.stability);
+        assertEquals(before, jar.getStability());
     }
 }

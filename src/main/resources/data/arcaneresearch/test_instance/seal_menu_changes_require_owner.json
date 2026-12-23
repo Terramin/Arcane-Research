@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "arcaneresearch:default",
+  "function": "arcaneresearch:seal_menu_changes_require_owner",
+  "max_ticks": 200,
+  "structure": "arcaneresearch:warp_arena"
+}
