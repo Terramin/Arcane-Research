@@ -64,6 +64,10 @@ git clone -b forge/1.20.1 https://github.com/Terramin/Arcane-Research.git
   <img src="banner/10.gif" width="78%" alt="...">
 </p>
 
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
   ## DISCLAIMER AND ACCEPTANCE OF TERMS
 
 This mod is provided "as is", without warranty of any kind, express or implied. The author(s) are not responsible for any damage, data loss, crashes, errors, compatibility issues, or other problems that may occur as a result of downloading, installing, modifying, launching, or otherwise using this mod.
