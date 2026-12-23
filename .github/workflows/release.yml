@@ -7,9 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       release_number:
-        description: 'Release number (for example 23)'
+        description: 'Release version (for example 25 or 1.0.0)'
         required: true
         type: string
+      channel:
+        description: 'Release channel'
+        required: false
+        default: 'Beta'
+        type: choice
+        options:
+          - Beta
+          - Release
 
 concurrency:
   group: release-${{ github.ref }}
@@ -47,17 +55,20 @@ jobs:
         id: version
         env:
           INPUT_VERSION: ${{ inputs.release_number }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
           if [ -n "$INPUT_VERSION" ]; then
             VERSION="$INPUT_VERSION"
           else
             VERSION="${GITHUB_REF_NAME#Beta_Build_v}"
           fi
-          if ! [[ "$VERSION" =~ ^[0-9]+$ ]]; then
-            echo "Invalid release number: $VERSION" >&2
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Invalid release version: $VERSION" >&2
             exit 1
           fi
+          CHANNEL="${INPUT_CHANNEL:-Beta}"
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
       - name: Build Forge 1.20.1
         working-directory: forge
         env:
@@ -77,19 +88,26 @@ jobs:
       - name: Collect artifacts
         env:
           VERSION: ${{ steps.version.outputs.value }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
         run: |
           FORGE_JAR=$(ls -S forge/build/libs/*.jar | head -n1)
           NEO_JAR=$(ls -S neo/build/libs/*.jar | head -n1)
-          cp "$FORGE_JAR" "Beta.Build.v${VERSION}.Forge.1.20.1.jar"
-          cp "$NEO_JAR" "Beta.Build.v${VERSION}.NeoForge.26.4.jar"
+          cp "$FORGE_JAR" "${CHANNEL}.Build.v${VERSION}.Forge.1.20.1.jar"
+          cp "$NEO_JAR" "${CHANNEL}.Build.v${VERSION}.NeoForge.26.4.jar"
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.value }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
         run: |
-          TAG="Beta_Build_v${VERSION}"
+          TAG="${CHANNEL}_Build_v${VERSION}"
+          TITLE="${CHANNEL} Build v${VERSION}"
+          PRERELEASE=""
+          if [ "$CHANNEL" = "Beta" ]; then
+            PRERELEASE="--prerelease"
+          fi
           NOTES=""
-          for CANDIDATE in "neo/release_notes/Beta_Build_v${VERSION}.md" "forge/release_notes/Beta_Build_v${VERSION}.md"; do
+          for CANDIDATE in "neo/release_notes/${TAG}.md" "forge/release_notes/${TAG}.md"; do
             if [ -f "$CANDIDATE" ]; then
               NOTES="$CANDIDATE"
               break
@@ -97,12 +115,12 @@ jobs:
           done
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if [ -n "$NOTES" ]; then
-              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Beta Build v${VERSION}" --prerelease --notes-file "$NOTES"
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" $PRERELEASE --notes-file "$NOTES"
             else
-              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Beta Build v${VERSION}" --prerelease --generate-notes
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" $PRERELEASE --generate-notes
             fi
           fi
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
-            "Beta.Build.v${VERSION}.Forge.1.20.1.jar" \
-            "Beta.Build.v${VERSION}.NeoForge.26.4.jar" \
+            "${CHANNEL}.Build.v${VERSION}.Forge.1.20.1.jar" \
+            "${CHANNEL}.Build.v${VERSION}.NeoForge.26.4.jar" \
             --clobber
