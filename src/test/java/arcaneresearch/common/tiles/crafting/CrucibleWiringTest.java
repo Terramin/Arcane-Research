@@ -119,7 +119,11 @@ class CrucibleWiringTest {
 
         String handler = java("arcaneresearch/common/lib/events/TagReloadHandler.java");
         assertTrue(handler.contains("TagsUpdatedEvent"));
-        assertTrue(handler.contains("ArcaneresearchApi.flushPendingTags()"));
+        // The reload entry point rebuilds the retained tag layer and applies
+        // any pending registration whose tag is now bound.
+        assertTrue(handler.contains("ArcaneresearchApi.reloadAspectTags()"));
+        assertTrue(api.contains("publicstaticvoidreloadAspectTags()"));
+        assertTrue(api.contains("RETAINED_TAGS"));
     }
 
     @Test
@@ -259,11 +263,12 @@ class CrucibleWiringTest {
     }
 
     @Test
-    @DisplayName("item lookup uses the exact/damage-agnostic/stripped cascade")
+    @DisplayName("item lookup uses the exact/damage-agnostic/cosmetic-agnostic/bare cascade")
     void strippedNbtCascade() {
         String helper = java("arcaneresearch/api/aspects/AspectHelper.java");
-        assertTrue(helper.contains("patch.isPatched(DataComponents.DAMAGE)"));
+        assertTrue(helper.contains("objectTags.get(newObjectKey(itemId,patch))"));
         assertTrue(helper.contains("patch.forget(type->type==DataComponents.DAMAGE)"));
+        assertTrue(helper.contains("withoutCosmetics(patch)"));
         assertTrue(helper.contains("objectTags.get(bare)"));
         String rules = java("arcaneresearch/api/aspects/AspectLookupRules.java");
         assertTrue(rules.contains("withoutDamage("));
