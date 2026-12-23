@@ -29,7 +29,7 @@ public class Aspect {
     private final int blend;
 
     /** Read-only view of every registered aspect, kept for API compatibility. */
-    public static final Map<String, Aspect> aspects = AspectRegistry.view();
+    public static final Map<String, Aspect> aspects = AspectRegistry.liveView();
 
     /**
      * Registers a compound aspect with an explicit texture.

@@ -15,6 +15,9 @@ public final class TagReloadHandler {
 
     @SubscribeEvent
     public static void onTagsUpdated(TagsUpdatedEvent event) {
-        ArcaneresearchApi.flushPendingTags();
+        // A reload is a rebuild, not a one-shot flush: derived entries are
+        // dropped, retained tag registrations re-applied and the recipe index
+        // invalidated, all under one generation bump.
+        ArcaneresearchApi.reloadAspectTags();
     }
 }

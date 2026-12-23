@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
@@ -18,6 +19,55 @@ public class AspectHelper {
     private static final Map<String, AspectList> objectTags = new ConcurrentHashMap<>();
     private static final Map<String, AspectList> entityTags = new ConcurrentHashMap<>();
     private static final Map<String, List<EntityVariant>> entityVariants = new ConcurrentHashMap<>();
+    /** Item keys registered through the reloadable (tag/recipe-derived) layer. */
+    private static final java.util.Set<String> derivedObjectKeys = ConcurrentHashMap.newKeySet();
+    private static final AtomicLong GENERATION = new AtomicLong();
+    private static final Object BATCH_LOCK = new Object();
+    private static int batchDepth;
+    private static boolean batchDirty;
+
+    /**
+     * Monotonic counter bumped whenever registered aspects change. Caches use
+     * it to drop stale entries without polling the whole registry.
+     */
+    public static long aspectGeneration() {
+        return GENERATION.get() + AspectRegistry.generation();
+    }
+
+    private static void bumpGeneration() {
+        synchronized (BATCH_LOCK) {
+            if (batchDepth > 0) {
+                batchDirty = true;
+                return;
+            }
+        }
+        GENERATION.incrementAndGet();
+    }
+
+    /** Starts a batch: the generation is bumped once by {@link #endBatch()}. */
+    public static void beginBatch() {
+        synchronized (BATCH_LOCK) {
+            batchDepth++;
+        }
+    }
+
+    /** Ends a batch and publishes at most one generation bump. */
+    public static void endBatch() {
+        boolean bump;
+        synchronized (BATCH_LOCK) {
+            if (batchDepth == 0) {
+                return;
+            }
+            batchDepth--;
+            bump = batchDepth == 0 && batchDirty;
+            if (bump) {
+                batchDirty = false;
+            }
+        }
+        if (bump) {
+            GENERATION.incrementAndGet();
+        }
+    }
 
     /** One NBT-specific entity registration. */
     private record EntityVariant(List<EntityTagRules.Condition> conditions, AspectList aspects) {
@@ -27,11 +77,11 @@ public class AspectHelper {
 
     /**
      * Resolves aspects using the original cascade: exact tag, tag without the
-     * damage component, then the bare item id.
+     * damage component, tag without cosmetic components, then the bare item id.
      *
-     * <p>The returned list is the shared registry entry: treat it as read-only
-     * and call {@link AspectList#copy()} before mutating it. Registration methods store
-     * copies, so the registry itself is never exposed to writes.</p>
+     * <p>The returned list is a defensive copy: callers own it and may mutate
+     * it without affecting the registry. Empty entries are negative markers
+     * only and never shadow a broader registration.</p>
      *
      * @param stack item to look up
      * @return the matched aspects, or null when the item is not registered
@@ -48,15 +98,20 @@ public class AspectHelper {
         CompoundTag tag = stack.getTag();
         // Fast path for bare stacks (no NBT): a single map lookup, no key/candidate allocation.
         if (tag == null || tag.isEmpty()) {
-            return objectTags.get(itemId.toString());
+            return copyOrNull(objectTags.get(itemId.toString()));
         }
         for (String key : AspectLookupRules.candidates(itemId, tag)) {
             AspectList found = objectTags.get(key);
-            if (found != null) {
-                return found;
+            if (found != null && !found.isEmpty()) {
+                return found.copy();
             }
         }
         return null;
+    }
+
+    @Nullable
+    private static AspectList copyOrNull(@Nullable AspectList aspects) {
+        return aspects == null || aspects.isEmpty() ? null : aspects.copy();
     }
 
     /**
@@ -125,7 +180,11 @@ public class AspectHelper {
         if (itemId == null || aspects == null) {
             return;
         }
-        objectTags.put(AspectLookupRules.key(itemId, tag), aspects.copy());
+        String key = AspectLookupRules.key(itemId, tag);
+        objectTags.put(key, aspects.copy());
+        // A direct registration supersedes the derived layer for this key.
+        derivedObjectKeys.remove(key);
+        bumpGeneration();
     }
 
     /**
@@ -151,6 +210,8 @@ public class AspectHelper {
             }
             return merged;
         });
+        derivedObjectKeys.remove(key);
+        bumpGeneration();
     }
 
     /** @return the registry id of the stack, or null for empty stacks */
@@ -173,6 +234,7 @@ public class AspectHelper {
     public static void registerEntityTag(ResourceLocation entityId, AspectList aspects) {
         if (entityId != null && aspects != null) {
             entityTags.put(entityId.toString(), aspects.copy());
+            bumpGeneration();
         }
     }
 
@@ -196,6 +258,7 @@ public class AspectHelper {
         synchronized (variants) {
             variants.add(variant);
         }
+        bumpGeneration();
     }
 
     /**
@@ -209,7 +272,8 @@ public class AspectHelper {
         if (entityId == null) {
             return null;
         }
-        return entityTags.get(entityId.toString());
+        AspectList found = entityTags.get(entityId.toString());
+        return found == null ? null : found.copy();
     }
 
     /**
@@ -244,7 +308,7 @@ public class AspectHelper {
                     }
                 }
                 if (found != null) {
-                    return found;
+                    return found.copy();
                 }
             }
         }
@@ -275,11 +339,41 @@ public class AspectHelper {
         return getCombinationResult(aspect1, aspect2) != null;
     }
 
+    /**
+     * Registers aspects in the reloadable layer. Entries written here are
+     * dropped by {@link #clearDerivedTags()} when tags or recipes reload,
+     * because they are derived from data rather than declared by code.
+     */
+    public static void putDerivedOverride(ItemStack stack, AspectList aspects) {
+        ResourceLocation itemId = itemId(stack);
+        if (itemId == null || aspects == null) {
+            return;
+        }
+        String key = AspectLookupRules.key(itemId, stack.getTag());
+        objectTags.put(key, aspects.copy());
+        derivedObjectKeys.add(key);
+        bumpGeneration();
+    }
+
+    /**
+     * Drops every entry registered through the derived layer. Called by the
+     * tag/recipe reload path before the retained registrations are re-applied.
+     */
+    public static void clearDerivedTags() {
+        for (String key : derivedObjectKeys) {
+            objectTags.remove(key);
+        }
+        derivedObjectKeys.clear();
+        bumpGeneration();
+    }
+
     /** Clears item aspects, entity aspects and entity NBT variants. */
     public static void clearTags() {
         objectTags.clear();
+        derivedObjectKeys.clear();
         entityTags.clear();
         entityVariants.clear();
+        bumpGeneration();
     }
 
     /**

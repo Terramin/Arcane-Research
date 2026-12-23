@@ -28,7 +28,26 @@ public final class InvScanServer {
     }
 
     public static String itemScanKey(ItemStack stack) {
+        // Legacy item-only identity: kept for the scan wallet so existing
+        // progress survives.
         return ITEM_SCAN_PREFIX + RegsHelper.itemKey(stack.getItem());
+    }
+
+    /**
+     * Display identity of a scanned stack: the item id plus the canonical NBT,
+     * so potions, enchanted books and damaged tools no longer share one
+     * display cache entry.
+     */
+    public static String displayScanKey(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return ITEM_SCAN_PREFIX + "empty";
+        }
+        net.minecraft.resources.ResourceLocation id = RegsHelper.itemKey(stack.getItem());
+        if (id == null) {
+            return ITEM_SCAN_PREFIX + "empty";
+        }
+        return ITEM_SCAN_PREFIX
+                + arcaneresearch.api.aspects.AspectLookupRules.key(id, stack.getTag());
     }
 
     private static boolean holdingThaumometerOnCursor(ServerPlayer player) {

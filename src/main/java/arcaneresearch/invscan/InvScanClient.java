@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -43,6 +44,8 @@ public final class InvScanClient {
     private static int mouseX;
     private static int mouseY;
     private static String scanKey = "";
+    /** Legacy wallet key of the current subject, if different from the display key. */
+    private static String walletKey = "";
     private static AspectList subjectAspects;
     private static final ScanStudyTracker STUDY = new ScanStudyTracker();
     private static boolean attempted;
@@ -89,13 +92,14 @@ public final class InvScanClient {
         if (Minecraft.getInstance().screen != screen) return 0;
         if (attempted || STUDY.ticks() <= 0) return 0;
         if (slot == null) return 0;
-        String expected = InvScanServer.itemScanKey(slot.getItem());
+        String expected = InvScanServer.displayScanKey(slot.getItem());
         if (!expected.equals(scanKey)) return 0;
         return STUDY.ticks();
     }
 
     private static void reset() {
         scanKey = "";
+        walletKey = "";
         subjectAspects = null;
         STUDY.reset();
         attempted = false;
@@ -151,13 +155,15 @@ public final class InvScanClient {
                     || !slot.mayPickup(player)) {
                 return false;
             }
-            key = InvScanServer.itemScanKey(slot.getItem());
+            key = InvScanServer.displayScanKey(slot.getItem());
         }
+        String wallet = self ? InvScanServer.SELF_KEY : InvScanServer.itemScanKey(slot.getItem());
         if (key.equals(scanKey)
                 && subjectAspects != null && subjectAspects.size() > 0) {
             return true;
         }
         scanKey = key;
+        walletKey = wallet;
         subjectIsSelf = self;
         subjectAspects = self ? getSelfAspects(player)
                 : ScanAspects.itemAspects(slot.getItem());
@@ -168,7 +174,15 @@ public final class InvScanClient {
 
     private static boolean scannable(Player player) {
         return subjectAspects != null && subjectAspects.size() > 0
-                && !hasBeenScanned(scanKey);
+                && !hasBeenScanned(scanKey)
+                // The wallet still uses the legacy item-only key.
+                && !hasBeenScanned(walletKey);
+    }
+
+    /** Whether the stack was already scanned, by display or legacy wallet key. */
+    public static boolean isScanned(ItemStack stack) {
+        return hasBeenScanned(InvScanServer.displayScanKey(stack))
+                || hasBeenScanned(InvScanServer.itemScanKey(stack));
     }
 
     @Mod.EventBusSubscriber(modid = Arcaneresearch.MODID,

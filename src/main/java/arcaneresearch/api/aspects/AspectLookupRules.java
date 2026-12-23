@@ -93,21 +93,49 @@ public final class AspectLookupRules {
     }
 
     /**
-     * Ordered lookup candidates: exact tag, damage-agnostic tag, then the bare
-     * item id (the fully stripped stack). Never returns null or an empty list.
+     * Returns a copy of the tag without components that do not change what an
+     * item is made of: custom name/lore, model data and repair cost. Damage is
+     * handled by {@link #withoutDamage}; a renamed potion, book or tool still
+     * matches its registered identity.
+     *
+     * @param tag source tag, may be null
+     * @return canonical copy without the cosmetic fields
+     */
+    public static CompoundTag withoutCosmetics(@Nullable CompoundTag tag) {
+        CompoundTag copy = canonical(tag);
+        copy.remove("display");
+        copy.remove("HideFlags");
+        copy.remove("CustomModelData");
+        copy.remove("RepairCost");
+        return copy;
+    }
+
+    /**
+     * Ordered lookup candidates: exact tag, damage-agnostic tag,
+     * cosmetic-agnostic tag, then the bare item id (the fully stripped
+     * stack). Never returns null or an empty list.
      *
      * @param itemId registry id of the item
      * @param tag NBT of the stack, may be null
      * @return keys in priority order
      */
     public static List<String> candidates(ResourceLocation itemId, @Nullable CompoundTag tag) {
-        List<String> result = new ArrayList<>(3);
+        List<String> result = new ArrayList<>(4);
         if (tag != null && !tag.isEmpty()) {
-            result.add(key(itemId, tag));
-            if (tag.contains(DAMAGE)) {
-                CompoundTag stripped = withoutDamage(tag);
+            CompoundTag canonical = canonical(tag);
+            result.add(itemId + "#" + canonical);
+            if (canonical.contains(DAMAGE)) {
+                CompoundTag stripped = canonical.copy();
+                stripped.remove(DAMAGE);
                 if (!stripped.isEmpty()) {
-                    result.add(key(itemId, stripped));
+                    result.add(itemId + "#" + stripped);
+                }
+            }
+            CompoundTag cosmeticFree = withoutCosmetics(canonical);
+            if (!cosmeticFree.isEmpty()) {
+                String key = itemId + "#" + cosmeticFree;
+                if (!result.contains(key)) {
+                    result.add(key);
                 }
             }
         }
